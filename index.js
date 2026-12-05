@@ -6066,7 +6066,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
     }
     function flatFileListToDirectoryStructure(files) {
       const inodes = /* @__PURE__ */ new Map();
-      const mkdir2 = function(name) {
+      const mkdir3 = function(name) {
         if (!inodes.has(name)) {
           const dir = {
             type: "tree",
@@ -6076,7 +6076,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
             children: []
           };
           inodes.set(name, dir);
-          dir.parent = mkdir2(dirname(name));
+          dir.parent = mkdir3(dirname(name));
           if (dir.parent && dir.parent !== dir) dir.parent.children.push(dir);
         }
         return inodes.get(name);
@@ -6089,7 +6089,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
             basename: basename(name),
             metadata,
             // This recursively generates any missing parent folders.
-            parent: mkdir2(dirname(name)),
+            parent: mkdir3(dirname(name)),
             children: []
           };
           if (file.parent) file.parent.children.push(file);
@@ -6097,7 +6097,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
         }
         return inodes.get(name);
       };
-      mkdir2(".");
+      mkdir3(".");
       for (const file of files) {
         mkfile(file.path, file);
       }
@@ -9451,19 +9451,19 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       return result;
     }
-    async function mkdirp(mkdir2, filepath, retries = 10) {
+    async function mkdirp(mkdir3, filepath, retries = 10) {
       try {
-        await mkdir2(filepath);
+        await mkdir3(filepath);
       } catch (err) {
         if (err === null) return;
         if (err.code === "EEXIST") return;
         if (err.code !== "ENOENT") throw err;
         const parent = dirname(filepath);
         if (parent === "." || parent === "/" || parent === filepath) throw err;
-        await mkdirp(mkdir2, parent, retries);
+        await mkdirp(mkdir3, parent, retries);
         for (let attempt = 0; ; attempt++) {
           try {
-            await mkdir2(filepath);
+            await mkdir3(filepath);
             return;
           } catch (err2) {
             if (err2 === null || err2.code === "EEXIST") return;
@@ -18354,17 +18354,27 @@ async function authorize(input) {
 // src_host/routes/github/repo.ts
 var import_isomorphic_git2 = __toESM(require_isomorphic_git(), 1);
 import fs2 from "node:fs";
-import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
+import { mkdir as mkdir2, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join as join2, resolve } from "node:path";
 
 // src_host/templates/index.ts
-import { cp } from "node:fs/promises";
+import { cp, lstat, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 var healthParseFilesPath = ".agents/skills/health-parse-files";
-function copyHealthParseFiles(projectPath) {
+async function copyHealthParseFiles(projectPath) {
+  let destination = projectPath;
+  for (const name of healthParseFilesPath.split("/")) {
+    destination = join(destination, name);
+    try {
+      await mkdir(destination);
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
+    if (!(await lstat(destination)).isDirectory()) throw new Error("Invalid skill directory");
+  }
   const source = new URL("./src_host/templates/health-parse-files/", import.meta.url);
-  return cp(source, join(projectPath, healthParseFilesPath), { recursive: true });
+  await cp(source, destination, { recursive: true, force: false });
 }
 
 // src_host/routes/github/repo.ts
@@ -18406,21 +18416,34 @@ async function list() {
 }
 async function create() {
   const fullName = await createRepository({ name: "health", private: true });
+  return selectRepository(fullName, "create");
+}
+async function download(payload) {
+  if (typeof payload.fullName !== "string") return { ok: false, error: "repoInvalid" };
+  const fullName = await getRepository(payload.fullName);
+  return selectRepository(fullName, "download");
+}
+async function selectRepository(fullName, action) {
   let repository;
   try {
     repository = await replaceLocalRepository(fullName);
-    await initializeRepository(repository);
-    return { ok: true, action: "create", repository };
+    try {
+      await copyHealthParseFiles(repository.localProjectPath);
+    } catch {
+      throw new RepositoryFailure("repoSkillFailed");
+    }
+    await registerHealthWorkspace(repository.localProjectPath);
+    if (action === "create") await pushInitialCommit(repository);
+    return { ok: true, action, repository };
   } catch (error) {
-    return repositoryFailure(error, fullName, repository);
+    return repositoryFailure(error, action === "create" ? fullName : void 0, repository);
   }
 }
-async function initializeRepository({ fullName, localProjectPath }) {
+async function pushInitialCommit({ fullName, localProjectPath }) {
   const repository = { fs: fs2, dir: localProjectPath };
   const branch = "main";
   const branchRef = `refs/heads/${branch}`;
   await (0, import_isomorphic_git2.writeRef)({ ...repository, ref: "HEAD", value: branchRef, symbolic: true, force: true });
-  await copyHealthParseFiles(localProjectPath);
   await (0, import_isomorphic_git2.add)({ ...repository, filepath: healthParseFilesPath, force: true });
   await (0, import_isomorphic_git2.commit)({
     ...repository,
@@ -18431,11 +18454,15 @@ async function initializeRepository({ fullName, localProjectPath }) {
   await (0, import_isomorphic_git2.setConfig)({ ...repository, path: `branch.${branch}.merge`, value: branchRef });
   await pushRepository(fullName, localProjectPath, branch);
 }
-async function download(payload) {
-  if (typeof payload.fullName !== "string") return { ok: false, error: "repoInvalid" };
-  const fullName = await getRepository(payload.fullName);
-  const repository = await replaceLocalRepository(fullName);
-  return { ok: true, action: "download", repository };
+async function registerHealthWorkspace(localProjectPath) {
+  const title = "\u5065\u5EB7\u7BA1\u7406";
+  const { workspaceRegistry } = getCtx();
+  try {
+    const workspace = await workspaceRegistry.create(localProjectPath, title);
+    if (workspace.title !== title) await workspace.setTitle(title);
+  } catch {
+    throw new RepositoryFailure("repoWorkspaceFailed");
+  }
 }
 function repositoryFailure(error, createdFullName, repository) {
   return {
@@ -18460,42 +18487,27 @@ async function replaceLocalRepository(fullName) {
   const dataDirectory = getDataDirectory();
   const destination = join2(dataDirectory, "health_repo");
   const localProjectPath = join2(destination, name);
-  await mkdir(dataDirectory, { recursive: true });
-  const backupDirectory = await mkdtemp(join2(dataDirectory, ".health-repo-"));
-  const backup = join2(backupDirectory, "previous");
-  let hasBackup = false;
-  let hasDestination = false;
-  let committed = false;
+  const repository = { fullName, localProjectPath };
+  if (getGitHubSettings().localProjectPath) await saveRepositorySelection(null);
   try {
-    try {
-      await rename(destination, backup);
-      hasBackup = true;
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    }
-    await mkdir(destination);
-    hasDestination = true;
-    await cloneRepository(fullName, localProjectPath);
-    try {
-      await saveGitHubSettings({ repositoryUrl: `${githubUrl}${fullName}`, localProjectPath });
-    } catch {
-      throw new RepositoryFailure("storageUnavailable");
-    }
-    committed = true;
-  } catch (error) {
-    if (hasDestination) await rm(destination, { recursive: true, force: true, maxRetries: 3 });
-    if (hasBackup) {
-      await rename(backup, destination);
-      hasBackup = false;
-    }
-    throw error;
-  } finally {
-    if (!hasBackup || committed) {
-      await rm(backupDirectory, { maxRetries: 3, recursive: true, force: true }).catch(() => {
-      });
-    }
+    await rm(destination, { recursive: true, force: true, maxRetries: 3 });
+  } catch {
+    throw new RepositoryFailure("repoDeleteFailed");
   }
-  return { fullName, localProjectPath };
+  await mkdir2(destination, { recursive: true });
+  await cloneRepository(fullName, localProjectPath);
+  await saveRepositorySelection(repository);
+  return repository;
+}
+async function saveRepositorySelection(repository) {
+  try {
+    await saveGitHubSettings({
+      repositoryUrl: repository ? `${githubUrl}${repository.fullName}` : null,
+      localProjectPath: repository?.localProjectPath ?? null
+    });
+  } catch {
+    throw new RepositoryFailure("storageUnavailable");
+  }
 }
 
 // src_host/routes/github/index.ts
@@ -18515,7 +18527,7 @@ onInitCtx((ctx2) => {
 });
 
 // src_host/index.ts
-var inject = ["connection", "credentials"];
+var inject = ["connection", "credentials", "workspaceRegistry"];
 function apply(ctx2) {
   ctx2.effect(() => initCtx(ctx2), "health: Host context");
   ctx2.effect(() => resetGitHubSettings, "health: GitHub settings");

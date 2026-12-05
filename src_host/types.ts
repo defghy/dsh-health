@@ -35,10 +35,12 @@ export type RepositoryError =
   | 'repoListFailed'
   | 'repoCreateFailed'
   | 'repoDownloadFailed'
+  | 'repoSkillFailed'
   | 'repoPushFailed'
   | 'repoWorkspaceFailed'
   | 'repoAccessDenied'
   | 'repoInvalid'
+  | 'repoDeleteFailed'
   | 'repoLocalError'
 
 export type RepositoryResult =

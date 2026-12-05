@@ -32,7 +32,10 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
     reqGithubRepository({ action: 'status' }).then(result => {
       if (!active) return
       if (result.ok === false) setStatusError(result.error)
-      else if (result.action === 'status') setRepository(result.repository)
+      else if (result.action === 'status') {
+        setRepository(result.repository)
+        if (!result.repository) setReconfiguring(false)
+      }
       else setStatusError('connectionError')
     }).catch(() => {
       if (active) setStatusError('connectionError')
@@ -66,15 +69,18 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
     try {
       const result = await reqGithubRepository(action === 'create' ? { action } : { action, fullName: selected })
       if (result.ok === false) {
-        const { createdFullName, repository } = result
-        if (repository) {
-          setRepository(repository)
+        const { createdFullName, repository: savedRepository } = result
+        if (savedRepository) {
+          setRepository(savedRepository)
           setReconfiguring(false)
           setSelected('')
-        } else if (createdFullName) {
-          setRepositories(items => [...new Set([createdFullName, ...(items ?? [])])])
-          setSelected(createdFullName)
-          setListError(undefined)
+        } else {
+          if (repository) setStatusAttempt(attempt => attempt + 1)
+          if (createdFullName) {
+            setRepositories(items => [...new Set([createdFullName, ...(items ?? [])])])
+            setSelected(createdFullName)
+            setListError(undefined)
+          }
         }
         setOperationError(action === 'create' && result.error === 'repoAccessDenied' ? 'repoCreateAccessDenied' : result.error)
         return

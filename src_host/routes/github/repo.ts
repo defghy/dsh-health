@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
+import { mkdir, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { add, commit, setConfig, writeRef } from 'isomorphic-git'
@@ -66,27 +66,42 @@ async function list(): Promise<RepositoryResult> {
   return { ok: true, action: 'list', repositories: await listRepositories() }
 }
 
-/** 创建并切换到私有 health 仓库，推送初始化内容后登记工作区。 */
+/** 创建私有 health 仓库，完成本地设置后推送初始提交。 */
 async function create(): Promise<RepositoryResult> {
   const fullName = await createRepository({ name: 'health', private: true })
+  return selectRepository(fullName, 'create')
+}
+
+/** 下载所选仓库并完成本地设置。 */
+async function download(payload: RepositoryPayload): Promise<RepositoryResult> {
+  if (typeof payload.fullName !== 'string') return { ok: false, error: 'repoInvalid' }
+  const fullName = await getRepository(payload.fullName)
+  return selectRepository(fullName, 'download')
+}
+
+async function selectRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
   let repository: GitHubRepository | undefined
   try {
     repository = await replaceLocalRepository(fullName)
-    await initializeRepository(repository)
+    try {
+      await copyHealthParseFiles(repository.localProjectPath)
+    } catch {
+      throw new RepositoryFailure('repoSkillFailed')
+    }
     await registerHealthWorkspace(repository.localProjectPath)
-    return { ok: true, action: 'create', repository }
+    if (action === 'create') await pushInitialCommit(repository)
+    return { ok: true, action, repository }
   } catch (error) {
-    return repositoryFailure(error, fullName, repository)
+    return repositoryFailure(error, action === 'create' ? fullName : undefined, repository)
   }
 }
 
-/** 在新仓库的 main 分支提交技能模板，并推送到 GitHub。 */
-async function initializeRepository({ fullName, localProjectPath }: GitHubRepository) {
+/** 将已安装的技能模板提交到新仓库的 main 分支，并推送到 GitHub。 */
+async function pushInitialCommit({ fullName, localProjectPath }: GitHubRepository) {
   const repository = { fs, dir: localProjectPath }
   const branch = 'main'
   const branchRef = `refs/heads/${branch}`
   await writeRef({ ...repository, ref: 'HEAD', value: branchRef, symbolic: true, force: true })
-  await copyHealthParseFiles(localProjectPath)
   await add({ ...repository, filepath: healthParseFilesPath, force: true })
   await commit({
     ...repository,
@@ -104,25 +119,11 @@ async function registerHealthWorkspace(localProjectPath: string) {
   const title = '健康管理'
   const { workspaceRegistry } = getCtx()
   try {
-    const workspace = await workspaceRegistry.resolveByPath(localProjectPath)
-    for (const previous of workspaceRegistry.list()) {
-      if (previous.title === title && previous.id !== workspace?.id) {
-        await workspaceRegistry.delete(previous.id)
-      }
-    }
-    if (!workspace) await workspaceRegistry.create(localProjectPath, title)
-    else if (workspace.title !== title) await workspace.setTitle(title)
+    const workspace = await workspaceRegistry.create(localProjectPath, title)
+    if (workspace.title !== title) await workspace.setTitle(title)
   } catch {
     throw new RepositoryFailure('repoWorkspaceFailed')
   }
-}
-
-/** 确认可访问所选仓库后，将它下载到本地。 */
-async function download(payload: RepositoryPayload): Promise<RepositoryResult> {
-  if (typeof payload.fullName !== 'string') return { ok: false, error: 'repoInvalid' }
-  const fullName = await getRepository(payload.fullName)
-  const repository = await replaceLocalRepository(fullName)
-  return { ok: true, action: 'download', repository }
 }
 
 /** 将仓库操作异常转换为接口响应，并返回已经完成的创建和切换结果。 */
@@ -144,7 +145,7 @@ function getDataDirectory() {
   return resolve(home)
 }
 
-/** 克隆仓库并保存新配置，失败时回滚本地目录。 */
+/** 删除旧副本，将仓库克隆到固定目录，然后保存新配置。 */
 async function replaceLocalRepository(fullName: string): Promise<GitHubRepository> {
   const name = fullName.split('/')[1]
   if (process.platform === 'win32' && /(?:\.$|^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$))/i.test(name)) {
@@ -153,40 +154,28 @@ async function replaceLocalRepository(fullName: string): Promise<GitHubRepositor
   const dataDirectory = getDataDirectory()
   const destination = join(dataDirectory, 'health_repo')
   const localProjectPath = join(destination, name)
-  await mkdir(dataDirectory, { recursive: true })
-  const backupDirectory = await mkdtemp(join(dataDirectory, '.health-repo-'))
-  const backup = join(backupDirectory, 'previous')
-  let hasBackup = false
-  let hasDestination = false
-  let committed = false
+  const repository = { fullName, localProjectPath }
+
+  // 递归删除可能只完成一部分，先清除会指向旧副本的配置。
+  if (getGitHubSettings().localProjectPath) await saveRepositorySelection(null)
   try {
-    try {
-      await rename(destination, backup)
-      hasBackup = true
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    }
-    await mkdir(destination)
-    hasDestination = true
-    await cloneRepository(fullName, localProjectPath)
-    try {
-      await saveGitHubSettings({ repositoryUrl: `${githubUrl}${fullName}`, localProjectPath })
-    } catch {
-      throw new RepositoryFailure('storageUnavailable')
-    }
-    committed = true
-  } catch (error) {
-    if (hasDestination) await rm(destination, { recursive: true, force: true, maxRetries: 3 })
-    if (hasBackup) {
-      await rename(backup, destination)
-      hasBackup = false
-    }
-    throw error
-  } finally {
-    // A failed restoration leaves the backup directory available for recovery.
-    if (!hasBackup || committed) {
-      await rm(backupDirectory, { maxRetries: 3, recursive: true, force: true }).catch(() => {})
-    }
+    await rm(destination, { recursive: true, force: true, maxRetries: 3 })
+  } catch {
+    throw new RepositoryFailure('repoDeleteFailed')
   }
-  return { fullName, localProjectPath }
+  await mkdir(destination, { recursive: true })
+  await cloneRepository(fullName, localProjectPath)
+  await saveRepositorySelection(repository)
+  return repository
+}
+
+async function saveRepositorySelection(repository: GitHubRepository | null) {
+  try {
+    await saveGitHubSettings({
+      repositoryUrl: repository ? `${githubUrl}${repository.fullName}` : null,
+      localProjectPath: repository?.localProjectPath ?? null,
+    })
+  } catch {
+    throw new RepositoryFailure('storageUnavailable')
+  }
 }
