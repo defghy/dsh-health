@@ -32,12 +32,9 @@ export async function loadGitHubSettings() {
   if (githubSettings === previousSettings) githubSettings = readSettings(record)
 }
 
-export async function saveGitHubSettings(changes: Partial<GitHubSettings>, expectedPat?: string): Promise<void> {
+export async function saveGitHubSettings(changes: Partial<GitHubSettings>): Promise<void> {
   const saved = await getCtx().credentials.modifyRecord(credentialKey, async record => {
     const current = readSettings(record)
-    if (expectedPat !== undefined && current.pat !== expectedPat) {
-      throw new Error('GitHub authorization changed')
-    }
     const {
       repositoryUrl = current.repositoryUrl,
       localProjectPath = current.localProjectPath,

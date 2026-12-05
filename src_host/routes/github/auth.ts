@@ -1,5 +1,5 @@
 import { verifyPat } from '../../api-github'
-import { getGitHubSettings, loadGitHubSettings, saveGitHubSettings } from '../../store/github'
+import { loadGitHubSettings, saveGitHubSettings } from '../../store/github'
 import type { AuthorizationResult } from '../../types'
 import { parseReqQuery } from '../utils'
 
@@ -24,9 +24,7 @@ export async function handleAuthorization(request: Request) {
 
 async function initialize(): Promise<AuthorizationResult> {
   await loadGitHubSettings()
-  const { pat } = getGitHubSettings()
-  if (!pat) return { ok: true, login: null, user: null }
-  const result = await verifyPat(pat)
+  const result = await verifyPat()
   if (result.ok === false && result.error === 'invalidPat') return { ok: true, login: null, user: null }
   return result
 }

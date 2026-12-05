@@ -35,6 +35,7 @@ export type RepositoryError =
   | 'repoListFailed'
   | 'repoCreateFailed'
   | 'repoDownloadFailed'
+  | 'repoPushFailed'
   | 'repoAccessDenied'
   | 'repoInvalid'
   | 'repoLocalError'
@@ -43,4 +44,4 @@ export type RepositoryResult =
   | { ok: true; action: 'status'; repository: GitHubRepository | null }
   | { ok: true; action: 'list'; repositories: string[] }
   | { ok: true; action: 'create' | 'download'; repository: GitHubRepository }
-  | { ok: false; error: RepositoryError; createdFullName?: string }
+  | { ok: false; error: RepositoryError; createdFullName?: string; repository?: GitHubRepository }

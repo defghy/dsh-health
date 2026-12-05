@@ -1,17 +1,20 @@
+import fs from 'node:fs'
 import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { add, commit, setConfig, writeRef } from 'isomorphic-git'
 import {
   cloneRepository, createRepository, getRepository, githubUrl,
-  isFullName, listRepositories, RepositoryFailure,
+  isFullName, listRepositories, pushRepository, RepositoryFailure,
 } from '../../api-github'
 import { getGitHubSettings, saveGitHubSettings } from '../../store/github'
+import { copyHealthParseFiles, healthParseFilesPath } from '../../templates'
 import type { GitHubRepository, RepositoryRequest, RepositoryResult } from '../../types'
 import { parseReqQuery } from '../utils'
 
 type RepositoryAction = RepositoryRequest['action']
 type RepositoryPayload = { action: RepositoryAction; fullName?: unknown }
-type RepositoryActionHandler = (pat: string, payload: RepositoryPayload) => RepositoryResult | Promise<RepositoryResult>
+type RepositoryActionHandler = (payload: RepositoryPayload) => RepositoryResult | Promise<RepositoryResult>
 
 const actionHandlers: Record<RepositoryAction, RepositoryActionHandler> = {
   status: getStatus,
@@ -29,8 +32,7 @@ export async function handleRepository(request: Request) {
     return Response.json({ ok: false, error: 'repoInvalid' }, { status: 400 })
   }
 
-  const { pat } = getGitHubSettings()
-  if (!pat) return Response.json({ ok: false, error: 'invalidPat' })
+  if (!getGitHubSettings().pat) return Response.json({ ok: false, error: 'invalidPat' })
 
   const { action } = payload
   const changesRepository = action === 'create' || action === 'download'
@@ -40,7 +42,7 @@ export async function handleRepository(request: Request) {
   }
 
   try {
-    return Response.json(await actionHandlers[action](pat, payload))
+    return Response.json(await actionHandlers[action](payload))
   } catch (error) {
     return Response.json(repositoryFailure(error))
   } finally {
@@ -59,35 +61,57 @@ function getStatus(): RepositoryResult {
 }
 
 /** 列出当前 PAT 可访问的仓库。 */
-async function list(pat: string): Promise<RepositoryResult> {
-  return { ok: true, action: 'list', repositories: await listRepositories(pat) }
+async function list(): Promise<RepositoryResult> {
+  return { ok: true, action: 'list', repositories: await listRepositories() }
 }
 
-/** 创建私有 health 仓库并下载，下载失败时返回已创建的仓库名。 */
-async function create(pat: string): Promise<RepositoryResult> {
-  const fullName = await createRepository(pat, { name: 'health', private: true })
+/** 创建并切换到私有 health 仓库，然后提交初始化内容。 */
+async function create(): Promise<RepositoryResult> {
+  const fullName = await createRepository({ name: 'health', private: true })
+  let repository: GitHubRepository | undefined
   try {
-    const repository = await replaceLocalRepository(fullName, pat)
+    repository = await replaceLocalRepository(fullName)
+    await initializeRepository(repository)
     return { ok: true, action: 'create', repository }
   } catch (error) {
-    return repositoryFailure(error, fullName)
+    return repositoryFailure(error, fullName, repository)
   }
 }
 
+/** 在新仓库的 main 分支提交技能模板，并推送到 GitHub。 */
+async function initializeRepository({ fullName, localProjectPath }: GitHubRepository) {
+  const repository = { fs, dir: localProjectPath }
+  const branch = 'main'
+  const branchRef = `refs/heads/${branch}`
+  await writeRef({ ...repository, ref: 'HEAD', value: branchRef, symbolic: true, force: true })
+  await copyHealthParseFiles(localProjectPath)
+  await add({ ...repository, filepath: healthParseFilesPath, force: true })
+  await commit({
+    ...repository,
+    message: 'Initialize Health repository',
+    author: { name: 'DSH Health', email: 'dsh-health@localhost' },
+  })
+
+  await setConfig({ ...repository, path: `branch.${branch}.remote`, value: 'origin' })
+  await setConfig({ ...repository, path: `branch.${branch}.merge`, value: branchRef })
+  await pushRepository(fullName, localProjectPath, branch)
+}
+
 /** 确认可访问所选仓库后，将它下载到本地。 */
-async function download(pat: string, payload: RepositoryPayload): Promise<RepositoryResult> {
+async function download(payload: RepositoryPayload): Promise<RepositoryResult> {
   if (typeof payload.fullName !== 'string') return { ok: false, error: 'repoInvalid' }
-  const fullName = await getRepository(pat, payload.fullName)
-  const repository = await replaceLocalRepository(fullName, pat)
+  const fullName = await getRepository(payload.fullName)
+  const repository = await replaceLocalRepository(fullName)
   return { ok: true, action: 'download', repository }
 }
 
-/** 将仓库操作异常转换为接口响应，并保留已创建的仓库名。 */
-function repositoryFailure(error: unknown, createdFullName?: string): RepositoryResult {
+/** 将仓库操作异常转换为接口响应，并返回已经完成的创建和切换结果。 */
+function repositoryFailure(error: unknown, createdFullName?: string, repository?: GitHubRepository): RepositoryResult {
   return {
     ok: false,
     error: error instanceof RepositoryFailure ? error.error : 'repoLocalError',
     createdFullName,
+    repository,
   }
 }
 
@@ -100,8 +124,8 @@ function getDataDirectory() {
   return resolve(home)
 }
 
-/** 克隆仓库并保存新配置，克隆或保存失败时回滚本地目录。 */
-async function replaceLocalRepository(fullName: string, pat: string): Promise<GitHubRepository> {
+/** 克隆仓库并保存新配置，失败时回滚本地目录。 */
+async function replaceLocalRepository(fullName: string): Promise<GitHubRepository> {
   const name = fullName.split('/')[1]
   if (process.platform === 'win32' && /(?:\.$|^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$))/i.test(name)) {
     throw new RepositoryFailure('repoInvalid')
@@ -124,9 +148,9 @@ async function replaceLocalRepository(fullName: string, pat: string): Promise<Gi
     }
     await mkdir(destination)
     hasDestination = true
-    await cloneRepository(fullName, localProjectPath, pat)
+    await cloneRepository(fullName, localProjectPath)
     try {
-      await saveGitHubSettings({ repositoryUrl: `${githubUrl}${fullName}`, localProjectPath }, pat)
+      await saveGitHubSettings({ repositoryUrl: `${githubUrl}${fullName}`, localProjectPath })
     } catch {
       throw new RepositoryFailure('storageUnavailable')
     }
