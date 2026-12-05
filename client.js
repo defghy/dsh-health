@@ -409,7 +409,7 @@ function apply(ctx) {
         repoLocalPath: "\u672C\u5730\u8DEF\u5F84",
         repoStatusLoading: "\u6B63\u5728\u8BFB\u53D6\u4ED3\u5E93\u8BBE\u7F6E\u2026",
         repoReconfigure: "\u91CD\u65B0\u8BBE\u7F6E\u4ED3\u5E93",
-        repoReplaceNotice: "\u4E0B\u8F7D\u4F1A\u66FF\u6362 DSH \u6570\u636E\u76EE\u5F55\u4E0B\u6574\u4E2A health_repo\uFF0C\u65E7\u526F\u672C\u91CC\u5C1A\u672A\u63A8\u9001\u7684\u6539\u52A8\u4F1A\u88AB\u6E05\u9664\u3002",
+        repoReplaceNotice: "\u4E0B\u8F7D\u4F1A\u66FF\u6362\u6240\u9009\u4ED3\u5E93\u7684\u672C\u5730\u5185\u5BB9\u3002\u8BE5\u76EE\u5F55\u4E2D\u5C1A\u672A\u63A8\u9001\u7684\u6539\u52A8\u4F1A\u88AB\u6E05\u9664\u3002",
         repoListLoading: "\u6B63\u5728\u52A0\u8F7D\u53EF\u8BBF\u95EE\u7684\u4ED3\u5E93\u2026",
         repoListEmpty: "\u6B64 PAT \u4E0B\u6CA1\u6709\u53EF\u7528\u7684\u4ED3\u5E93\uFF0C\u4F60\u53EF\u4EE5\u65B0\u5EFA\u4E00\u4E2A\u79C1\u6709\u4ED3\u5E93\u3002",
         repoSelect: "\u5DF2\u6709\u4ED3\u5E93",
@@ -433,7 +433,7 @@ function apply(ctx) {
         repoWorkspaceFailed: "\u4ED3\u5E93\u5DF2\u4E0B\u8F7D\uFF0C\u4F46\u672A\u80FD\u767B\u8BB0\u300C\u5065\u5EB7\u7BA1\u7406\u300D\u5DE5\u4F5C\u533A\u3002",
         repoAccessDenied: "GitHub \u62D2\u7EDD\u4E86\u4ED3\u5E93\u8BF7\u6C42\u6216\u89E6\u53D1\u9650\u6D41\uFF0C\u8BF7\u68C0\u67E5 PAT \u7684\u4ED3\u5E93\u8BBF\u95EE\u6743\u9650\uFF0C\u6216\u7A0D\u540E\u91CD\u8BD5\u3002",
         repoInvalid: "\u4ED3\u5E93\u540D\u79F0\u65E0\u6548\uFF0C\u6216\u5F53\u524D\u7CFB\u7EDF\u4E0D\u652F\u6301\u5C06\u5B83\u7528\u4F5C\u6587\u4EF6\u5939\u540D\u3002",
-        repoDeleteFailed: "\u65E0\u6CD5\u5220\u9664\u65E7\u7684 health_repo\u3002\u8BF7\u5173\u95ED\u6B63\u5728\u4F7F\u7528\u8BE5\u76EE\u5F55\u7684\u7EC8\u7AEF\u6216\u7A0B\u5E8F\uFF0C\u786E\u8BA4\u6709\u5220\u9664\u6743\u9650\u540E\u91CD\u8BD5\u3002",
+        repoDeleteFailed: "\u65E0\u6CD5\u6E05\u7406\u4ED3\u5E93\u91CC\u7684\u65E7\u6587\u4EF6\u3002\u8BF7\u505C\u6B62\u8BE5\u5DE5\u4F5C\u533A\u4E0B\u6B63\u5728\u8FD0\u884C\u7684\u4EFB\u52A1\uFF0C\u5173\u95ED\u4F7F\u7528\u8BE5\u76EE\u5F55\u7684\u7EC8\u7AEF\u540E\u91CD\u8BD5\u3002",
         repoLocalError: "\u65E0\u6CD5\u66F4\u65B0\u672C\u5730\u4ED3\u5E93\u76EE\u5F55\uFF0C\u8BF7\u68C0\u67E5 DSH \u6570\u636E\u76EE\u5F55\u7684\u6743\u9650\u548C\u78C1\u76D8\u7A7A\u95F4\u540E\u91CD\u8BD5\u3002"
       },
       en: {
@@ -462,7 +462,7 @@ function apply(ctx) {
         repoLocalPath: "Local path",
         repoStatusLoading: "Checking repository settings\u2026",
         repoReconfigure: "Change repository",
-        repoReplaceNotice: "Downloading replaces the entire health_repo folder in the DSH data directory. Unpushed changes in the old copy will be removed.",
+        repoReplaceNotice: "Downloading replaces the local contents of the selected repository, including any unpushed changes.",
         repoListLoading: "Loading accessible repositories\u2026",
         repoListEmpty: "No repositories are available to this PAT. You can create a private repository.",
         repoSelect: "Existing repository",
@@ -486,7 +486,7 @@ function apply(ctx) {
         repoWorkspaceFailed: "The repository was downloaded, but the \u201C\u5065\u5EB7\u7BA1\u7406\u201D workspace could not be registered.",
         repoAccessDenied: "GitHub denied or rate-limited the request. Check your PAT repository access or try again later.",
         repoInvalid: "This repository name is invalid or cannot be used as a folder name on this system.",
-        repoDeleteFailed: "Could not delete the old health_repo folder. Close any terminals or apps using it, check delete permissions, and try again.",
+        repoDeleteFailed: "Could not clear the old repository files. Stop any running tasks in this workspace and close any terminals using it, then try again.",
         repoLocalError: "Could not update the local repository folder. Check access to the DSH data directory and available disk space."
       }
     }),

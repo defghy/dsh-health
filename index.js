@@ -13127,7 +13127,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       depth = null,
       since = null,
       exclude = [],
-      relative = false,
+      relative: relative2 = false,
       tags = false,
       singleBranch = false,
       headers = {},
@@ -13175,7 +13175,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       if (exclude.length > 0 && !remoteHTTP.capabilities.has("deepen-not")) {
         throw new RemoteCapabilityError("deepen-not", "exclude");
       }
-      if (relative === true && !remoteHTTP.capabilities.has("deepen-relative")) {
+      if (relative2 === true && !remoteHTTP.capabilities.has("deepen-relative")) {
         throw new RemoteCapabilityError("deepen-relative", "relative");
       }
       const { oid, fullref } = GitRefManager.resolveAgainstMap({
@@ -13203,7 +13203,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           `agent=${pkg.agent}`
         ]
       );
-      if (relative) capabilities.push("deepen-relative");
+      if (relative2) capabilities.push("deepen-relative");
       const wants = singleBranch ? [oid] : remoteRefs.values();
       const haveRefs = singleBranch ? [ref] : await GitRefManager.listRefs({
         fs: fs3,
@@ -13424,7 +13424,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       depth,
       since,
       exclude,
-      relative,
+      relative: relative2,
       singleBranch,
       noCheckout,
       noTags,
@@ -13456,7 +13456,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           depth,
           since,
           exclude,
-          relative,
+          relative: relative2,
           singleBranch,
           headers,
           tags: !noTags
@@ -13500,7 +13500,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       depth = void 0,
       since = void 0,
       exclude = [],
-      relative = false,
+      relative: relative2 = false,
       singleBranch = false,
       noCheckout = false,
       noTags = false,
@@ -13538,7 +13538,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           depth,
           since,
           exclude,
-          relative,
+          relative: relative2,
           singleBranch,
           noCheckout,
           noTags,
@@ -14157,7 +14157,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       depth = null,
       since = null,
       exclude = [],
-      relative = false,
+      relative: relative2 = false,
       tags = false,
       singleBranch = false,
       headers = {},
@@ -14189,7 +14189,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           depth,
           since,
           exclude,
-          relative,
+          relative: relative2,
           tags,
           singleBranch,
           headers,
@@ -18354,9 +18354,9 @@ async function authorize(input) {
 // src_host/routes/github/repo.ts
 var import_isomorphic_git2 = __toESM(require_isomorphic_git(), 1);
 import fs2 from "node:fs";
-import { mkdir as mkdir2, rm } from "node:fs/promises";
+import { lstat as lstat2, mkdir as mkdir2, readdir, rm } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join as join2, resolve } from "node:path";
+import { join as join2, relative, resolve } from "node:path";
 
 // src_host/templates/index.ts
 import { cp, lstat, mkdir } from "node:fs/promises";
@@ -18488,13 +18488,20 @@ async function replaceLocalRepository(fullName) {
   const destination = join2(dataDirectory, "health_repo");
   const localProjectPath = join2(destination, name);
   const repository = { fullName, localProjectPath };
-  if (getGitHubSettings().localProjectPath) await saveRepositorySelection(null);
+  for (const directory of [destination, localProjectPath]) {
+    await mkdir2(directory, { recursive: true });
+    if (!(await lstat2(directory)).isDirectory()) throw new RepositoryFailure("repoLocalError");
+  }
+  const entries = await readdir(localProjectPath);
+  const previousPath = getGitHubSettings().localProjectPath;
+  if (previousPath && relative(previousPath, localProjectPath) === "") await saveRepositorySelection(null);
   try {
-    await rm(destination, { recursive: true, force: true, maxRetries: 3 });
+    for (const entry of entries) {
+      await rm(join2(localProjectPath, entry), { recursive: true, force: true, maxRetries: 3 });
+    }
   } catch {
     throw new RepositoryFailure("repoDeleteFailed");
   }
-  await mkdir2(destination, { recursive: true });
   await cloneRepository(fullName, localProjectPath);
   await saveRepositorySelection(repository);
   return repository;

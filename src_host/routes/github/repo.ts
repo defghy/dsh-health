@@ -1,7 +1,7 @@
 import fs from 'node:fs'
-import { mkdir, rm } from 'node:fs/promises'
+import { lstat, mkdir, readdir, rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { add, commit, setConfig, writeRef } from 'isomorphic-git'
 import {
   cloneRepository, createRepository, getRepository, githubUrl,
@@ -145,7 +145,7 @@ function getDataDirectory() {
   return resolve(home)
 }
 
-/** 删除旧副本，将仓库克隆到固定目录，然后保存新配置。 */
+/** 保留工作区目录，清空所选仓库的内容后重新克隆。 */
 async function replaceLocalRepository(fullName: string): Promise<GitHubRepository> {
   const name = fullName.split('/')[1]
   if (process.platform === 'win32' && /(?:\.$|^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$))/i.test(name)) {
@@ -156,14 +156,23 @@ async function replaceLocalRepository(fullName: string): Promise<GitHubRepositor
   const localProjectPath = join(destination, name)
   const repository = { fullName, localProjectPath }
 
-  // 递归删除可能只完成一部分，先清除会指向旧副本的配置。
-  if (getGitHubSettings().localProjectPath) await saveRepositorySelection(null)
+  for (const directory of [destination, localProjectPath]) {
+    await mkdir(directory, { recursive: true })
+    // 只清理插件目录里的内容，避免通过符号链接指向其他目录。
+    if (!(await lstat(directory)).isDirectory()) throw new RepositoryFailure('repoLocalError')
+  }
+  const entries = await readdir(localProjectPath)
+
+  // 删除可能只完成一部分，先清除会指向被替换目录的配置。
+  const previousPath = getGitHubSettings().localProjectPath
+  if (previousPath && relative(previousPath, localProjectPath) === '') await saveRepositorySelection(null)
   try {
-    await rm(destination, { recursive: true, force: true, maxRetries: 3 })
+    for (const entry of entries) {
+      await rm(join(localProjectPath, entry), { recursive: true, force: true, maxRetries: 3 })
+    }
   } catch {
     throw new RepositoryFailure('repoDeleteFailed')
   }
-  await mkdir(destination, { recursive: true })
   await cloneRepository(fullName, localProjectPath)
   await saveRepositorySelection(repository)
   return repository
