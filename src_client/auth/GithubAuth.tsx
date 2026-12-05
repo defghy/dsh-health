@@ -21,6 +21,7 @@ export function GithubAuth({ t }: { t: (key: string) => string }) {
   const [repoBusy, setRepoBusy] = useState(false)
   const [error, setError] = useState<AuthorizationError | 'connectionError' | ''>('')
   const login = statusLoaded ? gitUser?.login ?? null : undefined
+  const authorizationDisabled = busy || repoBusy
 
   useEffect(() => {
     let active = true
@@ -42,6 +43,7 @@ export function GithubAuth({ t }: { t: (key: string) => string }) {
   }, [refreshGitUser, statusAttempt])
 
   async function updateAuthorization(request: () => Promise<AuthorizationResult>) {
+    if (authorizationDisabled) return
     setBusy(true)
     setError('')
     try {
@@ -76,14 +78,14 @@ export function GithubAuth({ t }: { t: (key: string) => string }) {
               name="pat"
               type="password"
               required
-              disabled={busy}
+              disabled={authorizationDisabled}
               aria-describedby={`${patId}-help`}
               className="auth-control auth-input"
             />
             <button
               type="submit"
               className="auth-control auth-primary"
-              disabled={busy}
+              disabled={authorizationDisabled}
             >
               {t(busy ? 'authorizing' : 'authorize')}
             </button>
@@ -119,7 +121,7 @@ export function GithubAuth({ t }: { t: (key: string) => string }) {
           <button
             type="button"
             className="auth-control"
-            disabled={busy || repoBusy}
+            disabled={authorizationDisabled}
             onClick={() => updateAuthorization(disconnect)}
           >
             {t(busy ? 'disconnecting' : 'disconnect')}

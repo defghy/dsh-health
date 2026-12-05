@@ -66,8 +66,12 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
     try {
       const result = await reqGithubRepository(action === 'create' ? { action } : { action, fullName: selected })
       if (result.ok === false) {
-        const { createdFullName } = result
-        if (createdFullName) {
+        const { createdFullName, repository } = result
+        if (repository) {
+          setRepository(repository)
+          setReconfiguring(false)
+          setSelected('')
+        } else if (createdFullName) {
           setRepositories(items => [...new Set([createdFullName, ...(items ?? [])])])
           setSelected(createdFullName)
           setListError(undefined)
@@ -211,9 +215,9 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
               <progress aria-label={t(operation)} />
             </div>
           )}
-          {renderOperationError()}
         </>
       )}
+      {renderOperationError()}
     </section>
   )
 }

@@ -128,8 +128,12 @@ function GithubRepo({ login, t, authorizationBusy, onBusyChange }) {
     try {
       const result = await reqGithubRepository(action === "create" ? { action } : { action, fullName: selected });
       if (result.ok === false) {
-        const { createdFullName } = result;
-        if (createdFullName) {
+        const { createdFullName, repository: repository2 } = result;
+        if (repository2) {
+          setRepository(repository2);
+          setReconfiguring(false);
+          setSelected("");
+        } else if (createdFullName) {
           setRepositories((items) => [.../* @__PURE__ */ new Set([createdFullName, ...items ?? []])]);
           setSelected(createdFullName);
           setListError(void 0);
@@ -186,7 +190,7 @@ function GithubRepo({ login, t, authorizationBusy, onBusyChange }) {
     setRepositories(void 0);
     setListError(void 0);
     setReconfiguring(true);
-  } }, t("repoReconfigure"))), selecting && /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("p", { className: "auth-help" }, t("repoReplaceNotice")), renderSelectionControls(), operation && /* @__PURE__ */ import_react.default.createElement("div", { className: "repo-progress", role: "status" }, /* @__PURE__ */ import_react.default.createElement("span", null, t(operation)), /* @__PURE__ */ import_react.default.createElement("progress", { "aria-label": t(operation) })), renderOperationError()));
+  } }, t("repoReconfigure"))), selecting && /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("p", { className: "auth-help" }, t("repoReplaceNotice")), renderSelectionControls(), operation && /* @__PURE__ */ import_react.default.createElement("div", { className: "repo-progress", role: "status" }, /* @__PURE__ */ import_react.default.createElement("span", null, t(operation)), /* @__PURE__ */ import_react.default.createElement("progress", { "aria-label": t(operation) }))), renderOperationError());
 }
 
 // src_client/auth/useGithubAuth.ts
@@ -249,6 +253,7 @@ function GithubAuth({ t }) {
   const [repoBusy, setRepoBusy] = (0, import_react3.useState)(false);
   const [error, setError] = (0, import_react3.useState)("");
   const login = statusLoaded ? gitUser2?.login ?? null : void 0;
+  const authorizationDisabled = busy || repoBusy;
   (0, import_react3.useEffect)(() => {
     let active = true;
     refreshGitUser2().then((result) => {
@@ -266,6 +271,7 @@ function GithubAuth({ t }) {
     };
   }, [refreshGitUser2, statusAttempt]);
   async function updateAuthorization(request) {
+    if (authorizationDisabled) return;
     setBusy(true);
     setError("");
     try {
@@ -291,7 +297,7 @@ function GithubAuth({ t }) {
       name: "pat",
       type: "password",
       required: true,
-      disabled: busy,
+      disabled: authorizationDisabled,
       "aria-describedby": `${patId}-help`,
       className: "auth-control auth-input"
     }
@@ -300,7 +306,7 @@ function GithubAuth({ t }) {
     {
       type: "submit",
       className: "auth-control auth-primary",
-      disabled: busy
+      disabled: authorizationDisabled
     },
     t(busy ? "authorizing" : "authorize")
   )), /* @__PURE__ */ import_react3.default.createElement("p", { id: `${patId}-help`, className: "auth-help" }, t("patPermissions")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "auth-links" }, /* @__PURE__ */ import_react3.default.createElement(
@@ -326,7 +332,7 @@ function GithubAuth({ t }) {
     {
       type: "button",
       className: "auth-control",
-      disabled: busy || repoBusy,
+      disabled: authorizationDisabled,
       onClick: () => updateAuthorization(disconnect2)
     },
     t(busy ? "disconnecting" : "disconnect")
@@ -406,17 +412,18 @@ function apply(ctx) {
         repoDownload: "\u4E0B\u8F7D",
         repoCreate: "\u65B0\u5EFA\u4ED3\u5E93",
         repoConfirmPrivate: "\u5C06\u5728\u5F53\u524D GitHub \u8D26\u53F7\u4E0B\u521B\u5EFA\u8FD9\u4E2A\u79C1\u6709\u4ED3\u5E93\u3002\u521B\u5EFA\u9700\u8981 PAT \u7684\u4ED3\u5E93\u7BA1\u7406\u6743\u9650\u3002",
-        repoConfirmDownload: "\u521B\u5EFA\u540E\u5C06\u81EA\u52A8\u4E0B\u8F7D\u5230\u672C\u673A\uFF0C\u5E76\u5C06\u5B83\u8BBE\u4E3A Health \u4ED3\u5E93\u3002",
+        repoConfirmDownload: "\u521B\u5EFA\u540E\u4F1A\u4E0B\u8F7D\u5E76\u8BBE\u4E3A Health \u4ED3\u5E93\uFF0C\u7136\u540E\u5C06\u6280\u80FD\u6A21\u677F\u63D0\u4EA4\u5E76\u63A8\u9001\u5230 main\u3002\u63A8\u9001\u9700\u8981 PAT \u7684 Contents \u8BFB\u5199\u6743\u9650\u3002",
         repoContinue: "\u786E\u8BA4\uFF0C\u7EE7\u7EED",
-        repoCreateAndDownload: "\u786E\u8BA4\u521B\u5EFA\u5E76\u4E0B\u8F7D",
+        repoCreateAndDownload: "\u786E\u8BA4\u521B\u5EFA\u5E76\u521D\u59CB\u5316",
         repoCancel: "\u53D6\u6D88",
-        repoCreating: "\u6B63\u5728\u521B\u5EFA\u5E76\u4E0B\u8F7D\u79C1\u6709\u4ED3\u5E93\u2026",
+        repoCreating: "\u6B63\u5728\u521B\u5EFA\u5E76\u521D\u59CB\u5316\u79C1\u6709\u4ED3\u5E93\u2026",
         repoDownloading: "\u6B63\u5728\u4E0B\u8F7D\u4ED3\u5E93\u2026",
         repoBusy: "\u6B63\u5728\u5904\u7406\u53E6\u4E00\u4E2A\u4ED3\u5E93\u64CD\u4F5C\uFF0C\u8BF7\u7A0D\u5019\u518D\u8BD5\u3002",
         repoListFailed: "\u65E0\u6CD5\u8BFB\u53D6\u4ED3\u5E93\u5217\u8868\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5\u3002",
         repoCreateFailed: "\u65E0\u6CD5\u521B\u5EFA health\u3002\u82E5\u5DF2\u6709\u540C\u540D\u4ED3\u5E93\uFF0C\u8BF7\u4ECE\u5217\u8868\u4E2D\u9009\u62E9\u5B83\u3002\u4E5F\u53EF\u4EE5\u68C0\u67E5 PAT \u7684\u521B\u5EFA\u6743\u9650\u540E\u91CD\u8BD5\u3002",
         repoCreateAccessDenied: "GitHub \u62D2\u7EDD\u4E86\u521B\u5EFA\u8BF7\u6C42\u3002\u7EC6\u7C92\u5EA6 PAT \u9700\u8981\u5C06 Repository creation \u6216 Administration \u8BBE\u4E3A Read and write\u3002\u7ECF\u5178 PAT \u9700\u8981\u52FE\u9009 repo\u3002\u82E5\u9047\u5230\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
         repoDownloadFailed: "\u4E0B\u8F7D\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u548C PAT \u5BF9\u8BE5\u4ED3\u5E93\u7684\u8BFB\u53D6\u6743\u9650\u540E\u91CD\u8BD5\u3002",
+        repoPushFailed: "\u4ED3\u5E93\u5DF2\u521B\u5EFA\uFF0C\u4F46\u672A\u80FD\u5C06\u6280\u80FD\u6A21\u677F\u63A8\u9001\u5230 main\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u548C PAT \u7684 Contents \u8BFB\u5199\u6743\u9650\u3002",
         repoAccessDenied: "GitHub \u62D2\u7EDD\u4E86\u4ED3\u5E93\u8BF7\u6C42\u6216\u89E6\u53D1\u9650\u6D41\uFF0C\u8BF7\u68C0\u67E5 PAT \u7684\u4ED3\u5E93\u8BBF\u95EE\u6743\u9650\uFF0C\u6216\u7A0D\u540E\u91CD\u8BD5\u3002",
         repoInvalid: "\u4ED3\u5E93\u540D\u79F0\u65E0\u6548\uFF0C\u6216\u5F53\u524D\u7CFB\u7EDF\u4E0D\u652F\u6301\u5C06\u5B83\u7528\u4F5C\u6587\u4EF6\u5939\u540D\u3002",
         repoLocalError: "\u65E0\u6CD5\u66F4\u65B0\u672C\u5730\u4ED3\u5E93\u76EE\u5F55\uFF0C\u8BF7\u68C0\u67E5 DSH \u6570\u636E\u76EE\u5F55\u7684\u6743\u9650\u548C\u78C1\u76D8\u7A7A\u95F4\u540E\u91CD\u8BD5\u3002"
@@ -455,17 +462,18 @@ function apply(ctx) {
         repoDownload: "Download",
         repoCreate: "New repository",
         repoConfirmPrivate: "This private repository will be created under your GitHub account. Your PAT needs repository administration permission.",
-        repoConfirmDownload: "After creation, Health will download this repository and select it for this device.",
+        repoConfirmDownload: "Health will download and select the new repository for this device, then commit and push the skill template to main. The push requires Contents read and write permission.",
         repoContinue: "Confirm and continue",
-        repoCreateAndDownload: "Confirm creation and download",
+        repoCreateAndDownload: "Confirm creation and initialization",
         repoCancel: "Cancel",
-        repoCreating: "Creating and downloading the private repository\u2026",
+        repoCreating: "Creating and initializing the private repository\u2026",
         repoDownloading: "Downloading repository\u2026",
         repoBusy: "Another repository operation is in progress. Try again shortly.",
         repoListFailed: "Could not load repositories. Check your connection and try again.",
         repoCreateFailed: "Could not create health. If the repository already exists, select it from the list. You can also check your PAT permissions and try again.",
         repoCreateAccessDenied: "GitHub denied the create request. For a fine-grained PAT, set Repository creation or Administration to Read and write. For a classic PAT, enable the repo scope. If you hit a rate limit, try again later.",
         repoDownloadFailed: "Download failed. Check your connection and ensure your PAT can read this repository.",
+        repoPushFailed: "The repository was created, but the skill template could not be pushed to main. Check your connection and the PAT\u2019s Contents read and write permission.",
         repoAccessDenied: "GitHub denied or rate-limited the request. Check your PAT repository access or try again later.",
         repoInvalid: "This repository name is invalid or cannot be used as a folder name on this system.",
         repoLocalError: "Could not update the local repository folder. Check access to the DSH data directory and available disk space."

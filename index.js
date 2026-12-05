@@ -5985,20 +5985,20 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
         stats: /* @__PURE__ */ new Map()
       };
     }
-    async function updateCachedIndexFile(fs2, filepath, cache) {
+    async function updateCachedIndexFile(fs3, filepath, cache) {
       const [stat, rawIndexFile] = await Promise.all([
-        fs2.lstat(filepath),
-        fs2.read(filepath)
+        fs3.lstat(filepath),
+        fs3.read(filepath)
       ]);
       const index3 = await GitIndex.from(rawIndexFile);
       cache.map.set(filepath, index3);
       cache.stats.set(filepath, stat);
     }
-    async function isIndexStale(fs2, filepath, cache) {
+    async function isIndexStale(fs3, filepath, cache) {
       const savedStats = cache.stats.get(filepath);
       if (savedStats === void 0) return true;
       if (savedStats === null) return false;
-      const currStats = await fs2.lstat(filepath);
+      const currStats = await fs3.lstat(filepath);
       if (currStats === null) return false;
       if (compareStats(savedStats, currStats)) return true;
       const saved = normalizeStats(savedStats);
@@ -6018,7 +6018,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @returns {Promise<any>} The result of the closure function.
        * @throws {UnmergedPathsError} If unmerged paths exist and `allowUnmerged` is `false`.
        */
-      static async acquire({ fs: fs2, gitdir, cache, allowUnmerged = true }, closure) {
+      static async acquire({ fs: fs3, gitdir, cache, allowUnmerged = true }, closure) {
         if (!cache[IndexCache]) {
           cache[IndexCache] = createCache();
         }
@@ -6027,8 +6027,8 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
         let unmergedPaths = [];
         await acquireLock(filepath, async () => {
           const theIndexCache = cache[IndexCache];
-          if (await isIndexStale(fs2, filepath, theIndexCache)) {
-            await updateCachedIndexFile(fs2, filepath, theIndexCache);
+          if (await isIndexStale(fs3, filepath, theIndexCache)) {
+            await updateCachedIndexFile(fs3, filepath, theIndexCache);
           }
           const index3 = theIndexCache.map.get(filepath);
           unmergedPaths = index3.unmergedPaths;
@@ -6043,8 +6043,8 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
           }
           if (index3._dirty) {
             const buffer = await index3.toObject();
-            await fs2.write(filepath, buffer);
-            theIndexCache.stats.set(filepath, await fs2.lstat(filepath));
+            await fs3.write(filepath, buffer);
+            theIndexCache.stats.set(filepath, await fs3.lstat(filepath));
             index3._dirty = false;
           }
         });
@@ -6119,9 +6119,9 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
       throw new InternalError(`Unexpected GitTree entry mode: ${mode.toString(8)}`);
     }
     var GitWalkerIndex = class {
-      constructor({ fs: fs2, gitdir, cache }) {
+      constructor({ fs: fs3, gitdir, cache }) {
         this.treePromise = GitIndexManager.acquire(
-          { fs: fs2, gitdir, cache },
+          { fs: fs3, gitdir, cache },
           async function(index3) {
             return flatFileListToDirectoryStructure(index3.entries);
           }
@@ -6212,8 +6212,8 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
     function STAGE() {
       const o = /* @__PURE__ */ Object.create(null);
       Object.defineProperty(o, GitWalkSymbol, {
-        value: function({ fs: fs2, gitdir, cache }) {
-          return new GitWalkerIndex({ fs: fs2, gitdir, cache });
+        value: function({ fs: fs3, gitdir, cache }) {
+          return new GitWalkerIndex({ fs: fs3, gitdir, cache });
         }
       });
       Object.freeze(o);
@@ -6542,7 +6542,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
       }
       return isAbsolute2 ? `/${normalized}` : normalized;
     }
-    function join2(...args) {
+    function join3(...args) {
       if (args.length === 0) return ".";
       let joined;
       for (let i = 0; i < args.length; ++i) {
@@ -6810,8 +6810,8 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} opts.gitdir - The path to the `.git` directory.
        * @returns {Promise<GitConfig>} A `GitConfig` object representing the parsed configuration.
        */
-      static async get({ fs: fs2, gitdir }) {
-        const text = await fs2.read(`${gitdir}/config`, { encoding: "utf8" });
+      static async get({ fs: fs3, gitdir }) {
+        const text = await fs3.read(`${gitdir}/config`, { encoding: "utf8" });
         return GitConfig.from(text);
       }
       /**
@@ -6823,8 +6823,8 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {GitConfig} opts.config - The `GitConfig` object to save.
        * @returns {Promise<void>} Resolves when the configuration has been successfully saved.
        */
-      static async save({ fs: fs2, gitdir, config }) {
-        await fs2.write(`${gitdir}/config`, config.toString(), {
+      static async save({ fs: fs3, gitdir, config }) {
+        await fs3.write(`${gitdir}/config`, config.toString(), {
           encoding: "utf8"
         });
       }
@@ -6863,7 +6863,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @returns {Promise<Object>} - An object containing pruned refs.
        */
       static async updateRemoteRefs({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         remote,
         refs,
@@ -6878,7 +6878,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
             throw new InvalidOidError(value);
           }
         }
-        const config = await GitConfigManager.get({ fs: fs2, gitdir });
+        const config = await GitConfigManager.get({ fs: fs3, gitdir });
         if (!refspecs) {
           refspecs = await config.getall(`remote.${remote}.fetch`);
           if (refspecs.length === 0) {
@@ -6911,18 +6911,18 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
         tagRefsToWrite.forEach(assertWritableRef);
         if (pruneTags) {
           const tags2 = await _GitRefManager.listRefs({
-            fs: fs2,
+            fs: fs3,
             gitdir,
             filepath: "refs/tags"
           });
           await _GitRefManager.deleteRefs({
-            fs: fs2,
+            fs: fs3,
             gitdir,
             refs: tags2.map((tag2) => `refs/tags/${tag2}`)
           });
         }
         for (const serverRef of tagRefsToWrite) {
-          if (!await _GitRefManager.exists({ fs: fs2, gitdir, ref: serverRef })) {
+          if (!await _GitRefManager.exists({ fs: fs3, gitdir, ref: serverRef })) {
             const oid = refs.get(serverRef);
             actualRefsToWrite.set(serverRef, oid);
           }
@@ -6938,7 +6938,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
         if (prune) {
           for (const filepath of refspec.localNamespaces()) {
             const refs2 = (await _GitRefManager.listRefs({
-              fs: fs2,
+              fs: fs3,
               gitdir,
               filepath
             })).map((file) => `${filepath}/${file}`);
@@ -6949,13 +6949,13 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
             }
           }
           if (pruned.length > 0) {
-            await _GitRefManager.deleteRefs({ fs: fs2, gitdir, refs: pruned });
+            await _GitRefManager.deleteRefs({ fs: fs3, gitdir, refs: pruned });
           }
         }
         for (const [key, value] of actualRefsToWrite) {
           await acquireLock(
             key,
-            async () => fs2.write(join2(gitdir, key), `${value.trim()}
+            async () => fs3.write(join3(gitdir, key), `${value.trim()}
 `, "utf8")
           );
         }
@@ -6972,14 +6972,14 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @returns {Promise<void>}
        */
       // TODO: make this less crude?
-      static async writeRef({ fs: fs2, gitdir, ref, value }) {
+      static async writeRef({ fs: fs3, gitdir, ref, value }) {
         assertWritableRef(ref);
         if (!value.match(/[0-9a-f]{40}/)) {
           throw new InvalidOidError(value);
         }
         await acquireLock(
           ref,
-          async () => fs2.write(join2(gitdir, ref), `${value.trim()}
+          async () => fs3.write(join3(gitdir, ref), `${value.trim()}
 `, "utf8")
         );
       }
@@ -6993,11 +6993,11 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} args.value - The target ref.
        * @returns {Promise<void>}
        */
-      static async writeSymbolicRef({ fs: fs2, gitdir, ref, value }) {
+      static async writeSymbolicRef({ fs: fs3, gitdir, ref, value }) {
         assertWritableRef(ref);
         await acquireLock(
           ref,
-          async () => fs2.write(join2(gitdir, ref), `ref: ${value.trim()}
+          async () => fs3.write(join3(gitdir, ref), `ref: ${value.trim()}
 `, "utf8")
         );
       }
@@ -7010,8 +7010,8 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} args.ref - The ref to delete.
        * @returns {Promise<void>}
        */
-      static async deleteRef({ fs: fs2, gitdir, ref }) {
-        return _GitRefManager.deleteRefs({ fs: fs2, gitdir, refs: [ref] });
+      static async deleteRef({ fs: fs3, gitdir, ref }) {
+        return _GitRefManager.deleteRefs({ fs: fs3, gitdir, refs: [ref] });
       }
       /**
        * Deletes multiple refs.
@@ -7022,12 +7022,12 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string[]} args.refs - The refs to delete.
        * @returns {Promise<void>}
        */
-      static async deleteRefs({ fs: fs2, gitdir, refs }) {
+      static async deleteRefs({ fs: fs3, gitdir, refs }) {
         refs.forEach(assertWritableRef);
-        await Promise.all(refs.map((ref) => fs2.rm(join2(gitdir, ref))));
+        await Promise.all(refs.map((ref) => fs3.rm(join3(gitdir, ref))));
         let text = await acquireLock(
           "packed-refs",
-          async () => fs2.read(`${gitdir}/packed-refs`, { encoding: "utf8" })
+          async () => fs3.read(`${gitdir}/packed-refs`, { encoding: "utf8" })
         );
         const packed = GitPackedRefs.from(text);
         const beforeSize = packed.refs.size;
@@ -7040,7 +7040,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
           text = packed.toString();
           await acquireLock(
             "packed-refs",
-            async () => fs2.write(`${gitdir}/packed-refs`, text, { encoding: "utf8" })
+            async () => fs3.write(`${gitdir}/packed-refs`, text, { encoding: "utf8" })
           );
         }
       }
@@ -7055,7 +7055,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @returns {Promise<string>} - The resolved object ID.
        */
       static async resolve({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref,
         depth = void 0,
@@ -7069,17 +7069,17 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
         }
         if (ref.startsWith("ref: ")) {
           ref = ref.slice("ref: ".length);
-          return _GitRefManager.resolve({ fs: fs2, gitdir, ref, depth, visited });
+          return _GitRefManager.resolve({ fs: fs3, gitdir, ref, depth, visited });
         }
         if (ref.length === 40 && /[0-9a-f]{40}/.test(ref)) {
           return ref;
         }
-        const packedMap = await _GitRefManager.packedRefs({ fs: fs2, gitdir });
+        const packedMap = await _GitRefManager.packedRefs({ fs: fs3, gitdir });
         const allpaths = refpaths(ref).filter((p) => !GIT_FILES.includes(p));
         for (const ref2 of allpaths) {
           const sha = await acquireLock(
             ref2,
-            async () => await fs2.read(`${gitdir}/${ref2}`, { encoding: "utf8" }) || packedMap.get(ref2)
+            async () => await fs3.read(`${gitdir}/${ref2}`, { encoding: "utf8" }) || packedMap.get(ref2)
           );
           if (sha) {
             if (visited.has(ref2)) {
@@ -7089,7 +7089,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
             }
             visited.add(ref2);
             return _GitRefManager.resolve({
-              fs: fs2,
+              fs: fs3,
               gitdir,
               ref: sha.trim(),
               depth,
@@ -7114,11 +7114,11 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} args.ref - The ref to check.
        * @returns {Promise<boolean>} - True if the ref names an unborn branch.
        */
-      static async isUnbornBranch({ fs: fs2, gitdir, ref }) {
+      static async isUnbornBranch({ fs: fs3, gitdir, ref }) {
         let target;
         try {
           target = await _GitRefManager.resolve({
-            fs: fs2,
+            fs: fs3,
             gitdir,
             ref: "HEAD",
             depth: 2
@@ -7139,9 +7139,9 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} args.ref - The ref to check.
        * @returns {Promise<boolean>} - True if the ref exists, false otherwise.
        */
-      static async exists({ fs: fs2, gitdir, ref }) {
+      static async exists({ fs: fs3, gitdir, ref }) {
         try {
-          await _GitRefManager.expand({ fs: fs2, gitdir, ref });
+          await _GitRefManager.expand({ fs: fs3, gitdir, ref });
           return true;
         } catch (err) {
           if (err instanceof NotFoundError) return false;
@@ -7157,16 +7157,16 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} args.ref - The ref to expand.
        * @returns {Promise<string>} - The full ref name.
        */
-      static async expand({ fs: fs2, gitdir, ref }) {
+      static async expand({ fs: fs3, gitdir, ref }) {
         if (ref.length === 40 && /[0-9a-f]{40}/.test(ref)) {
           return ref;
         }
-        const packedMap = await _GitRefManager.packedRefs({ fs: fs2, gitdir });
+        const packedMap = await _GitRefManager.packedRefs({ fs: fs3, gitdir });
         const allpaths = refpaths(ref).filter((p) => !GIT_FILES.includes(p));
         for (const ref2 of allpaths) {
           const refExists = await acquireLock(
             ref2,
-            async () => fs2.exists(`${gitdir}/${ref2}`)
+            async () => fs3.exists(`${gitdir}/${ref2}`)
           );
           if (refExists) return ref2;
           if (packedMap.has(ref2)) return ref2;
@@ -7234,10 +7234,10 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} [args.gitdir=join(dir, '.git')] - [required] The [git directory](dir-vs-gitdir.md) path
        * @returns {Promise<Map<string, string>>} - A map of packed refs.
        */
-      static async packedRefs({ fs: fs2, gitdir }) {
+      static async packedRefs({ fs: fs3, gitdir }) {
         const text = await acquireLock(
           "packed-refs",
-          async () => fs2.read(`${gitdir}/packed-refs`, { encoding: "utf8" })
+          async () => fs3.read(`${gitdir}/packed-refs`, { encoding: "utf8" })
         );
         const packed = GitPackedRefs.from(text);
         return packed.refs;
@@ -7251,11 +7251,11 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} args.filepath - The filepath prefix to match.
        * @returns {Promise<string[]>} - A sorted list of refs.
        */
-      static async listRefs({ fs: fs2, gitdir, filepath }) {
-        const packedMap = await _GitRefManager.packedRefs({ fs: fs2, gitdir });
+      static async listRefs({ fs: fs3, gitdir, filepath }) {
+        const packedMap = await _GitRefManager.packedRefs({ fs: fs3, gitdir });
         let files = null;
         try {
-          files = await fs2.readdirDeep(`${gitdir}/${filepath}`);
+          files = await fs3.readdirDeep(`${gitdir}/${filepath}`);
           files = files.map((x) => x.replace(`${gitdir}/${filepath}/`, ""));
         } catch (err) {
           files = [];
@@ -7280,15 +7280,15 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} [args.remote] - The remote to filter branches by.
        * @returns {Promise<string[]>} - A list of branch names.
        */
-      static async listBranches({ fs: fs2, gitdir, remote }) {
+      static async listBranches({ fs: fs3, gitdir, remote }) {
         if (remote) {
           return _GitRefManager.listRefs({
-            fs: fs2,
+            fs: fs3,
             gitdir,
             filepath: `refs/remotes/${remote}`
           });
         } else {
-          return _GitRefManager.listRefs({ fs: fs2, gitdir, filepath: `refs/heads` });
+          return _GitRefManager.listRefs({ fs: fs3, gitdir, filepath: `refs/heads` });
         }
       }
       /**
@@ -7299,9 +7299,9 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
        * @param {string} [args.gitdir=join(dir, '.git')] - [required] The [git directory](dir-vs-gitdir.md) path
        * @returns {Promise<string[]>} - A list of tag names.
        */
-      static async listTags({ fs: fs2, gitdir }) {
+      static async listTags({ fs: fs3, gitdir }) {
         const tags = await _GitRefManager.listRefs({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           filepath: `refs/tags`
         });
@@ -7485,9 +7485,9 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
         };
       }
     };
-    async function readObjectLoose({ fs: fs2, gitdir, oid }) {
+    async function readObjectLoose({ fs: fs3, gitdir, oid }) {
       const source = `objects/${oid.slice(0, 2)}/${oid.slice(2)}`;
-      const file = await fs2.read(`${gitdir}/${source}`);
+      const file = await fs3.read(`${gitdir}/${source}`);
       if (!file) {
         return null;
       }
@@ -8160,17 +8160,17 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
     };
     var PackfileCache = /* @__PURE__ */ Symbol("PackfileCache");
     async function loadPackIndex({
-      fs: fs2,
+      fs: fs3,
       filename,
       getExternalRefDelta,
       emitter,
       emitterPrefix
     }) {
-      const idx = await fs2.read(filename);
+      const idx = await fs3.read(filename);
       return GitPackIndex.fromIdx({ idx, getExternalRefDelta });
     }
     function readPackIndex({
-      fs: fs2,
+      fs: fs3,
       cache,
       filename,
       getExternalRefDelta,
@@ -8181,7 +8181,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
       let p = cache[PackfileCache].get(filename);
       if (!p) {
         p = loadPackIndex({
-          fs: fs2,
+          fs: fs3,
           filename,
           getExternalRefDelta,
           emitter,
@@ -8205,19 +8205,19 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
       return hash.digest("hex");
     }
     async function readObjectPacked({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
       format = "content",
       getExternalRefDelta
     }) {
-      let list2 = await fs2.readdir(join2(gitdir, "objects/pack"));
+      let list2 = await fs3.readdir(join3(gitdir, "objects/pack"));
       list2 = list2.filter((x) => x.endsWith(".idx"));
       for (const filename of list2) {
         const indexFile = `${gitdir}/objects/pack/${filename}`;
         const p = await readPackIndex({
-          fs: fs2,
+          fs: fs3,
           cache,
           filename: indexFile,
           getExternalRefDelta
@@ -8226,7 +8226,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
         if (p.offsets.has(oid)) {
           const packFile = indexFile.replace(/idx$/, "pack");
           if (!p.pack) {
-            const read = fs2.read(packFile);
+            const read = fs3.read(packFile);
             p.pack = read;
             read.catch(() => {
               if (p.pack === read) p.pack = null;
@@ -8270,7 +8270,7 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
       }
     }
     async function _readObject({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
@@ -8279,17 +8279,17 @@ If you're a developer and you believe this is a bug in isomorphic-git, please fi
       if (!["deflated", "wrapped", "content"].includes(format)) {
         throw new InternalError(`invalid requested format "${format}"`);
       }
-      const getExternalRefDelta = (oid2) => _readObject({ fs: fs2, cache, gitdir, oid: oid2 });
+      const getExternalRefDelta = (oid2) => _readObject({ fs: fs3, cache, gitdir, oid: oid2 });
       let result;
       if (oid === "4b825dc642cb6eb9a060e54bf8d69288fbee4904") {
         result = { format: "wrapped", object: Buffer.from(`tree 0\0`) };
       }
       if (!result) {
-        result = await readObjectLoose({ fs: fs2, gitdir, oid });
+        result = await readObjectLoose({ fs: fs3, gitdir, oid });
       }
       if (!result) {
         result = await readObjectPacked({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir,
           oid,
@@ -8874,13 +8874,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return str.split("\n").map((x) => x.replace(/^ /, "")).join("\n");
     }
     var GitCommit = class _GitCommit {
-      constructor(commit2) {
-        if (typeof commit2 === "string") {
-          this._commit = commit2;
-        } else if (Buffer.isBuffer(commit2)) {
-          this._commit = commit2.toString("utf8");
-        } else if (typeof commit2 === "object") {
-          this._commit = _GitCommit.render(commit2);
+      constructor(commit3) {
+        if (typeof commit3 === "string") {
+          this._commit = commit3;
+        } else if (Buffer.isBuffer(commit3)) {
+          this._commit = commit3.toString("utf8");
+        } else if (typeof commit3 === "object") {
+          this._commit = _GitCommit.render(commit3);
         } else {
           throw new InternalError("invalid type passed to GitCommit constructor");
         }
@@ -8888,13 +8888,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       static fromPayloadSignature({ payload, signature }) {
         const headers = _GitCommit.justHeaders(payload);
         const message = _GitCommit.justMessage(payload);
-        const commit2 = normalizeNewlines(
+        const commit3 = normalizeNewlines(
           headers + "\ngpgsig" + indent(signature) + "\n" + message
         );
-        return new _GitCommit(commit2);
+        return new _GitCommit(commit3);
       }
-      static from(commit2) {
-        return new _GitCommit(commit2);
+      static from(commit3) {
+        return new _GitCommit(commit3);
       }
       toObject() {
         return Buffer.from(this._commit, "utf8");
@@ -8910,11 +8910,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       parse() {
         return Object.assign({ message: this.message() }, this.headers());
       }
-      static justMessage(commit2) {
-        return normalizeNewlines(commit2.slice(commit2.indexOf("\n\n") + 2));
+      static justMessage(commit3) {
+        return normalizeNewlines(commit3.slice(commit3.indexOf("\n\n") + 2));
       }
-      static justHeaders(commit2) {
-        return commit2.slice(0, commit2.indexOf("\n\n"));
+      static justHeaders(commit3) {
+        return commit3.slice(0, commit3.indexOf("\n\n"));
       }
       parseHeaders() {
         const headers = _GitCommit.justHeaders(this._commit).split("\n");
@@ -8994,11 +8994,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         return this._commit;
       }
       withoutSignature() {
-        const commit2 = normalizeNewlines(this._commit);
-        if (commit2.indexOf("\ngpgsig") === -1) return commit2;
-        const headers = commit2.slice(0, commit2.indexOf("\ngpgsig"));
-        const message = commit2.slice(
-          commit2.indexOf("-----END PGP SIGNATURE-----\n") + "-----END PGP SIGNATURE-----\n".length
+        const commit3 = normalizeNewlines(this._commit);
+        if (commit3.indexOf("\ngpgsig") === -1) return commit3;
+        const headers = commit3.slice(0, commit3.indexOf("\ngpgsig"));
+        const message = commit3.slice(
+          commit3.indexOf("-----END PGP SIGNATURE-----\n") + "-----END PGP SIGNATURE-----\n".length
         );
         return normalizeNewlines(headers + "\n" + message);
       }
@@ -9009,28 +9009,28 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         );
         return outdent(signature);
       }
-      static async sign(commit2, sign, secretKey) {
-        const payload = commit2.withoutSignature();
-        const message = _GitCommit.justMessage(commit2._commit);
+      static async sign(commit3, sign, secretKey) {
+        const payload = commit3.withoutSignature();
+        const message = _GitCommit.justMessage(commit3._commit);
         let { signature } = await sign({ payload, secretKey });
         signature = normalizeNewlines(signature);
-        const headers = _GitCommit.justHeaders(commit2._commit);
+        const headers = _GitCommit.justHeaders(commit3._commit);
         const signedCommit = headers + "\ngpgsig" + indent(signature) + "\n" + message;
         return _GitCommit.from(signedCommit);
       }
     };
-    async function resolveTree({ fs: fs2, cache, gitdir, oid }) {
+    async function resolveTree({ fs: fs3, cache, gitdir, oid }) {
       if (oid === "4b825dc642cb6eb9a060e54bf8d69288fbee4904") {
         return { tree: GitTree.from([]), oid };
       }
-      const { type, object } = await _readObject({ fs: fs2, cache, gitdir, oid });
+      const { type, object } = await _readObject({ fs: fs3, cache, gitdir, oid });
       if (type === "tag") {
         oid = GitAnnotatedTag.from(object).parse().object;
-        return resolveTree({ fs: fs2, cache, gitdir, oid });
+        return resolveTree({ fs: fs3, cache, gitdir, oid });
       }
       if (type === "commit") {
         oid = GitCommit.from(object).parse().tree;
-        return resolveTree({ fs: fs2, cache, gitdir, oid });
+        return resolveTree({ fs: fs3, cache, gitdir, oid });
       }
       if (type !== "tree") {
         throw new ObjectTypeError(oid, type, "tree");
@@ -9038,23 +9038,23 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return { tree: GitTree.from(object), oid };
     }
     var GitWalkerRepo = class {
-      constructor({ fs: fs2, gitdir, ref, cache }) {
-        this.fs = fs2;
+      constructor({ fs: fs3, gitdir, ref, cache }) {
+        this.fs = fs3;
         this.cache = cache;
         this.gitdir = gitdir;
         this.mapPromise = (async () => {
           const map = /* @__PURE__ */ new Map();
           let oid;
           try {
-            oid = await GitRefManager.resolve({ fs: fs2, gitdir, ref });
+            oid = await GitRefManager.resolve({ fs: fs3, gitdir, ref });
           } catch (e) {
-            if (e instanceof NotFoundError && await GitRefManager.isUnbornBranch({ fs: fs2, gitdir, ref })) {
+            if (e instanceof NotFoundError && await GitRefManager.isUnbornBranch({ fs: fs3, gitdir, ref })) {
               oid = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
             } else {
               throw e;
             }
           }
-          const tree = await resolveTree({ fs: fs2, cache: this.cache, gitdir, oid });
+          const tree = await resolveTree({ fs: fs3, cache: this.cache, gitdir, oid });
           tree.type = "tree";
           tree.mode = "40000";
           map.set(".", tree);
@@ -9089,7 +9089,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       async readdir(entry) {
         const filepath = entry._fullpath;
-        const { fs: fs2, cache, gitdir } = this;
+        const { fs: fs3, cache, gitdir } = this;
         const map = await this.mapPromise;
         const obj = map.get(filepath);
         if (!obj) throw new Error(`No obj for ${filepath}`);
@@ -9098,15 +9098,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (obj.type !== "tree") {
           return null;
         }
-        const { type, object } = await _readObject({ fs: fs2, cache, gitdir, oid });
+        const { type, object } = await _readObject({ fs: fs3, cache, gitdir, oid });
         if (type !== obj.type) {
           throw new ObjectTypeError(oid, type, obj.type);
         }
         const tree = GitTree.from(object);
         for (const entry2 of tree) {
-          map.set(join2(filepath, entry2.path), entry2);
+          map.set(join3(filepath, entry2.path), entry2);
         }
-        return tree.entries().map((entry2) => join2(filepath, entry2.path));
+        return tree.entries().map((entry2) => join3(filepath, entry2.path));
       }
       async type(entry) {
         if (entry._type === false) {
@@ -9129,10 +9129,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       async content(entry) {
         if (entry._content === false) {
           const map = await this.mapPromise;
-          const { fs: fs2, cache, gitdir } = this;
+          const { fs: fs3, cache, gitdir } = this;
           const obj = map.get(entry._fullpath);
           const oid = obj.oid;
-          const { type, object } = await _readObject({ fs: fs2, cache, gitdir, oid });
+          const { type, object } = await _readObject({ fs: fs3, cache, gitdir, oid });
           if (type !== "blob") {
             entry._content = void 0;
           } else {
@@ -9153,16 +9153,16 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     function TREE({ ref = "HEAD" } = {}) {
       const o = /* @__PURE__ */ Object.create(null);
       Object.defineProperty(o, GitWalkSymbol, {
-        value: function({ fs: fs2, gitdir, cache }) {
-          return new GitWalkerRepo({ fs: fs2, gitdir, ref, cache });
+        value: function({ fs: fs3, gitdir, cache }) {
+          return new GitWalkerRepo({ fs: fs3, gitdir, ref, cache });
         }
       });
       Object.freeze(o);
       return o;
     }
     var GitWalkerFs = class {
-      constructor({ fs: fs2, dir, gitdir, cache, refresh = true }) {
-        this.fs = fs2;
+      constructor({ fs: fs3, dir, gitdir, cache, refresh = true }) {
+        this.fs = fs3;
         this.cache = cache;
         this.dir = dir;
         this.gitdir = gitdir;
@@ -9200,10 +9200,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       async readdir(entry) {
         if (await entry.type() !== "tree") return null;
         const filepath = entry._fullpath;
-        const { fs: fs2, dir } = this;
-        const names = await fs2.readdir(join2(dir, filepath));
+        const { fs: fs3, dir } = this;
+        const names = await fs3.readdir(join3(dir, filepath));
         if (names === null) return null;
-        return names.map((name) => join2(filepath, name));
+        return names.map((name) => join3(filepath, name));
       }
       async type(entry) {
         if (entry._type === false) {
@@ -9219,8 +9219,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       async stat(entry) {
         if (entry._stat === false) {
-          const { fs: fs2, dir } = this;
-          let stat = await fs2.lstat(`${dir}/${entry._fullpath}`);
+          const { fs: fs3, dir } = this;
+          let stat = await fs3.lstat(`${dir}/${entry._fullpath}`);
           if (!stat) {
             throw new Error(
               `ENOENT: no such file or directory, lstat '${entry._fullpath}'`
@@ -9242,17 +9242,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       async content(entry) {
         if (entry._content === false) {
-          const { fs: fs2, dir, gitdir } = this;
+          const { fs: fs3, dir, gitdir } = this;
           if (await entry.type() === "tree") {
             entry._content = void 0;
           } else {
             let content;
             if (await entry.mode() >> 12 === 10) {
-              content = await fs2.readlink(`${dir}/${entry._fullpath}`);
+              content = await fs3.readlink(`${dir}/${entry._fullpath}`);
             } else {
-              const config = await this._getGitConfig(fs2, gitdir);
+              const config = await this._getGitConfig(fs3, gitdir);
               const autocrlf = await config.get("core.autocrlf");
-              content = await fs2.read(`${dir}/${entry._fullpath}`, { autocrlf });
+              content = await fs3.read(`${dir}/${entry._fullpath}`, { autocrlf });
             }
             entry._actualSize = content.length;
             if (entry._stat && entry._stat.size === -1) {
@@ -9266,14 +9266,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       async oid(entry) {
         if (entry._oid === false) {
           const self = this;
-          const { fs: fs2, gitdir, cache } = this;
+          const { fs: fs3, gitdir, cache } = this;
           let oid;
           await GitIndexManager.acquire(
-            { fs: fs2, gitdir, cache },
+            { fs: fs3, gitdir, cache },
             async function(index3) {
               const stage = index3.entriesMap.get(entry._fullpath);
               const stats = await entry.stat();
-              const config = await self._getGitConfig(fs2, gitdir);
+              const config = await self._getGitConfig(fs3, gitdir);
               const filemode = await config.get("core.filemode");
               const trustino = typeof process !== "undefined" ? !(process.platform === "win32") : true;
               if (!stage || compareStats(stats, stage, filemode, trustino)) {
@@ -9313,30 +9313,30 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
        * writes a refresh right away instead of queueing it.
        */
       async flush() {
-        const { fs: fs2, gitdir, cache, refreshQueue } = this;
+        const { fs: fs3, gitdir, cache, refreshQueue } = this;
         this.refreshQueue = [];
         this.flushed = true;
         if (refreshQueue.length === 0) return;
-        await GitIndexManager.acquire({ fs: fs2, gitdir, cache }, async (index3) => {
+        await GitIndexManager.acquire({ fs: fs3, gitdir, cache }, async (index3) => {
           for (const { filepath, stage, stats, oid } of refreshQueue) {
             if (index3.entriesMap.get(filepath) !== stage) continue;
             index3.insert({ filepath, stats, oid });
           }
         });
       }
-      async _getGitConfig(fs2, gitdir) {
+      async _getGitConfig(fs3, gitdir) {
         if (this.config) {
           return this.config;
         }
-        this.config = await GitConfigManager.get({ fs: fs2, gitdir });
+        this.config = await GitConfigManager.get({ fs: fs3, gitdir });
         return this.config;
       }
     };
     function WORKDIR({ refresh = true } = {}) {
       const o = /* @__PURE__ */ Object.create(null);
       Object.defineProperty(o, GitWalkSymbol, {
-        value: function({ fs: fs2, dir, gitdir, cache }) {
-          return new GitWalkerFs({ fs: fs2, dir, gitdir, cache, refresh });
+        value: function({ fs: fs3, dir, gitdir, cache }) {
+          return new GitWalkerFs({ fs: fs3, dir, gitdir, cache, refresh });
         }
       });
       Object.freeze(o);
@@ -9395,7 +9395,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _walk({
-      fs: fs2,
+      fs: fs3,
       cache,
       dir,
       gitdir,
@@ -9412,7 +9412,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       iterate = (walk2, children) => Promise.all([...children].map(walk2))
     }) {
       const walkers = trees.map(
-        (proxy) => proxy[GitWalkSymbol]({ fs: fs2, dir, gitdir, cache })
+        (proxy) => proxy[GitWalkSymbol]({ fs: fs3, dir, gitdir, cache })
       );
       const root = new Array(walkers.length).fill(".");
       const range = arrayRange(0, walkers.length);
@@ -9476,22 +9476,22 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
       }
     }
-    async function rmRecursive(fs2, filepath) {
-      const entries = await fs2.readdir(filepath);
+    async function rmRecursive(fs3, filepath) {
+      const entries = await fs3.readdir(filepath);
       if (entries == null) {
-        await fs2.rm(filepath);
+        await fs3.rm(filepath);
       } else if (entries.length) {
         await Promise.all(
           entries.map((entry) => {
-            const subpath = join2(filepath, entry);
-            return fs2.lstat(subpath).then((stat) => {
+            const subpath = join3(filepath, entry);
+            return fs3.lstat(subpath).then((stat) => {
               if (!stat) return;
-              return stat.isDirectory() ? rmRecursive(fs2, subpath) : fs2.rm(subpath);
+              return stat.isDirectory() ? rmRecursive(fs3, subpath) : fs3.rm(subpath);
             });
           })
-        ).then(() => fs2.rmdir(filepath));
+        ).then(() => fs3.rmdir(filepath));
       } else {
-        await fs2.rmdir(filepath);
+        await fs3.rmdir(filepath);
       }
     }
     function isPromiseLike(obj) {
@@ -9508,7 +9508,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       if (typeof code !== "string") return false;
       return code === "ENOENT" || code === "ENOTDIR" || code.includes("ENS");
     }
-    function isPromiseFs(fs2) {
+    function isPromiseFs(fs3) {
       const test = (targetFs) => {
         try {
           return targetFs.readFile().catch((e) => e);
@@ -9516,7 +9516,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           return e;
         }
       };
-      return isPromiseLike(test(fs2));
+      return isPromiseLike(test(fs3));
     }
     var commands = [
       "readFile",
@@ -9530,25 +9530,25 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       "readlink",
       "symlink"
     ];
-    function bindFs(target, fs2) {
-      if (isPromiseFs(fs2)) {
+    function bindFs(target, fs3) {
+      if (isPromiseFs(fs3)) {
         for (const command of commands) {
-          target[`_${command}`] = fs2[command].bind(fs2);
+          target[`_${command}`] = fs3[command].bind(fs3);
         }
       } else {
         for (const command of commands) {
-          target[`_${command}`] = pify(fs2[command].bind(fs2));
+          target[`_${command}`] = pify(fs3[command].bind(fs3));
         }
       }
-      if (isPromiseFs(fs2)) {
-        if (fs2.cp) target._cp = fs2.cp.bind(fs2);
-        if (fs2.rm) target._rm = fs2.rm.bind(fs2);
-        else if (fs2.rmdir.length > 1) target._rm = fs2.rmdir.bind(fs2);
+      if (isPromiseFs(fs3)) {
+        if (fs3.cp) target._cp = fs3.cp.bind(fs3);
+        if (fs3.rm) target._rm = fs3.rm.bind(fs3);
+        else if (fs3.rmdir.length > 1) target._rm = fs3.rmdir.bind(fs3);
         else target._rm = rmRecursive.bind(null, target);
       } else {
-        if (fs2.cp) target._cp = pify(fs2.cp.bind(fs2));
-        if (fs2.rm) target._rm = pify(fs2.rm.bind(fs2));
-        else if (fs2.rmdir.length > 2) target._rm = pify(fs2.rmdir.bind(fs2));
+        if (fs3.cp) target._cp = pify(fs3.cp.bind(fs3));
+        if (fs3.rm) target._rm = pify(fs3.rm.bind(fs3));
+        else if (fs3.rmdir.length > 2) target._rm = pify(fs3.rmdir.bind(fs3));
         else target._rm = rmRecursive.bind(null, target);
       }
     }
@@ -9558,15 +9558,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
        *
        * @param {Object} fs - A file system implementation to wrap.
        */
-      constructor(fs2) {
-        if (typeof fs2._original_unwrapped_fs !== "undefined") return fs2;
-        const promises = Object.getOwnPropertyDescriptor(fs2, "promises");
+      constructor(fs3) {
+        if (typeof fs3._original_unwrapped_fs !== "undefined") return fs3;
+        const promises = Object.getOwnPropertyDescriptor(fs3, "promises");
         if (promises && promises.enumerable) {
-          bindFs(this, fs2.promises);
+          bindFs(this, fs3.promises);
         } else {
-          bindFs(this, fs2);
+          bindFs(this, fs3);
         }
-        this._original_unwrapped_fs = fs2;
+        this._original_unwrapped_fs = fs3;
       }
       /**
        * Return true if a file exists, false if it doesn't exist.
@@ -9761,14 +9761,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         return this._symlink(buffer.toString("utf8"), filename);
       }
     };
-    async function assertNoSymlinkInLeadingPath(fs2, dir, fullpath) {
+    async function assertNoSymlinkInLeadingPath(fs3, dir, fullpath) {
       const parts = fullpath.split("/");
       parts.pop();
       let current = dir;
       for (const part of parts) {
         if (part === "" || part === ".") continue;
         current = `${current}/${part}`;
-        const stats = await fs2.lstat(current);
+        const stats = await fs3.lstat(current);
         if (stats && stats.isSymbolicLink()) {
           throw new UnsafeFilepathError(fullpath);
         }
@@ -9793,7 +9793,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           if (isAbsolute(submoduleGitdir)) {
             return submoduleGitdir;
           }
-          const gitdir = join2(dirname(dotgit), submoduleGitdir);
+          const gitdir = join3(dirname(dotgit), submoduleGitdir);
           return gitdir;
         });
       } else {
@@ -9813,49 +9813,49 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return true;
     }
     async function writeWorkingTreeEntry({
-      fs: fs2,
+      fs: fs3,
       dir,
       filepath,
       mode,
       content
     }) {
-      await assertNoSymlinkInLeadingPath(fs2, dir, filepath);
+      await assertNoSymlinkInLeadingPath(fs3, dir, filepath);
       const path = `${dir}/${filepath}`;
       const symlink = mode === 40960;
-      const stats = await fs2.lstat(path);
+      const stats = await fs3.lstat(path);
       if (stats && (symlink || stats.isSymbolicLink())) {
-        await fs2.rm(path);
+        await fs3.rm(path);
       }
       if (symlink) {
-        await fs2.mkdir(dirname(path));
-        await fs2.writelink(path, Buffer.from(content));
+        await fs3.mkdir(dirname(path));
+        await fs3.writelink(path, Buffer.from(content));
       } else {
-        await fs2.write(path, content, { mode });
+        await fs3.write(path, content, { mode });
       }
     }
     async function abortMerge({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
-      commit: commit2 = "HEAD",
+      gitdir = join3(dir, ".git"),
+      commit: commit3 = "HEAD",
       cache = {}
     }) {
       try {
         assertParameter("fs", _fs);
         assertParameter("dir", dir);
         assertParameter("gitdir", gitdir);
-        const fs2 = new FileSystem(_fs);
-        const trees = [TREE({ ref: commit2 }), WORKDIR(), STAGE()];
+        const fs3 = new FileSystem(_fs);
+        const trees = [TREE({ ref: commit3 }), WORKDIR(), STAGE()];
         let unmergedPaths = [];
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         await GitIndexManager.acquire(
-          { fs: fs2, gitdir: updatedGitdir, cache },
+          { fs: fs3, gitdir: updatedGitdir, cache },
           async function(index3) {
             unmergedPaths = index3.unmergedPaths;
           }
         );
         const results = await _walk({
-          fs: fs2,
+          fs: fs3,
           cache,
           dir,
           gitdir: updatedGitdir,
@@ -9879,28 +9879,28 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         });
         for (const entry of results) {
           if (entry && entry.type === "blob") {
-            await assertNoSymlinkInLeadingPath(fs2, dir, entry.path);
+            await assertNoSymlinkInLeadingPath(fs3, dir, entry.path);
           }
         }
         await GitIndexManager.acquire(
-          { fs: fs2, gitdir: updatedGitdir, cache },
+          { fs: fs3, gitdir: updatedGitdir, cache },
           async function(index3) {
             for (const entry of results) {
               if (entry === false) continue;
               if (!entry) {
-                await fs2.rmdir(`${dir}/${entry.path}`, { recursive: true });
+                await fs3.rmdir(`${dir}/${entry.path}`, { recursive: true });
                 index3.delete({ filepath: entry.path });
                 continue;
               }
               if (entry.type === "blob") {
                 await writeWorkingTreeEntry({
-                  fs: fs2,
+                  fs: fs3,
                   dir,
                   filepath: entry.path,
                   mode: entry.mode,
                   content: entry.content
                 });
-                const stats = await fs2.lstat(`${dir}/${entry.path}`);
+                const stats = await fs3.lstat(`${dir}/${entry.path}`);
                 stats.mode = entry.mode;
                 index3.insert({
                   filepath: entry.path,
@@ -9928,17 +9928,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
        * @param {string} args.filepath - The path of the file to check.
        * @returns {Promise<boolean>} - `true` if the file is ignored, `false` otherwise.
        */
-      static async isIgnored({ fs: fs2, dir, gitdir = join2(dir, ".git"), filepath }) {
+      static async isIgnored({ fs: fs3, dir, gitdir = join3(dir, ".git"), filepath }) {
         if (basename(filepath) === ".git") return true;
         if (filepath === ".") return false;
         let excludes = "";
-        const excludesFile = join2(gitdir, "info", "exclude");
-        if (await fs2.exists(excludesFile)) {
-          excludes = await fs2.read(excludesFile, "utf8");
+        const excludesFile = join3(gitdir, "info", "exclude");
+        if (await fs3.exists(excludesFile)) {
+          excludes = await fs3.read(excludesFile, "utf8");
         }
         const pairs = [
           {
-            gitignore: join2(dir, ".gitignore"),
+            gitignore: join3(dir, ".gitignore"),
             filepath
           }
         ];
@@ -9947,13 +9947,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           const folder = pieces.slice(0, i).join("/");
           const file = pieces.slice(i).join("/");
           pairs.push({
-            gitignore: join2(dir, folder, ".gitignore"),
+            gitignore: join3(dir, folder, ".gitignore"),
             filepath: file
           });
         }
         let ignoredStatus = false;
         for (const [index3, p] of pairs.entries()) {
-          const file = await fs2.read(p.gitignore, "utf8");
+          const file = await fs3.read(p.gitignore, "utf8");
           const ign = ignore();
           if (index3 === 0) ign.add(excludes);
           ign.add(file);
@@ -9968,7 +9968,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         return ignoredStatus;
       }
     };
-    async function writeObjectLoose({ fs: fs2, gitdir, object, format, oid }) {
+    async function writeObjectLoose({ fs: fs3, gitdir, object, format, oid }) {
       if (format !== "deflated") {
         throw new InternalError(
           "GitObjectStoreLoose expects objects to write to be in deflated format"
@@ -9976,7 +9976,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       const source = `objects/${oid.slice(0, 2)}/${oid.slice(2)}`;
       const filepath = `${gitdir}/${source}`;
-      if (!await fs2.exists(filepath)) await fs2.write(filepath, object);
+      if (!await fs3.exists(filepath)) await fs3.write(filepath, object);
     }
     var supportsCompressionStream = null;
     async function deflate(buffer) {
@@ -10002,7 +10002,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _writeObject({
-      fs: fs2,
+      fs: fs3,
       gitdir,
       type,
       object,
@@ -10018,7 +10018,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         object = Buffer.from(await deflate(object));
       }
       if (!dryRun) {
-        await writeObjectLoose({ fs: fs2, gitdir, object, format: "deflated", oid });
+        await writeObjectLoose({ fs: fs3, gitdir, object, format: "deflated", oid });
       }
       return oid;
     }
@@ -10027,10 +10027,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       while (~(idx = buffer.indexOf(92))) buffer[idx] = 47;
       return buffer;
     }
-    async function add({
+    async function add2({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       filepath,
       cache = {},
       force = false,
@@ -10041,17 +10041,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("dir", dir);
         assertParameter("gitdir", gitdir);
         assertParameter("filepath", filepath);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         await GitIndexManager.acquire(
-          { fs: fs2, gitdir: updatedGitdir, cache },
+          { fs: fs3, gitdir: updatedGitdir, cache },
           async (index3) => {
-            const config = await GitConfigManager.get({ fs: fs2, gitdir: updatedGitdir });
+            const config = await GitConfigManager.get({ fs: fs3, gitdir: updatedGitdir });
             const autocrlf = await config.get("core.autocrlf");
             return addToIndex({
               dir,
               gitdir: updatedGitdir,
-              fs: fs2,
+              fs: fs3,
               filepath,
               index: index3,
               force,
@@ -10076,7 +10076,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function addToIndex({
       dir,
       gitdir,
-      fs: fs2,
+      fs: fs3,
       filepath,
       index: index3,
       force,
@@ -10087,24 +10087,24 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const promises = filepath.map(async (currentFilepath) => {
         if (!force && !isTracked(index3, currentFilepath)) {
           const ignored = await GitIgnoreManager.isIgnored({
-            fs: fs2,
+            fs: fs3,
             dir,
             gitdir,
             filepath: currentFilepath
           });
           if (ignored) return;
         }
-        const stats = await fs2.lstat(join2(dir, currentFilepath));
+        const stats = await fs3.lstat(join3(dir, currentFilepath));
         if (!stats) throw new NotFoundError(currentFilepath);
         if (stats.isDirectory()) {
-          const children = await fs2.readdir(join2(dir, currentFilepath));
+          const children = await fs3.readdir(join3(dir, currentFilepath));
           if (parallel) {
             const promises2 = children.map(
               (child) => addToIndex({
                 dir,
                 gitdir,
-                fs: fs2,
-                filepath: [join2(currentFilepath, child)],
+                fs: fs3,
+                filepath: [join3(currentFilepath, child)],
                 index: index3,
                 force,
                 parallel,
@@ -10117,8 +10117,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
               await addToIndex({
                 dir,
                 gitdir,
-                fs: fs2,
-                filepath: [join2(currentFilepath, child)],
+                fs: fs3,
+                filepath: [join3(currentFilepath, child)],
                 index: index3,
                 force,
                 parallel,
@@ -10127,9 +10127,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             }
           }
         } else {
-          const object = stats.isSymbolicLink() ? await fs2.readlink(join2(dir, currentFilepath)).then(posixifyPathBuffer) : await fs2.read(join2(dir, currentFilepath), { autocrlf });
+          const object = stats.isSymbolicLink() ? await fs3.readlink(join3(dir, currentFilepath)).then(posixifyPathBuffer) : await fs3.read(join3(dir, currentFilepath), { autocrlf });
           if (object === null) throw new NotFoundError(currentFilepath);
-          const oid = await _writeObject({ fs: fs2, gitdir, type: "blob", object });
+          const oid = await _writeObject({ fs: fs3, gitdir, type: "blob", object });
           index3.insert({ filepath: currentFilepath, stats, oid });
         }
       });
@@ -10144,23 +10144,23 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const fulfilledPromises = settledPromises.filter((settle) => settle.status === "fulfilled" && settle.value).map((settle) => settle.value);
       return fulfilledPromises;
     }
-    async function hasObjectLoose({ fs: fs2, gitdir, oid }) {
+    async function hasObjectLoose({ fs: fs3, gitdir, oid }) {
       const source = `objects/${oid.slice(0, 2)}/${oid.slice(2)}`;
-      return fs2.exists(`${gitdir}/${source}`);
+      return fs3.exists(`${gitdir}/${source}`);
     }
     async function hasObjectPacked({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
       getExternalRefDelta
     }) {
-      let list2 = await fs2.readdir(join2(gitdir, "objects/pack"));
+      let list2 = await fs3.readdir(join3(gitdir, "objects/pack"));
       list2 = list2.filter((x) => x.endsWith(".idx"));
       for (const filename of list2) {
         const indexFile = `${gitdir}/objects/pack/${filename}`;
         const p = await readPackIndex({
-          fs: fs2,
+          fs: fs3,
           cache,
           filename: indexFile,
           getExternalRefDelta
@@ -10173,17 +10173,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return false;
     }
     async function hasObject({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
       format = "content"
     }) {
-      const getExternalRefDelta = (oid2) => _readObject({ fs: fs2, cache, gitdir, oid: oid2 });
-      let result = await hasObjectLoose({ fs: fs2, gitdir, oid });
+      const getExternalRefDelta = (oid2) => _readObject({ fs: fs3, cache, gitdir, oid: oid2 });
+      let result = await hasObjectLoose({ fs: fs3, gitdir, oid });
       if (!result) {
         result = await hasObjectPacked({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir,
           oid,
@@ -10192,8 +10192,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       return result;
     }
-    async function _getConfig({ fs: fs2, gitdir, path }) {
-      const config = await GitConfigManager.get({ fs: fs2, gitdir });
+    async function _getConfig({ fs: fs3, gitdir, path }) {
+      const config = await GitConfigManager.get({ fs: fs3, gitdir });
       return config.get(path);
     }
     function assignDefined(target, ...sources) {
@@ -10209,11 +10209,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       return target;
     }
-    async function normalizeAuthorObject({ fs: fs2, gitdir, author, commit: commit2 }) {
+    async function normalizeAuthorObject({ fs: fs3, gitdir, author, commit: commit3 }) {
       const timestamp = Math.floor(Date.now() / 1e3);
       const defaultAuthor = {
-        name: await _getConfig({ fs: fs2, gitdir, path: "user.name" }),
-        email: await _getConfig({ fs: fs2, gitdir, path: "user.email" }) || "",
+        name: await _getConfig({ fs: fs3, gitdir, path: "user.name" }),
+        email: await _getConfig({ fs: fs3, gitdir, path: "user.email" }) || "",
         // author.email is allowed to be empty string
         timestamp,
         timezoneOffset: new Date(timestamp * 1e3).getTimezoneOffset()
@@ -10221,7 +10221,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const normalizedAuthor = assignDefined(
         {},
         defaultAuthor,
-        commit2 ? commit2.author : void 0,
+        commit3 ? commit3.author : void 0,
         author
       );
       if (normalizedAuthor.name === void 0) {
@@ -10230,16 +10230,16 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return normalizedAuthor;
     }
     async function normalizeCommitterObject({
-      fs: fs2,
+      fs: fs3,
       gitdir,
       author,
       committer,
-      commit: commit2
+      commit: commit3
     }) {
       const timestamp = Math.floor(Date.now() / 1e3);
       const defaultCommitter = {
-        name: await _getConfig({ fs: fs2, gitdir, path: "user.name" }),
-        email: await _getConfig({ fs: fs2, gitdir, path: "user.email" }) || "",
+        name: await _getConfig({ fs: fs3, gitdir, path: "user.name" }),
+        email: await _getConfig({ fs: fs3, gitdir, path: "user.email" }) || "",
         // committer.email is allowed to be empty string
         timestamp,
         timezoneOffset: new Date(timestamp * 1e3).getTimezoneOffset()
@@ -10247,7 +10247,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const normalizedCommitter = assignDefined(
         {},
         defaultCommitter,
-        commit2 ? commit2.committer : void 0,
+        commit3 ? commit3.committer : void 0,
         author,
         committer
       );
@@ -10256,34 +10256,34 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       return normalizedCommitter;
     }
-    async function resolveCommit({ fs: fs2, cache, gitdir, oid }) {
-      const { type, object } = await _readObject({ fs: fs2, cache, gitdir, oid });
+    async function resolveCommit({ fs: fs3, cache, gitdir, oid }) {
+      const { type, object } = await _readObject({ fs: fs3, cache, gitdir, oid });
       if (type === "tag") {
         oid = GitAnnotatedTag.from(object).parse().object;
-        return resolveCommit({ fs: fs2, cache, gitdir, oid });
+        return resolveCommit({ fs: fs3, cache, gitdir, oid });
       }
       if (type !== "commit") {
         throw new ObjectTypeError(oid, type, "commit");
       }
       return { commit: GitCommit.from(object), oid };
     }
-    async function _readCommit({ fs: fs2, cache, gitdir, oid }) {
-      const { commit: commit2, oid: commitOid } = await resolveCommit({
-        fs: fs2,
+    async function _readCommit({ fs: fs3, cache, gitdir, oid }) {
+      const { commit: commit3, oid: commitOid } = await resolveCommit({
+        fs: fs3,
         cache,
         gitdir,
         oid
       });
       const result = {
         oid: commitOid,
-        commit: commit2.parse(),
-        payload: commit2.withoutSignature()
+        commit: commit3.parse(),
+        payload: commit3.withoutSignature()
       };
       return result;
     }
     var EMPTY_TREE_OID = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
     async function _commit({
-      fs: fs2,
+      fs: fs3,
       cache,
       onSign,
       gitdir,
@@ -10302,10 +10302,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       let initialCommit = false;
       let detachedHead = false;
       if (!ref) {
-        const headContent = await fs2.read(`${gitdir}/HEAD`, { encoding: "utf8" });
+        const headContent = await fs3.read(`${gitdir}/HEAD`, { encoding: "utf8" });
         detachedHead = !headContent.startsWith("ref:");
         ref = await GitRefManager.resolve({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           ref: "HEAD",
           depth: 2
@@ -10314,7 +10314,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       let refOid, refCommit;
       try {
         refOid = await GitRefManager.resolve({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           ref
         });
@@ -10323,25 +10323,25 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         initialCommit = true;
       }
       if (!initialCommit && (amend || disallowEmpty)) {
-        refCommit = await _readCommit({ fs: fs2, gitdir, oid: refOid, cache });
+        refCommit = await _readCommit({ fs: fs3, gitdir, oid: refOid, cache });
       }
       if (amend && initialCommit) {
         throw new NoCommitError(ref);
       }
-      const author = !amend ? await normalizeAuthorObject({ fs: fs2, gitdir, author: _author }) : await normalizeAuthorObject({
-        fs: fs2,
+      const author = !amend ? await normalizeAuthorObject({ fs: fs3, gitdir, author: _author }) : await normalizeAuthorObject({
+        fs: fs3,
         gitdir,
         author: _author,
         commit: refCommit.commit
       });
       if (!author) throw new MissingNameError("author");
       const committer = !amend ? await normalizeCommitterObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         author,
         committer: _committer
       }) : await normalizeCommitterObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         author,
         committer: _committer,
@@ -10349,14 +10349,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       if (!committer) throw new MissingNameError("committer");
       return GitIndexManager.acquire(
-        { fs: fs2, gitdir, cache, allowUnmerged: false },
+        { fs: fs3, gitdir, cache, allowUnmerged: false },
         async function(index3) {
           const inodes = flatFileListToDirectoryStructure(
             index3.entries.filter((entry) => !entry.flags.intentToAdd)
           );
           const inode = inodes.get(".");
           if (!tree) {
-            tree = await constructTree({ fs: fs2, gitdir, inode, dryRun });
+            tree = await constructTree({ fs: fs3, gitdir, inode, dryRun });
           }
           if (!parent) {
             if (!amend) {
@@ -10367,10 +10367,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           } else {
             parent = await Promise.all(
               parent.map(async (p) => {
-                let oid2 = await GitRefManager.resolve({ fs: fs2, gitdir, ref: p });
-                while (await hasObject({ fs: fs2, cache, gitdir, oid: oid2 })) {
+                let oid2 = await GitRefManager.resolve({ fs: fs3, gitdir, ref: p });
+                while (await hasObject({ fs: fs3, cache, gitdir, oid: oid2 })) {
                   const { type, object } = await _readObject({
-                    fs: fs2,
+                    fs: fs3,
                     cache,
                     gitdir,
                     oid: oid2
@@ -10406,7 +10406,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             comm = await GitCommit.sign(comm, onSign, signingKey);
           }
           const oid = await _writeObject({
-            fs: fs2,
+            fs: fs3,
             gitdir,
             type: "commit",
             object: comm.toObject(),
@@ -10414,7 +10414,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           });
           if (!noUpdateBranch && !dryRun) {
             await GitRefManager.writeRef({
-              fs: fs2,
+              fs: fs3,
               gitdir,
               ref: detachedHead ? "HEAD" : ref,
               value: oid
@@ -10424,12 +10424,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
       );
     }
-    async function constructTree({ fs: fs2, gitdir, inode, dryRun }) {
+    async function constructTree({ fs: fs3, gitdir, inode, dryRun }) {
       const children = inode.children;
       for (const inode2 of children) {
         if (inode2.type === "tree") {
           inode2.metadata.mode = "040000";
-          inode2.metadata.oid = await constructTree({ fs: fs2, gitdir, inode: inode2, dryRun });
+          inode2.metadata.oid = await constructTree({ fs: fs3, gitdir, inode: inode2, dryRun });
         }
       }
       const entries = children.map((inode2) => ({
@@ -10440,7 +10440,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }));
       const tree = GitTree.from(entries);
       const oid = await _writeObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         type: "tree",
         object: tree.toObject(),
@@ -10448,9 +10448,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       return oid;
     }
-    async function resolveFilepath({ fs: fs2, cache, gitdir, oid, filepath }) {
+    async function resolveFilepath({ fs: fs3, cache, gitdir, oid, filepath }) {
       const entry = await resolveFilepathEntry({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid,
@@ -10459,7 +10459,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return entry.oid;
     }
     async function resolveFilepathEntry({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
@@ -10471,14 +10471,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw new InvalidFilepathError("trailing-slash");
       }
       const _oid = oid;
-      const result = await resolveTree({ fs: fs2, cache, gitdir, oid });
+      const result = await resolveTree({ fs: fs3, cache, gitdir, oid });
       const tree = result.tree;
       if (filepath === "") {
         return { mode: "040000", oid: result.oid, path: "", type: "tree" };
       } else {
         const pathArray = filepath.split("/");
         return _resolveFilepath({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir,
           tree,
@@ -10489,7 +10489,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _resolveFilepath({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       tree,
@@ -10504,7 +10504,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             return entry;
           } else {
             const { type, object } = await _readObject({
-              fs: fs2,
+              fs: fs3,
               cache,
               gitdir,
               oid: entry.oid
@@ -10514,7 +10514,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             }
             tree = GitTree.from(object);
             return _resolveFilepath({
-              fs: fs2,
+              fs: fs3,
               cache,
               gitdir,
               tree,
@@ -10528,26 +10528,26 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       throw new NotFoundError(`file or directory found at "${oid}:${filepath}"`);
     }
     async function _readTree({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
       filepath = void 0
     }) {
       if (filepath !== void 0) {
-        oid = await resolveFilepath({ fs: fs2, cache, gitdir, oid, filepath });
+        oid = await resolveFilepath({ fs: fs3, cache, gitdir, oid, filepath });
       }
-      const { tree, oid: treeOid } = await resolveTree({ fs: fs2, cache, gitdir, oid });
+      const { tree, oid: treeOid } = await resolveTree({ fs: fs3, cache, gitdir, oid });
       const result = {
         oid: treeOid,
         tree: tree.entries()
       };
       return result;
     }
-    async function _writeTree({ fs: fs2, gitdir, tree }) {
+    async function _writeTree({ fs: fs3, gitdir, tree }) {
       const object = GitTree.from(tree).toObject();
       const oid = await _writeObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         type: "tree",
         object,
@@ -10556,7 +10556,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return oid;
     }
     async function _addNote({
-      fs: fs2,
+      fs: fs3,
       cache,
       onSign,
       gitdir,
@@ -10570,14 +10570,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     }) {
       let parent;
       try {
-        parent = await GitRefManager.resolve({ gitdir, fs: fs2, ref });
+        parent = await GitRefManager.resolve({ gitdir, fs: fs3, ref });
       } catch (err) {
         if (!(err instanceof NotFoundError)) {
           throw err;
         }
       }
       const result = await _readTree({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid: parent || "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
@@ -10596,7 +10596,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         note = Buffer.from(note, "utf8");
       }
       const noteOid = await _writeObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         type: "blob",
         object: note,
@@ -10604,12 +10604,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       tree.push({ mode: "100644", path: oid, oid: noteOid, type: "blob" });
       const treeOid = await _writeTree({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         tree
       });
       const commitOid = await _commit({
-        fs: fs2,
+        fs: fs3,
         cache,
         onSign,
         gitdir,
@@ -10628,7 +10628,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       fs: _fs,
       onSign,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref = "refs/notes/commits",
       oid,
       note,
@@ -10646,19 +10646,19 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (signingKey) {
           assertParameter("onSign", onSign);
         }
-        const fs2 = new FileSystem(_fs);
-        const author = await normalizeAuthorObject({ fs: fs2, gitdir, author: _author });
+        const fs3 = new FileSystem(_fs);
+        const author = await normalizeAuthorObject({ fs: fs3, gitdir, author: _author });
         if (!author) throw new MissingNameError("author");
         const committer = await normalizeCommitterObject({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           author,
           committer: _committer
         });
         if (!committer) throw new MissingNameError("committer");
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         return await _addNote({
-          fs: fs2,
+          fs: fs3,
           cache,
           onSign,
           gitdir: updatedGitdir,
@@ -10675,11 +10675,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _addRemote({ fs: fs2, gitdir, remote, url, force }) {
+    async function _addRemote({ fs: fs3, gitdir, remote, url, force }) {
       if (!isValidRef(remote, true)) {
         throw new InvalidRefNameError(remote, cleanGitRef.clean(remote));
       }
-      const config = await GitConfigManager.get({ fs: fs2, gitdir });
+      const config = await GitConfigManager.get({ fs: fs3, gitdir });
       if (!force) {
         const remoteNames = await config.getSubsections("remote");
         if (remoteNames.includes(remote)) {
@@ -10693,22 +10693,22 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         `remote.${remote}.fetch`,
         `+refs/heads/*:refs/remotes/${remote}/*`
       );
-      await GitConfigManager.save({ fs: fs2, gitdir, config });
+      await GitConfigManager.save({ fs: fs3, gitdir, config });
     }
     async function addRemote({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       remote,
       url,
       force = false
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("remote", remote);
         assertParameter("url", url);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _addRemote({
           fs: fsp,
@@ -10723,7 +10723,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _annotatedTag({
-      fs: fs2,
+      fs: fs3,
       cache,
       onSign,
       gitdir,
@@ -10736,15 +10736,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       force = false
     }) {
       ref = ref.startsWith("refs/tags/") ? ref : `refs/tags/${ref}`;
-      if (!force && await GitRefManager.exists({ fs: fs2, gitdir, ref })) {
+      if (!force && await GitRefManager.exists({ fs: fs3, gitdir, ref })) {
         throw new AlreadyExistsError("tag", ref);
       }
       const oid = await GitRefManager.resolve({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref: object || "HEAD"
       });
-      const { type } = await _readObject({ fs: fs2, cache, gitdir, oid });
+      const { type } = await _readObject({ fs: fs3, cache, gitdir, oid });
       let tagObject = GitAnnotatedTag.from({
         object: oid,
         type,
@@ -10757,18 +10757,18 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         tagObject = await GitAnnotatedTag.sign(tagObject, onSign, signingKey);
       }
       const value = await _writeObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         type: "tag",
         object: tagObject.toObject()
       });
-      await GitRefManager.writeRef({ fs: fs2, gitdir, ref, value });
+      await GitRefManager.writeRef({ fs: fs3, gitdir, ref, value });
     }
     async function annotatedTag({
       fs: _fs,
       onSign,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       tagger: _tagger,
       message = ref,
@@ -10785,16 +10785,16 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (signingKey) {
           assertParameter("onSign", onSign);
         }
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         const tagger = await normalizeAuthorObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           author: _tagger
         });
         if (!tagger) throw new MissingNameError("tagger");
         return await _annotatedTag({
-          fs: fs2,
+          fs: fs3,
           cache,
           onSign,
           gitdir: updatedGitdir,
@@ -10812,7 +10812,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _branch({
-      fs: fs2,
+      fs: fs3,
       gitdir,
       ref,
       object,
@@ -10824,24 +10824,24 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       const fullref = `refs/heads/${ref}`;
       if (!force) {
-        const exist = await GitRefManager.exists({ fs: fs2, gitdir, ref: fullref });
+        const exist = await GitRefManager.exists({ fs: fs3, gitdir, ref: fullref });
         if (exist) {
           throw new AlreadyExistsError("branch", ref, false);
         }
       }
       let oid;
       try {
-        oid = await GitRefManager.resolve({ fs: fs2, gitdir, ref: object || "HEAD" });
+        oid = await GitRefManager.resolve({ fs: fs3, gitdir, ref: object || "HEAD" });
       } catch (e) {
         if (!(e instanceof NotFoundError)) throw e;
       }
       if (oid) {
-        oid = (await resolveCommit({ fs: fs2, cache: {}, gitdir, oid })).oid;
-        await GitRefManager.writeRef({ fs: fs2, gitdir, ref: fullref, value: oid });
+        oid = (await resolveCommit({ fs: fs3, cache: {}, gitdir, oid })).oid;
+        await GitRefManager.writeRef({ fs: fs3, gitdir, ref: fullref, value: oid });
       }
       if (checkout2) {
         await GitRefManager.writeSymbolicRef({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           ref: "HEAD",
           value: fullref
@@ -10849,19 +10849,19 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function branch({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       object,
       checkout: checkout2 = false,
       force = false
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _branch({
           fs: fsp,
@@ -10890,7 +10890,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return filepath.startsWith(`${base}/`);
     };
     async function _checkout({
-      fs: fs2,
+      fs: fs3,
       cache,
       onProgress,
       onPostCheckout,
@@ -10911,30 +10911,30 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       let oldOid;
       if (onPostCheckout) {
         try {
-          oldOid = await GitRefManager.resolve({ fs: fs2, gitdir, ref: "HEAD" });
+          oldOid = await GitRefManager.resolve({ fs: fs3, gitdir, ref: "HEAD" });
         } catch (err) {
           oldOid = "0000000000000000000000000000000000000000";
         }
       }
       let oid;
       try {
-        oid = await GitRefManager.resolve({ fs: fs2, gitdir, ref });
+        oid = await GitRefManager.resolve({ fs: fs3, gitdir, ref });
       } catch (err) {
         if (ref === "HEAD" || !(err instanceof NotFoundError)) throw err;
         const remoteRef = `${remote}/${ref}`;
         oid = await GitRefManager.resolve({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           ref: remoteRef
         });
         if (track) {
-          const config = await GitConfigManager.get({ fs: fs2, gitdir });
+          const config = await GitConfigManager.get({ fs: fs3, gitdir });
           await config.set(`branch.${ref}.remote`, remote);
           await config.set(`branch.${ref}.merge`, `refs/heads/${ref}`);
-          await GitConfigManager.save({ fs: fs2, gitdir, config });
+          await GitConfigManager.save({ fs: fs3, gitdir, config });
         }
         await GitRefManager.writeRef({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           ref: `refs/heads/${ref}`,
           value: oid
@@ -10942,7 +10942,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       if (!noUpdateHead) {
         try {
-          oid = (await resolveCommit({ fs: fs2, cache, gitdir, oid })).oid;
+          oid = (await resolveCommit({ fs: fs3, cache, gitdir, oid })).oid;
         } catch (err) {
           if (err instanceof NotFoundError) {
             throw new CommitNotFetchedError(ref, err.data.what);
@@ -10954,7 +10954,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         let ops;
         try {
           ops = await analyze({
-            fs: fs2,
+            fs: fs3,
             cache,
             onProgress,
             dir,
@@ -10992,7 +10992,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         let count = 0;
         const total = ops.length;
         await GitIndexManager.acquire(
-          { fs: fs2, gitdir, cache },
+          { fs: fs3, gitdir, cache },
           async function(index3) {
             await Promise.all(
               ops.filter(
@@ -11000,7 +11000,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
               ).map(async function([method, fullpath]) {
                 const filepath = `${dir}/${fullpath}`;
                 if (method === "delete") {
-                  await fs2.rm(filepath);
+                  await fs3.rm(filepath);
                 }
                 index3.delete({ filepath: fullpath });
                 if (onProgress) {
@@ -11015,14 +11015,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           }
         );
         await GitIndexManager.acquire(
-          { fs: fs2, gitdir, cache },
+          { fs: fs3, gitdir, cache },
           async function(index3) {
             for (const [method, fullpath] of ops) {
               if (method === "rmdir" || method === "rmdir-index") {
                 const filepath = `${dir}/${fullpath}`;
                 try {
                   if (method === "rmdir") {
-                    await fs2.rmdir(filepath);
+                    await fs3.rmdir(filepath);
                   }
                   index3.delete({ filepath: fullpath });
                   if (onProgress) {
@@ -11048,8 +11048,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         await Promise.all(
           ops.filter(([method]) => method === "mkdir" || method === "mkdir-index").map(async function([_, fullpath]) {
             const filepath = `${dir}/${fullpath}`;
-            await assertNoSymlinkInLeadingPath(fs2, dir, fullpath);
-            await fs2.mkdir(filepath);
+            await assertNoSymlinkInLeadingPath(fs3, dir, fullpath);
+            await fs3.mkdir(filepath);
             if (onProgress) {
               await onProgress({
                 phase: "Updating workdir",
@@ -11066,7 +11066,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           const updateWorkingDirResults = await batchAllSettled(
             "Update Working Dir",
             eligibleOps.map(
-              ([method, fullpath, oid2, mode, chmod]) => () => updateWorkingDir({ fs: fs2, cache, gitdir, dir }, [
+              ([method, fullpath, oid2, mode, chmod]) => () => updateWorkingDir({ fs: fs3, cache, gitdir, dir }, [
                 method,
                 fullpath,
                 oid2,
@@ -11078,7 +11078,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             batchSize
           );
           await GitIndexManager.acquire(
-            { fs: fs2, gitdir, cache, allowUnmerged: true },
+            { fs: fs3, gitdir, cache, allowUnmerged: true },
             async function(index3) {
               await batchAllSettled(
                 "Update Index",
@@ -11092,7 +11092,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           );
         } else {
           await GitIndexManager.acquire(
-            { fs: fs2, gitdir, cache, allowUnmerged: true },
+            { fs: fs3, gitdir, cache, allowUnmerged: true },
             async function(index3) {
               const settled = await Promise.allSettled(
                 ops.filter(
@@ -11100,22 +11100,22 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                 ).map(async function([method, fullpath, oid2, mode, chmod]) {
                   const filepath = `${dir}/${fullpath}`;
                   if (method !== "create-index" && method !== "mkdir-index") {
-                    await assertNoSymlinkInLeadingPath(fs2, dir, fullpath);
+                    await assertNoSymlinkInLeadingPath(fs3, dir, fullpath);
                     const { object } = await _readObject({
-                      fs: fs2,
+                      fs: fs3,
                       cache,
                       gitdir,
                       oid: oid2
                     });
                     if (chmod) {
-                      await fs2.rm(filepath);
+                      await fs3.rm(filepath);
                     }
                     if (mode === 33188) {
-                      await fs2.write(filepath, object);
+                      await fs3.write(filepath, object);
                     } else if (mode === 33261) {
-                      await fs2.write(filepath, object, { mode: 511 });
+                      await fs3.write(filepath, object, { mode: 511 });
                     } else if (mode === 40960) {
-                      await fs2.writelink(filepath, object);
+                      await fs3.writelink(filepath, object);
                     } else {
                       throw new InternalError(
                         `Invalid mode 0o${mode.toString(
@@ -11124,7 +11124,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                       );
                     }
                   }
-                  const stats = await fs2.lstat(filepath);
+                  const stats = await fs3.lstat(filepath);
                   if (mode === 33261) {
                     stats.mode = 493;
                   }
@@ -11170,21 +11170,21 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
       }
       if (!noUpdateHead) {
-        const fullRef = await GitRefManager.expand({ fs: fs2, gitdir, ref });
+        const fullRef = await GitRefManager.expand({ fs: fs3, gitdir, ref });
         if (fullRef.startsWith("refs/heads")) {
           await GitRefManager.writeSymbolicRef({
-            fs: fs2,
+            fs: fs3,
             gitdir,
             ref: "HEAD",
             value: fullRef
           });
         } else {
-          await GitRefManager.writeRef({ fs: fs2, gitdir, ref: "HEAD", value: oid });
+          await GitRefManager.writeRef({ fs: fs3, gitdir, ref: "HEAD", value: oid });
         }
       }
     }
     async function analyze({
-      fs: fs2,
+      fs: fs3,
       cache,
       onProgress,
       dir,
@@ -11196,12 +11196,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     }) {
       let count = 0;
       return _walk({
-        fs: fs2,
+        fs: fs3,
         cache,
         dir,
         gitdir,
         trees: [restoreFromIndex ? STAGE() : TREE({ ref }), WORKDIR(), STAGE()],
-        map: async function(fullpath, [commit2, workdir, stage]) {
+        map: async function(fullpath, [commit3, workdir, stage]) {
           if (fullpath === ".") return;
           if (filepaths && !filepaths.some((base) => worthWalking(fullpath, base))) {
             return null;
@@ -11209,7 +11209,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           if (onProgress) {
             await onProgress({ phase: "Analyzing workdir", loaded: ++count });
           }
-          const key = [!!stage, !!commit2, !!workdir].map(Number).join("");
+          const key = [!!stage, !!commit3, !!workdir].map(Number).join("");
           switch (key) {
             // Impossible case.
             case "000":
@@ -11222,7 +11222,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
               return;
             // New entries
             case "010": {
-              switch (await commit2.type()) {
+              switch (await commit3.type()) {
                 case "tree": {
                   return ["mkdir", fullpath];
                 }
@@ -11230,29 +11230,29 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                   return [
                     "create",
                     fullpath,
-                    await commit2.oid(),
-                    await commit2.mode()
+                    await commit3.oid(),
+                    await commit3.mode()
                   ];
                 }
                 case "commit": {
                   return [
                     "mkdir-index",
                     fullpath,
-                    await commit2.oid(),
-                    await commit2.mode()
+                    await commit3.oid(),
+                    await commit3.mode()
                   ];
                 }
                 default: {
                   return [
                     "error",
-                    `new entry Unhandled type ${await commit2.type()}`
+                    `new entry Unhandled type ${await commit3.type()}`
                   ];
                 }
               }
             }
             // New entries but there is already something in the workdir there.
             case "011": {
-              switch (`${await commit2.type()}-${await workdir.type()}`) {
+              switch (`${await commit3.type()}-${await workdir.type()}`) {
                 case "tree-tree": {
                   return;
                 }
@@ -11261,26 +11261,26 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                   return ["conflict", fullpath];
                 }
                 case "blob-blob": {
-                  if (await commit2.oid() !== await workdir.oid()) {
+                  if (await commit3.oid() !== await workdir.oid()) {
                     if (force) {
                       return [
                         "update",
                         fullpath,
-                        await commit2.oid(),
-                        await commit2.mode(),
-                        await commit2.mode() !== await workdir.mode()
+                        await commit3.oid(),
+                        await commit3.mode(),
+                        await commit3.mode() !== await workdir.mode()
                       ];
                     } else {
                       return ["conflict", fullpath];
                     }
                   } else {
-                    if (await commit2.mode() !== await workdir.mode()) {
+                    if (await commit3.mode() !== await workdir.mode()) {
                       if (force) {
                         return [
                           "update",
                           fullpath,
-                          await commit2.oid(),
-                          await commit2.mode(),
+                          await commit3.oid(),
+                          await commit3.mode(),
                           true
                         ];
                       } else {
@@ -11290,8 +11290,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                       return [
                         "create-index",
                         fullpath,
-                        await commit2.oid(),
-                        await commit2.mode()
+                        await commit3.oid(),
+                        await commit3.mode()
                       ];
                     }
                   }
@@ -11303,7 +11303,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                   return ["conflict", fullpath];
                 }
                 default: {
-                  return ["error", `new entry Unhandled type ${commit2.type}`];
+                  return ["error", `new entry Unhandled type ${commit3.type}`];
                 }
               }
             }
@@ -11346,23 +11346,23 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             case "110":
             // Possibly modified entries
             case "111": {
-              switch (`${await stage.type()}-${await commit2.type()}`) {
+              switch (`${await stage.type()}-${await commit3.type()}`) {
                 case "tree-tree": {
                   return;
                 }
                 case "blob-blob": {
-                  if (await stage.oid() === await commit2.oid() && await stage.mode() === await commit2.mode() && !force) {
+                  if (await stage.oid() === await commit3.oid() && await stage.mode() === await commit3.mode() && !force) {
                     return;
                   }
                   if (workdir) {
-                    if (await workdir.oid() !== await stage.oid() && await workdir.oid() !== await commit2.oid()) {
+                    if (await workdir.oid() !== await stage.oid() && await workdir.oid() !== await commit3.oid()) {
                       if (force) {
                         return [
                           "update",
                           fullpath,
-                          await commit2.oid(),
-                          await commit2.mode(),
-                          await commit2.mode() !== await workdir.mode()
+                          await commit3.oid(),
+                          await commit3.mode(),
+                          await commit3.mode() !== await workdir.mode()
                         ];
                       } else {
                         return ["conflict", fullpath];
@@ -11372,26 +11372,26 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                     return [
                       "update",
                       fullpath,
-                      await commit2.oid(),
-                      await commit2.mode(),
-                      await commit2.mode() !== await stage.mode()
+                      await commit3.oid(),
+                      await commit3.mode(),
+                      await commit3.mode() !== await stage.mode()
                     ];
                   }
-                  if (await commit2.mode() !== await stage.mode()) {
+                  if (await commit3.mode() !== await stage.mode()) {
                     return [
                       "update",
                       fullpath,
-                      await commit2.oid(),
-                      await commit2.mode(),
+                      await commit3.oid(),
+                      await commit3.mode(),
                       true
                     ];
                   }
-                  if (await commit2.oid() !== await stage.oid()) {
+                  if (await commit3.oid() !== await stage.oid()) {
                     return [
                       "update",
                       fullpath,
-                      await commit2.oid(),
-                      await commit2.mode(),
+                      await commit3.oid(),
+                      await commit3.mode(),
                       false
                     ];
                   } else {
@@ -11399,7 +11399,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                   }
                 }
                 case "tree-blob": {
-                  return ["update-dir-to-blob", fullpath, await commit2.oid()];
+                  return ["update-dir-to-blob", fullpath, await commit3.oid()];
                 }
                 case "blob-tree": {
                   return ["update-blob-to-tree", fullpath];
@@ -11408,14 +11408,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                   return [
                     "mkdir-index",
                     fullpath,
-                    await commit2.oid(),
-                    await commit2.mode()
+                    await commit3.oid(),
+                    await commit3.mode()
                   ];
                 }
                 default: {
                   return [
                     "error",
-                    `update entry Unhandled type ${await stage.type()}-${await commit2.type()}`
+                    `update entry Unhandled type ${await stage.type()}-${await commit3.type()}`
                   ];
                 }
               }
@@ -11448,27 +11448,27 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         console.warn(`Error inserting ${fullpath} into index:`, e);
       }
     }
-    async function updateWorkingDir({ fs: fs2, cache, gitdir, dir }, [method, fullpath, oid, mode, chmod]) {
+    async function updateWorkingDir({ fs: fs3, cache, gitdir, dir }, [method, fullpath, oid, mode, chmod]) {
       const filepath = `${dir}/${fullpath}`;
       if (method !== "create-index" && method !== "mkdir-index") {
-        await assertNoSymlinkInLeadingPath(fs2, dir, fullpath);
-        const { object } = await _readObject({ fs: fs2, cache, gitdir, oid });
+        await assertNoSymlinkInLeadingPath(fs3, dir, fullpath);
+        const { object } = await _readObject({ fs: fs3, cache, gitdir, oid });
         if (chmod) {
-          await fs2.rm(filepath);
+          await fs3.rm(filepath);
         }
         if (mode === 33188) {
-          await fs2.write(filepath, object);
+          await fs3.write(filepath, object);
         } else if (mode === 33261) {
-          await fs2.write(filepath, object, { mode: 511 });
+          await fs3.write(filepath, object, { mode: 511 });
         } else if (mode === 40960) {
-          await fs2.writelink(filepath, object);
+          await fs3.writelink(filepath, object);
         } else {
           throw new InternalError(
             `Invalid mode 0o${mode.toString(8)} detected in blob ${oid}`
           );
         }
       }
-      const stats = await fs2.lstat(filepath);
+      const stats = await fs3.lstat(filepath);
       if (mode === 33261) {
         stats.mode = 493;
       }
@@ -11508,11 +11508,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return results;
     }
     async function checkout({
-      fs: fs2,
+      fs: fs3,
       onProgress,
       onPostCheckout,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       remote = "origin",
       ref: _ref,
       filepaths,
@@ -11526,12 +11526,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       batchSize = 100
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("dir", dir);
         assertParameter("gitdir", gitdir);
         const ref = _ref || "HEAD";
         const restoreFromIndex = _ref === void 0 && filepaths != null && filepaths.length > 0;
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _checkout({
           fs: fsp,
@@ -11595,10 +11595,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return { cleanMerge, mergedText };
     }
     async function mergeTree({
-      fs: fs2,
+      fs: fs3,
       cache,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       index: index3,
       ourOid,
       baseOid,
@@ -11618,7 +11618,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const deleteByUs = [];
       const deleteByTheirs = [];
       const results = await _walk({
-        fs: fs2,
+        fs: fs3,
         cache,
         dir,
         gitdir,
@@ -11679,7 +11679,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
               }
               if (ours && theirs && await ours.type() === "blob" && await theirs.type() === "blob") {
                 return mergeBlobs({
-                  fs: fs2,
+                  fs: fs3,
                   gitdir,
                   path,
                   ours,
@@ -11767,7 +11767,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             const tree = new GitTree(entries);
             const object = tree.toObject();
             const oid = await _writeObject({
-              fs: fs2,
+              fs: fs3,
               gitdir,
               type: "tree",
               object,
@@ -11781,7 +11781,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       if (unmergedFiles.length !== 0) {
         if (dir && !abortOnConflict) {
           await _walk({
-            fs: fs2,
+            fs: fs3,
             cache,
             dir,
             gitdir,
@@ -11789,7 +11789,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             map: async function(filepath, [entry]) {
               if (await entry.type() === "blob") {
                 await writeWorkingTreeEntry({
-                  fs: fs2,
+                  fs: fs3,
                   dir,
                   filepath,
                   mode: await entry.mode(),
@@ -11810,7 +11810,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return results.oid;
     }
     async function mergeBlobs({
-      fs: fs2,
+      fs: fs3,
       gitdir,
       path,
       ours,
@@ -11858,7 +11858,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         path
       });
       const oid = await _writeObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         type: "blob",
         object: Buffer.from(mergedText, "utf8"),
@@ -11870,32 +11870,32 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       stage: STAGE,
       workdir: WORKDIR
     };
-    async function checkAndWriteBlob(fs2, gitdir, dir, filepath, oid = null) {
-      const currentFilepath = join2(dir, filepath);
-      const stats = await fs2.lstat(currentFilepath);
+    async function checkAndWriteBlob(fs3, gitdir, dir, filepath, oid = null) {
+      const currentFilepath = join3(dir, filepath);
+      const stats = await fs3.lstat(currentFilepath);
       if (!stats) throw new NotFoundError(currentFilepath);
       if (stats.isDirectory())
         throw new InternalError(
           `${currentFilepath}: file expected, but found directory`
         );
-      const objContent = oid ? await readObjectLoose({ fs: fs2, gitdir, oid }) : void 0;
+      const objContent = oid ? await readObjectLoose({ fs: fs3, gitdir, oid }) : void 0;
       let retOid = objContent ? oid : void 0;
       if (!objContent) {
         await acquireLock(currentFilepath, async () => {
-          const object = stats.isSymbolicLink() ? await fs2.readlink(currentFilepath).then(posixifyPathBuffer) : await fs2.read(currentFilepath);
+          const object = stats.isSymbolicLink() ? await fs3.readlink(currentFilepath).then(posixifyPathBuffer) : await fs3.read(currentFilepath);
           if (object === null) throw new NotFoundError(currentFilepath);
-          retOid = await _writeObject({ fs: fs2, gitdir, type: "blob", object });
+          retOid = await _writeObject({ fs: fs3, gitdir, type: "blob", object });
         });
       }
       return retOid;
     }
-    async function processTreeEntries({ fs: fs2, dir, gitdir, entries }) {
+    async function processTreeEntries({ fs: fs3, dir, gitdir, entries }) {
       async function processTreeEntry(entry) {
         if (entry.type === "tree") {
           if (!entry.oid) {
             const children = await Promise.all(entry.children.map(processTreeEntry));
             entry.oid = await _writeTree({
-              fs: fs2,
+              fs: fs3,
               gitdir,
               tree: children
             });
@@ -11903,7 +11903,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           }
         } else if (entry.type === "blob") {
           entry.oid = await checkAndWriteBlob(
-            fs2,
+            fs3,
             gitdir,
             dir,
             entry.path,
@@ -11917,7 +11917,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return Promise.all(entries.map(processTreeEntry));
     }
     async function writeTreeChanges({
-      fs: fs2,
+      fs: fs3,
       dir,
       gitdir,
       treePair
@@ -11927,7 +11927,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const trees = treePair.map((t) => typeof t === "string" ? _TreeMap[t]() : t);
       const changedEntries = [];
       const map = async (filepath, [head, stage]) => {
-        if (filepath === "." || await GitIgnoreManager.isIgnored({ fs: fs2, dir, gitdir, filepath })) {
+        if (filepath === "." || await GitIgnoreManager.isIgnored({ fs: fs3, dir, gitdir, filepath })) {
           return;
         }
         if (stage) {
@@ -11957,7 +11957,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           const [head, stage] = child;
           if (isStage) {
             if (stage) {
-              if (await fs2.exists(`${dir}/${stage.toString()}`)) {
+              if (await fs3.exists(`${dir}/${stage.toString()}`)) {
                 filtered.push(child);
               } else {
                 changedEntries.push([null, stage]);
@@ -11974,7 +11974,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         return filtered.length ? Promise.all(filtered.map(walk2)) : [];
       };
       const entries = await _walk({
-        fs: fs2,
+        fs: fs3,
         cache: {},
         dir,
         gitdir,
@@ -11987,7 +11987,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         return null;
       }
       const processedEntries = await processTreeEntries({
-        fs: fs2,
+        fs: fs3,
         dir,
         gitdir,
         entries
@@ -11998,10 +11998,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         oid: entry.oid,
         type: entry.type
       }));
-      return _writeTree({ fs: fs2, gitdir, tree: treeEntries });
+      return _writeTree({ fs: fs3, gitdir, tree: treeEntries });
     }
     async function applyTreeChanges({
-      fs: fs2,
+      fs: fs3,
       dir,
       gitdir,
       stashCommit,
@@ -12011,13 +12011,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const dirRemoved = [];
       const stageUpdated = [];
       const ops = await _walk({
-        fs: fs2,
+        fs: fs3,
         cache: {},
         dir,
         gitdir,
         trees: [TREE({ ref: parentCommit }), TREE({ ref: stashCommit })],
         map: async (filepath, [parent, stash2]) => {
-          if (filepath === "." || await GitIgnoreManager.isIgnored({ fs: fs2, dir, gitdir, filepath })) {
+          if (filepath === "." || await GitIgnoreManager.isIgnored({ fs: fs3, dir, gitdir, filepath })) {
             return;
           }
           const type = stash2 ? await stash2.type() : await parent.type();
@@ -12040,7 +12040,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                 stageUpdated.push({
                   filepath,
                   oid,
-                  stats: await fs2.lstat(join2(dir, filepath))
+                  stats: await fs3.lstat(join3(dir, filepath))
                 });
               return {
                 method: "write",
@@ -12053,46 +12053,46 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       await acquireLock(gitdir, async () => {
         for (const op of ops) {
-          const currentFilepath = join2(dir, op.filepath);
+          const currentFilepath = join3(dir, op.filepath);
           switch (op.method) {
             case "rmdir":
-              await fs2.rmdir(currentFilepath);
+              await fs3.rmdir(currentFilepath);
               break;
             case "mkdir":
-              await assertNoSymlinkInLeadingPath(fs2, dir, op.filepath);
-              await fs2.mkdir(currentFilepath);
+              await assertNoSymlinkInLeadingPath(fs3, dir, op.filepath);
+              await fs3.mkdir(currentFilepath);
               break;
             case "rm":
-              await fs2.rm(currentFilepath);
+              await fs3.rm(currentFilepath);
               break;
             case "write":
               if (!dirRemoved.some(
                 (removedDir) => currentFilepath.startsWith(removedDir)
               )) {
-                await assertNoSymlinkInLeadingPath(fs2, dir, op.filepath);
+                await assertNoSymlinkInLeadingPath(fs3, dir, op.filepath);
                 const { object } = await _readObject({
-                  fs: fs2,
+                  fs: fs3,
                   cache: {},
                   gitdir,
                   oid: op.oid
                 });
-                if (await fs2.exists(currentFilepath)) {
-                  await fs2.rm(currentFilepath);
+                if (await fs3.exists(currentFilepath)) {
+                  await fs3.rm(currentFilepath);
                 }
-                await fs2.write(currentFilepath, object);
+                await fs3.write(currentFilepath, object);
               }
               break;
           }
         }
       });
-      await GitIndexManager.acquire({ fs: fs2, gitdir, cache: {} }, async (index3) => {
+      await GitIndexManager.acquire({ fs: fs3, gitdir, cache: {} }, async (index3) => {
         stageUpdated.forEach(({ filepath, stats, oid }) => {
           index3.insert({ filepath, stats, oid });
         });
       });
     }
     async function _cherryPick({
-      fs: fs2,
+      fs: fs3,
       cache,
       dir,
       gitdir,
@@ -12104,7 +12104,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       mergeDriver
     }) {
       const { commit: cherryCommit, oid: cherryOid } = await _readCommit({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid
@@ -12116,26 +12116,26 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw new CherryPickRootCommitError(cherryOid);
       }
       const currentOid = await GitRefManager.resolve({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref: "HEAD"
       });
       const { commit: currentCommit } = await _readCommit({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid: currentOid
       });
       const cherryParentOid = cherryCommit.parent[0];
       const { commit: cherryParent } = await _readCommit({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid: cherryParentOid
       });
       if (dir && (!dryRun && !noUpdateBranch || !abortOnConflict)) {
         const filepaths = await findLocalChanges({
-          fs: fs2,
+          fs: fs3,
           cache,
           dir,
           gitdir,
@@ -12149,10 +12149,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
       }
       const mergedTreeOid = await GitIndexManager.acquire(
-        { fs: fs2, gitdir, cache, allowUnmerged: false },
+        { fs: fs3, gitdir, cache, allowUnmerged: false },
         async (index3) => {
           return mergeTree({
-            fs: fs2,
+            fs: fs3,
             cache,
             dir,
             gitdir,
@@ -12173,7 +12173,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw mergedTreeOid;
       }
       const newOid = await _commit({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         message: cherryCommit.message,
@@ -12189,7 +12189,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       if (dir && !dryRun && !noUpdateBranch) {
         await applyTreeChanges({
-          fs: fs2,
+          fs: fs3,
           dir,
           gitdir,
           stashCommit: newOid,
@@ -12200,7 +12200,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return newOid;
     }
     async function findLocalChanges({
-      fs: fs2,
+      fs: fs3,
       cache,
       dir,
       gitdir,
@@ -12210,7 +12210,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       allTracked
     }) {
       const changed = await _walk({
-        fs: fs2,
+        fs: fs3,
         cache,
         dir,
         gitdir,
@@ -12229,7 +12229,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       if (changed.length === 0 && !allTracked) return [];
       return _walk({
-        fs: fs2,
+        fs: fs3,
         cache,
         dir,
         gitdir,
@@ -12253,7 +12253,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function cherryPick({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oid,
       cache = {},
       committer,
@@ -12266,17 +12266,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         const { commit: cherryCommit } = await _readCommit({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir: updatedGitdir,
           oid
         });
         if (cherryCommit.parent && cherryCommit.parent.length > 1) {
           return await _cherryPick({
-            fs: fs2,
+            fs: fs3,
             cache,
             dir,
             gitdir: updatedGitdir,
@@ -12289,7 +12289,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           });
         }
         const normalizedCommitter = await normalizeCommitterObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           committer
         });
@@ -12297,7 +12297,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           throw new MissingNameError("committer");
         }
         return await _cherryPick({
-          fs: fs2,
+          fs: fs3,
           cache,
           dir,
           gitdir: updatedGitdir,
@@ -12326,20 +12326,20 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return ref;
     }
     async function _currentBranch({
-      fs: fs2,
+      fs: fs3,
       gitdir,
       fullname = false,
       test = false
     }) {
       const ref = await GitRefManager.resolve({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref: "HEAD",
         depth: 2
       });
       if (test) {
         try {
-          await GitRefManager.resolve({ fs: fs2, gitdir, ref });
+          await GitRefManager.resolve({ fs: fs3, gitdir, ref });
         } catch (err) {
           if (err instanceof NotFoundError) return;
           throw err;
@@ -12770,11 +12770,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
        * @param {string} [args.gitdir] - [required] The [git directory](dir-vs-gitdir.md) path
        * @returns {Promise<Set<string>>} - A set of shallow object IDs.
        */
-      static async read({ fs: fs2, gitdir }) {
-        const filepath = join2(gitdir, "shallow");
+      static async read({ fs: fs3, gitdir }) {
+        const filepath = join3(gitdir, "shallow");
         const oids = /* @__PURE__ */ new Set();
         await acquireLock(filepath, async function() {
-          const text = await fs2.read(filepath, { encoding: "utf8" });
+          const text = await fs3.read(filepath, { encoding: "utf8" });
           if (text === null) return oids;
           if (text.trim() === "") return oids;
           text.trim().split("\n").map((oid) => oids.add(oid));
@@ -12791,18 +12791,18 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
        * @param {Set<string>} args.oids - A set of shallow object IDs to write.
        * @returns {Promise<void>}
        */
-      static async write({ fs: fs2, gitdir, oids }) {
-        const filepath = join2(gitdir, "shallow");
+      static async write({ fs: fs3, gitdir, oids }) {
+        const filepath = join3(gitdir, "shallow");
         if (oids.size > 0) {
           const text = [...oids].join("\n") + "\n";
           await acquireLock(filepath, async function() {
-            await fs2.write(filepath, text, {
+            await fs3.write(filepath, text, {
               encoding: "utf8"
             });
           });
         } else {
           await acquireLock(filepath, async function() {
-            await fs2.rm(filepath);
+            await fs3.rm(filepath);
           });
         }
       }
@@ -13110,7 +13110,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return packstream;
     }
     async function _fetch({
-      fs: fs2,
+      fs: fs3,
       cache,
       http,
       onProgress,
@@ -13134,8 +13134,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       prune = false,
       pruneTags = false
     }) {
-      const ref = _ref || await _currentBranch({ fs: fs2, gitdir, test: true });
-      const config = await GitConfigManager.get({ fs: fs2, gitdir });
+      const ref = _ref || await _currentBranch({ fs: fs3, gitdir, test: true });
+      const config = await GitConfigManager.get({ fs: fs3, gitdir });
       const remote = _remote || ref && await config.get(`branch.${ref}.remote`) || "origin";
       const url = _url || await config.get(`remote.${remote}.url`);
       if (typeof url === "undefined") {
@@ -13206,23 +13206,23 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       if (relative) capabilities.push("deepen-relative");
       const wants = singleBranch ? [oid] : remoteRefs.values();
       const haveRefs = singleBranch ? [ref] : await GitRefManager.listRefs({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         filepath: `refs`
       });
       let haves = [];
       for (let ref2 of haveRefs) {
         try {
-          ref2 = await GitRefManager.expand({ fs: fs2, gitdir, ref: ref2 });
-          const oid2 = await GitRefManager.resolve({ fs: fs2, gitdir, ref: ref2 });
-          if (await hasObject({ fs: fs2, cache, gitdir, oid: oid2 })) {
+          ref2 = await GitRefManager.expand({ fs: fs3, gitdir, ref: ref2 });
+          const oid2 = await GitRefManager.resolve({ fs: fs3, gitdir, ref: ref2 });
+          if (await hasObject({ fs: fs3, cache, gitdir, oid: oid2 })) {
             haves.push(oid2);
           }
         } catch (err) {
         }
       }
       haves = [...new Set(haves)];
-      const oids = await GitShallowManager.read({ fs: fs2, gitdir });
+      const oids = await GitShallowManager.read({ fs: fs3, gitdir });
       const shallows = remoteHTTP.capabilities.has("shallow") ? [...oids] : [];
       const packstream = writeUploadPackRequest({
         capabilities,
@@ -13251,10 +13251,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       for (const oid2 of response.shallows) {
         if (!oids.has(oid2)) {
           try {
-            const { object } = await _readObject({ fs: fs2, cache, gitdir, oid: oid2 });
-            const commit2 = new GitCommit(object);
+            const { object } = await _readObject({ fs: fs3, cache, gitdir, oid: oid2 });
+            const commit3 = new GitCommit(object);
             const hasParents = await Promise.all(
-              commit2.headers().parent.map((oid3) => hasObject({ fs: fs2, cache, gitdir, oid: oid3 }))
+              commit3.headers().parent.map((oid3) => hasObject({ fs: fs3, cache, gitdir, oid: oid3 }))
             );
             const haveAllParents = hasParents.length === 0 || hasParents.every((has) => has);
             if (!haveAllParents) {
@@ -13268,7 +13268,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       for (const oid2 of response.unshallows) {
         oids.delete(oid2);
       }
-      await GitShallowManager.write({ fs: fs2, gitdir, oids });
+      await GitShallowManager.write({ fs: fs3, gitdir, oids });
       if (singleBranch) {
         const refs = /* @__PURE__ */ new Map([[fullref, oid]]);
         const symrefs = /* @__PURE__ */ new Map();
@@ -13285,7 +13285,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           refs.set(key, realRef);
         }
         const { pruned } = await GitRefManager.updateRemoteRefs({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           remote,
           refs,
@@ -13298,7 +13298,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
       } else {
         const { pruned } = await GitRefManager.updateRemoteRefs({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           remote,
           refs: remoteRefs,
@@ -13362,26 +13362,26 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       if (packfileSha !== "" && !emptyPackfile(packfile)) {
         res.packfile = `objects/pack/pack-${packfileSha}.pack`;
-        const fullpath = join2(gitdir, res.packfile);
-        await fs2.write(fullpath, packfile);
-        const getExternalRefDelta = (oid2) => _readObject({ fs: fs2, cache, gitdir, oid: oid2 });
+        const fullpath = join3(gitdir, res.packfile);
+        await fs3.write(fullpath, packfile);
+        const getExternalRefDelta = (oid2) => _readObject({ fs: fs3, cache, gitdir, oid: oid2 });
         const idx = await GitPackIndex.fromPack({
           pack: packfile,
           getExternalRefDelta,
           onProgress
         });
-        await fs2.write(fullpath.replace(/\.pack$/, ".idx"), await idx.toBuffer());
+        await fs3.write(fullpath.replace(/\.pack$/, ".idx"), await idx.toBuffer());
       }
       return res;
     }
     async function _init({
-      fs: fs2,
+      fs: fs3,
       bare = false,
       dir,
-      gitdir = bare ? dir : join2(dir, ".git"),
+      gitdir = bare ? dir : join3(dir, ".git"),
       defaultBranch = "master"
     }) {
-      if (await fs2.exists(gitdir + "/config")) return;
+      if (await fs3.exists(gitdir + "/config")) return;
       let folders = [
         "hooks",
         "info",
@@ -13392,9 +13392,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       ];
       folders = folders.map((dir2) => gitdir + "/" + dir2);
       for (const folder of folders) {
-        await fs2.mkdir(folder);
+        await fs3.mkdir(folder);
       }
-      await fs2.write(
+      await fs3.write(
         gitdir + "/config",
         `[core]
 	repositoryformatversion = 0
@@ -13402,11 +13402,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 	bare = ${bare}
 ` + (bare ? "" : "	logallrefupdates = true\n") + "	symlinks = false\n	ignorecase = true\n"
       );
-      await fs2.write(gitdir + "/HEAD", `ref: refs/heads/${defaultBranch}
+      await fs3.write(gitdir + "/HEAD", `ref: refs/heads/${defaultBranch}
 `);
     }
     async function _clone({
-      fs: fs2,
+      fs: fs3,
       cache,
       http,
       onProgress,
@@ -13433,15 +13433,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       batchSize = 100
     }) {
       try {
-        await _init({ fs: fs2, gitdir });
-        await _addRemote({ fs: fs2, gitdir, remote, url, force: false });
+        await _init({ fs: fs3, gitdir });
+        await _addRemote({ fs: fs3, gitdir, remote, url, force: false });
         if (corsProxy) {
-          const config = await GitConfigManager.get({ fs: fs2, gitdir });
+          const config = await GitConfigManager.get({ fs: fs3, gitdir });
           await config.set(`http.corsProxy`, corsProxy);
-          await GitConfigManager.save({ fs: fs2, gitdir, config });
+          await GitConfigManager.save({ fs: fs3, gitdir, config });
         }
         const { defaultBranch, fetchHead } = await _fetch({
-          fs: fs2,
+          fs: fs3,
           cache,
           http,
           onProgress,
@@ -13465,7 +13465,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         ref = ref || defaultBranch;
         ref = ref.replace("refs/heads/", "");
         await _checkout({
-          fs: fs2,
+          fs: fs3,
           cache,
           onProgress,
           onPostCheckout,
@@ -13478,12 +13478,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           batchSize
         });
       } catch (err) {
-        await fs2.rmdir(gitdir, { recursive: true, maxRetries: 10 }).catch(() => void 0);
+        await fs3.rmdir(gitdir, { recursive: true, maxRetries: 10 }).catch(() => void 0);
         throw err;
       }
     }
     async function clone({
-      fs: fs2,
+      fs: fs3,
       http,
       onProgress,
       onMessage,
@@ -13492,7 +13492,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       onAuthFailure,
       onPostCheckout,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       url,
       corsProxy = void 0,
       ref = void 0,
@@ -13510,14 +13510,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       batchSize = 100
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("http", http);
         assertParameter("gitdir", gitdir);
         if (!noCheckout) {
           assertParameter("dir", dir);
         }
         assertParameter("url", url);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _clone({
           fs: fsp,
@@ -13551,11 +13551,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function commit({
+    async function commit2({
       fs: _fs,
       onSign,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       message,
       author,
       committer,
@@ -13577,10 +13577,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (signingKey) {
           assertParameter("onSign", onSign);
         }
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         return await _commit({
-          fs: fs2,
+          fs: fs3,
           cache,
           onSign,
           gitdir: updatedGitdir,
@@ -13602,16 +13602,16 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function currentBranch({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       fullname = false,
       test = false
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _currentBranch({
           fs: fsp,
@@ -13624,34 +13624,34 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _deleteBranch({ fs: fs2, gitdir, ref }) {
+    async function _deleteBranch({ fs: fs3, gitdir, ref }) {
       ref = ref.startsWith("refs/heads/") ? ref : `refs/heads/${ref}`;
-      const exist = await GitRefManager.exists({ fs: fs2, gitdir, ref });
+      const exist = await GitRefManager.exists({ fs: fs3, gitdir, ref });
       if (!exist) {
         throw new NotFoundError(ref);
       }
-      const fullRef = await GitRefManager.expand({ fs: fs2, gitdir, ref });
-      const currentRef = await _currentBranch({ fs: fs2, gitdir, fullname: true });
+      const fullRef = await GitRefManager.expand({ fs: fs3, gitdir, ref });
+      const currentRef = await _currentBranch({ fs: fs3, gitdir, fullname: true });
       if (fullRef === currentRef) {
-        const value = await GitRefManager.resolve({ fs: fs2, gitdir, ref: fullRef });
-        await GitRefManager.writeRef({ fs: fs2, gitdir, ref: "HEAD", value });
+        const value = await GitRefManager.resolve({ fs: fs3, gitdir, ref: fullRef });
+        await GitRefManager.writeRef({ fs: fs3, gitdir, ref: "HEAD", value });
       }
-      await GitRefManager.deleteRef({ fs: fs2, gitdir, ref: fullRef });
+      await GitRefManager.deleteRef({ fs: fs3, gitdir, ref: fullRef });
       const abbrevRef = abbreviateRef(ref);
-      const config = await GitConfigManager.get({ fs: fs2, gitdir });
+      const config = await GitConfigManager.get({ fs: fs3, gitdir });
       await config.deleteSection("branch", abbrevRef);
-      await GitConfigManager.save({ fs: fs2, gitdir, config });
+      await GitConfigManager.save({ fs: fs3, gitdir, config });
     }
     async function deleteBranch({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("ref", ref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _deleteBranch({
           fs: fsp,
@@ -13663,11 +13663,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function deleteRef({ fs: fs2, dir, gitdir = join2(dir, ".git"), ref }) {
+    async function deleteRef({ fs: fs3, dir, gitdir = join3(dir, ".git"), ref }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("ref", ref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         await GitRefManager.deleteRef({ fs: fsp, gitdir: updatedGitdir, ref });
       } catch (err) {
@@ -13675,21 +13675,21 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _deleteRemote({ fs: fs2, gitdir, remote }) {
-      const config = await GitConfigManager.get({ fs: fs2, gitdir });
+    async function _deleteRemote({ fs: fs3, gitdir, remote }) {
+      const config = await GitConfigManager.get({ fs: fs3, gitdir });
       await config.deleteSection("remote", remote);
-      await GitConfigManager.save({ fs: fs2, gitdir, config });
+      await GitConfigManager.save({ fs: fs3, gitdir, config });
     }
     async function deleteRemote({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       remote
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("remote", remote);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _deleteRemote({
           fs: fsp,
@@ -13701,15 +13701,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _deleteTag({ fs: fs2, gitdir, ref }) {
+    async function _deleteTag({ fs: fs3, gitdir, ref }) {
       ref = ref.startsWith("refs/tags/") ? ref : `refs/tags/${ref}`;
-      await GitRefManager.deleteRef({ fs: fs2, gitdir, ref });
+      await GitRefManager.deleteRef({ fs: fs3, gitdir, ref });
     }
-    async function deleteTag({ fs: fs2, dir, gitdir = join2(dir, ".git"), ref }) {
+    async function deleteTag({ fs: fs3, dir, gitdir = join3(dir, ".git"), ref }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("ref", ref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _deleteTag({
           fs: fsp,
@@ -13721,25 +13721,25 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function expandOidLoose({ fs: fs2, gitdir, oid: short }) {
+    async function expandOidLoose({ fs: fs3, gitdir, oid: short }) {
       const prefix = short.slice(0, 2);
-      const objectsSuffixes = await fs2.readdir(`${gitdir}/objects/${prefix}`);
+      const objectsSuffixes = await fs3.readdir(`${gitdir}/objects/${prefix}`);
       return objectsSuffixes.map((suffix) => `${prefix}${suffix}`).filter((_oid) => _oid.startsWith(short));
     }
     async function expandOidPacked({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid: short,
       getExternalRefDelta
     }) {
       const results = [];
-      let list2 = await fs2.readdir(join2(gitdir, "objects/pack"));
+      let list2 = await fs3.readdir(join3(gitdir, "objects/pack"));
       list2 = list2.filter((x) => x.endsWith(".idx"));
       for (const filename of list2) {
         const indexFile = `${gitdir}/objects/pack/${filename}`;
         const p = await readPackIndex({
-          fs: fs2,
+          fs: fs3,
           cache,
           filename: indexFile,
           getExternalRefDelta
@@ -13751,11 +13751,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       return results;
     }
-    async function _expandOid({ fs: fs2, cache, gitdir, oid: short }) {
-      const getExternalRefDelta = (oid) => _readObject({ fs: fs2, cache, gitdir, oid });
-      const results = await expandOidLoose({ fs: fs2, gitdir, oid: short });
+    async function _expandOid({ fs: fs3, cache, gitdir, oid: short }) {
+      const getExternalRefDelta = (oid) => _readObject({ fs: fs3, cache, gitdir, oid });
+      const results = await expandOidLoose({ fs: fs3, gitdir, oid: short });
       const packedOids = await expandOidPacked({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid: short,
@@ -13775,17 +13775,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       throw new NotFoundError(`an object matching "${short}"`);
     }
     async function expandOid({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oid,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _expandOid({
           fs: fsp,
@@ -13798,12 +13798,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function expandRef({ fs: fs2, dir, gitdir = join2(dir, ".git"), ref }) {
+    async function expandRef({ fs: fs3, dir, gitdir = join3(dir, ".git"), ref }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await GitRefManager.expand({
           fs: fsp,
@@ -13815,20 +13815,20 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _findMergeBase({ fs: fs2, cache, gitdir, oids }) {
+    async function _findMergeBase({ fs: fs3, cache, gitdir, oids }) {
       const visits = {};
       const passes = oids.length;
       const common = /* @__PURE__ */ new Set();
       const parents = /* @__PURE__ */ new Map();
-      const shallows = await GitShallowManager.read({ fs: fs2, gitdir });
+      const shallows = await GitShallowManager.read({ fs: fs3, gitdir });
       const readParents = async (oid) => {
         if (parents.has(oid)) return parents.get(oid);
-        const { object, type } = await _readObject({ fs: fs2, cache, gitdir, oid });
+        const { object, type } = await _readObject({ fs: fs3, cache, gitdir, oid });
         if (type !== "commit") {
           throw new ObjectTypeError(oid, type, "commit");
         }
-        const commit2 = GitCommit.from(object);
-        const { parent } = commit2.parseHeaders();
+        const commit3 = GitCommit.from(object);
+        const { parent } = commit3.parseHeaders();
         const result = shallows.has(oid) ? [] : parent;
         parents.set(oid, result);
         return result;
@@ -13873,7 +13873,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return [...common].filter((oid) => !redundant.has(oid));
     }
     async function _merge({
-      fs: fs2,
+      fs: fs3,
       cache,
       dir,
       gitdir,
@@ -13893,31 +13893,31 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       allowUnrelatedHistories = false
     }) {
       if (ours === void 0) {
-        ours = await _currentBranch({ fs: fs2, gitdir, fullname: true });
+        ours = await _currentBranch({ fs: fs3, gitdir, fullname: true });
       }
       ours = await GitRefManager.expand({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref: ours
       });
       theirs = await GitRefManager.expand({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref: theirs
       });
       const ourOid = await GitRefManager.resolve({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref: ours
       });
       const { oid: theirOid } = await resolveCommit({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
-        oid: await GitRefManager.resolve({ fs: fs2, gitdir, ref: theirs })
+        oid: await GitRefManager.resolve({ fs: fs3, gitdir, ref: theirs })
       });
       const baseOids = await _findMergeBase({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oids: [ourOid, theirOid]
@@ -13938,7 +13938,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       if (fastForward2 && baseOid === ourOid) {
         if (!dryRun && !noUpdateBranch) {
-          await GitRefManager.writeRef({ fs: fs2, gitdir, ref: ours, value: theirOid });
+          await GitRefManager.writeRef({ fs: fs3, gitdir, ref: ours, value: theirOid });
         }
         return {
           oid: theirOid,
@@ -13949,10 +13949,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           throw new FastForwardError();
         }
         const tree = await GitIndexManager.acquire(
-          { fs: fs2, gitdir, cache, allowUnmerged: false },
+          { fs: fs3, gitdir, cache, allowUnmerged: false },
           async (index3) => {
             return mergeTree({
-              fs: fs2,
+              fs: fs3,
               cache,
               dir,
               gitdir,
@@ -13976,7 +13976,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           )}`;
         }
         const oid = await _commit({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir,
           message,
@@ -13998,7 +13998,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _pull({
-      fs: fs2,
+      fs: fs3,
       cache,
       http,
       onProgress,
@@ -14025,14 +14025,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     }) {
       try {
         if (!ref) {
-          const head = await _currentBranch({ fs: fs2, gitdir });
+          const head = await _currentBranch({ fs: fs3, gitdir });
           if (!head) {
             throw new MissingParameterError("ref");
           }
           ref = head;
         }
         const { fetchHead, fetchHeadDescription } = await _fetch({
-          fs: fs2,
+          fs: fs3,
           cache,
           http,
           onProgress,
@@ -14052,7 +14052,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           pruneTags
         });
         await _merge({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir,
           ours: ref,
@@ -14067,7 +14067,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           noUpdateBranch: false
         });
         await _checkout({
-          fs: fs2,
+          fs: fs3,
           cache,
           onProgress,
           dir,
@@ -14082,7 +14082,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function fastForward({
-      fs: fs2,
+      fs: fs3,
       http,
       onProgress,
       onMessage,
@@ -14090,7 +14090,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       onAuthSuccess,
       onAuthFailure,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       url,
       remote,
@@ -14101,7 +14101,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("http", http);
         assertParameter("gitdir", gitdir);
         const thisWillNotBeUsed = {
@@ -14110,7 +14110,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           timestamp: Date.now(),
           timezoneOffset: 0
         };
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _pull({
           fs: fsp,
@@ -14140,7 +14140,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function fetch2({
-      fs: fs2,
+      fs: fs3,
       http,
       onProgress,
       onMessage,
@@ -14148,7 +14148,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       onAuthSuccess,
       onAuthFailure,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       remote,
       remoteRef,
@@ -14166,10 +14166,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("http", http);
         assertParameter("gitdir", gitdir);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _fetch({
           fs: fsp,
@@ -14202,17 +14202,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function findMergeBase({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oids,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("oids", oids);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _findMergeBase({
           fs: fsp,
@@ -14225,33 +14225,33 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _findRoot({ fs: fs2, filepath }) {
-      if (await fs2.exists(join2(filepath, ".git"))) {
+    async function _findRoot({ fs: fs3, filepath }) {
+      if (await fs3.exists(join3(filepath, ".git"))) {
         return filepath;
       } else {
         const parent = dirname(filepath);
         if (parent === filepath) {
           throw new NotFoundError(`git root for ${filepath}`);
         }
-        return _findRoot({ fs: fs2, filepath: parent });
+        return _findRoot({ fs: fs3, filepath: parent });
       }
     }
-    async function findRoot({ fs: fs2, filepath }) {
+    async function findRoot({ fs: fs3, filepath }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("filepath", filepath);
-        return await _findRoot({ fs: new FileSystem(fs2), filepath });
+        return await _findRoot({ fs: new FileSystem(fs3), filepath });
       } catch (err) {
         err.caller = "git.findRoot";
         throw err;
       }
     }
-    async function getConfig({ fs: fs2, dir, gitdir = join2(dir, ".git"), path }) {
+    async function getConfig({ fs: fs3, dir, gitdir = join3(dir, ".git"), path }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("path", path);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _getConfig({
           fs: fsp,
@@ -14263,21 +14263,21 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _getConfigAll({ fs: fs2, gitdir, path }) {
-      const config = await GitConfigManager.get({ fs: fs2, gitdir });
+    async function _getConfigAll({ fs: fs3, gitdir, path }) {
+      const config = await GitConfigManager.get({ fs: fs3, gitdir });
       return config.getall(path);
     }
     async function getConfigAll({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       path
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("path", path);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _getConfigAll({
           fs: fsp,
@@ -14451,7 +14451,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _indexPack({
-      fs: fs2,
+      fs: fs3,
       cache,
       onProgress,
       dir,
@@ -14459,15 +14459,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       filepath
     }) {
       try {
-        filepath = join2(dir, filepath);
-        const pack = await fs2.read(filepath);
-        const getExternalRefDelta = (oid) => _readObject({ fs: fs2, cache, gitdir, oid });
+        filepath = join3(dir, filepath);
+        const pack = await fs3.read(filepath);
+        const getExternalRefDelta = (oid) => _readObject({ fs: fs3, cache, gitdir, oid });
         const idx = await GitPackIndex.fromPack({
           pack,
           getExternalRefDelta,
           onProgress
         });
-        await fs2.write(filepath.replace(/\.pack$/, ".idx"), await idx.toBuffer());
+        await fs3.write(filepath.replace(/\.pack$/, ".idx"), await idx.toBuffer());
         return {
           oids: [...idx.hashes]
         };
@@ -14477,19 +14477,19 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function indexPack({
-      fs: fs2,
+      fs: fs3,
       onProgress,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       filepath,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("dir", dir);
         assertParameter("gitdir", dir);
         assertParameter("filepath", filepath);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _indexPack({
           fs: fsp,
@@ -14505,19 +14505,19 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function init({
-      fs: fs2,
+      fs: fs3,
       bare = false,
       dir,
-      gitdir = bare ? dir : join2(dir, ".git"),
+      gitdir = bare ? dir : join3(dir, ".git"),
       defaultBranch = "master"
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         if (!bare) {
           assertParameter("dir", dir);
         }
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _init({
           fs: fsp,
@@ -14532,14 +14532,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _isDescendent({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
       ancestor,
       depth
     }) {
-      const shallows = await GitShallowManager.read({ fs: fs2, gitdir });
+      const shallows = await GitShallowManager.read({ fs: fs3, gitdir });
       if (!oid) {
         throw new MissingParameterError("oid");
       }
@@ -14556,7 +14556,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
         const oid2 = queue.shift();
         const { type, object } = await _readObject({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir,
           oid: oid2
@@ -14564,12 +14564,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (type !== "commit") {
           throw new ObjectTypeError(oid2, type, "commit");
         }
-        const commit2 = GitCommit.from(object).parse();
-        for (const parent of commit2.parent) {
+        const commit3 = GitCommit.from(object).parse();
+        for (const parent of commit3.parent) {
           if (parent === ancestor) return true;
         }
         if (!shallows.has(oid2)) {
-          for (const parent of commit2.parent) {
+          for (const parent of commit3.parent) {
             if (!visited.has(parent)) {
               queue.push(parent);
               visited.add(parent);
@@ -14580,20 +14580,20 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return false;
     }
     async function isDescendent({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oid,
       ancestor,
       depth = -1,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
         assertParameter("ancestor", ancestor);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _isDescendent({
           fs: fsp,
@@ -14609,17 +14609,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function isIgnored({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       filepath
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("dir", dir);
         assertParameter("gitdir", gitdir);
         assertParameter("filepath", filepath);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return GitIgnoreManager.isIgnored({
           fs: fsp,
@@ -14633,15 +14633,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function listBranches({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       remote
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return GitRefManager.listBranches({
           fs: fsp,
@@ -14653,12 +14653,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _listFiles({ fs: fs2, gitdir, ref, cache }) {
+    async function _listFiles({ fs: fs3, gitdir, ref, cache }) {
       if (ref) {
-        const oid = await GitRefManager.resolve({ gitdir, fs: fs2, ref });
+        const oid = await GitRefManager.resolve({ gitdir, fs: fs3, ref });
         const filenames = [];
         await accumulateFilesFromOid({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir,
           oid,
@@ -14668,7 +14668,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         return filenames;
       } else {
         return GitIndexManager.acquire(
-          { fs: fs2, gitdir, cache },
+          { fs: fs3, gitdir, cache },
           async function(index3) {
             return index3.entries.map((x) => x.path);
           }
@@ -14676,40 +14676,40 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function accumulateFilesFromOid({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
       filenames,
       prefix
     }) {
-      const { tree } = await _readTree({ fs: fs2, cache, gitdir, oid });
+      const { tree } = await _readTree({ fs: fs3, cache, gitdir, oid });
       for (const entry of tree) {
         if (entry.type === "tree") {
           await accumulateFilesFromOid({
-            fs: fs2,
+            fs: fs3,
             cache,
             gitdir,
             oid: entry.oid,
             filenames,
-            prefix: join2(prefix, entry.path)
+            prefix: join3(prefix, entry.path)
           });
         } else {
-          filenames.push(join2(prefix, entry.path));
+          filenames.push(join3(prefix, entry.path));
         }
       }
     }
     async function listFiles({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _listFiles({
           fs: fsp,
@@ -14722,10 +14722,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _listNotes({ fs: fs2, cache, gitdir, ref }) {
+    async function _listNotes({ fs: fs3, cache, gitdir, ref }) {
       let parent;
       try {
-        parent = await GitRefManager.resolve({ gitdir, fs: fs2, ref });
+        parent = await GitRefManager.resolve({ gitdir, fs: fs3, ref });
       } catch (err) {
         if (err instanceof NotFoundError) {
           return [];
@@ -14733,7 +14733,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
       const result = await _readTree({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid: parent
@@ -14745,17 +14745,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return notes;
     }
     async function listNotes({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref = "refs/notes/commits",
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _listNotes({
           fs: fsp,
@@ -14769,15 +14769,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function listRefs({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       filepath
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return GitRefManager.listRefs({ fs: fsp, gitdir: updatedGitdir, filepath });
       } catch (err) {
@@ -14785,8 +14785,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _listRemotes({ fs: fs2, gitdir }) {
-      const config = await GitConfigManager.get({ fs: fs2, gitdir });
+    async function _listRemotes({ fs: fs3, gitdir }) {
+      const config = await GitConfigManager.get({ fs: fs3, gitdir });
       const remoteNames = await config.getSubsections("remote");
       const remotes = Promise.all(
         remoteNames.map(async (remote) => {
@@ -14796,11 +14796,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       );
       return remotes;
     }
-    async function listRemotes({ fs: fs2, dir, gitdir = join2(dir, ".git") }) {
+    async function listRemotes({ fs: fs3, dir, gitdir = join3(dir, ".git") }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _listRemotes({
           fs: fsp,
@@ -14895,11 +14895,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function listTags({ fs: fs2, dir, gitdir = join2(dir, ".git") }) {
+    async function listTags({ fs: fs3, dir, gitdir = join3(dir, ".git") }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return GitRefManager.listTags({ fs: fsp, gitdir: updatedGitdir });
       } catch (err) {
@@ -14911,17 +14911,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return a.committer.timestamp - b.committer.timestamp;
     }
     var EMPTY_OID = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
-    async function resolveFileIdInTree({ fs: fs2, cache, gitdir, oid, fileId }) {
+    async function resolveFileIdInTree({ fs: fs3, cache, gitdir, oid, fileId }) {
       if (fileId === EMPTY_OID) return;
       const _oid = oid;
       let filepath;
-      const result = await resolveTree({ fs: fs2, cache, gitdir, oid });
+      const result = await resolveTree({ fs: fs3, cache, gitdir, oid });
       const tree = result.tree;
       if (fileId === result.oid) {
         filepath = result.path;
       } else {
         filepath = await _resolveFileId({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir,
           tree,
@@ -14936,7 +14936,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return filepath;
     }
     async function _resolveFileId({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       tree,
@@ -14948,24 +14948,24 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const walks = tree.entries().map(function(entry) {
         let result;
         if (entry.oid === fileId) {
-          result = join2(parentPath, entry.path);
+          result = join3(parentPath, entry.path);
           filepaths.push(result);
         } else if (entry.type === "tree") {
           result = _readObject({
-            fs: fs2,
+            fs: fs3,
             cache,
             gitdir,
             oid: entry.oid
           }).then(function({ object }) {
             return _resolveFileId({
-              fs: fs2,
+              fs: fs3,
               cache,
               gitdir,
               tree: GitTree.from(object),
               fileId,
               oid,
               filepaths,
-              parentPath: join2(parentPath, entry.path)
+              parentPath: join3(parentPath, entry.path)
             });
           });
         }
@@ -14975,7 +14975,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return filepaths;
     }
     async function _log({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       filepath,
@@ -14989,38 +14989,38 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     }) {
       const sinceTimestamp = typeof since === "undefined" ? void 0 : Math.floor(since.valueOf() / 1e3);
       const authorRegex = author === void 0 || author === null ? void 0 : new RegExp(author, "i");
-      const matchesAuthor = ({ commit: commit2 }) => {
+      const matchesAuthor = ({ commit: commit3 }) => {
         if (authorRegex === void 0) return true;
-        if (!commit2.author) return false;
-        return authorRegex.test(`${commit2.author.name} <${commit2.author.email}>`);
+        if (!commit3.author) return false;
+        return authorRegex.test(`${commit3.author.name} <${commit3.author.email}>`);
       };
       const commits = [];
-      const pushCommit = (commit2) => {
-        if (matchesAuthor(commit2)) commits.push(commit2);
+      const pushCommit = (commit3) => {
+        if (matchesAuthor(commit3)) commits.push(commit3);
       };
-      const shallowCommits = await GitShallowManager.read({ fs: fs2, gitdir });
-      const oid = await GitRefManager.resolve({ fs: fs2, gitdir, ref });
-      const tips = [await _readCommit({ fs: fs2, cache, gitdir, oid })];
+      const shallowCommits = await GitShallowManager.read({ fs: fs3, gitdir });
+      const oid = await GitRefManager.resolve({ fs: fs3, gitdir, ref });
+      const tips = [await _readCommit({ fs: fs3, cache, gitdir, oid })];
       let lastFileOid;
       let lastFileMode;
       let lastCommit;
       let isOk;
-      function endCommit(commit2) {
-        if (isOk && filepath) pushCommit(commit2);
+      function endCommit(commit3) {
+        if (isOk && filepath) pushCommit(commit3);
       }
       while (tips.length > 0) {
-        const commit2 = tips.pop();
-        if (sinceTimestamp !== void 0 && commit2.commit.committer.timestamp <= sinceTimestamp) {
+        const commit3 = tips.pop();
+        if (sinceTimestamp !== void 0 && commit3.commit.committer.timestamp <= sinceTimestamp) {
           break;
         }
         if (filepath) {
           let vFileEntry;
           try {
             vFileEntry = await resolveFilepathEntry({
-              fs: fs2,
+              fs: fs3,
               cache,
               gitdir,
-              oid: commit2.commit.tree,
+              oid: commit3.commit.tree,
               filepath
             });
             if (lastCommit && (lastFileOid !== vFileEntry.oid || lastFileMode !== vFileEntry.mode)) {
@@ -15028,24 +15028,24 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             }
             lastFileOid = vFileEntry.oid;
             lastFileMode = vFileEntry.mode;
-            lastCommit = commit2;
+            lastCommit = commit3;
             isOk = true;
           } catch (e) {
             if (e instanceof NotFoundError) {
               let found = follow && lastFileOid;
               if (found) {
                 found = await resolveFileIdInTree({
-                  fs: fs2,
+                  fs: fs3,
                   cache,
                   gitdir,
-                  oid: commit2.commit.tree,
+                  oid: commit3.commit.tree,
                   fileId: lastFileOid
                 });
                 if (found) {
                   if (Array.isArray(found)) {
                     if (lastCommit) {
                       const lastFound = await resolveFileIdInTree({
-                        fs: fs2,
+                        fs: fs3,
                         cache,
                         gitdir,
                         oid: lastCommit.commit.tree,
@@ -15077,50 +15077,50 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
                 }
                 if (!force && !follow) throw e;
               }
-              lastCommit = commit2;
+              lastCommit = commit3;
               isOk = false;
             } else throw e;
           }
         } else {
-          pushCommit(commit2);
+          pushCommit(commit3);
         }
         if (depth !== void 0 && commits.length === depth) {
-          endCommit(commit2);
+          endCommit(commit3);
           break;
         }
-        if (!shallowCommits.has(commit2.oid)) {
-          for (const oid2 of commit2.commit.parent) {
-            const commit3 = await _readCommit({ fs: fs2, cache, gitdir, oid: oid2 });
-            if (!tips.map((commit4) => commit4.oid).includes(commit3.oid)) {
-              tips.push(commit3);
+        if (!shallowCommits.has(commit3.oid)) {
+          for (const oid2 of commit3.commit.parent) {
+            const commit4 = await _readCommit({ fs: fs3, cache, gitdir, oid: oid2 });
+            if (!tips.map((commit5) => commit5.oid).includes(commit4.oid)) {
+              tips.push(commit4);
             }
           }
         }
         if (tips.length === 0) {
-          endCommit(commit2);
+          endCommit(commit3);
         }
         tips.sort((a, b) => compareAge(a.commit, b.commit));
       }
       if (includeChanges) {
-        for (const commit2 of commits) {
-          commit2.commit.changes = await getChanges({
-            fs: fs2,
+        for (const commit3 of commits) {
+          commit3.commit.changes = await getChanges({
+            fs: fs3,
             cache,
             gitdir,
-            commit: commit2,
-            shallow: shallowCommits.has(commit2.oid)
+            commit: commit3,
+            shallow: shallowCommits.has(commit3.oid)
           });
         }
       }
       return commits;
     }
-    async function getChanges({ fs: fs2, cache, gitdir, commit: commit2, shallow }) {
-      const parent = shallow || !commit2.commit.parent[0] ? "4b825dc642cb6eb9a060e54bf8d69288fbee4904" : commit2.commit.parent[0];
+    async function getChanges({ fs: fs3, cache, gitdir, commit: commit3, shallow }) {
+      const parent = shallow || !commit3.commit.parent[0] ? "4b825dc642cb6eb9a060e54bf8d69288fbee4904" : commit3.commit.parent[0];
       return _walk({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
-        trees: [TREE({ ref: commit2.oid }), TREE({ ref: parent })],
+        trees: [TREE({ ref: commit3.oid }), TREE({ ref: parent })],
         map: async (filepath, [current, previous]) => {
           const [currentType, previousType] = await Promise.all([
             current && current.type(),
@@ -15148,9 +15148,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
     }
     async function log({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       filepath,
       ref = "HEAD",
       depth,
@@ -15163,10 +15163,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _log({
           fs: fsp,
@@ -15190,7 +15190,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       fs: _fs,
       onSign,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ours,
       theirs,
       fastForward: fastForward2 = true,
@@ -15211,10 +15211,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (signingKey) {
           assertParameter("onSign", onSign);
         }
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         const author = await normalizeAuthorObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           author: _author
         });
@@ -15222,7 +15222,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           throw new MissingNameError("author");
         }
         const committer = await normalizeCommitterObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           author,
           committer: _committer
@@ -15231,7 +15231,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           throw new MissingNameError("committer");
         }
         return await _merge({
-          fs: fs2,
+          fs: fs3,
           cache,
           dir,
           gitdir: updatedGitdir,
@@ -15264,10 +15264,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       ref_delta: 112
     };
     async function _pack({
-      fs: fs2,
+      fs: fs3,
       cache,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oids
     }) {
       const hash = createSha1();
@@ -15297,20 +15297,20 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       write("00000002", "hex");
       write(padHex(8, oids.length), "hex");
       for (const oid of oids) {
-        const { type, object } = await _readObject({ fs: fs2, cache, gitdir, oid });
+        const { type, object } = await _readObject({ fs: fs3, cache, gitdir, oid });
         await writeObject2({ write, object, stype: type });
       }
       const digest = hash.digest();
       outputStream.push(digest);
       return outputStream;
     }
-    async function _packObjects({ fs: fs2, cache, gitdir, oids, write }) {
-      const buffers = await _pack({ fs: fs2, cache, gitdir, oids });
+    async function _packObjects({ fs: fs3, cache, gitdir, oids, write }) {
+      const buffers = await _pack({ fs: fs3, cache, gitdir, oids });
       const packfile = Buffer.from(await collect2(buffers));
       const packfileSha = packfile.slice(-20).toString("hex");
       const filename = `pack-${packfileSha}.pack`;
       if (write) {
-        await fs2.write(join2(gitdir, `objects/pack/${filename}`), packfile);
+        await fs3.write(join3(gitdir, `objects/pack/${filename}`), packfile);
         return { filename };
       }
       return {
@@ -15319,18 +15319,18 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       };
     }
     async function packObjects({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oids,
       write = false,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("oids", oids);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _packObjects({
           fs: fsp,
@@ -15353,7 +15353,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       onAuthSuccess,
       onAuthFailure,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       url,
       remote,
@@ -15373,23 +15373,23 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       try {
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         const author = await normalizeAuthorObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           author: _author
         });
         if (!author) throw new MissingNameError("author");
         const committer = await normalizeCommitterObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           author,
           committer: _committer
         });
         if (!committer) throw new MissingNameError("committer");
         return await _pull({
-          fs: fs2,
+          fs: fs3,
           cache,
           http,
           onProgress,
@@ -15420,22 +15420,22 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function listCommitsAndTags({
-      fs: fs2,
+      fs: fs3,
       cache,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       start,
       finish
     }) {
-      const shallows = await GitShallowManager.read({ fs: fs2, gitdir });
+      const shallows = await GitShallowManager.read({ fs: fs3, gitdir });
       const startingSet = /* @__PURE__ */ new Set();
       const finishingSet = /* @__PURE__ */ new Set();
       for (const ref of start) {
-        startingSet.add(await GitRefManager.resolve({ fs: fs2, gitdir, ref }));
+        startingSet.add(await GitRefManager.resolve({ fs: fs3, gitdir, ref }));
       }
       for (const ref of finish) {
         try {
-          const oid = await GitRefManager.resolve({ fs: fs2, gitdir, ref });
+          const oid = await GitRefManager.resolve({ fs: fs3, gitdir, ref });
           finishingSet.add(oid);
         } catch (err) {
         }
@@ -15451,7 +15451,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (!isUninteresting && visited.has(oid)) return;
         let result;
         try {
-          result = await _readObject({ fs: fs2, cache, gitdir, oid });
+          result = await _readObject({ fs: fs3, cache, gitdir, oid });
         } catch (err) {
           if (isUninteresting) return;
           throw err;
@@ -15461,8 +15461,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         (isUninteresting ? uninteresting : visited).add(oid);
         if (type === "tag") {
           const tag2 = GitAnnotatedTag.from(object);
-          const commit2 = tag2.headers().object;
-          return walk2(commit2, isUninteresting);
+          const commit3 = tag2.headers().object;
+          return walk2(commit3, isUninteresting);
         }
         if (type !== "commit") {
           if (isUninteresting) return;
@@ -15508,24 +15508,24 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return visited;
     }
     async function listObjects({
-      fs: fs2,
+      fs: fs3,
       cache,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oids
     }) {
       const visited = /* @__PURE__ */ new Set();
       async function walk2(oid) {
         if (visited.has(oid)) return;
         visited.add(oid);
-        const { type, object } = await _readObject({ fs: fs2, cache, gitdir, oid });
+        const { type, object } = await _readObject({ fs: fs3, cache, gitdir, oid });
         if (type === "tag") {
           const tag2 = GitAnnotatedTag.from(object);
           const obj = tag2.headers().object;
           await walk2(obj);
         } else if (type === "commit") {
-          const commit2 = GitCommit.from(object);
-          const tree = commit2.headers().tree;
+          const commit3 = GitCommit.from(object);
+          const tree = commit3.headers().tree;
           await walk2(tree);
         } else if (type === "tree") {
           const tree = GitTree.from(object);
@@ -15597,7 +15597,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return packstream;
     }
     async function _push({
-      fs: fs2,
+      fs: fs3,
       cache,
       http,
       onProgress,
@@ -15617,11 +15617,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       headers = {},
       signal
     }) {
-      const ref = _ref || await _currentBranch({ fs: fs2, gitdir });
+      const ref = _ref || await _currentBranch({ fs: fs3, gitdir });
       if (typeof ref === "undefined") {
         throw new MissingParameterError("ref");
       }
-      const config = await GitConfigManager.get({ fs: fs2, gitdir });
+      const config = await GitConfigManager.get({ fs: fs3, gitdir });
       remote = remote || await config.get(`branch.${ref}.pushRemote`) || await config.get("remote.pushDefault") || await config.get(`branch.${ref}.remote`) || "origin";
       const url = _url || await config.get(`remote.${remote}.pushurl`) || await config.get(`remote.${remote}.url`);
       if (typeof url === "undefined") {
@@ -15634,8 +15634,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       if (corsProxy === void 0) {
         corsProxy = await config.get("http.corsProxy");
       }
-      const fullRef = await GitRefManager.expand({ fs: fs2, gitdir, ref });
-      const oid = _delete ? "0000000000000000000000000000000000000000" : await GitRefManager.resolve({ fs: fs2, gitdir, ref: fullRef });
+      const fullRef = await GitRefManager.expand({ fs: fs3, gitdir, ref });
+      const oid = _delete ? "0000000000000000000000000000000000000000" : await GitRefManager.resolve({ fs: fs3, gitdir, ref: fullRef });
       const GitRemoteHTTP2 = GitRemoteManager.getRemoteHelperFor({ url });
       const httpRemote = await GitRemoteHTTP2.discover({
         http,
@@ -15686,7 +15686,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           let mergebase = [];
           try {
             mergebase = await _findMergeBase({
-              fs: fs2,
+              fs: fs3,
               cache,
               gitdir,
               oids: [oid, oldoid]
@@ -15696,23 +15696,23 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           }
           for (const oid2 of mergebase) finish.push(oid2);
           if (thinPack) {
-            skipObjects = await listObjects({ fs: fs2, cache, gitdir, oids: mergebase });
+            skipObjects = await listObjects({ fs: fs3, cache, gitdir, oids: mergebase });
           }
         }
         if (!finish.includes(oid)) {
           const commits = await listCommitsAndTags({
-            fs: fs2,
+            fs: fs3,
             cache,
             gitdir,
             start: [oid],
             finish
           });
-          objects = await listObjects({ fs: fs2, cache, gitdir, oids: commits });
+          objects = await listObjects({ fs: fs3, cache, gitdir, oids: commits });
         }
         if (thinPack) {
           try {
             const ref2 = await GitRefManager.resolve({
-              fs: fs2,
+              fs: fs3,
               gitdir,
               ref: `refs/remotes/${remote}/HEAD`,
               depth: 2
@@ -15723,7 +15723,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
               map: httpRemote.refs
             });
             const oids = [oid2];
-            for (const oid3 of await listObjects({ fs: fs2, cache, gitdir, oids })) {
+            for (const oid3 of await listObjects({ fs: fs3, cache, gitdir, oids })) {
               skipObjects.add(oid3);
             }
           } catch (e) {
@@ -15738,7 +15738,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             throw new PushRejectedError("tag-exists");
           }
           if (oid !== "0000000000000000000000000000000000000000" && oldoid !== "0000000000000000000000000000000000000000" && !await _isDescendent({
-            fs: fs2,
+            fs: fs3,
             cache,
             gitdir,
             oid,
@@ -15758,7 +15758,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         triplets: [{ oldoid, oid, fullRef: fullRemoteRef }]
       });
       const packstream2 = _delete ? [] : await _pack({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oids: [...objects]
@@ -15791,9 +15791,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           ""
         )}`;
         if (_delete) {
-          await GitRefManager.deleteRef({ fs: fs2, gitdir, ref: ref2 });
+          await GitRefManager.deleteRef({ fs: fs3, gitdir, ref: ref2 });
         } else {
-          await GitRefManager.writeRef({ fs: fs2, gitdir, ref: ref2, value: oid });
+          await GitRefManager.writeRef({ fs: fs3, gitdir, ref: ref2, value: oid });
         }
       }
       if (result.ok && Object.values(result.refs).every((result2) => result2.ok)) {
@@ -15805,7 +15805,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function push({
-      fs: fs2,
+      fs: fs3,
       http,
       onProgress,
       onMessage,
@@ -15814,7 +15814,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       onAuthFailure,
       onPrePush,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       remoteRef,
       remote = "origin",
@@ -15827,10 +15827,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       signal
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("http", http);
         assertParameter("gitdir", gitdir);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _push({
           fs: fsp,
@@ -15858,11 +15858,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function resolveBlob({ fs: fs2, cache, gitdir, oid }) {
-      const { type, object } = await _readObject({ fs: fs2, cache, gitdir, oid });
+    async function resolveBlob({ fs: fs3, cache, gitdir, oid }) {
+      const { type, object } = await _readObject({ fs: fs3, cache, gitdir, oid });
       if (type === "tag") {
         oid = GitAnnotatedTag.from(object).parse().object;
-        return resolveBlob({ fs: fs2, cache, gitdir, oid });
+        return resolveBlob({ fs: fs3, cache, gitdir, oid });
       }
       if (type !== "blob") {
         throw new ObjectTypeError(oid, type, "blob");
@@ -15870,17 +15870,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return { oid, blob: new Uint8Array(object) };
     }
     async function _readBlob({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       oid,
       filepath = void 0
     }) {
       if (filepath !== void 0) {
-        oid = await resolveFilepath({ fs: fs2, cache, gitdir, oid, filepath });
+        oid = await resolveFilepath({ fs: fs3, cache, gitdir, oid, filepath });
       }
       const blob = await resolveBlob({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid
@@ -15888,18 +15888,18 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return blob;
     }
     async function readBlob({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oid,
       filepath,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _readBlob({
           fs: fsp,
@@ -15914,17 +15914,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function readCommit({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oid,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _readCommit({
           fs: fsp,
@@ -15938,15 +15938,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _readNote({
-      fs: fs2,
+      fs: fs3,
       cache,
       gitdir,
       ref = "refs/notes/commits",
       oid
     }) {
-      const parent = await GitRefManager.resolve({ gitdir, fs: fs2, ref });
+      const parent = await GitRefManager.resolve({ gitdir, fs: fs3, ref });
       const { blob } = await _readBlob({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid: parent,
@@ -15955,19 +15955,19 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return blob;
     }
     async function readNote({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref = "refs/notes/commits",
       oid,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
         assertParameter("oid", oid);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _readNote({
           fs: fsp,
@@ -15984,7 +15984,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function readObject({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oid,
       format = "parsed",
       filepath = void 0,
@@ -15995,11 +15995,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         if (filepath !== void 0) {
           oid = await resolveFilepath({
-            fs: fs2,
+            fs: fs3,
             cache,
             gitdir: updatedGitdir,
             oid,
@@ -16008,7 +16008,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
         const _format = format === "parsed" ? "content" : format;
         const result = await _readObject({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir: updatedGitdir,
           oid,
@@ -16051,9 +16051,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _readTag({ fs: fs2, cache, gitdir, oid }) {
+    async function _readTag({ fs: fs3, cache, gitdir, oid }) {
       const { type, object } = await _readObject({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid,
@@ -16071,17 +16071,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       return result;
     }
     async function readTag({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oid,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _readTag({
           fs: fsp,
@@ -16095,18 +16095,18 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function readTree({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       oid,
       filepath = void 0,
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _readTree({
           fs: fsp,
@@ -16123,7 +16123,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function remove({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       filepath,
       cache = {}
     }) {
@@ -16148,7 +16148,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _removeNote({
-      fs: fs2,
+      fs: fs3,
       cache,
       onSign,
       gitdir,
@@ -16160,14 +16160,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     }) {
       let parent;
       try {
-        parent = await GitRefManager.resolve({ gitdir, fs: fs2, ref });
+        parent = await GitRefManager.resolve({ gitdir, fs: fs3, ref });
       } catch (err) {
         if (!(err instanceof NotFoundError)) {
           throw err;
         }
       }
       const result = await _readTree({
-        fs: fs2,
+        fs: fs3,
         cache,
         gitdir,
         oid: parent || "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
@@ -16175,12 +16175,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       let tree = result.tree;
       tree = tree.filter((entry) => entry.path !== oid);
       const treeOid = await _writeTree({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         tree
       });
       const commitOid = await _commit({
-        fs: fs2,
+        fs: fs3,
         cache,
         onSign,
         gitdir,
@@ -16199,7 +16199,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       fs: _fs,
       onSign,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref = "refs/notes/commits",
       oid,
       author: _author,
@@ -16211,23 +16211,23 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("oid", oid);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         const author = await normalizeAuthorObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           author: _author
         });
         if (!author) throw new MissingNameError("author");
         const committer = await normalizeCommitterObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           author,
           committer: _committer
         });
         if (!committer) throw new MissingNameError("committer");
         return await _removeNote({
-          fs: fs2,
+          fs: fs3,
           cache,
           onSign,
           gitdir: updatedGitdir,
@@ -16243,7 +16243,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function _renameBranch({
-      fs: fs2,
+      fs: fs3,
       gitdir,
       oldref,
       ref,
@@ -16257,27 +16257,27 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       const fulloldref = `refs/heads/${oldref}`;
       const fullnewref = `refs/heads/${ref}`;
-      const newexist = await GitRefManager.exists({ fs: fs2, gitdir, ref: fullnewref });
+      const newexist = await GitRefManager.exists({ fs: fs3, gitdir, ref: fullnewref });
       if (newexist) {
         throw new AlreadyExistsError("branch", ref, false);
       }
       const value = await GitRefManager.resolve({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref: fulloldref,
         depth: 1
       });
-      await GitRefManager.writeRef({ fs: fs2, gitdir, ref: fullnewref, value });
-      await GitRefManager.deleteRef({ fs: fs2, gitdir, ref: fulloldref });
+      await GitRefManager.writeRef({ fs: fs3, gitdir, ref: fullnewref, value });
+      await GitRefManager.deleteRef({ fs: fs3, gitdir, ref: fulloldref });
       const fullCurrentBranchRef = await _currentBranch({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         fullname: true
       });
       const isCurrentBranch = fullCurrentBranchRef === fulloldref;
       if (checkout2 || isCurrentBranch) {
         await GitRefManager.writeSymbolicRef({
-          fs: fs2,
+          fs: fs3,
           gitdir,
           ref: "HEAD",
           value: fullnewref
@@ -16285,19 +16285,19 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function renameBranch({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       oldref,
       checkout: checkout2 = false
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
         assertParameter("oldref", oldref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _renameBranch({
           fs: fsp,
@@ -16317,7 +16317,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function resetIndex({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       filepath,
       ref,
       cache = {}
@@ -16326,13 +16326,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("filepath", filepath);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         let oid;
         let workdirOid;
         try {
           oid = await GitRefManager.resolve({
-            fs: fs2,
+            fs: fs3,
             gitdir: updatedGitdir,
             ref: ref || "HEAD"
           });
@@ -16342,7 +16342,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (oid) {
           try {
             oid = await resolveFilepath({
-              fs: fs2,
+              fs: fs3,
               cache,
               gitdir: updatedGitdir,
               oid,
@@ -16365,7 +16365,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           gid: 0,
           size: 0
         };
-        const object = dir && await fs2.read(join2(dir, filepath));
+        const object = dir && await fs3.read(join3(dir, filepath));
         if (object) {
           workdirOid = await hashObject$1({
             gitdir: updatedGitdir,
@@ -16373,11 +16373,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             object
           });
           if (oid === workdirOid) {
-            stats = await fs2.lstat(join2(dir, filepath));
+            stats = await fs3.lstat(join3(dir, filepath));
           }
         }
         await GitIndexManager.acquire(
-          { fs: fs2, gitdir: updatedGitdir, cache },
+          { fs: fs3, gitdir: updatedGitdir, cache },
           async function(index3) {
             index3.delete({ filepath });
             if (oid) {
@@ -16391,17 +16391,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function resolveRef({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       depth
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         const oid = await GitRefManager.resolve({
           fs: fsp,
@@ -16415,10 +16415,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function setConfig({
+    async function setConfig2({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       path,
       value,
       append = false
@@ -16427,24 +16427,24 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("path", path);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
-        const config = await GitConfigManager.get({ fs: fs2, gitdir: updatedGitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
+        const config = await GitConfigManager.get({ fs: fs3, gitdir: updatedGitdir });
         if (append) {
           await config.append(path, value);
         } else {
           await config.set(path, value);
         }
-        await GitConfigManager.save({ fs: fs2, gitdir: updatedGitdir, config });
+        await GitConfigManager.save({ fs: fs3, gitdir: updatedGitdir, config });
       } catch (err) {
         err.caller = "git.setConfig";
         throw err;
       }
     }
-    async function _writeCommit({ fs: fs2, gitdir, commit: commit2 }) {
-      const object = GitCommit.from(commit2).toObject();
+    async function _writeCommit({ fs: fs3, gitdir, commit: commit3 }) {
+      const object = GitCommit.from(commit3).toObject();
       const oid = await _writeObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         type: "commit",
         object,
@@ -16486,9 +16486,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
        * @param {string} args.dir - The working directory.
        * @param {string}[args.gitdir=join(dir, '.git')] - [required] The [git directory](dir-vs-gitdir.md) path
        */
-      constructor({ fs: fs2, dir, gitdir = join2(dir, ".git") }) {
+      constructor({ fs: fs3, dir, gitdir = join3(dir, ".git") }) {
         Object.assign(this, {
-          fs: fs2,
+          fs: fs3,
           dir,
           gitdir,
           _author: null
@@ -16516,7 +16516,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
        * @returns {string} - The file path for the stash reference.
        */
       get refStashPath() {
-        return join2(this.gitdir, _GitStashManager.refStash);
+        return join3(this.gitdir, _GitStashManager.refStash);
       }
       /**
        * Gets the file path for the stash reflogs.
@@ -16524,7 +16524,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
        * @returns {string} - The file path for the stash reflogs.
        */
       get refLogsStashPath() {
-        return join2(this.gitdir, _GitStashManager.refLogsStash);
+        return join3(this.gitdir, _GitStashManager.refLogsStash);
       }
       /**
        * Retrieves the author information for the stash.
@@ -16657,26 +16657,26 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         return GitRefStash.getStashReflogEntry(reflogString, parsed);
       }
     };
-    async function _createStashCommit({ fs: fs2, dir, gitdir, message = "" }) {
-      const stashMgr = new GitStashManager({ fs: fs2, dir, gitdir });
+    async function _createStashCommit({ fs: fs3, dir, gitdir, message = "" }) {
+      const stashMgr = new GitStashManager({ fs: fs3, dir, gitdir });
       await stashMgr.getAuthor();
       const branch2 = await _currentBranch({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         fullname: false
       });
       const headCommit = await GitRefManager.resolve({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         ref: "HEAD"
       });
-      const headCommitObj = await readCommit({ fs: fs2, dir, gitdir, oid: headCommit });
+      const headCommitObj = await readCommit({ fs: fs3, dir, gitdir, oid: headCommit });
       const headMsg = headCommitObj.commit.message;
       const stashCommitParents = [headCommit];
       let stashCommitTree = null;
       let workDirCompareBase = TREE({ ref: "HEAD" });
       const indexTree = await writeTreeChanges({
-        fs: fs2,
+        fs: fs3,
         dir,
         gitdir,
         treePair: [TREE({ ref: "HEAD" }), "stage"]
@@ -16692,7 +16692,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         workDirCompareBase = STAGE();
       }
       const workingTree = await writeTreeChanges({
-        fs: fs2,
+        fs: fs3,
         dir,
         gitdir,
         treePair: [workDirCompareBase, "workdir"]
@@ -16717,9 +16717,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       return { stashCommit, stashMsg, branch: branch2, stashMgr };
     }
-    async function _stashPush({ fs: fs2, dir, gitdir, message = "" }) {
+    async function _stashPush({ fs: fs3, dir, gitdir, message = "" }) {
       const { stashCommit, stashMsg, branch: branch2, stashMgr } = await _createStashCommit({
-        fs: fs2,
+        fs: fs3,
         dir,
         gitdir,
         message
@@ -16730,7 +16730,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         message: stashMsg
       });
       await checkout({
-        fs: fs2,
+        fs: fs3,
         dir,
         gitdir,
         ref: branch2,
@@ -16740,17 +16740,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       return stashCommit;
     }
-    async function _stashCreate({ fs: fs2, dir, gitdir, message = "" }) {
+    async function _stashCreate({ fs: fs3, dir, gitdir, message = "" }) {
       const { stashCommit } = await _createStashCommit({
-        fs: fs2,
+        fs: fs3,
         dir,
         gitdir,
         message
       });
       return stashCommit;
     }
-    async function _stashApply({ fs: fs2, dir, gitdir, refIdx = 0 }) {
-      const stashMgr = new GitStashManager({ fs: fs2, dir, gitdir });
+    async function _stashApply({ fs: fs3, dir, gitdir, refIdx = 0 }) {
+      const stashMgr = new GitStashManager({ fs: fs3, dir, gitdir });
       const stashCommit = await stashMgr.readStashCommit(refIdx);
       const { parent: stashParents = null } = stashCommit.commit ? stashCommit.commit : {};
       if (!stashParents || !Array.isArray(stashParents)) {
@@ -16758,14 +16758,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       for (let i = 0; i < stashParents.length - 1; i++) {
         const applyingCommit = await _readCommit({
-          fs: fs2,
+          fs: fs3,
           cache: {},
           gitdir,
           oid: stashParents[i + 1]
         });
         const wasStaged = applyingCommit.commit.message.startsWith("stash-Index");
         await applyTreeChanges({
-          fs: fs2,
+          fs: fs3,
           dir,
           gitdir,
           stashCommit: stashParents[i + 1],
@@ -16774,16 +16774,16 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         });
       }
     }
-    async function _stashDrop({ fs: fs2, dir, gitdir, refIdx = 0 }) {
-      const stashMgr = new GitStashManager({ fs: fs2, dir, gitdir });
+    async function _stashDrop({ fs: fs3, dir, gitdir, refIdx = 0 }) {
+      const stashMgr = new GitStashManager({ fs: fs3, dir, gitdir });
       const stashCommit = await stashMgr.readStashCommit(refIdx);
       if (!stashCommit.commit) {
         return;
       }
       const stashRefPath = stashMgr.refStashPath;
       await acquireLock(stashRefPath, async () => {
-        if (await fs2.exists(stashRefPath)) {
-          await fs2.rm(stashRefPath);
+        if (await fs3.exists(stashRefPath)) {
+          await fs3.rm(stashRefPath);
         }
       });
       const reflogEntries = await stashMgr.readStashReflogs({ parsed: false });
@@ -16794,7 +16794,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       const stashReflogPath = stashMgr.refLogsStashPath;
       await acquireLock(stashReflogPath, async () => {
         if (reflogEntries.length) {
-          await fs2.write(
+          await fs3.write(
             stashReflogPath,
             reflogEntries.reverse().join("\n") + "\n",
             "utf8"
@@ -16802,40 +16802,40 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           const lastStashCommit = reflogEntries[reflogEntries.length - 1].split(" ")[1];
           await stashMgr.writeStashRef(lastStashCommit);
         } else {
-          await fs2.rm(stashReflogPath);
+          await fs3.rm(stashReflogPath);
         }
       });
     }
-    async function _stashList({ fs: fs2, dir, gitdir }) {
-      const stashMgr = new GitStashManager({ fs: fs2, dir, gitdir });
+    async function _stashList({ fs: fs3, dir, gitdir }) {
+      const stashMgr = new GitStashManager({ fs: fs3, dir, gitdir });
       return stashMgr.readStashReflogs({ parsed: true });
     }
-    async function _stashClear({ fs: fs2, dir, gitdir }) {
-      const stashMgr = new GitStashManager({ fs: fs2, dir, gitdir });
+    async function _stashClear({ fs: fs3, dir, gitdir }) {
+      const stashMgr = new GitStashManager({ fs: fs3, dir, gitdir });
       const stashRefPath = [stashMgr.refStashPath, stashMgr.refLogsStashPath];
       await acquireLock(stashRefPath, async () => {
         await Promise.all(
           stashRefPath.map(async (path) => {
-            if (await fs2.exists(path)) {
-              return fs2.rm(path);
+            if (await fs3.exists(path)) {
+              return fs3.rm(path);
             }
           })
         );
       });
     }
-    async function _stashPop({ fs: fs2, dir, gitdir, refIdx = 0 }) {
-      await _stashApply({ fs: fs2, dir, gitdir, refIdx });
-      await _stashDrop({ fs: fs2, dir, gitdir, refIdx });
+    async function _stashPop({ fs: fs3, dir, gitdir, refIdx = 0 }) {
+      await _stashApply({ fs: fs3, dir, gitdir, refIdx });
+      await _stashDrop({ fs: fs3, dir, gitdir, refIdx });
     }
     async function stash({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       op = "push",
       message = "",
       refIdx = 0
     }) {
-      assertParameter("fs", fs2);
+      assertParameter("fs", fs3);
       assertParameter("dir", dir);
       assertParameter("gitdir", gitdir);
       assertParameter("op", op);
@@ -16850,10 +16850,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       };
       const opsNeedRefIdx = ["apply", "drop", "pop"];
       try {
-        const _fs = new FileSystem(fs2);
+        const _fs = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp: _fs, dotgit: gitdir });
         const folders = ["refs", "logs", "logs/refs"];
-        folders.map((f) => join2(updatedGitdir, f)).forEach(async (folder) => {
+        folders.map((f) => join3(updatedGitdir, f)).forEach(async (folder) => {
           if (!await _fs.exists(folder)) {
             await _fs.mkdir(folder);
           }
@@ -16883,7 +16883,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function status({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       filepath,
       cache = {},
       refresh = true
@@ -16892,18 +16892,18 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("filepath", filepath);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
-        const headTree = await getHeadTree({ fs: fs2, cache, gitdir: updatedGitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
+        const headTree = await getHeadTree({ fs: fs3, cache, gitdir: updatedGitdir });
         const treeOid = await getOidAtPath({
-          fs: fs2,
+          fs: fs3,
           cache,
           gitdir: updatedGitdir,
           tree: headTree,
           path: filepath
         });
         const indexEntry = await GitIndexManager.acquire(
-          { fs: fs2, gitdir: updatedGitdir, cache },
+          { fs: fs3, gitdir: updatedGitdir, cache },
           async function(index3) {
             for (const entry of index3) {
               if (entry.path === filepath) return entry;
@@ -16913,7 +16913,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         );
         if (treeOid === null && indexEntry === null) {
           const ignored = await GitIgnoreManager.isIgnored({
-            fs: fs2,
+            fs: fs3,
             gitdir: updatedGitdir,
             dir,
             filepath
@@ -16922,17 +16922,17 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             return "ignored";
           }
         }
-        const stats = await fs2.lstat(join2(dir, filepath));
+        const stats = await fs3.lstat(join3(dir, filepath));
         const H = treeOid !== null;
         const I = indexEntry !== null;
-        const W = stats !== null && (H || I || await hasExactCasePath({ fs: fs2, dir, filepath }));
+        const W = stats !== null && (H || I || await hasExactCasePath({ fs: fs3, dir, filepath }));
         const getWorkdirOid = async () => {
           if (I && !compareStats(indexEntry, stats)) {
             return indexEntry.oid;
           } else {
-            const config = await GitConfigManager.get({ fs: fs2, gitdir: updatedGitdir });
+            const config = await GitConfigManager.get({ fs: fs3, gitdir: updatedGitdir });
             const autocrlf = await config.get("core.autocrlf");
-            const object = await fs2.read(join2(dir, filepath), { autocrlf });
+            const object = await fs3.read(join3(dir, filepath), { autocrlf });
             const workdirOid = await hashObject$1({
               gitdir: updatedGitdir,
               type: "blob",
@@ -16941,7 +16941,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             if (refresh && I && !indexEntry.flags.intentToAdd && indexEntry.oid === workdirOid) {
               if (stats.size !== -1) {
                 await GitIndexManager.acquire(
-                  { fs: fs2, gitdir: updatedGitdir, cache },
+                  { fs: fs3, gitdir: updatedGitdir, cache },
                   async function(index3) {
                     index3.insert({ filepath, stats, oid: workdirOid });
                   }
@@ -16979,13 +16979,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function hasExactCasePath({ fs: fs2, dir, filepath }) {
+    async function hasExactCasePath({ fs: fs3, dir, filepath }) {
       const segments = filepath.replace(/\\/g, "/").split("/").filter((segment) => segment !== "" && segment !== ".");
       let parent = dir;
       for (const segment of segments) {
         let entries;
         try {
-          entries = await fs2._readdir(parent);
+          entries = await fs3._readdir(parent);
         } catch (err) {
           if (err.code === "ENOENT" || err.code === "ENOTDIR") return false;
           throw err;
@@ -16993,11 +16993,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         if (!entries.some((entry) => entry.normalize() === segment.normalize())) {
           return false;
         }
-        parent = join2(parent, segment);
+        parent = join3(parent, segment);
       }
       return true;
     }
-    async function getOidAtPath({ fs: fs2, cache, gitdir: updatedGitdir, tree, path }) {
+    async function getOidAtPath({ fs: fs3, cache, gitdir: updatedGitdir, tree, path }) {
       if (typeof path === "string") path = path.split("/");
       const dirname2 = path.shift();
       for (const entry of tree) {
@@ -17006,14 +17006,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             return entry.oid;
           }
           const { type, object } = await _readObject({
-            fs: fs2,
+            fs: fs3,
             cache,
             gitdir: updatedGitdir,
             oid: entry.oid
           });
           if (type === "tree") {
             const tree2 = GitTree.from(object);
-            return getOidAtPath({ fs: fs2, cache, gitdir: updatedGitdir, tree: tree2, path });
+            return getOidAtPath({ fs: fs3, cache, gitdir: updatedGitdir, tree: tree2, path });
           }
           if (type === "blob") {
             throw new ObjectTypeError(entry.oid, type, "blob", path.join("/"));
@@ -17022,11 +17022,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
       return null;
     }
-    async function getHeadTree({ fs: fs2, cache, gitdir: updatedGitdir }) {
+    async function getHeadTree({ fs: fs3, cache, gitdir: updatedGitdir }) {
       let oid;
       try {
         oid = await GitRefManager.resolve({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           ref: "HEAD"
         });
@@ -17036,13 +17036,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
         throw e;
       }
-      const { tree } = await _readTree({ fs: fs2, cache, gitdir: updatedGitdir, oid });
+      const { tree } = await _readTree({ fs: fs3, cache, gitdir: updatedGitdir, oid });
       return tree;
     }
     async function statusMatrix({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref = "HEAD",
       filepaths = ["."],
       filter,
@@ -17054,10 +17054,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         return await _walk({
-          fs: fs2,
+          fs: fs3,
           cache,
           dir,
           gitdir: updatedGitdir,
@@ -17066,7 +17066,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             if (!head && !stage && workdir) {
               if (!shouldIgnore) {
                 const isIgnored2 = await GitIgnoreManager.isIgnored({
-                  fs: fs2,
+                  fs: fs3,
                   dir,
                   filepath
                 });
@@ -17115,7 +17115,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function tag({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       object,
       force = false
@@ -17124,21 +17124,21 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
-        const fs2 = new FileSystem(_fs);
+        const fs3 = new FileSystem(_fs);
         if (ref === void 0) {
           throw new MissingParameterError("ref");
         }
         ref = ref.startsWith("refs/tags/") ? ref : `refs/tags/${ref}`;
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         const value = await GitRefManager.resolve({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           ref: object || "HEAD"
         });
-        if (!force && await GitRefManager.exists({ fs: fs2, gitdir: updatedGitdir, ref })) {
+        if (!force && await GitRefManager.exists({ fs: fs3, gitdir: updatedGitdir, ref })) {
           throw new AlreadyExistsError("tag", ref);
         }
-        await GitRefManager.writeRef({ fs: fs2, gitdir: updatedGitdir, ref, value });
+        await GitRefManager.writeRef({ fs: fs3, gitdir: updatedGitdir, ref, value });
       } catch (err) {
         err.caller = "git.tag";
         throw err;
@@ -17147,12 +17147,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function updateIndex$1({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       cache = {},
       filepath,
       oid,
       mode,
-      add: add2,
+      add: add3,
       remove: remove2,
       force
     }) {
@@ -17160,14 +17160,14 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("fs", _fs);
         assertParameter("gitdir", gitdir);
         assertParameter("filepath", filepath);
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         if (remove2) {
           return await GitIndexManager.acquire(
-            { fs: fs2, gitdir: updatedGitdir, cache },
+            { fs: fs3, gitdir: updatedGitdir, cache },
             async function(index3) {
               if (!force) {
-                const fileStats2 = await fs2.lstat(join2(dir, filepath));
+                const fileStats2 = await fs3.lstat(join3(dir, filepath));
                 if (fileStats2) {
                   if (fileStats2.isDirectory()) {
                     throw new InvalidFilepathError("directory");
@@ -17185,7 +17185,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         }
         let fileStats;
         if (!oid) {
-          fileStats = await fs2.lstat(join2(dir, filepath));
+          fileStats = await fs3.lstat(join3(dir, filepath));
           if (!fileStats) {
             throw new NotFoundError(
               `file at "${filepath}" on disk and "remove" not set`
@@ -17196,9 +17196,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           }
         }
         return await GitIndexManager.acquire(
-          { fs: fs2, gitdir: updatedGitdir, cache },
+          { fs: fs3, gitdir: updatedGitdir, cache },
           async function(index3) {
-            if (!add2 && !index3.has({ filepath })) {
+            if (!add3 && !index3.has({ filepath })) {
               throw new NotFoundError(
                 `file at "${filepath}" in index and "add" not set`
               );
@@ -17206,9 +17206,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
             let stats;
             if (!oid) {
               stats = fileStats;
-              const object = stats.isSymbolicLink() ? await fs2.readlink(join2(dir, filepath)) : await fs2.read(join2(dir, filepath));
+              const object = stats.isSymbolicLink() ? await fs3.readlink(join3(dir, filepath)) : await fs3.read(join3(dir, filepath));
               oid = await _writeObject({
-                fs: fs2,
+                fs: fs3,
                 gitdir: updatedGitdir,
                 type: "blob",
                 format: "content",
@@ -17248,9 +17248,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function walk({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       trees,
       map,
       reduce,
@@ -17258,10 +17258,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       cache = {}
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("trees", trees);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _walk({
           fs: fsp,
@@ -17278,12 +17278,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function writeBlob({ fs: fs2, dir, gitdir = join2(dir, ".git"), blob }) {
+    async function writeBlob({ fs: fs3, dir, gitdir = join3(dir, ".git"), blob }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("blob", blob);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _writeObject({
           fs: fsp,
@@ -17298,21 +17298,21 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       }
     }
     async function writeCommit({
-      fs: fs2,
+      fs: fs3,
       dir,
-      gitdir = join2(dir, ".git"),
-      commit: commit2
+      gitdir = join3(dir, ".git"),
+      commit: commit3
     }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
-        assertParameter("commit", commit2);
-        const fsp = new FileSystem(fs2);
+        assertParameter("commit", commit3);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _writeCommit({
           fs: fsp,
           gitdir: updatedGitdir,
-          commit: commit2
+          commit: commit3
         });
       } catch (err) {
         err.caller = "git.writeCommit";
@@ -17322,7 +17322,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     async function writeObject({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       type,
       object,
       format = "parsed",
@@ -17330,8 +17330,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       encoding = void 0
     }) {
       try {
-        const fs2 = new FileSystem(_fs);
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
+        const fs3 = new FileSystem(_fs);
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
         if (format === "parsed") {
           switch (type) {
             case "commit":
@@ -17352,7 +17352,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
           format = "content";
         }
         oid = await _writeObject({
-          fs: fs2,
+          fs: fs3,
           gitdir: updatedGitdir,
           type,
           object,
@@ -17365,10 +17365,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function writeRef({
+    async function writeRef2({
       fs: _fs,
       dir,
-      gitdir = join2(dir, ".git"),
+      gitdir = join3(dir, ".git"),
       ref,
       value,
       force = false,
@@ -17379,29 +17379,29 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         assertParameter("gitdir", gitdir);
         assertParameter("ref", ref);
         assertParameter("value", value);
-        const fs2 = new FileSystem(_fs);
+        const fs3 = new FileSystem(_fs);
         if (!isValidRef(ref, true)) {
           throw new InvalidRefNameError(ref, cleanGitRef.clean(ref));
         }
-        const updatedGitdir = await discoverGitdir({ fsp: fs2, dotgit: gitdir });
-        if (!force && await GitRefManager.exists({ fs: fs2, gitdir: updatedGitdir, ref })) {
+        const updatedGitdir = await discoverGitdir({ fsp: fs3, dotgit: gitdir });
+        if (!force && await GitRefManager.exists({ fs: fs3, gitdir: updatedGitdir, ref })) {
           throw new AlreadyExistsError("ref", ref);
         }
         if (symbolic) {
           await GitRefManager.writeSymbolicRef({
-            fs: fs2,
+            fs: fs3,
             gitdir: updatedGitdir,
             ref,
             value
           });
         } else {
           value = await GitRefManager.resolve({
-            fs: fs2,
+            fs: fs3,
             gitdir: updatedGitdir,
             ref: value
           });
           await GitRefManager.writeRef({
-            fs: fs2,
+            fs: fs3,
             gitdir: updatedGitdir,
             ref,
             value
@@ -17412,10 +17412,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function _writeTag({ fs: fs2, gitdir, tag: tag2 }) {
+    async function _writeTag({ fs: fs3, gitdir, tag: tag2 }) {
       const object = GitAnnotatedTag.from(tag2).toObject();
       const oid = await _writeObject({
-        fs: fs2,
+        fs: fs3,
         gitdir,
         type: "tag",
         object,
@@ -17423,12 +17423,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       });
       return oid;
     }
-    async function writeTag({ fs: fs2, dir, gitdir = join2(dir, ".git"), tag: tag2 }) {
+    async function writeTag({ fs: fs3, dir, gitdir = join3(dir, ".git"), tag: tag2 }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("tag", tag2);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _writeTag({
           fs: fsp,
@@ -17440,12 +17440,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
         throw err;
       }
     }
-    async function writeTree({ fs: fs2, dir, gitdir = join2(dir, ".git"), tree }) {
+    async function writeTree({ fs: fs3, dir, gitdir = join3(dir, ".git"), tree }) {
       try {
-        assertParameter("fs", fs2);
+        assertParameter("fs", fs3);
         assertParameter("gitdir", gitdir);
         assertParameter("tree", tree);
-        const fsp = new FileSystem(fs2);
+        const fsp = new FileSystem(fs3);
         const updatedGitdir = await discoverGitdir({ fsp, dotgit: gitdir });
         return await _writeTree({
           fs: fsp,
@@ -17462,7 +17462,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       STAGE,
       TREE,
       WORKDIR,
-      add,
+      add: add2,
       abortMerge,
       addNote,
       addRemote,
@@ -17471,10 +17471,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       cherryPick,
       checkout,
       clone,
-      commit,
+      commit: commit2,
       getConfig,
       getConfigAll,
-      setConfig,
+      setConfig: setConfig2,
       currentBranch,
       deleteBranch,
       deleteRef,
@@ -17525,7 +17525,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
       writeBlob,
       writeCommit,
       writeObject,
-      writeRef,
+      writeRef: writeRef2,
       writeTag,
       writeTree,
       stash
@@ -17535,7 +17535,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     exports.TREE = TREE;
     exports.WORKDIR = WORKDIR;
     exports.abortMerge = abortMerge;
-    exports.add = add;
+    exports.add = add2;
     exports.addNote = addNote;
     exports.addRemote = addRemote;
     exports.annotatedTag = annotatedTag;
@@ -17543,7 +17543,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     exports.checkout = checkout;
     exports.cherryPick = cherryPick;
     exports.clone = clone;
-    exports.commit = commit;
+    exports.commit = commit2;
     exports.currentBranch = currentBranch;
     exports.default = index2;
     exports.deleteBranch = deleteBranch;
@@ -17588,7 +17588,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     exports.renameBranch = renameBranch;
     exports.resetIndex = resetIndex;
     exports.resolveRef = resolveRef;
-    exports.setConfig = setConfig;
+    exports.setConfig = setConfig2;
     exports.stash = stash;
     exports.status = status;
     exports.statusMatrix = statusMatrix;
@@ -17599,7 +17599,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
     exports.writeBlob = writeBlob;
     exports.writeCommit = writeCommit;
     exports.writeObject = writeObject;
-    exports.writeRef = writeRef;
+    exports.writeRef = writeRef2;
     exports.writeTag = writeTag;
     exports.writeTree = writeTree;
   }
@@ -17951,12 +17951,9 @@ async function loadGitHubSettings() {
   const record = await getCtx().credentials.readRecord(credentialKey);
   if (githubSettings === previousSettings) githubSettings = readSettings(record);
 }
-async function saveGitHubSettings(changes, expectedPat) {
+async function saveGitHubSettings(changes) {
   const saved = await getCtx().credentials.modifyRecord(credentialKey, async (record) => {
     const current = readSettings(record);
-    if (expectedPat !== void 0 && current.pat !== expectedPat) {
-      throw new Error("GitHub authorization changed");
-    }
     const {
       repositoryUrl = current.repositoryUrl,
       localProjectPath = current.localProjectPath,
@@ -18174,7 +18171,7 @@ var fullNamePattern = /^[a-z\d-]+\/(?!\.{1,2}$)[a-z\d_.-]{1,100}$/i;
 function failure(error) {
   return { ok: false, error };
 }
-function requestGitHub(path, pat, options = { method: "GET" }) {
+function requestGitHub(path, options = { method: "GET" }, pat = getGitHubSettings().pat) {
   const url = new URL(path, githubApiOrigin);
   if (url.origin !== githubApiOrigin) throw new Error("Unexpected GitHub API origin");
   const headers = {
@@ -18190,10 +18187,11 @@ function requestGitHub(path, pat, options = { method: "GET" }) {
     signal: AbortSignal.timeout(15e3)
   });
 }
-async function verifyPat(pat) {
-  if (!patPattern.test(pat)) return failure("invalidPat");
+async function verifyPat(candidate) {
+  const pat = candidate ?? getGitHubSettings().pat;
+  if (!pat || !patPattern.test(pat)) return failure("invalidPat");
   try {
-    const response = await requestGitHub("/user", pat);
+    const response = await requestGitHub("/user", void 0, candidate);
     if (!response.ok) {
       await response.body?.cancel();
       if (response.status === 401) return failure("invalidPat");
@@ -18225,10 +18223,10 @@ var RepositoryFailure = class extends Error {
 function isFullName(fullName) {
   return typeof fullName === "string" && fullNamePattern.test(fullName);
 }
-async function requestRepository(path, pat, failure2, options) {
+async function requestRepository(path, failure2, options) {
   let response;
   try {
-    response = await requestGitHub(path, pat, options);
+    response = await requestGitHub(path, options);
   } catch {
     throw new RepositoryFailure(failure2);
   }
@@ -18238,11 +18236,11 @@ async function requestRepository(path, pat, failure2, options) {
   if ([403, 404, 429].includes(response.status)) throw new RepositoryFailure("repoAccessDenied");
   throw new RepositoryFailure(failure2);
 }
-async function listRepositories(pat) {
+async function listRepositories() {
   const repositories = [];
   let path = "/user/repos?per_page=100&sort=full_name";
   while (path) {
-    const response = await requestRepository(path, pat, "repoListFailed");
+    const response = await requestRepository(path, "repoListFailed");
     const items = await response.json().catch(() => {
       throw new RepositoryFailure("repoListFailed");
     });
@@ -18259,39 +18257,60 @@ async function parseRepositoryName(response, failure2) {
   if (!isFullName(data?.full_name)) throw new RepositoryFailure(failure2);
   return data.full_name;
 }
-async function createRepository(pat, options) {
-  const response = await requestRepository("/user/repos", pat, "repoCreateFailed", {
+async function createRepository(options) {
+  const response = await requestRepository("/user/repos", "repoCreateFailed", {
     method: "POST",
     body: options
   });
   return parseRepositoryName(response, "repoCreateFailed");
 }
-async function getRepository(pat, fullName) {
+async function getRepository(fullName) {
   if (!isFullName(fullName)) throw new RepositoryFailure("repoInvalid");
-  const response = await requestRepository(`/repos/${fullName}`, pat, "repoDownloadFailed");
+  const response = await requestRepository(`/repos/${fullName}`, "repoDownloadFailed");
   return parseRepositoryName(response, "repoDownloadFailed");
 }
-async function cloneRepository(fullName, localProjectPath, pat) {
+function gitTransport() {
+  const { pat } = getGitHubSettings();
+  const signal = AbortSignal.timeout(10 * 6e4);
+  return {
+    http: {
+      request: (request2) => node_default.request({
+        ...request2,
+        signal,
+        fetchOptions: { ...request2.fetchOptions, followRedirects: false }
+      })
+    },
+    onAuth: () => ({ username: "x-access-token", password: pat })
+  };
+}
+async function cloneRepository(fullName, localProjectPath) {
   try {
-    const signal = AbortSignal.timeout(10 * 6e4);
     await (0, import_isomorphic_git.clone)({
       fs,
-      http: {
-        request: (request2) => node_default.request({
-          ...request2,
-          signal,
-          fetchOptions: { ...request2.fetchOptions, followRedirects: false }
-        })
-      },
+      ...gitTransport(),
       dir: localProjectPath,
       url: `${githubUrl}${fullName}.git`,
       depth: 1,
       singleBranch: true,
-      noTags: true,
-      onAuth: () => ({ username: "x-access-token", password: pat })
+      noTags: true
     });
   } catch {
     throw new RepositoryFailure("repoDownloadFailed");
+  }
+}
+async function pushRepository(fullName, localProjectPath, branch) {
+  try {
+    await (0, import_isomorphic_git.push)({
+      fs,
+      ...gitTransport(),
+      dir: localProjectPath,
+      url: `${githubUrl}${fullName}.git`,
+      remote: "origin",
+      ref: branch,
+      remoteRef: `refs/heads/${branch}`
+    });
+  } catch {
+    throw new RepositoryFailure("repoPushFailed");
   }
 }
 
@@ -18317,9 +18336,7 @@ async function handleAuthorization(request2) {
 }
 async function initialize() {
   await loadGitHubSettings();
-  const { pat } = getGitHubSettings();
-  if (!pat) return { ok: true, login: null, user: null };
-  const result = await verifyPat(pat);
+  const result = await verifyPat();
   if (result.ok === false && result.error === "invalidPat") return { ok: true, login: null, user: null };
   return result;
 }
@@ -18335,9 +18352,22 @@ async function authorize(input) {
 }
 
 // src_host/routes/github/repo.ts
+var import_isomorphic_git2 = __toESM(require_isomorphic_git(), 1);
+import fs2 from "node:fs";
 import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { join as join2, resolve } from "node:path";
+
+// src_host/templates/index.ts
+import { cp } from "node:fs/promises";
+import { join } from "node:path";
+var healthParseFilesPath = ".agents/skills/health-parse-files";
+function copyHealthParseFiles(projectPath) {
+  const source = new URL("./src_host/templates/health-parse-files/", import.meta.url);
+  return cp(source, join(projectPath, healthParseFilesPath), { recursive: true });
+}
+
+// src_host/routes/github/repo.ts
 var actionHandlers2 = {
   status: getStatus,
   list,
@@ -18350,8 +18380,7 @@ async function handleRepository(request2) {
   if (typeof payload?.action !== "string" || !Object.hasOwn(actionHandlers2, payload.action)) {
     return Response.json({ ok: false, error: "repoInvalid" }, { status: 400 });
   }
-  const { pat } = getGitHubSettings();
-  if (!pat) return Response.json({ ok: false, error: "invalidPat" });
+  if (!getGitHubSettings().pat) return Response.json({ ok: false, error: "invalidPat" });
   const { action } = payload;
   const changesRepository = action === "create" || action === "download";
   if (changesRepository) {
@@ -18359,7 +18388,7 @@ async function handleRepository(request2) {
     changingRepository = true;
   }
   try {
-    return Response.json(await actionHandlers2[action](pat, payload));
+    return Response.json(await actionHandlers2[action](payload));
   } catch (error) {
     return Response.json(repositoryFailure(error));
   } finally {
@@ -18372,49 +18401,68 @@ function getStatus() {
   const repository = isFullName(fullName) && localProjectPath ? { fullName, localProjectPath } : null;
   return { ok: true, action: "status", repository };
 }
-async function list(pat) {
-  return { ok: true, action: "list", repositories: await listRepositories(pat) };
+async function list() {
+  return { ok: true, action: "list", repositories: await listRepositories() };
 }
-async function create(pat) {
-  const fullName = await createRepository(pat, { name: "health", private: true });
+async function create() {
+  const fullName = await createRepository({ name: "health", private: true });
+  let repository;
   try {
-    const repository = await replaceLocalRepository(fullName, pat);
+    repository = await replaceLocalRepository(fullName);
+    await initializeRepository(repository);
     return { ok: true, action: "create", repository };
   } catch (error) {
-    return repositoryFailure(error, fullName);
+    return repositoryFailure(error, fullName, repository);
   }
 }
-async function download(pat, payload) {
+async function initializeRepository({ fullName, localProjectPath }) {
+  const repository = { fs: fs2, dir: localProjectPath };
+  const branch = "main";
+  const branchRef = `refs/heads/${branch}`;
+  await (0, import_isomorphic_git2.writeRef)({ ...repository, ref: "HEAD", value: branchRef, symbolic: true, force: true });
+  await copyHealthParseFiles(localProjectPath);
+  await (0, import_isomorphic_git2.add)({ ...repository, filepath: healthParseFilesPath, force: true });
+  await (0, import_isomorphic_git2.commit)({
+    ...repository,
+    message: "Initialize Health repository",
+    author: { name: "DSH Health", email: "dsh-health@localhost" }
+  });
+  await (0, import_isomorphic_git2.setConfig)({ ...repository, path: `branch.${branch}.remote`, value: "origin" });
+  await (0, import_isomorphic_git2.setConfig)({ ...repository, path: `branch.${branch}.merge`, value: branchRef });
+  await pushRepository(fullName, localProjectPath, branch);
+}
+async function download(payload) {
   if (typeof payload.fullName !== "string") return { ok: false, error: "repoInvalid" };
-  const fullName = await getRepository(pat, payload.fullName);
-  const repository = await replaceLocalRepository(fullName, pat);
+  const fullName = await getRepository(payload.fullName);
+  const repository = await replaceLocalRepository(fullName);
   return { ok: true, action: "download", repository };
 }
-function repositoryFailure(error, createdFullName) {
+function repositoryFailure(error, createdFullName, repository) {
   return {
     ok: false,
     error: error instanceof RepositoryFailure ? error.error : "repoLocalError",
-    createdFullName
+    createdFullName,
+    repository
   };
 }
 function getDataDirectory() {
   const home = process.env.DSH_HOME;
-  if (!home?.trim()) return join(homedir(), ".dsh");
+  if (!home?.trim()) return join2(homedir(), ".dsh");
   if (home === "~") return homedir();
-  if (home.startsWith("~/") || home.startsWith("~\\")) return join(homedir(), home.slice(2));
+  if (home.startsWith("~/") || home.startsWith("~\\")) return join2(homedir(), home.slice(2));
   return resolve(home);
 }
-async function replaceLocalRepository(fullName, pat) {
+async function replaceLocalRepository(fullName) {
   const name = fullName.split("/")[1];
   if (process.platform === "win32" && /(?:\.$|^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$))/i.test(name)) {
     throw new RepositoryFailure("repoInvalid");
   }
   const dataDirectory = getDataDirectory();
-  const destination = join(dataDirectory, "health_repo");
-  const localProjectPath = join(destination, name);
+  const destination = join2(dataDirectory, "health_repo");
+  const localProjectPath = join2(destination, name);
   await mkdir(dataDirectory, { recursive: true });
-  const backupDirectory = await mkdtemp(join(dataDirectory, ".health-repo-"));
-  const backup = join(backupDirectory, "previous");
+  const backupDirectory = await mkdtemp(join2(dataDirectory, ".health-repo-"));
+  const backup = join2(backupDirectory, "previous");
   let hasBackup = false;
   let hasDestination = false;
   let committed = false;
@@ -18427,9 +18475,9 @@ async function replaceLocalRepository(fullName, pat) {
     }
     await mkdir(destination);
     hasDestination = true;
-    await cloneRepository(fullName, localProjectPath, pat);
+    await cloneRepository(fullName, localProjectPath);
     try {
-      await saveGitHubSettings({ repositoryUrl: `${githubUrl}${fullName}`, localProjectPath }, pat);
+      await saveGitHubSettings({ repositoryUrl: `${githubUrl}${fullName}`, localProjectPath });
     } catch {
       throw new RepositoryFailure("storageUnavailable");
     }
