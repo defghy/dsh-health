@@ -36,6 +36,7 @@ export type RepositoryError =
   | 'repoCreateFailed'
   | 'repoDownloadFailed'
   | 'repoPushFailed'
+  | 'repoWorkspaceFailed'
   | 'repoAccessDenied'
   | 'repoInvalid'
   | 'repoLocalError'

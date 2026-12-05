@@ -7,6 +7,7 @@ import {
   cloneRepository, createRepository, getRepository, githubUrl,
   isFullName, listRepositories, pushRepository, RepositoryFailure,
 } from '../../api-github'
+import { getCtx } from '../../global'
 import { getGitHubSettings, saveGitHubSettings } from '../../store/github'
 import { copyHealthParseFiles, healthParseFilesPath } from '../../templates'
 import type { GitHubRepository, RepositoryRequest, RepositoryResult } from '../../types'
@@ -65,13 +66,14 @@ async function list(): Promise<RepositoryResult> {
   return { ok: true, action: 'list', repositories: await listRepositories() }
 }
 
-/** 创建并切换到私有 health 仓库，然后提交初始化内容。 */
+/** 创建并切换到私有 health 仓库，推送初始化内容后登记工作区。 */
 async function create(): Promise<RepositoryResult> {
   const fullName = await createRepository({ name: 'health', private: true })
   let repository: GitHubRepository | undefined
   try {
     repository = await replaceLocalRepository(fullName)
     await initializeRepository(repository)
+    await registerHealthWorkspace(repository.localProjectPath)
     return { ok: true, action: 'create', repository }
   } catch (error) {
     return repositoryFailure(error, fullName, repository)
@@ -95,6 +97,24 @@ async function initializeRepository({ fullName, localProjectPath }: GitHubReposi
   await setConfig({ ...repository, path: `branch.${branch}.remote`, value: 'origin' })
   await setConfig({ ...repository, path: `branch.${branch}.merge`, value: branchRef })
   await pushRepository(fullName, localProjectPath, branch)
+}
+
+/** 将「健康管理」工作区绑定到当前仓库目录。 */
+async function registerHealthWorkspace(localProjectPath: string) {
+  const title = '健康管理'
+  const { workspaceRegistry } = getCtx()
+  try {
+    const workspace = await workspaceRegistry.resolveByPath(localProjectPath)
+    for (const previous of workspaceRegistry.list()) {
+      if (previous.title === title && previous.id !== workspace?.id) {
+        await workspaceRegistry.delete(previous.id)
+      }
+    }
+    if (!workspace) await workspaceRegistry.create(localProjectPath, title)
+    else if (workspace.title !== title) await workspace.setTitle(title)
+  } catch {
+    throw new RepositoryFailure('repoWorkspaceFailed')
+  }
 }
 
 /** 确认可访问所选仓库后，将它下载到本地。 */
