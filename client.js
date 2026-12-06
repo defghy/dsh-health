@@ -69,6 +69,9 @@ function reqGithubAuth(payload) {
 function reqGithubRepository(payload) {
   return postJson("api/dsh-health/github/repo", payload);
 }
+function reqWorkspace(payload) {
+  return postJson("api/dsh-health/workspace", payload);
+}
 
 // src_client/auth/GithubRepo.tsx
 function GithubRepo({ login, t, authorizationBusy, onBusyChange }) {
@@ -86,6 +89,7 @@ function GithubRepo({ login, t, authorizationBusy, onBusyChange }) {
   const [createStep, setCreateStep] = (0, import_react.useState)(0);
   const [operation, setOperation] = (0, import_react.useState)();
   const [operationError, setOperationError] = (0, import_react.useState)();
+  const [workspaceFailed, setWorkspaceFailed] = (0, import_react.useState)(false);
   const loadingList = !repositories && !listError;
   const busy = authorizationBusy || !!operation;
   (0, import_react.useEffect)(() => {
@@ -129,13 +133,24 @@ function GithubRepo({ login, t, authorizationBusy, onBusyChange }) {
     onBusyChange(true);
     try {
       const result = await reqGithubRepository(action === "create" ? { action } : { action, fullName: selected });
-      if (result.ok === false) {
-        const { createdFullName, repository: savedRepository } = result;
-        if (savedRepository) {
-          setRepository(savedRepository);
-          setReconfiguring(false);
-          setSelected("");
+      if (result.ok !== false && result.action !== "create" && result.action !== "download") {
+        throw new Error("Unexpected GitHub response");
+      }
+      const savedRepository = result.repository;
+      if (savedRepository) {
+        if (result.ok !== false || result.error !== "repoSkillFailed") {
+          setOperation("workspaceCreating");
+          await createWorkspace(savedRepository.localProjectPath);
         } else {
+          setWorkspaceFailed(false);
+        }
+        setRepository(savedRepository);
+        setReconfiguring(false);
+        setSelected("");
+      }
+      if (result.ok === false) {
+        if (!savedRepository) {
+          const { createdFullName } = result;
           if (repository) setStatusAttempt((attempt) => attempt + 1);
           if (createdFullName) {
             setRepositories((items) => [.../* @__PURE__ */ new Set([createdFullName, ...items ?? []])]);
@@ -144,14 +159,23 @@ function GithubRepo({ login, t, authorizationBusy, onBusyChange }) {
           }
         }
         setOperationError(action === "create" && result.error === "repoAccessDenied" ? "repoCreateAccessDenied" : result.error);
-        return;
       }
-      if (result.action !== "create" && result.action !== "download") throw new Error("Unexpected GitHub response");
-      setRepository(result.repository);
-      setReconfiguring(false);
-      setSelected("");
     } catch {
       setOperationError("connectionError");
+    } finally {
+      setOperation(void 0);
+      onBusyChange(false);
+    }
+  }
+  async function createWorkspace(localProjectPath) {
+    const result = await reqWorkspace({ action: "create", localProjectPath }).catch(() => ({ ok: false }));
+    setWorkspaceFailed(!result.ok);
+  }
+  async function retryWorkspace(localProjectPath) {
+    setOperation("workspaceCreating");
+    onBusyChange(true);
+    try {
+      await createWorkspace(localProjectPath);
     } finally {
       setOperation(void 0);
       onBusyChange(false);
@@ -191,11 +215,11 @@ function GithubRepo({ login, t, authorizationBusy, onBusyChange }) {
   return /* @__PURE__ */ import_react.default.createElement("section", { className: "repo-panel" }, /* @__PURE__ */ import_react.default.createElement("h3", null, t("githubRepository")), repository === void 0 && (statusError ? /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("p", { className: "auth-error", role: "alert" }, t(statusError)), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "auth-control", disabled: busy, onClick: () => {
     setStatusError(void 0);
     setStatusAttempt((attempt) => attempt + 1);
-  } }, t("retry"))) : /* @__PURE__ */ import_react.default.createElement("p", { role: "status" }, t("repoStatusLoading"))), repository && /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("dl", { className: "repo-details" }, /* @__PURE__ */ import_react.default.createElement("div", null, /* @__PURE__ */ import_react.default.createElement("dt", null, t("repoName")), /* @__PURE__ */ import_react.default.createElement("dd", null, /* @__PURE__ */ import_react.default.createElement("strong", null, repository.fullName))), /* @__PURE__ */ import_react.default.createElement("div", null, /* @__PURE__ */ import_react.default.createElement("dt", null, t("repoLocalPath")), /* @__PURE__ */ import_react.default.createElement("dd", null, /* @__PURE__ */ import_react.default.createElement("code", null, repository.localProjectPath)))), !selecting && /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "auth-control", onClick: () => {
+  } }, t("retry"))) : /* @__PURE__ */ import_react.default.createElement("p", { role: "status" }, t("repoStatusLoading"))), repository && /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("dl", { className: "repo-details" }, /* @__PURE__ */ import_react.default.createElement("div", null, /* @__PURE__ */ import_react.default.createElement("dt", null, t("repoName")), /* @__PURE__ */ import_react.default.createElement("dd", null, /* @__PURE__ */ import_react.default.createElement("strong", null, repository.fullName))), /* @__PURE__ */ import_react.default.createElement("div", null, /* @__PURE__ */ import_react.default.createElement("dt", null, t("repoLocalPath")), /* @__PURE__ */ import_react.default.createElement("dd", null, /* @__PURE__ */ import_react.default.createElement("code", null, repository.localProjectPath)))), !selecting && /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "auth-control", disabled: busy, onClick: () => {
     setRepositories(void 0);
     setListError(void 0);
     setReconfiguring(true);
-  } }, t("repoReconfigure"))), selecting && /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("p", { className: "auth-help" }, t("repoReplaceNotice")), renderSelectionControls(), operation && /* @__PURE__ */ import_react.default.createElement("div", { className: "repo-progress", role: "status" }, /* @__PURE__ */ import_react.default.createElement("span", null, t(operation)), /* @__PURE__ */ import_react.default.createElement("progress", { "aria-label": t(operation) }))), renderOperationError());
+  } }, t("repoReconfigure"))), selecting && /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("p", { className: "auth-help" }, t("repoReplaceNotice")), renderSelectionControls(), operation && /* @__PURE__ */ import_react.default.createElement("div", { className: "repo-progress", role: "status" }, /* @__PURE__ */ import_react.default.createElement("span", null, t(operation)), /* @__PURE__ */ import_react.default.createElement("progress", { "aria-label": t(operation) }))), renderOperationError(), workspaceFailed && repository && /* @__PURE__ */ import_react.default.createElement("div", { className: "auth-actions" }, /* @__PURE__ */ import_react.default.createElement("span", { className: "auth-error", role: "alert" }, t("workspaceCreateFailed")), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "auth-control", disabled: busy, onClick: () => retryWorkspace(repository.localProjectPath) }, t(operation === "workspaceCreating" ? "workspaceCreating" : "retry"))));
 }
 
 // src_client/auth/useGithubAuth.ts
@@ -430,7 +454,8 @@ function apply(ctx) {
         repoDownloadFailed: "\u4E0B\u8F7D\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u548C PAT \u5BF9\u8BE5\u4ED3\u5E93\u7684\u8BFB\u53D6\u6743\u9650\u540E\u91CD\u8BD5\u3002",
         repoSkillFailed: "\u4ED3\u5E93\u5DF2\u4E0B\u8F7D\uFF0C\u4F46\u672A\u80FD\u5199\u5165 .agents/skills/health-parse-files \u4E0B\u7684\u6280\u80FD\u6A21\u677F\u3002",
         repoPushFailed: "\u4ED3\u5E93\u5DF2\u521B\u5EFA\uFF0C\u4F46\u672A\u80FD\u5C06\u6280\u80FD\u6A21\u677F\u63A8\u9001\u5230 main\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u548C PAT \u7684 Contents \u8BFB\u5199\u6743\u9650\u3002",
-        repoWorkspaceFailed: "\u4ED3\u5E93\u5DF2\u4E0B\u8F7D\uFF0C\u4F46\u672A\u80FD\u767B\u8BB0\u300C\u5065\u5EB7\u7BA1\u7406\u300D\u5DE5\u4F5C\u533A\u3002",
+        workspaceCreateFailed: "\u4ED3\u5E93\u5DF2\u4E0B\u8F7D\uFF0C\u4F46\u672A\u80FD\u767B\u8BB0\u300C\u5065\u5EB7\u7BA1\u7406\u300D\u5DE5\u4F5C\u533A\u3002",
+        workspaceCreating: "\u6B63\u5728\u767B\u8BB0\u5DE5\u4F5C\u533A\u2026",
         repoAccessDenied: "GitHub \u62D2\u7EDD\u4E86\u4ED3\u5E93\u8BF7\u6C42\u6216\u89E6\u53D1\u9650\u6D41\uFF0C\u8BF7\u68C0\u67E5 PAT \u7684\u4ED3\u5E93\u8BBF\u95EE\u6743\u9650\uFF0C\u6216\u7A0D\u540E\u91CD\u8BD5\u3002",
         repoInvalid: "\u4ED3\u5E93\u540D\u79F0\u65E0\u6548\uFF0C\u6216\u5F53\u524D\u7CFB\u7EDF\u4E0D\u652F\u6301\u5C06\u5B83\u7528\u4F5C\u6587\u4EF6\u5939\u540D\u3002",
         repoDeleteFailed: "\u65E0\u6CD5\u6E05\u7406\u4ED3\u5E93\u91CC\u7684\u65E7\u6587\u4EF6\u3002\u8BF7\u505C\u6B62\u8BE5\u5DE5\u4F5C\u533A\u4E0B\u6B63\u5728\u8FD0\u884C\u7684\u4EFB\u52A1\uFF0C\u5173\u95ED\u4F7F\u7528\u8BE5\u76EE\u5F55\u7684\u7EC8\u7AEF\u540E\u91CD\u8BD5\u3002",
@@ -483,7 +508,8 @@ function apply(ctx) {
         repoDownloadFailed: "Download failed. Check your connection and ensure your PAT can read this repository.",
         repoSkillFailed: "The repository was downloaded, but the skill template could not be installed in .agents/skills/health-parse-files.",
         repoPushFailed: "The repository was created, but the skill template could not be pushed to main. Check your connection and the PAT\u2019s Contents read and write permission.",
-        repoWorkspaceFailed: "The repository was downloaded, but the \u201C\u5065\u5EB7\u7BA1\u7406\u201D workspace could not be registered.",
+        workspaceCreateFailed: "The repository was downloaded, but the \u201C\u5065\u5EB7\u7BA1\u7406\u201D workspace could not be registered.",
+        workspaceCreating: "Registering workspace\u2026",
         repoAccessDenied: "GitHub denied or rate-limited the request. Check your PAT repository access or try again later.",
         repoInvalid: "This repository name is invalid or cannot be used as a folder name on this system.",
         repoDeleteFailed: "Could not clear the old repository files. Stop any running tasks in this workspace and close any terminals using it, then try again.",

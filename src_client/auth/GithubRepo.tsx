@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import type { GitHubRepository, RepositoryError } from '../../src_host/types'
-import { reqGithubRepository } from '../api'
+import { reqGithubRepository, reqWorkspace } from '../api'
 
 type RequestError = RepositoryError | 'connectionError'
 
@@ -22,8 +22,9 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
   const [listAttempt, setListAttempt] = useState(0)
   const [selected, setSelected] = useState('')
   const [createStep, setCreateStep] = useState<0 | 1 | 2>(0)
-  const [operation, setOperation] = useState<'repoCreating' | 'repoDownloading'>()
+  const [operation, setOperation] = useState<'repoCreating' | 'repoDownloading' | 'workspaceCreating'>()
   const [operationError, setOperationError] = useState<RequestError | 'repoCreateAccessDenied'>()
+  const [workspaceFailed, setWorkspaceFailed] = useState(false)
   const loadingList = !repositories && !listError
   const busy = authorizationBusy || !!operation
 
@@ -68,13 +69,27 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
     onBusyChange(true)
     try {
       const result = await reqGithubRepository(action === 'create' ? { action } : { action, fullName: selected })
-      if (result.ok === false) {
-        const { createdFullName, repository: savedRepository } = result
-        if (savedRepository) {
-          setRepository(savedRepository)
-          setReconfiguring(false)
-          setSelected('')
+      if (result.ok !== false && result.action !== 'create' && result.action !== 'download') {
+        throw new Error('Unexpected GitHub response')
+      }
+
+      const savedRepository = result.repository
+      if (savedRepository) {
+        // 初次提交或推送失败时，本地项目仍然可以登记为工作区。
+        if (result.ok !== false || result.error !== 'repoSkillFailed') {
+          setOperation('workspaceCreating')
+          await createWorkspace(savedRepository.localProjectPath)
         } else {
+          setWorkspaceFailed(false)
+        }
+        setRepository(savedRepository)
+        setReconfiguring(false)
+        setSelected('')
+      }
+
+      if (result.ok === false) {
+        if (!savedRepository) {
+          const { createdFullName } = result
           if (repository) setStatusAttempt(attempt => attempt + 1)
           if (createdFullName) {
             setRepositories(items => [...new Set([createdFullName, ...(items ?? [])])])
@@ -83,14 +98,25 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
           }
         }
         setOperationError(action === 'create' && result.error === 'repoAccessDenied' ? 'repoCreateAccessDenied' : result.error)
-        return
       }
-      if (result.action !== 'create' && result.action !== 'download') throw new Error('Unexpected GitHub response')
-      setRepository(result.repository)
-      setReconfiguring(false)
-      setSelected('')
     } catch {
       setOperationError('connectionError')
+    } finally {
+      setOperation(undefined)
+      onBusyChange(false)
+    }
+  }
+
+  async function createWorkspace(localProjectPath: string) {
+    const result = await reqWorkspace({ action: 'create', localProjectPath }).catch(() => ({ ok: false }))
+    setWorkspaceFailed(!result.ok)
+  }
+
+  async function retryWorkspace(localProjectPath: string) {
+    setOperation('workspaceCreating')
+    onBusyChange(true)
+    try {
+      await createWorkspace(localProjectPath)
     } finally {
       setOperation(undefined)
       onBusyChange(false)
@@ -203,7 +229,7 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
             <div><dt>{t('repoLocalPath')}</dt><dd><code>{repository.localProjectPath}</code></dd></div>
           </dl>
           {!selecting && (
-            <button type="button" className="auth-control" onClick={() => {
+            <button type="button" className="auth-control" disabled={busy} onClick={() => {
               setRepositories(undefined)
               setListError(undefined)
               setReconfiguring(true)
@@ -224,6 +250,14 @@ export function GithubRepo({ login, t, authorizationBusy, onBusyChange }: {
         </>
       )}
       {renderOperationError()}
+      {workspaceFailed && repository && (
+        <div className="auth-actions">
+          <span className="auth-error" role="alert">{t('workspaceCreateFailed')}</span>
+          <button type="button" className="auth-control" disabled={busy} onClick={() => retryWorkspace(repository.localProjectPath)}>
+            {t(operation === 'workspaceCreating' ? 'workspaceCreating' : 'retry')}
+          </button>
+        </div>
+      )}
     </section>
   )
 }

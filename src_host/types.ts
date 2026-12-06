@@ -37,7 +37,6 @@ export type RepositoryError =
   | 'repoDownloadFailed'
   | 'repoSkillFailed'
   | 'repoPushFailed'
-  | 'repoWorkspaceFailed'
   | 'repoAccessDenied'
   | 'repoInvalid'
   | 'repoDeleteFailed'
@@ -48,3 +47,9 @@ export type RepositoryResult =
   | { ok: true; action: 'list'; repositories: string[] }
   | { ok: true; action: 'create' | 'download'; repository: GitHubRepository }
   | { ok: false; error: RepositoryError; createdFullName?: string; repository?: GitHubRepository }
+
+export type WorkspaceRequest = { action: 'create'; localProjectPath: string }
+
+export type WorkspaceResult =
+  | { ok: true }
+  | { ok: false; error: 'workspaceCreateFailed' }

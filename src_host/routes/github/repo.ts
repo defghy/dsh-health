@@ -1,13 +1,12 @@
 import fs from 'node:fs'
 import { lstat, mkdir, readdir, rm } from 'node:fs/promises'
-import { homedir } from 'node:os'
-import { join, relative, resolve } from 'node:path'
+import { join, relative } from 'node:path'
 import { add, commit, setConfig, writeRef } from 'isomorphic-git'
 import {
   cloneRepository, createRepository, getRepository, githubUrl,
   isFullName, listRepositories, pushRepository, RepositoryFailure,
 } from '../../api-github'
-import { getCtx } from '../../global'
+import { getHealthRepositoriesDirectory } from '../../paths'
 import { getGitHubSettings, saveGitHubSettings } from '../../store/github'
 import { copyHealthParseFiles, healthParseFilesPath } from '../../templates'
 import type { GitHubRepository, RepositoryRequest, RepositoryResult } from '../../types'
@@ -88,7 +87,6 @@ async function selectRepository(fullName: string, action: 'create' | 'download')
     } catch {
       throw new RepositoryFailure('repoSkillFailed')
     }
-    await registerHealthWorkspace(repository.localProjectPath)
     if (action === 'create') await pushInitialCommit(repository)
     return { ok: true, action, repository }
   } catch (error) {
@@ -114,18 +112,6 @@ async function pushInitialCommit({ fullName, localProjectPath }: GitHubRepositor
   await pushRepository(fullName, localProjectPath, branch)
 }
 
-/** 将「健康管理」工作区绑定到当前仓库目录。 */
-async function registerHealthWorkspace(localProjectPath: string) {
-  const title = '健康管理'
-  const { workspaceRegistry } = getCtx()
-  try {
-    const workspace = await workspaceRegistry.create(localProjectPath, title)
-    if (workspace.title !== title) await workspace.setTitle(title)
-  } catch {
-    throw new RepositoryFailure('repoWorkspaceFailed')
-  }
-}
-
 /** 将仓库操作异常转换为接口响应，并返回已经完成的创建和切换结果。 */
 function repositoryFailure(error: unknown, createdFullName?: string, repository?: GitHubRepository): RepositoryResult {
   return {
@@ -136,23 +122,13 @@ function repositoryFailure(error: unknown, createdFullName?: string, repository?
   }
 }
 
-/** 解析 DSH 数据目录的绝对路径，默认使用 `~/.dsh`。 */
-function getDataDirectory() {
-  const home = process.env.DSH_HOME
-  if (!home?.trim()) return join(homedir(), '.dsh')
-  if (home === '~') return homedir()
-  if (home.startsWith('~/') || home.startsWith('~\\')) return join(homedir(), home.slice(2))
-  return resolve(home)
-}
-
 /** 保留工作区目录，清空所选仓库的内容后重新克隆。 */
 async function replaceLocalRepository(fullName: string): Promise<GitHubRepository> {
   const name = fullName.split('/')[1]
   if (process.platform === 'win32' && /(?:\.$|^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$))/i.test(name)) {
     throw new RepositoryFailure('repoInvalid')
   }
-  const dataDirectory = getDataDirectory()
-  const destination = join(dataDirectory, 'health_repo')
+  const destination = getHealthRepositoriesDirectory()
   const localProjectPath = join(destination, name)
   const repository = { fullName, localProjectPath }
 

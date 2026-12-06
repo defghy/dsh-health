@@ -1,4 +1,6 @@
-import type { AuthorizationRequest, AuthorizationResult, RepositoryRequest, RepositoryResult } from '../src_host/types'
+import type {
+  AuthorizationRequest, AuthorizationResult, RepositoryRequest, RepositoryResult, WorkspaceRequest, WorkspaceResult,
+} from '../src_host/types'
 
 export type { AuthorizationError, AuthorizationRequest } from '../src_host/types'
 
@@ -18,4 +20,8 @@ export function reqGithubAuth(payload: AuthorizationRequest): Promise<Authorizat
 
 export function reqGithubRepository(payload: RepositoryRequest): Promise<RepositoryResult> {
   return postJson<RepositoryResult>('api/dsh-health/github/repo', payload)
+}
+
+export function reqWorkspace(payload: WorkspaceRequest): Promise<WorkspaceResult> {
+  return postJson<WorkspaceResult>('api/dsh-health/workspace', payload)
 }
