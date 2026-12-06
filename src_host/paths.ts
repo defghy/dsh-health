@@ -13,3 +13,7 @@ function getDataDirectory() {
 export function getHealthRepositoriesDirectory() {
   return join(getDataDirectory(), 'health_repo')
 }
+
+export function isMissing(error: unknown) {
+  return (error as NodeJS.ErrnoException)?.code === 'ENOENT'
+}

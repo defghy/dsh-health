@@ -1,24 +1,44 @@
 import type { CredentialKey, CredentialRecord } from '@deepseek-ai/dsh-credentials'
 import { getCtx } from '../global'
+import type { CleanupResult, GitHubRepository } from '../types'
+
+interface OwnedWorkspace {
+  id: string
+  bindingId: string
+  path: string
+}
+
+interface Cleanup {
+  path: string
+  workspace: OwnedWorkspace | null
+  state: NonNullable<CleanupResult>['state']
+}
 
 interface GitHubSettings {
   repositoryUrl: string | null
   localProjectPath: string | null
   pat: string | null
+  binding: GitHubRepository | null
+  initializing: { fullName: string; branch: string; localProjectPath: string; id: string } | null
+  workspace: OwnedWorkspace | null
+  selection: { bindingId: string; key: string } | null
+  cleanup: Cleanup | null
 }
 
 const credentialKey = 'dsh-health/github' as CredentialKey
 let githubSettings = readSettings(undefined)
 
 function readSettings(record: CredentialRecord | undefined): GitHubSettings {
-  const payload = record?.kind === 'grant' ? record.payload : undefined
-  if (!payload || typeof payload !== 'object') return { repositoryUrl: null, localProjectPath: null, pat: null }
-
-  const { repositoryUrl, localProjectPath, pat } = payload as Record<string, unknown>
+  const payload = (record?.kind === 'grant' ? record.payload : undefined) as Partial<GitHubSettings> | undefined
   return {
-    repositoryUrl: typeof repositoryUrl === 'string' ? repositoryUrl : null,
-    localProjectPath: typeof localProjectPath === 'string' ? localProjectPath : null,
-    pat: typeof pat === 'string' ? pat : null,
+    repositoryUrl: typeof payload?.repositoryUrl === 'string' ? payload.repositoryUrl : null,
+    localProjectPath: typeof payload?.localProjectPath === 'string' ? payload.localProjectPath : null,
+    pat: typeof payload?.pat === 'string' ? payload.pat : null,
+    binding: payload?.binding ?? null,
+    initializing: payload?.initializing ?? null,
+    workspace: payload?.workspace ?? null,
+    selection: payload?.selection ?? null,
+    cleanup: payload?.cleanup ?? null,
   }
 }
 
@@ -27,21 +47,15 @@ export function getGitHubSettings(): Readonly<GitHubSettings> {
 }
 
 export async function loadGitHubSettings() {
-  const previousSettings = githubSettings
   const record = await getCtx().credentials.readRecord(credentialKey)
-  if (githubSettings === previousSettings) githubSettings = readSettings(record)
+  githubSettings = readSettings(record)
 }
 
-export async function saveGitHubSettings(changes: Partial<GitHubSettings>): Promise<void> {
-  const saved = await getCtx().credentials.modifyRecord(credentialKey, async record => {
-    const current = readSettings(record)
-    const {
-      repositoryUrl = current.repositoryUrl,
-      localProjectPath = current.localProjectPath,
-      pat = current.pat,
-    } = changes
-    return { kind: 'grant', payload: { repositoryUrl, localProjectPath, pat } }
-  })
+export async function saveGitHubSettings(changes: Partial<GitHubSettings>) {
+  const saved = await getCtx().credentials.modifyRecord(credentialKey, async record => ({
+    kind: 'grant',
+    payload: { ...readSettings(record), ...changes },
+  }))
   githubSettings = readSettings(saved)
 }
 

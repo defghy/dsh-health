@@ -1,166 +1,139 @@
+import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
-import { lstat, mkdir, readdir, rm } from 'node:fs/promises'
-import { join, relative } from 'node:path'
-import { add, commit, setConfig, writeRef } from 'isomorphic-git'
+import { lstat, mkdir, readdir, rename, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { init, setConfig, writeRef } from 'isomorphic-git'
 import {
-  cloneRepository, createRepository, getRepository, githubUrl,
-  isFullName, listRepositories, pushRepository, RepositoryFailure,
+  cloneRepository, createRepository, fixedRepositoryName, getRemoteBranch, getRepository, githubUrl, RepositoryFailure, sync,
 } from '../../api-github'
-import { getHealthRepositoriesDirectory } from '../../paths'
+import {
+  cleanupResult, disconnectBinding, getBinding, getVerifiedUser, hasConfiguredRepository, matchesBinding, normalizeManagedDirectory,
+  retryCleanup, validCheckout,
+} from '../../binding'
+import { withRepositoryLock } from '../../operations'
+import { getHealthRepositoriesDirectory, isMissing } from '../../paths'
+import { stopRepositorySync } from '../../repository-sync'
 import { getGitHubSettings, saveGitHubSettings } from '../../store/github'
-import { copyHealthParseFiles, healthParseFilesPath } from '../../templates'
+import { installHealthParseFiles } from '../../templates'
 import type { GitHubRepository, RepositoryRequest, RepositoryResult } from '../../types'
 import { parseReqQuery } from '../utils'
 
-type RepositoryAction = RepositoryRequest['action']
-type RepositoryPayload = { action: RepositoryAction; fullName?: unknown }
-type RepositoryActionHandler = (payload: RepositoryPayload) => RepositoryResult | Promise<RepositoryResult>
-
-const actionHandlers: Record<RepositoryAction, RepositoryActionHandler> = {
-  status: getStatus,
-  list,
-  create,
-  download,
-}
-
-let changingRepository = false
-
-/** 校验仓库接口的请求参数，并将处理结果转为 JSON 响应。 */
 export async function handleRepository(request: Request) {
-  const payload = await parseReqQuery<RepositoryPayload>(request)
-  if (typeof payload?.action !== 'string' || !Object.hasOwn(actionHandlers, payload.action)) {
-    return Response.json({ ok: false, error: 'repoInvalid' }, { status: 400 })
-  }
-
-  if (!getGitHubSettings().pat) return Response.json({ ok: false, error: 'invalidPat' })
-
-  const { action } = payload
-  const changesRepository = action === 'create' || action === 'download'
-  if (changesRepository) {
-    if (changingRepository) return Response.json({ ok: false, error: 'repoBusy' })
-    changingRepository = true
-  }
-
-  try {
-    return Response.json(await actionHandlers[action](payload))
-  } catch (error) {
-    return Response.json(repositoryFailure(error))
-  } finally {
-    if (changesRepository) changingRepository = false
-  }
-}
-
-/** 返回当前已配置的仓库名称和本地路径。 */
-function getStatus(): RepositoryResult {
-  const { repositoryUrl, localProjectPath } = getGitHubSettings()
-  const fullName = repositoryUrl?.startsWith(githubUrl)
-    ? repositoryUrl.slice(githubUrl.length).replace(/\.git$/, '')
-    : null
-  const repository = isFullName(fullName) && localProjectPath ? { fullName, localProjectPath } : null
-  return { ok: true, action: 'status', repository }
-}
-
-/** 列出当前 PAT 可访问的仓库。 */
-async function list(): Promise<RepositoryResult> {
-  return { ok: true, action: 'list', repositories: await listRepositories() }
-}
-
-/** 创建私有 health 仓库，完成本地设置后推送初始提交。 */
-async function create(): Promise<RepositoryResult> {
-  const fullName = await createRepository({ name: 'health', private: true })
-  return selectRepository(fullName, 'create')
-}
-
-/** 下载所选仓库并完成本地设置。 */
-async function download(payload: RepositoryPayload): Promise<RepositoryResult> {
-  if (typeof payload.fullName !== 'string') return { ok: false, error: 'repoInvalid' }
-  const fullName = await getRepository(payload.fullName)
-  return selectRepository(fullName, 'download')
-}
-
-async function selectRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
-  let repository: GitHubRepository | undefined
-  try {
-    repository = await replaceLocalRepository(fullName)
+  const payload = await parseReqQuery<RepositoryRequest>(request)
+  const result = await withRepositoryLock(async (): Promise<RepositoryResult> => {
     try {
-      await copyHealthParseFiles(repository.localProjectPath)
-    } catch {
-      throw new RepositoryFailure('repoSkillFailed')
-    }
-    if (action === 'create') await pushInitialCommit(repository)
-    return { ok: true, action, repository }
-  } catch (error) {
-    return repositoryFailure(error, action === 'create' ? fullName : undefined, repository)
-  }
-}
+      if (payload?.action === 'retryCleanup') return { ok: true, action: 'retryCleanup', cleanup: await retryCleanup() }
 
-/** 将已安装的技能模板提交到新仓库的 main 分支，并推送到 GitHub。 */
-async function pushInitialCommit({ fullName, localProjectPath }: GitHubRepository) {
-  const repository = { fs, dir: localProjectPath }
-  const branch = 'main'
-  const branchRef = `refs/heads/${branch}`
-  await writeRef({ ...repository, ref: 'HEAD', value: branchRef, symbolic: true, force: true })
-  await add({ ...repository, filepath: healthParseFilesPath, force: true })
-  await commit({
-    ...repository,
-    message: 'Initialize Health repository',
-    author: { name: 'DSH Health', email: 'dsh-health@localhost' },
+      const user = getVerifiedUser()
+      if (!user) return { ok: false, error: 'invalidPat' }
+      const fullName = fixedRepositoryName(user.login)
+      switch (payload?.action) {
+        case 'status': {
+          const repository = await getBinding()
+          return { ok: true, action: 'status', repository, needsDisconnect: !repository && hasConfiguredRepository(), cleanup: cleanupResult() }
+        }
+        case 'find':
+          return { ok: true, action: 'find', fullName, available: !!await getRepository(fullName) }
+        case 'disconnect':
+          if (!matchesBinding(payload.bindingId)) return { ok: false, error: 'bindingChanged' }
+          return { ok: true, action: 'disconnect', cleanup: await disconnectBinding(false) }
+        case 'download':
+          if (typeof payload.fullName !== 'string' || payload.fullName.toLowerCase() !== fullName.toLowerCase()) {
+            return { ok: false, error: 'repoInvalid' }
+          }
+          return await bindRepository(fullName, 'download')
+        case 'create':
+          if (payload.fullName !== undefined && (typeof payload.fullName !== 'string' || payload.fullName.toLowerCase() !== fullName.toLowerCase())) {
+            return { ok: false, error: 'repoInvalid' }
+          }
+          return await bindRepository(fullName, 'create')
+        default:
+          return { ok: false, error: 'repoInvalid' }
+      }
+    } catch (error) {
+      return { ok: false, error: error instanceof RepositoryFailure ? error.error : 'repoLocalError' }
+    }
   })
-
-  await setConfig({ ...repository, path: `branch.${branch}.remote`, value: 'origin' })
-  await setConfig({ ...repository, path: `branch.${branch}.merge`, value: branchRef })
-  await pushRepository(fullName, localProjectPath, branch)
+  return Response.json(result)
 }
 
-/** 将仓库操作异常转换为接口响应，并返回已经完成的创建和切换结果。 */
-function repositoryFailure(error: unknown, createdFullName?: string, repository?: GitHubRepository): RepositoryResult {
-  return {
-    ok: false,
-    error: error instanceof RepositoryFailure ? error.error : 'repoLocalError',
-    createdFullName,
-    repository,
-  }
-}
+async function bindRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
+  const existing = await getBinding()
+  if (existing) return { ok: true, action, repository: existing }
+  if (hasConfiguredRepository()) return { ok: false, error: 'bindingRequiresDisconnect' }
+  if (cleanupResult() && await retryCleanup()) return { ok: false, error: 'cleanupRequired', cleanup: cleanupResult() }
 
-/** 保留工作区目录，清空所选仓库的内容后重新克隆。 */
-async function replaceLocalRepository(fullName: string): Promise<GitHubRepository> {
-  const name = fullName.split('/')[1]
-  if (process.platform === 'win32' && /(?:\.$|^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$))/i.test(name)) {
-    throw new RepositoryFailure('repoInvalid')
+  let repository = getGitHubSettings().initializing
+  if (repository && repository.fullName.toLowerCase() !== fullName.toLowerCase()) {
+    return { ok: false, error: 'bindingRequiresDisconnect' }
   }
-  const destination = getHealthRepositoriesDirectory()
-  const localProjectPath = join(destination, name)
-  const repository = { fullName, localProjectPath }
-
-  for (const directory of [destination, localProjectPath]) {
-    await mkdir(directory, { recursive: true })
-    // 只清理插件目录里的内容，避免通过符号链接指向其他目录。
-    if (!(await lstat(directory)).isDirectory()) throw new RepositoryFailure('repoLocalError')
-  }
-  const entries = await readdir(localProjectPath)
-
-  // 删除可能只完成一部分，先清除会指向被替换目录的配置。
-  const previousPath = getGitHubSettings().localProjectPath
-  if (previousPath && relative(previousPath, localProjectPath) === '') await saveRepositorySelection(null)
-  try {
-    for (const entry of entries) {
-      await rm(join(localProjectPath, entry), { recursive: true, force: true, maxRetries: 3 })
+  if (!repository) {
+    let remote = await getRepository(fullName)
+    if (!remote && action === 'create') {
+      remote = await createRepository(fullName)
+      remote.branch = 'main'
     }
-  } catch {
-    throw new RepositoryFailure('repoDeleteFailed')
+    if (!remote) return { ok: false, error: 'repoAccessDenied' }
+    repository = { ...remote, id: randomUUID(), localProjectPath: join(getHealthRepositoriesDirectory(), 'health') }
+    await saveGitHubSettings({ initializing: repository })
   }
-  await cloneRepository(fullName, localProjectPath)
-  await saveRepositorySelection(repository)
-  return repository
+
+  await initializeCheckout(repository)
+  try {
+    await installHealthParseFiles(repository.localProjectPath, path => sync(repository, { [path]: 'file' }))
+  } catch {
+    throw new RepositoryFailure('repoSkillFailed')
+  }
+  await saveGitHubSettings({
+    binding: repository,
+    initializing: null,
+    repositoryUrl: `${githubUrl}${repository.fullName}`,
+    localProjectPath: repository.localProjectPath,
+  }).catch(async error => {
+    await stopRepositorySync()
+    throw error
+  })
+  return { ok: true, action, repository }
 }
 
-async function saveRepositorySelection(repository: GitHubRepository | null) {
+async function initializeCheckout(repository: GitHubRepository) {
+  const { localProjectPath: dir, fullName, branch, id } = repository
+  const root = getHealthRepositoriesDirectory()
+  if (dir !== join(root, 'health') || !/^[a-f0-9-]{36}$/.test(id)) throw new RepositoryFailure('repoInvalid')
+
+  await mkdir(root, { recursive: true })
+  if (!(await lstat(root)).isDirectory()) throw new RepositoryFailure('repoLocalError')
   try {
-    await saveGitHubSettings({
-      repositoryUrl: repository ? `${githubUrl}${repository.fullName}` : null,
-      localProjectPath: repository?.localProjectPath ?? null,
-    })
-  } catch {
-    throw new RepositoryFailure('storageUnavailable')
+    await normalizeManagedDirectory(dir)
+    if (await validCheckout(dir, fullName) === branch) return
+    if ((await readdir(dir)).length) throw new RepositoryFailure('bindingRequiresDisconnect')
+    await rm(dir, { recursive: true })
+  } catch (error) {
+    if (!isMissing(error)) throw error
+  }
+
+  const temporary = join(root, `.health-${id}`)
+  await rm(temporary, { recursive: true, force: true })
+  try {
+    await mkdir(temporary)
+    const options = { fs, dir: temporary }
+    let tip: string | null
+    try {
+      tip = await getRemoteBranch(fullName, branch)
+    } catch {
+      throw new RepositoryFailure('repoDownloadFailed')
+    }
+    if (tip) await cloneRepository(fullName, temporary, branch)
+    else {
+      await init({ ...options, defaultBranch: branch })
+      await writeRef({ ...options, ref: 'HEAD', value: `refs/heads/${branch}`, symbolic: true, force: true })
+      await setConfig({ ...options, path: 'remote.origin.url', value: `${githubUrl}${fullName}.git` })
+      await setConfig({ ...options, path: 'remote.origin.fetch', value: '+refs/heads/*:refs/remotes/origin/*' })
+      await setConfig({ ...options, path: `branch.${branch}.remote`, value: 'origin' })
+      await setConfig({ ...options, path: `branch.${branch}.merge`, value: `refs/heads/${branch}` })
+    }
+    await rename(temporary, dir)
+  } finally {
+    await rm(temporary, { recursive: true, force: true })
   }
 }

@@ -1,42 +1,36 @@
-import { verifyPat } from '../../api-github'
-import { loadGitHubSettings, saveGitHubSettings } from '../../store/github'
+import { checkAuthorization, disconnectBinding, matchesBinding, getBinding } from '../../binding'
+import { withRepositoryLock } from '../../operations'
+import { repositorySync } from '../../repository-sync'
 import type { AuthorizationResult } from '../../types'
 import { parseReqQuery } from '../utils'
 
-type AuthorizationPayload = { action: string; pat?: unknown }
-
-const actionHandlers: Record<string, (payload: AuthorizationPayload) => Promise<AuthorizationResult>> = {
-  status: initialize,
-  disconnect,
-  authorize: payload => authorize(payload.pat),
-}
+type AuthorizationPayload = { action?: string; pat?: unknown; bindingId?: unknown }
 
 export async function handleAuthorization(request: Request) {
   const payload = await parseReqQuery<AuthorizationPayload>(request)
-  const action = payload?.action
+  const result = await withRepositoryLock(async (): Promise<AuthorizationResult> => {
+    try {
+      if (payload?.action === 'disconnect') {
+        if (!matchesBinding(payload.bindingId)) return { ok: false, error: 'bindingChanged' }
+        const cleanup = await disconnectBinding(true)
+        return { ok: true, login: null, user: null, cleanup }
+      }
+      if (payload?.action === 'authorize') {
+        return await checkAuthorization(typeof payload.pat === 'string' ? payload.pat.trim() : '')
+      }
+      return await checkAuthorization()
+    } catch {
+      return { ok: false, error: 'storageUnavailable' }
+    }
+  }).catch((): AuthorizationResult => ({ ok: false, error: 'storageUnavailable' }))
 
-  try {
-    return Response.json(await actionHandlers[action](payload))
-  } catch {
-    return Response.json({ ok: false, error: 'storageUnavailable' } satisfies AuthorizationResult)
+  // Resume persisted jobs after authorization, while letting the repository route
+  // independently report local checkout errors.
+  if (result.ok && result.user) {
+    void withRepositoryLock(async () => {
+      const repository = await getBinding()
+      if (repository) await repositorySync(repository)
+    }).catch(() => undefined)
   }
-}
-
-async function initialize(): Promise<AuthorizationResult> {
-  await loadGitHubSettings()
-  const result = await verifyPat()
-  if (result.ok === false && result.error === 'invalidPat') return { ok: true, login: null, user: null }
-  return result
-}
-
-async function disconnect(): Promise<AuthorizationResult> {
-  await saveGitHubSettings({ pat: null })
-  return { ok: true, login: null, user: null }
-}
-
-async function authorize(input: unknown): Promise<AuthorizationResult> {
-  const pat = typeof input === 'string' ? input.trim() : ''
-  const result = await verifyPat(pat)
-  if (result.ok) await saveGitHubSettings({ pat })
-  return result
+  return Response.json(result)
 }

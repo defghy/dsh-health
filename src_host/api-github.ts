@@ -1,11 +1,12 @@
 import fs from 'node:fs'
-import { clone as gitClone, push as gitPush } from 'isomorphic-git'
+import { clone as gitClone, listServerRefs, push as gitPush } from 'isomorphic-git'
 import gitHttp from 'isomorphic-git/http/node'
 import { getGitHubSettings } from './store/github'
+import { SyncConflict } from './repository-tree'
 import type { AuthorizationError, GitHubUser, RepositoryError } from './types'
 
 type GitHubFailure = { ok: false; error: AuthorizationError }
-type GitHubRequestOptions = { method: 'GET' } | { method: 'POST'; body: object }
+type GitHubRequestOptions = { method: 'GET'; signal?: AbortSignal } | { method: 'POST'; body: object; signal?: AbortSignal }
 
 const patPattern = /^[A-Za-z0-9_]+$/
 const githubApiOrigin = 'https://api.github.com'
@@ -29,7 +30,7 @@ function requestGitHub(path: string, options: GitHubRequestOptions = { method: '
     headers: options.method === 'POST' ? { ...headers, 'Content-Type': 'application/json' } : headers,
     body: options.method === 'POST' ? JSON.stringify(options.body) : undefined,
     redirect: 'error',
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.any([AbortSignal.timeout(15_000), ...(options.signal ? [options.signal] : [])]),
   })
 }
 
@@ -75,60 +76,56 @@ export function isFullName(fullName: unknown): fullName is string {
   return typeof fullName === 'string' && fullNamePattern.test(fullName)
 }
 
-async function requestRepository(path: string, failure: RepositoryError, options?: GitHubRequestOptions) {
-  let response: Response
-  try {
-    response = await requestGitHub(path, options)
-  } catch {
-    throw new RepositoryFailure(failure)
-  }
-  if (response.ok) return response
+export function fixedRepositoryName(login: string) {
+  const fullName = `${login}/health`
+  if (!isFullName(fullName)) throw new RepositoryFailure('repoInvalid')
+  return fullName
+}
 
-  await response.body?.cancel()
-  if (response.status === 401) throw new RepositoryFailure('invalidPat')
-  if ([403, 404, 429].includes(response.status)) throw new RepositoryFailure('repoAccessDenied')
+async function requestRepository(path: string, failure: RepositoryError, options?: GitHubRequestOptions) {
+  try {
+    const response = await requestGitHub(path, options)
+    if (response.ok || response.status === 404) return response
+    await response.body?.cancel()
+    if (response.status === 401) throw new RepositoryFailure('invalidPat')
+    if ([403, 429].includes(response.status)) throw new RepositoryFailure('repoAccessDenied')
+  } catch (error) {
+    if (error instanceof RepositoryFailure) throw error
+  }
   throw new RepositoryFailure(failure)
 }
 
-export async function listRepositories() {
-  const repositories: string[] = []
-  let path: string | undefined = '/user/repos?per_page=100&sort=full_name'
-  while (path) {
-    const response = await requestRepository(path, 'repoListFailed')
-    const items: { full_name: unknown }[] = await response.json()
-      .catch(() => { throw new RepositoryFailure('repoListFailed') })
-    if (!Array.isArray(items)) throw new RepositoryFailure('repoListFailed')
-    for (const item of items) {
-      if (isFullName(item?.full_name)) repositories.push(item.full_name)
-    }
-    path = /<([^>]+)>;\s*rel="next"/.exec(response.headers.get('link') ?? '')?.[1]
-  }
-  return repositories
-}
-
-async function parseRepositoryName(response: Response, failure: RepositoryError) {
+async function parseRepository(response: Response, expectedName: string, failure: RepositoryError) {
   const data = await response.json().catch(() => null)
-  if (!isFullName(data?.full_name)) throw new RepositoryFailure(failure)
-  return data.full_name
+  if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase()
+    || typeof data.default_branch !== 'string' || !data.default_branch) {
+    throw new RepositoryFailure(failure)
+  }
+  return { fullName: expectedName, branch: data.default_branch as string }
 }
 
-export async function createRepository(options: { name: string; private: boolean }) {
+export async function createRepository(fullName: string) {
   const response = await requestRepository('/user/repos', 'repoCreateFailed', {
     method: 'POST',
-    body: options,
+    body: { name: 'health', private: true },
   })
-  return parseRepositoryName(response, 'repoCreateFailed')
+  return parseRepository(response, fullName, 'repoCreateFailed')
 }
 
 export async function getRepository(fullName: string) {
   if (!isFullName(fullName)) throw new RepositoryFailure('repoInvalid')
   const response = await requestRepository(`/repos/${fullName}`, 'repoDownloadFailed')
-  return parseRepositoryName(response, 'repoDownloadFailed')
+  if (response.status === 404) {
+    await response.body?.cancel()
+    return null
+  }
+  return parseRepository(response, fullName, 'repoDownloadFailed')
 }
 
-function gitTransport() {
+function gitTransport(cancellation?: AbortSignal) {
   const { pat } = getGitHubSettings()
-  const signal = AbortSignal.timeout(10 * 60_000)
+  const timeout = AbortSignal.timeout(60_000)
+  const signal = cancellation ? AbortSignal.any([timeout, cancellation]) : timeout
   return {
     http: {
       request: (request: Parameters<typeof gitHttp.request>[0]) => gitHttp.request({
@@ -141,13 +138,36 @@ function gitTransport() {
   }
 }
 
-export async function cloneRepository(fullName: string, localProjectPath: string) {
+export async function getRemoteBranch(fullName: string, branch: string, signal?: AbortSignal) {
+  const refs = await listServerRefs({
+    ...gitTransport(signal), url: `${githubUrl}${fullName}.git`, protocolVersion: 1,
+  })
+  return refs.find(ref => ref.ref === `refs/heads/${branch}`)?.oid ?? null
+}
+
+export async function remoteContains(fullName: string, candidate: string, tip: string, signal: AbortSignal) {
+  if (candidate === tip) return true
+  const response = await requestGitHub(`/repos/${fullName}/compare/${candidate}...${tip}`, { method: 'GET', signal })
+  if (response.status === 404) {
+    await response.body?.cancel()
+    return false
+  }
+  if (!response.ok) {
+    await response.body?.cancel()
+    throw new Error('Could not verify remote history')
+  }
+  const { status } = await response.json()
+  return status === 'ahead' || status === 'identical'
+}
+
+export async function cloneRepository(fullName: string, localProjectPath: string, branch: string) {
   try {
     await gitClone({
       fs,
       ...gitTransport(),
       dir: localProjectPath,
       url: `${githubUrl}${fullName}.git`,
+      ref: branch,
       depth: 1,
       singleBranch: true,
       noTags: true,
@@ -157,18 +177,27 @@ export async function cloneRepository(fullName: string, localProjectPath: string
   }
 }
 
-export async function pushRepository(fullName: string, localProjectPath: string, branch: string) {
-  try {
-    await gitPush({
-      fs,
-      ...gitTransport(),
-      dir: localProjectPath,
-      url: `${githubUrl}${fullName}.git`,
-      remote: 'origin',
-      ref: branch,
-      remoteRef: `refs/heads/${branch}`,
-    })
-  } catch {
-    throw new RepositoryFailure('repoPushFailed')
-  }
+export async function pushRepository(fullName: string, localProjectPath: string, branch: string, ref: string, signal: AbortSignal, expectedTip: string | null) {
+  const branchRef = `refs/heads/${branch}`
+  let moved = false
+  const result = await gitPush({
+    fs,
+    ...gitTransport(signal),
+    dir: localProjectPath,
+    url: `${githubUrl}${fullName}.git`,
+    remote: 'origin',
+    ref,
+    remoteRef: branchRef,
+    signal,
+    onPrePush: ({ remoteRef }) => {
+      moved = remoteRef.oid !== (expectedTip ?? '0'.repeat(40))
+      return !moved
+    },
+  }).catch(error => {
+    if (moved) throw new SyncConflict('Remote branch moved')
+    throw error
+  })
+  if (!result.ok || !result.refs?.[branchRef]?.ok) throw new Error('Git push failed')
 }
+
+export { sync } from './repository-sync'

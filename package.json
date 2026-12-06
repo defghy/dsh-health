@@ -37,6 +37,7 @@
     "@types/react": "^18.3.0",
     "esbuild": "0.28.2",
     "isomorphic-git": "1.44.19",
+    "react-router": "7",
     "typescript": "^6.0.3"
   }
 }
