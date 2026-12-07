@@ -4,6 +4,16 @@ import manifest from '../package.json' with { type: 'json' }
 
 export default defineConfig({
   root: fileURLToPath(new URL('../', import.meta.url)),
+  plugins: [{
+    name: 'inline-antd-mobile-css',
+    enforce: 'pre',
+    async resolveId(source, importer) {
+      if (importer?.includes('/antd-mobile/') && source.endsWith('.css')) {
+        // The panel mounts its own styles from the client bundle.
+        return this.resolve(`${source}?inline`, importer)
+      }
+    },
+  }],
   build: {
     outDir: 'dist/client',
     copyPublicDir: false,
