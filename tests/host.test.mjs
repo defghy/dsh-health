@@ -29,6 +29,7 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
   let remoteExists = !missing
   let createCount = 0
   let authUnavailable = false
+  let authExpired = false
   let mode = 'normal'
   let pushCount = 0
   let failClone = failFirstClone
@@ -38,6 +39,9 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
   let readFails = false
   let workspaceDeleteFails = false
   let workspaceCreateFails = false
+  let workspaceRenameFails = false
+  let workspaceSettingsFail = false
+  let beforeWorkspaceCreate
   const conversations = new Map([['session-1', 'retained']])
 
   function createRemote() {
@@ -130,8 +134,12 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
     assert.equal(url.hostname, 'api.github.com')
     if (url.pathname === '/user') {
       if (authUnavailable) return new Response(null, { status: 503 })
-      if (options.headers.Authorization !== 'Bearer test_pat') return new Response(null, { status: 401 })
-      return Response.json({ login: 'tester', id: 1 })
+      const authorization = options.headers.Authorization
+      if (authorization === 'Bearer test_other_pat') return Response.json({ login: 'other', id: 2 })
+      if (authorization === 'Bearer test_renewed_pat' || (!authExpired && authorization === 'Bearer test_pat')) {
+        return Response.json({ login: 'tester', id: 1 })
+      }
+      return new Response(null, { status: 401 })
     }
     if (url.pathname === '/user/repos' && options.method === 'POST') {
       assert.deepEqual(JSON.parse(options.body), { name: 'health', private: true })
@@ -159,14 +167,30 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
       if (readFails) throw new Error('Test read failed')
       return record
     },
-    async modifyRecord(key, mutate) { record = await mutate(record); return record },
+    async modifyRecord(key, mutate) {
+      const next = await mutate(record)
+      if (workspaceSettingsFail && next.payload.workspace !== record?.payload.workspace) throw new Error('Test workspace settings failed')
+      record = next
+      return record
+    },
   }
   const registry = {
     get: id => workspaces.get(id),
     async resolveByPath(path) { return [...workspaces.values()].find(workspace => workspace.path === path) },
     async create(path, title) {
       if (workspaceCreateFails) throw new Error('Test workspace creation failed')
-      const workspace = { id: String(++workspaceNumber), path, title }
+      const intervene = beforeWorkspaceCreate
+      beforeWorkspaceCreate = undefined
+      await intervene?.()
+      const existing = await registry.resolveByPath(path)
+      if (existing) return existing
+      const workspace = {
+        id: String(++workspaceNumber), path, title,
+        async setTitle(value) {
+          if (workspaceRenameFails) throw new Error('Test workspace rename failed')
+          this.title = value
+        },
+      }
       workspaces.set(workspace.id, workspace)
       return workspace
     },
@@ -215,6 +239,10 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
     mode: value => { mode = value }, authUnavailable: value => { authUnavailable = value },
     failRead: value => { readFails = value }, failWorkspaceDelete: value => { workspaceDeleteFails = value },
     failWorkspaceCreate: value => { workspaceCreateFails = value },
+    failWorkspaceRename: value => { workspaceRenameFails = value },
+    failWorkspaceSettings: value => { workspaceSettingsFail = value },
+    beforeWorkspaceCreate: callback => { beforeWorkspaceCreate = callback },
+    expireAuthorization: () => { authExpired = true },
     restart: () => { stop(); apply(context) },
     credentials: () => record?.payload,
   }
@@ -257,6 +285,100 @@ test('authorization and fixed binding distinguish missing, legacy and failed rea
   f.restart()
   await f.post(auth, { action: 'status' })
   assert.equal((await f.post(repo, { action: 'status' })).repository.id, repository.id)
+})
+
+test('repository identity survives failed validation and reauthorization', async t => {
+  const f = await fixture(t)
+  const { id } = await f.start()
+  git(f.local, 'remote', 'set-url', 'origin', 'https://github.com/tester/other.git')
+  const status = await f.post(repo, { action: 'status' })
+  assert.equal(status.repository, null)
+  assert.equal(status.needsDisconnect, true)
+  assert.equal(status.disconnectBindingId, id)
+  assert.equal((await f.post(repo, { action: 'disconnect', bindingId: null })).error, 'bindingChanged')
+
+  git(f.local, 'remote', 'set-url', 'origin', 'https://github.com/tester/health.git')
+  f.expireAuthorization()
+  assert.deepEqual(await f.post(auth, { action: 'status' }), { ok: true, login: null, user: null, cleanup: null })
+  assert.equal(f.credentials().binding.id, id)
+  assert.equal((await f.post(auth, { action: 'authorize', pat: 'test_other_pat' })).user.login, 'other')
+  assert.equal((await f.post(repo, { action: 'status' })).repository, null)
+  assert.equal((await f.post(auth, { action: 'authorize', pat: 'test_renewed_pat' })).user.login, 'tester')
+  assert.equal((await f.post(repo, { action: 'status' })).repository.id, id)
+})
+
+test('workspace removal checks ownership and preserves the repository and conversation history', async t => {
+  const f = await fixture(t, { empty: false })
+  const { id } = await f.start()
+  const request = (action, fields = {}) => f.post('workspace', { action, bindingId: id, ...fields })
+  const report = join(f.local, 'users', 'alice', 'report.txt')
+  const remoteHead = git(f.remotePath, 'rev-parse', 'HEAD')
+  const { workspace } = await request('create')
+  assert.deepEqual(workspace, { id: workspace.id, title: '健康管理', canDelete: true })
+
+  // Existing installations saved ownership without the temporary title.
+  delete f.credentials().workspace.pendingTitle
+  assert.deepEqual((await request('status')).workspace, workspace)
+  const target = { workspaceId: workspace.id }
+  assert.equal((await request('delete', { ...target, bindingId: 'old-binding' })).error, 'bindingChanged')
+  const registered = f.workspaces.get(workspace.id)
+  registered.path = join(dirname(f.local), 'another')
+  assert.equal((await request('delete', target)).error, 'workspaceChanged')
+  registered.path = f.local
+
+  f.failWorkspaceDelete(true)
+  assert.equal((await request('delete', target)).error, 'workspaceDeleteFailed')
+  assert.equal((await request('status')).workspace.canDelete, true)
+  f.failWorkspaceDelete(false)
+  f.failWorkspaceSettings(true)
+  assert.equal((await request('delete', target)).error, 'workspaceDeleteFailed')
+  assert.equal((await request('status')).workspace, null)
+  assert.equal(f.credentials().workspace.id, workspace.id)
+
+  const replacement = await f.registry.create(f.local, 'User replacement')
+  f.failWorkspaceSettings(false)
+  const replacementView = { id: replacement.id, title: replacement.title, canDelete: false }
+  assert.deepEqual((await request('delete', target)).workspace, replacementView)
+  assert.equal(f.credentials().workspace, null)
+  assert.equal((await request('delete', target)).error, 'workspaceChanged')
+  assert.equal((await request('delete', { workspaceId: replacement.id })).error, 'workspaceChanged')
+  assert.equal(f.workspaces.get(replacement.id).title, 'User replacement')
+  assert.equal((await f.post(repo, { action: 'status' })).repository.id, id)
+  assert.equal(f.credentials().pat, 'test_pat')
+  assert.equal(await readFile(report, 'utf8'), 'synthetic test report')
+  assert.equal(git(f.remotePath, 'rev-parse', 'HEAD'), remoteHead)
+  assert.equal(f.conversations.get('session-1'), 'retained')
+})
+
+test('workspace registration reuses a concurrent user entry and recovers interrupted creation', async t => {
+  const f = await fixture(t)
+  const { id } = await f.start()
+  const request = action => f.post('workspace', { action, bindingId: id })
+
+  let userWorkspace
+  f.beforeWorkspaceCreate(async () => { userWorkspace = await f.registry.create(f.local, 'Concurrent user workspace') })
+  const first = await request('create')
+  assert.deepEqual(first.workspace, { id: userWorkspace.id, title: 'Concurrent user workspace', canDelete: false })
+  assert.deepEqual(await request('create'), first)
+  assert.equal(f.credentials().workspace, null)
+  await f.registry.delete(userWorkspace.id)
+
+  f.failWorkspaceSettings(true)
+  assert.equal((await request('create')).error, 'workspaceCreateFailed')
+  assert.equal(f.workspaces.size, 0)
+  f.failWorkspaceSettings(false)
+  f.failWorkspaceRename(true)
+  assert.equal((await request('create')).error, 'workspaceCreateFailed')
+  const ownedId = f.credentials().workspace.id
+  f.failWorkspaceRename(false)
+
+  const [status, create] = await Promise.all([request('status'), request('create')])
+  assert.deepEqual(status.workspace, { id: ownedId, title: '健康管理', canDelete: true })
+  assert.deepEqual(create, status)
+  assert.deepEqual(await f.post('workspace', { action: 'delete', bindingId: id, workspaceId: ownedId }), {
+    ok: true, workspace: null,
+  })
+  assert.equal((await f.post(repo, { action: 'status' })).repository.id, id)
 })
 
 test('private initialization, clock window, next batch, no-op and persisted retries', async t => {

@@ -12,7 +12,6 @@ window.__ModuleLoader__.load({
 		var __getOwnPropNames = Object.getOwnPropertyNames;
 		var __getProtoOf = Object.getPrototypeOf;
 		var __hasOwnProp = Object.prototype.hasOwnProperty;
-		var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 		var __copyProps = (to, from, except, desc) => {
 			if (from && typeof from === "object" || typeof from === "function") {
 				for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
@@ -30,8 +29,7 @@ window.__ModuleLoader__.load({
 			enumerable: true
 		}) : target, mod));
 		let react = require("react");
-		let react$1 = __toESM(react, 1);
-		react = __toESM(react);
+		react = __toESM(react, 1);
 		// node_modules/.pnpm/react-router@7.18.7_@types+react@18.3.32_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs
 		/**
 		* react-router v7.18.7
@@ -578,31 +576,31 @@ window.__ModuleLoader__.load({
 				return false;
 			}
 		}
-		var DataRouterContext = react$1.createContext(null);
+		var DataRouterContext = react.createContext(null);
 		DataRouterContext.displayName = "DataRouter";
-		var DataRouterStateContext = react$1.createContext(null);
+		var DataRouterStateContext = react.createContext(null);
 		DataRouterStateContext.displayName = "DataRouterState";
-		var RSCRouterContext = react$1.createContext(false);
+		var RSCRouterContext = react.createContext(false);
 		function useIsRSCRouterContext() {
-			return react$1.useContext(RSCRouterContext);
+			return react.useContext(RSCRouterContext);
 		}
-		var ViewTransitionContext = react$1.createContext({ isTransitioning: false });
+		var ViewTransitionContext = react.createContext({ isTransitioning: false });
 		ViewTransitionContext.displayName = "ViewTransition";
-		var FetchersContext = react$1.createContext(/* @__PURE__ */ new Map());
+		var FetchersContext = react.createContext(/* @__PURE__ */ new Map());
 		FetchersContext.displayName = "Fetchers";
-		var AwaitContext = react$1.createContext(null);
+		var AwaitContext = react.createContext(null);
 		AwaitContext.displayName = "Await";
-		var NavigationContext = react$1.createContext(null);
+		var NavigationContext = react.createContext(null);
 		NavigationContext.displayName = "Navigation";
-		var LocationContext = react$1.createContext(null);
+		var LocationContext = react.createContext(null);
 		LocationContext.displayName = "Location";
-		var RouteContext = react$1.createContext({
+		var RouteContext = react.createContext({
 			outlet: null,
 			matches: [],
 			isDataRoute: false
 		});
 		RouteContext.displayName = "Route";
-		var RouteErrorContext = react$1.createContext(null);
+		var RouteErrorContext = react.createContext(null);
 		RouteErrorContext.displayName = "RouteError";
 		var ERROR_DIGEST_BASE = "REACT_ROUTER_ERROR";
 		var ERROR_DIGEST_REDIRECT = "REDIRECT";
@@ -621,7 +619,7 @@ window.__ModuleLoader__.load({
 		}
 		function useHref(to, { relative } = {}) {
 			invariant(useInRouterContext(), `useHref() may be used only in the context of a <Router> component.`);
-			let { basename, navigator } = react$1.useContext(NavigationContext);
+			let { basename, navigator } = react.useContext(NavigationContext);
 			let { hash, pathname, search } = useResolvedPath(to, { relative });
 			let joinedPathname = pathname;
 			if (basename !== "/") joinedPathname = pathname === "/" ? basename : joinPaths([basename, pathname]);
@@ -632,32 +630,32 @@ window.__ModuleLoader__.load({
 			});
 		}
 		function useInRouterContext() {
-			return react$1.useContext(LocationContext) != null;
+			return react.useContext(LocationContext) != null;
 		}
 		function useLocation() {
 			invariant(useInRouterContext(), `useLocation() may be used only in the context of a <Router> component.`);
-			return react$1.useContext(LocationContext).location;
+			return react.useContext(LocationContext).location;
 		}
 		var navigateEffectWarning = `You should call navigate() in a React.useEffect(), not when your component is first rendered.`;
 		function useIsomorphicLayoutEffect(cb) {
-			if (!react$1.useContext(NavigationContext).static) react$1.useLayoutEffect(cb);
+			if (!react.useContext(NavigationContext).static) react.useLayoutEffect(cb);
 		}
 		function useNavigate() {
-			let { isDataRoute } = react$1.useContext(RouteContext);
+			let { isDataRoute } = react.useContext(RouteContext);
 			return isDataRoute ? useNavigateStable() : useNavigateUnstable();
 		}
 		function useNavigateUnstable() {
 			invariant(useInRouterContext(), `useNavigate() may be used only in the context of a <Router> component.`);
-			let dataRouterContext = react$1.useContext(DataRouterContext);
-			let { basename, navigator } = react$1.useContext(NavigationContext);
-			let { matches } = react$1.useContext(RouteContext);
+			let dataRouterContext = react.useContext(DataRouterContext);
+			let { basename, navigator } = react.useContext(NavigationContext);
+			let { matches } = react.useContext(RouteContext);
 			let { pathname: locationPathname } = useLocation();
 			let routePathnamesJson = JSON.stringify(getResolveToMatches(matches));
-			let activeRef = react$1.useRef(false);
+			let activeRef = react.useRef(false);
 			useIsomorphicLayoutEffect(() => {
 				activeRef.current = true;
 			});
-			return react$1.useCallback((to, options = {}) => {
+			return react.useCallback((to, options = {}) => {
 				warning(activeRef.current, navigateEffectWarning);
 				if (!activeRef.current) return;
 				if (typeof to === "number") {
@@ -676,19 +674,19 @@ window.__ModuleLoader__.load({
 				dataRouterContext
 			]);
 		}
-		var OutletContext = react$1.createContext(null);
+		var OutletContext = react.createContext(null);
 		function useOutletContext() {
-			return react$1.useContext(OutletContext);
+			return react.useContext(OutletContext);
 		}
 		function useOutlet(context) {
-			let outlet = react$1.useContext(RouteContext).outlet;
-			return react$1.useMemo(() => outlet && /* @__PURE__ */ react$1.createElement(OutletContext.Provider, { value: context }, outlet), [outlet, context]);
+			let outlet = react.useContext(RouteContext).outlet;
+			return react.useMemo(() => outlet && /* @__PURE__ */ react.createElement(OutletContext.Provider, { value: context }, outlet), [outlet, context]);
 		}
 		function useResolvedPath(to, { relative } = {}) {
-			let { matches } = react$1.useContext(RouteContext);
+			let { matches } = react.useContext(RouteContext);
 			let { pathname: locationPathname } = useLocation();
 			let routePathnamesJson = JSON.stringify(getResolveToMatches(matches));
-			return react$1.useMemo(() => resolveTo(to, JSON.parse(routePathnamesJson), locationPathname, relative === "path"), [
+			return react.useMemo(() => resolveTo(to, JSON.parse(routePathnamesJson), locationPathname, relative === "path"), [
 				to,
 				routePathnamesJson,
 				locationPathname,
@@ -700,8 +698,8 @@ window.__ModuleLoader__.load({
 		}
 		function useRoutesImpl(routes, locationArg, dataRouterOpts) {
 			invariant(useInRouterContext(), `useRoutes() may be used only in the context of a <Router> component.`);
-			let { navigator } = react$1.useContext(NavigationContext);
-			let { matches: parentMatches } = react$1.useContext(RouteContext);
+			let { navigator } = react.useContext(NavigationContext);
+			let { matches: parentMatches } = react.useContext(RouteContext);
 			let routeMatch = parentMatches[parentMatches.length - 1];
 			let parentParams = routeMatch ? routeMatch.params : {};
 			let parentPathname = routeMatch ? routeMatch.pathname : "/";
@@ -734,7 +732,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				pathname: joinPaths([parentPathnameBase, navigator.encodeLocation ? navigator.encodeLocation(match.pathname.replace(/%/g, "%25").replace(/\?/g, "%3F").replace(/#/g, "%23")).pathname : match.pathname]),
 				pathnameBase: match.pathnameBase === "/" ? parentPathnameBase : joinPaths([parentPathnameBase, navigator.encodeLocation ? navigator.encodeLocation(match.pathnameBase.replace(/%/g, "%25").replace(/\?/g, "%3F").replace(/#/g, "%23")).pathname : match.pathnameBase])
 			})), parentMatches, dataRouterOpts);
-			if (locationArg && renderedMatches) return /* @__PURE__ */ react$1.createElement(LocationContext.Provider, { value: {
+			if (locationArg && renderedMatches) return /* @__PURE__ */ react.createElement(LocationContext.Provider, { value: {
 				location: {
 					pathname: "/",
 					search: "",
@@ -763,11 +761,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			};
 			let devInfo = null;
 			console.error("Error handled by React Router default ErrorBoundary:", error);
-			devInfo = /* @__PURE__ */ react$1.createElement(react$1.Fragment, null, /* @__PURE__ */ react$1.createElement("p", null, "💿 Hey developer 👋"), /* @__PURE__ */ react$1.createElement("p", null, "You can provide a way better UX than this when your app throws errors by providing your own ", /* @__PURE__ */ react$1.createElement("code", { style: codeStyles }, "ErrorBoundary"), " or", " ", /* @__PURE__ */ react$1.createElement("code", { style: codeStyles }, "errorElement"), " prop on your route."));
-			return /* @__PURE__ */ react$1.createElement(react$1.Fragment, null, /* @__PURE__ */ react$1.createElement("h2", null, "Unexpected Application Error!"), /* @__PURE__ */ react$1.createElement("h3", { style: { fontStyle: "italic" } }, message), stack ? /* @__PURE__ */ react$1.createElement("pre", { style: preStyles }, stack) : null, devInfo);
+			devInfo = /* @__PURE__ */ react.createElement(react.Fragment, null, /* @__PURE__ */ react.createElement("p", null, "💿 Hey developer 👋"), /* @__PURE__ */ react.createElement("p", null, "You can provide a way better UX than this when your app throws errors by providing your own ", /* @__PURE__ */ react.createElement("code", { style: codeStyles }, "ErrorBoundary"), " or", " ", /* @__PURE__ */ react.createElement("code", { style: codeStyles }, "errorElement"), " prop on your route."));
+			return /* @__PURE__ */ react.createElement(react.Fragment, null, /* @__PURE__ */ react.createElement("h2", null, "Unexpected Application Error!"), /* @__PURE__ */ react.createElement("h3", { style: { fontStyle: "italic" } }, message), stack ? /* @__PURE__ */ react.createElement("pre", { style: preStyles }, stack) : null, devInfo);
 		}
-		var defaultErrorElement = /* @__PURE__ */ react$1.createElement(DefaultErrorComponent, null);
-		var RenderErrorBoundary = class extends react$1.Component {
+		var defaultErrorElement = /* @__PURE__ */ react.createElement(DefaultErrorComponent, null);
+		var RenderErrorBoundary = class extends react.Component {
 			constructor(props) {
 				super(props);
 				this.state = {
@@ -801,18 +799,18 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					const decoded = decodeRouteErrorResponseDigest(error.digest);
 					if (decoded) error = decoded;
 				}
-				let result = error !== void 0 ? /* @__PURE__ */ react$1.createElement(RouteContext.Provider, { value: this.props.routeContext }, /* @__PURE__ */ react$1.createElement(RouteErrorContext.Provider, {
+				let result = error !== void 0 ? /* @__PURE__ */ react.createElement(RouteContext.Provider, { value: this.props.routeContext }, /* @__PURE__ */ react.createElement(RouteErrorContext.Provider, {
 					value: error,
 					children: this.props.component
 				})) : this.props.children;
-				if (this.context) return /* @__PURE__ */ react$1.createElement(RSCErrorHandler, { error }, result);
+				if (this.context) return /* @__PURE__ */ react.createElement(RSCErrorHandler, { error }, result);
 				return result;
 			}
 		};
 		RenderErrorBoundary.contextType = RSCRouterContext;
 		var errorRedirectHandledMap = /* @__PURE__ */ new WeakMap();
 		function RSCErrorHandler({ children, error }) {
-			let { basename, navigator } = react$1.useContext(NavigationContext);
+			let { basename, navigator } = react.useContext(NavigationContext);
 			if (typeof error === "object" && error && "digest" in error && typeof error.digest === "string") {
 				let redirect2 = decodeRedirectErrorDigest(error.digest);
 				if (redirect2) {
@@ -830,7 +828,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 							throw redirectPromise;
 						}
 					}
-					return /* @__PURE__ */ react$1.createElement("meta", {
+					return /* @__PURE__ */ react.createElement("meta", {
 						httpEquiv: "refresh",
 						content: `0;url=${target}`
 					});
@@ -839,9 +837,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return children;
 		}
 		function RenderedRoute({ routeContext, match, children }) {
-			let dataRouterContext = react$1.useContext(DataRouterContext);
+			let dataRouterContext = react.useContext(DataRouterContext);
 			if (dataRouterContext && dataRouterContext.static && dataRouterContext.staticContext && (match.route.errorElement || match.route.ErrorBoundary)) dataRouterContext.staticContext._deepestRenderedBoundaryId = match.route.id;
-			return /* @__PURE__ */ react$1.createElement(RouteContext.Provider, { value: routeContext }, children);
+			return /* @__PURE__ */ react.createElement(RouteContext.Provider, { value: routeContext }, children);
 		}
 		function _renderMatches(matches, parentMatches = [], dataRouterOpts) {
 			let dataRouterState = dataRouterOpts?.state;
@@ -910,10 +908,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					let children;
 					if (error) children = errorElement;
 					else if (shouldRenderHydrateFallback) children = hydrateFallbackElement;
-					else if (match.route.Component) children = /* @__PURE__ */ react$1.createElement(match.route.Component, null);
+					else if (match.route.Component) children = /* @__PURE__ */ react.createElement(match.route.Component, null);
 					else if (match.route.element) children = match.route.element;
 					else children = outlet;
-					return /* @__PURE__ */ react$1.createElement(RenderedRoute, {
+					return /* @__PURE__ */ react.createElement(RenderedRoute, {
 						match,
 						routeContext: {
 							outlet,
@@ -923,7 +921,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						children
 					});
 				};
-				return dataRouterState && (match.route.ErrorBoundary || match.route.errorElement || index === 0) ? /* @__PURE__ */ react$1.createElement(RenderErrorBoundary, {
+				return dataRouterState && (match.route.ErrorBoundary || match.route.errorElement || index === 0) ? /* @__PURE__ */ react.createElement(RenderErrorBoundary, {
 					location: dataRouterState.location,
 					revalidation: dataRouterState.revalidation,
 					component: errorElement,
@@ -942,17 +940,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return `${hookName} must be used within a data router.  See https://reactrouter.com/en/main/routers/picking-a-router.`;
 		}
 		function useDataRouterContext(hookName) {
-			let ctx = react$1.useContext(DataRouterContext);
+			let ctx = react.useContext(DataRouterContext);
 			invariant(ctx, getDataRouterConsoleError(hookName));
 			return ctx;
 		}
 		function useDataRouterState(hookName) {
-			let state = react$1.useContext(DataRouterStateContext);
+			let state = react.useContext(DataRouterStateContext);
 			invariant(state, getDataRouterConsoleError(hookName));
 			return state;
 		}
 		function useRouteContext(hookName) {
-			let route = react$1.useContext(RouteContext);
+			let route = react.useContext(RouteContext);
 			invariant(route, getDataRouterConsoleError(hookName));
 			return route;
 		}
@@ -967,17 +965,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		function useNavigation() {
 			let state = useDataRouterState("useNavigation");
-			return react$1.useMemo(() => {
+			return react.useMemo(() => {
 				let { matches, historyAction, ...rest } = state.navigation;
 				return rest;
 			}, [state.navigation]);
 		}
 		function useMatches() {
 			let { matches, loaderData } = useDataRouterState("useMatches");
-			return react$1.useMemo(() => matches.map((m) => convertRouteMatchToUiMatch(m, loaderData)), [matches, loaderData]);
+			return react.useMemo(() => matches.map((m) => convertRouteMatchToUiMatch(m, loaderData)), [matches, loaderData]);
 		}
 		function useRouteError() {
-			let error = react$1.useContext(RouteErrorContext);
+			let error = react.useContext(RouteErrorContext);
 			let state = useDataRouterState("useRouteError");
 			let routeId = useCurrentRouteId("useRouteError");
 			if (error !== void 0) return error;
@@ -986,11 +984,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function useNavigateStable() {
 			let { router } = useDataRouterContext("useNavigate");
 			let id = useCurrentRouteId("useNavigate");
-			let activeRef = react$1.useRef(false);
+			let activeRef = react.useRef(false);
 			useIsomorphicLayoutEffect(() => {
 				activeRef.current = true;
 			});
-			return react$1.useCallback(async (to, options = {}) => {
+			return react.useCallback(async (to, options = {}) => {
 				warning(activeRef.current, navigateEffectWarning);
 				if (!activeRef.current) return;
 				if (typeof to === "number") await router.navigate(to);
@@ -1007,7 +1005,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				warning(false, message);
 			}
 		}
-		react$1.memo(DataRoutes2);
+		react.memo(DataRoutes2);
 		function DataRoutes2({ routes, manifest, future, state, isStatic, onError }) {
 			return useRoutesImpl(routes, void 0, {
 				manifest,
@@ -1018,23 +1016,23 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			});
 		}
 		function MemoryRouter({ basename, children, initialEntries, initialIndex, useTransitions }) {
-			let historyRef = react$1.useRef();
+			let historyRef = react.useRef();
 			if (historyRef.current == null) historyRef.current = createMemoryHistory({
 				initialEntries,
 				initialIndex,
 				v5Compat: true
 			});
 			let history = historyRef.current;
-			let [state, setStateImpl] = react$1.useState({
+			let [state, setStateImpl] = react.useState({
 				action: history.action,
 				location: history.location
 			});
-			let setState = react$1.useCallback((newState) => {
+			let setState = react.useCallback((newState) => {
 				if (useTransitions === false) setStateImpl(newState);
-				else react$1.startTransition(() => setStateImpl(newState));
+				else react.startTransition(() => setStateImpl(newState));
 			}, [useTransitions]);
-			react$1.useLayoutEffect(() => history.listen(setState), [history, setState]);
-			return /* @__PURE__ */ react$1.createElement(Router, {
+			react.useLayoutEffect(() => history.listen(setState), [history, setState]);
+			return /* @__PURE__ */ react.createElement(Router, {
 				basename,
 				children,
 				location: state.location,
@@ -1045,15 +1043,15 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		function Navigate({ to, replace: replace2, state, relative }) {
 			invariant(useInRouterContext(), `<Navigate> may be used only in the context of a <Router> component.`);
-			let { static: isStatic, navigator } = react$1.useContext(NavigationContext);
+			let { static: isStatic, navigator } = react.useContext(NavigationContext);
 			warning(!isStatic, `<Navigate> must not be used on the initial render in a <StaticRouter>. This is a no-op, but you should modify your code so the <Navigate> is only ever rendered in response to some user interaction or state change.`);
-			let { matches } = react$1.useContext(RouteContext);
+			let { matches } = react.useContext(RouteContext);
 			let { pathname: locationPathname } = useLocation();
 			let navigate = useNavigate();
 			let path = resolveTo(to, getResolveToMatches(matches), locationPathname, relative === "path");
 			validateNavigationTarget(typeof to === "string" ? to : createPath(to), navigator.createHref(path), getNavigatorCurrentUrl(navigator), "reject");
 			let jsonPath = JSON.stringify(path);
-			react$1.useEffect(() => {
+			react.useEffect(() => {
 				navigate(JSON.parse(jsonPath), {
 					replace: replace2,
 					state,
@@ -1077,7 +1075,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function Router({ basename: basenameProp = "/", children = null, location: locationProp, navigationType = "POP", navigator, static: staticProp = false, useTransitions }) {
 			invariant(!useInRouterContext(), `You cannot render a <Router> inside another <Router>. You should never have more than one in your app.`);
 			let basename = basenameProp.replace(/^\/*/, "/");
-			let navigationContext = react$1.useMemo(() => ({
+			let navigationContext = react.useMemo(() => ({
 				basename,
 				navigator,
 				static: staticProp,
@@ -1091,7 +1089,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			]);
 			if (typeof locationProp === "string") locationProp = parsePath(locationProp);
 			let { pathname = "/", search = "", hash = "", state = null, key = "default", mask } = locationProp;
-			let locationContext = react$1.useMemo(() => {
+			let locationContext = react.useMemo(() => {
 				let trailingPathname = stripBasename(pathname, basename);
 				if (trailingPathname == null) return null;
 				return {
@@ -1117,7 +1115,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			]);
 			warning(locationContext != null, `<Router basename="${basename}"> is not able to match the URL "${pathname}${search}${hash}" because it does not start with the basename, so the <Router> won't render anything.`);
 			if (locationContext == null) return null;
-			return /* @__PURE__ */ react$1.createElement(NavigationContext.Provider, { value: navigationContext }, /* @__PURE__ */ react$1.createElement(LocationContext.Provider, {
+			return /* @__PURE__ */ react.createElement(NavigationContext.Provider, { value: navigationContext }, /* @__PURE__ */ react.createElement(LocationContext.Provider, {
 				children,
 				value: locationContext
 			}));
@@ -1125,13 +1123,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function Routes({ children, location }) {
 			return useRoutes(createRoutesFromChildren(children), location);
 		}
-		react$1.Component;
+		react.Component;
 		function createRoutesFromChildren(children, parentPath = []) {
 			let routes = [];
-			react$1.Children.forEach(children, (element, index) => {
-				if (!react$1.isValidElement(element)) return;
+			react.Children.forEach(children, (element, index) => {
+				if (!react.isValidElement(element)) return;
 				let treePath = [...parentPath, index];
-				if (element.type === react$1.Fragment) {
+				if (element.type === react.Fragment) {
 					routes.push.apply(routes, createRoutesFromChildren(element.props.children, treePath));
 					return;
 				}
@@ -1383,29 +1381,29 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, []);
 		}
 		function useDataRouterContext2() {
-			let context = react$1.useContext(DataRouterContext);
+			let context = react.useContext(DataRouterContext);
 			invariant2(context, "You must render this element inside a <DataRouterContext.Provider> element");
 			return context;
 		}
 		function useDataRouterStateContext() {
-			let context = react$1.useContext(DataRouterStateContext);
+			let context = react.useContext(DataRouterStateContext);
 			invariant2(context, "You must render this element inside a <DataRouterStateContext.Provider> element");
 			return context;
 		}
-		var FrameworkContext = react$1.createContext(void 0);
+		var FrameworkContext = react.createContext(void 0);
 		FrameworkContext.displayName = "FrameworkContext";
 		function useFrameworkContext() {
-			let context = react$1.useContext(FrameworkContext);
+			let context = react.useContext(FrameworkContext);
 			invariant2(context, "You must render this element inside a <HydratedRouter> element");
 			return context;
 		}
 		function usePrefetchBehavior(prefetch, theirElementProps) {
-			let frameworkContext = react$1.useContext(FrameworkContext);
-			let [maybePrefetch, setMaybePrefetch] = react$1.useState(false);
-			let [shouldPrefetch, setShouldPrefetch] = react$1.useState(false);
+			let frameworkContext = react.useContext(FrameworkContext);
+			let [maybePrefetch, setMaybePrefetch] = react.useState(false);
+			let [shouldPrefetch, setShouldPrefetch] = react.useState(false);
 			let { onFocus, onBlur, onMouseEnter, onMouseLeave, onTouchStart } = theirElementProps;
-			let ref = react$1.useRef(null);
-			react$1.useEffect(() => {
+			let ref = react.useRef(null);
+			react.useEffect(() => {
 				if (prefetch === "render") setShouldPrefetch(true);
 				if (prefetch === "viewport") {
 					let callback = (entries) => {
@@ -1420,7 +1418,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					};
 				}
 			}, [prefetch]);
-			react$1.useEffect(() => {
+			react.useEffect(() => {
 				if (maybePrefetch) {
 					let id = setTimeout(() => {
 						setShouldPrefetch(true);
@@ -1469,7 +1467,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			let rsc = useIsRSCRouterContext();
 			let { nonce: contextNonce } = useFrameworkContext();
 			let { router } = useDataRouterContext2();
-			let matches = react$1.useMemo(() => matchRoutes(router.routes, page, router.basename), [
+			let matches = react.useMemo(() => matchRoutes(router.routes, page, router.basename), [
 				router.routes,
 				page,
 				router.basename
@@ -1479,12 +1477,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				...linkProps,
 				nonce: contextNonce
 			};
-			if (rsc) return /* @__PURE__ */ react$1.createElement(RSCPrefetchPageLinksImpl, {
+			if (rsc) return /* @__PURE__ */ react.createElement(RSCPrefetchPageLinksImpl, {
 				page,
 				matches,
 				...linkProps
 			});
-			return /* @__PURE__ */ react$1.createElement(PrefetchPageLinksImpl, {
+			return /* @__PURE__ */ react.createElement(PrefetchPageLinksImpl, {
 				page,
 				matches,
 				...linkProps
@@ -1492,8 +1490,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		function useKeyedPrefetchLinks(matches) {
 			let { manifest, routeModules } = useFrameworkContext();
-			let [keyedPrefetchLinks, setKeyedPrefetchLinks] = react$1.useState([]);
-			react$1.useEffect(() => {
+			let [keyedPrefetchLinks, setKeyedPrefetchLinks] = react.useState([]);
+			react.useEffect(() => {
 				let interrupted = false;
 				getKeyedPrefetchLinks(matches, manifest, routeModules).then((links) => {
 					if (!interrupted) setKeyedPrefetchLinks(links);
@@ -1512,7 +1510,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			let location = useLocation();
 			let { future } = useFrameworkContext();
 			let { basename } = useDataRouterContext2();
-			let dataHrefs = react$1.useMemo(() => {
+			let dataHrefs = react.useMemo(() => {
 				if (page === location.pathname + location.search + location.hash) return [];
 				let url = singleFetchUrl(page, basename, future.v8_trailingSlashAwareDataRequests, "rsc");
 				let hasSomeRoutesWithShouldRevalidate = false;
@@ -1528,7 +1526,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				location,
 				nextMatches
 			]);
-			return /* @__PURE__ */ react$1.createElement(react$1.Fragment, null, dataHrefs.map((href) => /* @__PURE__ */ react$1.createElement("link", {
+			return /* @__PURE__ */ react.createElement(react.Fragment, null, dataHrefs.map((href) => /* @__PURE__ */ react.createElement("link", {
 				key: href,
 				rel: "prefetch",
 				as: "fetch",
@@ -1541,21 +1539,21 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			let { future, manifest, routeModules } = useFrameworkContext();
 			let { basename } = useDataRouterContext2();
 			let { loaderData, matches } = useDataRouterStateContext();
-			let newMatchesForData = react$1.useMemo(() => getNewMatchesForLinks(page, nextMatches, matches, manifest, location, "data"), [
+			let newMatchesForData = react.useMemo(() => getNewMatchesForLinks(page, nextMatches, matches, manifest, location, "data"), [
 				page,
 				nextMatches,
 				matches,
 				manifest,
 				location
 			]);
-			let newMatchesForAssets = react$1.useMemo(() => getNewMatchesForLinks(page, nextMatches, matches, manifest, location, "assets"), [
+			let newMatchesForAssets = react.useMemo(() => getNewMatchesForLinks(page, nextMatches, matches, manifest, location, "assets"), [
 				page,
 				nextMatches,
 				matches,
 				manifest,
 				location
 			]);
-			let dataHrefs = react$1.useMemo(() => {
+			let dataHrefs = react.useMemo(() => {
 				if (page === location.pathname + location.search + location.hash) return [];
 				let routesParams = /* @__PURE__ */ new Set();
 				let foundOptOutRoute = false;
@@ -1581,20 +1579,20 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				page,
 				routeModules
 			]);
-			let moduleHrefs = react$1.useMemo(() => getModuleLinkHrefs(newMatchesForAssets, manifest), [newMatchesForAssets, manifest]);
+			let moduleHrefs = react.useMemo(() => getModuleLinkHrefs(newMatchesForAssets, manifest), [newMatchesForAssets, manifest]);
 			let keyedPrefetchLinks = useKeyedPrefetchLinks(newMatchesForAssets);
-			return /* @__PURE__ */ react$1.createElement(react$1.Fragment, null, dataHrefs.map((href) => /* @__PURE__ */ react$1.createElement("link", {
+			return /* @__PURE__ */ react.createElement(react.Fragment, null, dataHrefs.map((href) => /* @__PURE__ */ react.createElement("link", {
 				key: href,
 				rel: "prefetch",
 				as: "fetch",
 				href,
 				...linkProps
-			})), moduleHrefs.map((href) => /* @__PURE__ */ react$1.createElement("link", {
+			})), moduleHrefs.map((href) => /* @__PURE__ */ react.createElement("link", {
 				key: href,
 				rel: "modulepreload",
 				href,
 				...linkProps
-			})), keyedPrefetchLinks.map(({ key, link }) => /* @__PURE__ */ react$1.createElement("link", {
+			})), keyedPrefetchLinks.map(({ key, link }) => /* @__PURE__ */ react.createElement("link", {
 				key,
 				nonce: linkProps.nonce,
 				...link,
@@ -1609,22 +1607,22 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				});
 			};
 		}
-		react$1.Component;
+		react.Component;
 		var isBrowser2 = typeof window !== "undefined" && typeof window.document !== "undefined" && typeof window.document.createElement !== "undefined";
 		try {
 			if (isBrowser2) window.__reactRouterVersion = "7.18.7";
 		} catch (e) {}
 		function HistoryRouter({ basename, children, history, useTransitions }) {
-			let [state, setStateImpl] = react$1.useState({
+			let [state, setStateImpl] = react.useState({
 				action: history.action,
 				location: history.location
 			});
-			let setState = react$1.useCallback((newState) => {
+			let setState = react.useCallback((newState) => {
 				if (useTransitions === false) setStateImpl(newState);
-				else react$1.startTransition(() => setStateImpl(newState));
+				else react.startTransition(() => setStateImpl(newState));
 			}, [useTransitions]);
-			react$1.useLayoutEffect(() => history.listen(setState), [history, setState]);
-			return /* @__PURE__ */ react$1.createElement(Router, {
+			react.useLayoutEffect(() => history.listen(setState), [history, setState]);
+			return /* @__PURE__ */ react.createElement(Router, {
 				basename,
 				children,
 				location: state.location,
@@ -1634,8 +1632,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			});
 		}
 		HistoryRouter.displayName = "unstable_HistoryRouter";
-		var Link = react$1.forwardRef(function LinkWithRef({ onClick, discover = "render", prefetch = "none", relative, reloadDocument, replace: replace2, mask, state, target, to, preventScrollReset, viewTransition, defaultShouldRevalidate, ...rest }, forwardedRef) {
-			let { basename, navigator, useTransitions } = react$1.useContext(NavigationContext);
+		var Link = react.forwardRef(function LinkWithRef({ onClick, discover = "render", prefetch = "none", relative, reloadDocument, replace: replace2, mask, state, target, to, preventScrollReset, viewTransition, defaultShouldRevalidate, ...rest }, forwardedRef) {
+			let { basename, navigator, useTransitions } = react.useContext(NavigationContext);
 			let isAbsolute = typeof to === "string" && ABSOLUTE_URL_REGEX.test(to);
 			let parsed = parseToInfo(to, basename);
 			to = parsed.to;
@@ -1666,7 +1664,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			let isSpaLink = !(parsed.isExternal || reloadDocument);
 			let renderedHref = (isSpaLink ? maskedHref : void 0) || parsed.absoluteURL || href;
 			validateDocumentNavigationTarget(renderedHref);
-			let link = /* @__PURE__ */ react$1.createElement("a", {
+			let link = /* @__PURE__ */ react.createElement("a", {
 				...rest,
 				...prefetchHandlers,
 				href: renderedHref,
@@ -1675,14 +1673,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				target,
 				"data-discover": !isAbsolute && discover === "render" ? "true" : void 0
 			});
-			return shouldPrefetch && !isAbsolute ? /* @__PURE__ */ react$1.createElement(react$1.Fragment, null, link, /* @__PURE__ */ react$1.createElement(PrefetchPageLinks, { page: href })) : link;
+			return shouldPrefetch && !isAbsolute ? /* @__PURE__ */ react.createElement(react.Fragment, null, link, /* @__PURE__ */ react.createElement(PrefetchPageLinks, { page: href })) : link;
 		});
 		Link.displayName = "Link";
-		var NavLink = react$1.forwardRef(function NavLinkWithRef({ "aria-current": ariaCurrentProp = "page", caseSensitive = false, className: classNameProp = "", end = false, style: styleProp, to, viewTransition, children, ...rest }, ref) {
+		var NavLink = react.forwardRef(function NavLinkWithRef({ "aria-current": ariaCurrentProp = "page", caseSensitive = false, className: classNameProp = "", end = false, style: styleProp, to, viewTransition, children, ...rest }, ref) {
 			let path = useResolvedPath(to, { relative: rest.relative });
 			let location = useLocation();
-			let routerState = react$1.useContext(DataRouterStateContext);
-			let { navigator, basename } = react$1.useContext(NavigationContext);
+			let routerState = react.useContext(DataRouterStateContext);
+			let { navigator, basename } = react.useContext(NavigationContext);
 			let isTransitioning = routerState != null && useViewTransitionState(path) && viewTransition === true;
 			let toPathname = navigator.encodeLocation ? navigator.encodeLocation(path).pathname : path.pathname;
 			let locationPathname = location.pathname;
@@ -1711,7 +1709,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				isTransitioning ? "transitioning" : null
 			].filter(Boolean).join(" ");
 			let style = typeof styleProp === "function" ? styleProp(renderProps) : styleProp;
-			return /* @__PURE__ */ react$1.createElement(Link, {
+			return /* @__PURE__ */ react.createElement(Link, {
 				...rest,
 				"aria-current": ariaCurrent,
 				className,
@@ -1722,8 +1720,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, typeof children === "function" ? children(renderProps) : children);
 		});
 		NavLink.displayName = "NavLink";
-		var Form = react$1.forwardRef(({ discover = "render", fetcherKey, navigate, reloadDocument, replace: replace2, state, method = defaultMethod, action, onSubmit, relative, preventScrollReset, viewTransition, defaultShouldRevalidate, ...props }, forwardedRef) => {
-			let { useTransitions } = react$1.useContext(NavigationContext);
+		var Form = react.forwardRef(({ discover = "render", fetcherKey, navigate, reloadDocument, replace: replace2, state, method = defaultMethod, action, onSubmit, relative, preventScrollReset, viewTransition, defaultShouldRevalidate, ...props }, forwardedRef) => {
+			let { useTransitions } = react.useContext(NavigationContext);
 			let submit = useSubmit();
 			let formAction = useFormAction(action, { relative });
 			let formMethod = method.toLowerCase() === "get" ? "get" : "post";
@@ -1745,10 +1743,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					viewTransition,
 					defaultShouldRevalidate
 				});
-				if (useTransitions && navigate !== false) react$1.startTransition(() => doSubmit());
+				if (useTransitions && navigate !== false) react.startTransition(() => doSubmit());
 				else doSubmit();
 			};
-			return /* @__PURE__ */ react$1.createElement("form", {
+			return /* @__PURE__ */ react.createElement("form", {
 				ref: forwardedRef,
 				method: formMethod,
 				action: formAction,
@@ -1759,15 +1757,15 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		});
 		Form.displayName = "Form";
 		function ScrollRestoration({ getKey, storageKey, ...props }) {
-			let remixContext = react$1.useContext(FrameworkContext);
-			let { basename } = react$1.useContext(NavigationContext);
+			let remixContext = react.useContext(FrameworkContext);
+			let { basename } = react.useContext(NavigationContext);
 			let location = useLocation();
 			let matches = useMatches();
 			useScrollRestoration({
 				getKey,
 				storageKey
 			});
-			let ssrKey = react$1.useMemo(() => {
+			let ssrKey = react.useMemo(() => {
 				if (!remixContext || !getKey) return null;
 				let userKey = getScrollRestorationKey(location, matches, basename, getKey);
 				return userKey !== location.key ? userKey : null;
@@ -1787,7 +1785,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				}
 			}).toString();
 			if (props.nonce == null && remixContext?.nonce) props.nonce = remixContext.nonce;
-			return /* @__PURE__ */ react$1.createElement("script", {
+			return /* @__PURE__ */ react.createElement("script", {
 				...props,
 				suppressHydrationWarning: true,
 				dangerouslySetInnerHTML: { __html: `(${restoreScroll})(${escapeHtml(JSON.stringify(storageKey || SCROLL_RESTORATION_STORAGE_KEY))}, ${escapeHtml(JSON.stringify(ssrKey))})` }
@@ -1798,12 +1796,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return `${hookName} must be used within a data router.  See https://reactrouter.com/en/main/routers/picking-a-router.`;
 		}
 		function useDataRouterContext3(hookName) {
-			let ctx = react$1.useContext(DataRouterContext);
+			let ctx = react.useContext(DataRouterContext);
 			invariant(ctx, getDataRouterConsoleError2(hookName));
 			return ctx;
 		}
 		function useDataRouterState2(hookName) {
-			let state = react$1.useContext(DataRouterStateContext);
+			let state = react.useContext(DataRouterStateContext);
 			invariant(state, getDataRouterConsoleError2(hookName));
 			return state;
 		}
@@ -1811,7 +1809,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			let navigate = useNavigate();
 			let location = useLocation();
 			let path = useResolvedPath(to, { relative });
-			return react$1.useCallback((event) => {
+			return react.useCallback((event) => {
 				if (shouldProcessLinkClick(event, target)) {
 					event.preventDefault();
 					let replace2 = replaceProp !== void 0 ? replaceProp : createPath(location) === createPath(path);
@@ -1824,7 +1822,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						viewTransition,
 						defaultShouldRevalidate
 					});
-					if (useTransitions) react$1.startTransition(() => doNavigate());
+					if (useTransitions) react.startTransition(() => doNavigate());
 					else doNavigate();
 				}
 			}, [
@@ -1847,11 +1845,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		var getUniqueFetcherId = () => `__${String(++fetcherId)}__`;
 		function useSubmit() {
 			let { router } = useDataRouterContext3("useSubmit");
-			let { basename } = react$1.useContext(NavigationContext);
+			let { basename } = react.useContext(NavigationContext);
 			let currentRouteId = useRouteId();
 			let routerFetch = router.fetch;
 			let routerNavigate = router.navigate;
-			return react$1.useCallback(async (target, options = {}) => {
+			return react.useCallback(async (target, options = {}) => {
 				let { action, method, encType, formData, body } = getFormSubmissionInfo(target, basename);
 				if (options.navigate === false) {
 					let key = options.fetcherKey || getUniqueFetcherId();
@@ -1885,8 +1883,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			]);
 		}
 		function useFormAction(action, { relative } = {}) {
-			let { basename } = react$1.useContext(NavigationContext);
-			let routeContext = react$1.useContext(RouteContext);
+			let { basename } = react.useContext(NavigationContext);
+			let routeContext = react.useContext(RouteContext);
 			invariant(routeContext, "useFormAction must be used inside a RouteContext");
 			let [match] = routeContext.matches.slice(-1);
 			let path = { ...useResolvedPath(action ? action : ".", { relative }) };
@@ -1925,17 +1923,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function useScrollRestoration({ getKey, storageKey } = {}) {
 			let { router } = useDataRouterContext3("useScrollRestoration");
 			let { restoreScrollPosition, preventScrollReset } = useDataRouterState2("useScrollRestoration");
-			let { basename } = react$1.useContext(NavigationContext);
+			let { basename } = react.useContext(NavigationContext);
 			let location = useLocation();
 			let matches = useMatches();
 			let navigation = useNavigation();
-			react$1.useEffect(() => {
+			react.useEffect(() => {
 				window.history.scrollRestoration = "manual";
 				return () => {
 					window.history.scrollRestoration = "auto";
 				};
 			}, []);
-			usePageHide(react$1.useCallback(() => {
+			usePageHide(react.useCallback(() => {
 				if (navigation.state === "idle") {
 					let key = getScrollRestorationKey(location, matches, basename, getKey);
 					savedScrollPositions[key] = window.scrollY;
@@ -1955,13 +1953,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				storageKey
 			]));
 			if (typeof document !== "undefined") {
-				react$1.useLayoutEffect(() => {
+				react.useLayoutEffect(() => {
 					try {
 						let sessionPositions = sessionStorage.getItem(storageKey || SCROLL_RESTORATION_STORAGE_KEY);
 						if (sessionPositions) savedScrollPositions = JSON.parse(sessionPositions);
 					} catch (e) {}
 				}, [storageKey]);
-				react$1.useLayoutEffect(() => {
+				react.useLayoutEffect(() => {
 					let disableScrollRestoration = router?.enableScrollRestoration(savedScrollPositions, () => window.scrollY, getKey ? (location2, matches2) => getScrollRestorationKey(location2, matches2, basename, getKey) : void 0);
 					return () => disableScrollRestoration && disableScrollRestoration();
 				}, [
@@ -1969,7 +1967,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					basename,
 					getKey
 				]);
-				react$1.useLayoutEffect(() => {
+				react.useLayoutEffect(() => {
 					if (restoreScrollPosition === false) return;
 					if (typeof restoreScrollPosition === "number") {
 						window.scrollTo(0, restoreScrollPosition);
@@ -1997,7 +1995,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		function usePageHide(callback, options) {
 			let { capture } = options || {};
-			react$1.useEffect(() => {
+			react.useEffect(() => {
 				let opts = capture != null ? { capture } : void 0;
 				window.addEventListener("pagehide", callback, opts);
 				return () => {
@@ -2006,7 +2004,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, [callback, capture]);
 		}
 		function useViewTransitionState(to, { relative } = {}) {
-			let vtContext = react$1.useContext(ViewTransitionContext);
+			let vtContext = react.useContext(ViewTransitionContext);
 			invariant(vtContext != null, "`useViewTransitionState` must be used within `react-router-dom`'s `RouterProvider`.  Did you accidentally import `RouterProvider` from `react-router`?");
 			let { basename } = useDataRouterContext3("useViewTransitionState");
 			let path = useResolvedPath(to, { relative });
@@ -2017,49 +2015,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/bundle/style.css?inline
 		var style_default = ".health-panel {\n  --adm-radius-s: 4px;\n  --adm-radius-m: 8px;\n  --adm-radius-l: 12px;\n  --adm-font-size-1: 9px;\n  --adm-font-size-2: 10px;\n  --adm-font-size-3: 11px;\n  --adm-font-size-4: 12px;\n  --adm-font-size-5: 13px;\n  --adm-font-size-6: 14px;\n  --adm-font-size-7: 15px;\n  --adm-font-size-8: 16px;\n  --adm-font-size-9: 17px;\n  --adm-font-size-10: 18px;\n  --adm-color-primary: #1677ff;\n  --adm-color-success: #00b578;\n  --adm-color-warning: #ff8f1f;\n  --adm-color-danger: #ff3141;\n  --adm-color-yellow: #ff9f18;\n  --adm-color-orange: #ff6430;\n  --adm-color-wathet: #e7f1ff;\n  --adm-color-text: #333333;\n  --adm-color-text-secondary: #666666;\n  --adm-color-weak: #999999;\n  --adm-color-light: #cccccc;\n  --adm-color-border: #eeeeee;\n  --adm-color-background: #ffffff;\n  --adm-color-highlight: var(--adm-color-danger);\n  --adm-color-white: #ffffff;\n  --adm-color-box: #f5f5f5;\n  --adm-color-text-light-solid: var(--adm-color-white);\n  --adm-color-text-dark-solid: #000000;\n  --adm-color-fill-content: var(--adm-color-box);\n  --adm-font-size-main: var(--adm-font-size-5);\n  --adm-font-family: -apple-system, blinkmacsystemfont, 'Helvetica Neue',\n    helvetica, segoe ui, arial, roboto, 'PingFang SC', 'miui',\n    'Hiragino Sans GB', 'Microsoft Yahei', sans-serif;\n  --adm-border-color: var(--adm-color-border);\n}\nhtml[data-prefers-color-scheme='dark'] .health-panel {\n  --adm-color-primary: #3086ff;\n  --adm-color-success: #34b368;\n  --adm-color-warning: #ffa930;\n  --adm-color-danger: #ff4a58;\n  --adm-color-yellow: #ffa930;\n  --adm-color-orange: #e65a2b;\n  --adm-color-wathet: #0d2543;\n  --adm-color-text: #e6e6e6;\n  --adm-color-text-secondary: #b3b3b3;\n  --adm-color-weak: #808080;\n  --adm-color-light: #4d4d4d;\n  --adm-color-border: #2b2b2b;\n  --adm-color-box: #0a0a0a;\n  --adm-color-background: #1a1a1a;\n  --adm-color-background-body: var(--adm-color-background);\n  --adm-border-color: var(--adm-color-border);\n}\n\n.health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.adm-plain-anchor {\n  color: unset;\n  transition: none;\n}\n.adm-plain-anchor:active {\n  opacity: unset;\n}\nbody.adm-overflow-hidden {\n  overflow: hidden !important;\n}\ndiv.adm-px-tester {\n  --size: 1;\n  height: calc(var(--size) / 2 * 2px);\n  width: 0;\n  position: fixed;\n  left: -100vw;\n  top: -100vh;\n  -webkit-user-select: none;\n          user-select: none;\n  pointer-events: none;\n}.adm-action-sheet-popup>.adm-popup-body{border-top-left-radius:8px;border-top-right-radius:8px;overflow:hidden}.adm-action-sheet-extra{display:flex;justify-content:center;color:var(--adm-color-weak);font-size:var(--adm-font-size-7);padding:18px 12px;border-bottom:1px solid var(--adm-color-border)}.adm-action-sheet-button-list,.adm-action-sheet-button-item-wrapper{border-bottom:1px solid var(--adm-color-border)}.adm-action-sheet-button-item-wrapper:last-child{border-bottom:none}.adm-action-sheet-button-item{text-align:center;display:block;background-color:var(--adm-color-background);padding:16px}.adm-action-sheet-button-item:active{background-color:var(--adm-color-border)}.adm-action-sheet-button-item-disabled{cursor:not-allowed;pointer-events:none;opacity:.4}.adm-action-sheet-button-item-name{color:var(--adm-color-text);font-size:var(--adm-font-size-10)}.adm-action-sheet-button-item-description{font-size:var(--adm-font-size-6);color:var(--adm-color-weak);padding-top:4px}.adm-action-sheet-button-item-danger .adm-action-sheet-button-item-name{color:var(--adm-color-danger)}.adm-action-sheet-button-item-bold .adm-action-sheet-button-item-name{font-weight:700}.adm-action-sheet-cancel{background-color:var(--adm-color-fill-content);padding-top:8px}.adm-popup{--z-index: var(--adm-popup-z-index, 1000);position:fixed;z-index:var(--z-index)}.adm-popup-body{position:fixed;background-color:var(--adm-color-background);z-index:calc(var(--z-index) + 10)}.adm-popup-body .adm-popup-close-icon{position:absolute;z-index:100}.adm-popup-body-position-bottom{width:100%;bottom:0;left:0}.adm-popup-body-position-bottom .adm-popup-close-icon{right:8px;top:8px}.adm-popup-body-position-top{width:100%;top:0;left:0}.adm-popup-body-position-top .adm-popup-close-icon{right:8px;bottom:8px}.adm-popup-body-position-left{height:100%;top:0;left:0}.adm-popup-body-position-left .adm-popup-close-icon{right:8px;top:8px}.adm-popup-body-position-right{height:100%;top:0;right:0}.adm-popup-body-position-right .adm-popup-close-icon{left:8px;top:8px}.adm-popup-close-icon{cursor:pointer;padding:4px;font-size:18px;line-height:1;color:var(--adm-color-weak)}.adm-mask{--z-index: var(--adm-mask-z-index, 1000);position:fixed;top:0;left:0;z-index:var(--z-index);display:block;width:100%;height:100%}.adm-mask-aria-button{position:absolute;top:0;left:0;z-index:0;width:100%;height:100%;pointer-events:none}.adm-mask-content{z-index:1}.adm-safe-area{--multiple: var(--adm-safe-area-multiple, 1);display:block;width:100%}.adm-safe-area-position-top{padding-top:calc(env(safe-area-inset-top) * var(--multiple))}.adm-safe-area-position-bottom{padding-bottom:calc(env(safe-area-inset-bottom) * var(--multiple))}.adm-auto-center{display:flex;justify-content:center}.adm-auto-center-content{flex:0 1 auto}.adm-avatar{--size: var(--adm-avatar-size, 44px);--border-radius: var(--adm-avatar-border-radius, 4px);border-radius:var(--border-radius)}.adm-avatar.adm-image{--width: var(--size);--height: var(--size)}.adm-avatar-fallback{height:100%;width:100%;display:block}.adm-image{--width: var(--adm-image-width, auto);--height: var(--adm-image-height, auto);width:var(--width);height:var(--height);display:block;overflow:hidden}.adm-image-img{width:100%;height:100%}.adm-image-tip{position:relative;background-color:var(--adm-color-fill-content);height:100%;min-height:24px;min-width:24px}.adm-image-tip>svg{width:24px;height:24px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--adm-color-weak)}.adm-badge-wrapper{display:inline-block;position:relative}.adm-badge{display:inline-flex;vertical-align:middle;box-sizing:content-box;border-radius:100px;background-color:var(--color);--right: 0;--top: 0;--color: var(--adm-badge-color, var(--adm-color-highlight))}.adm-badge-content{color:var(--adm-color-text-light-solid);box-sizing:border-box;min-width:8px;padding:1px 4px;font-size:var(--adm-font-size-1);line-height:12px;white-space:nowrap;font-weight:400;text-align:center}.adm-badge-fixed{position:absolute;right:var(--right);top:var(--top);transform:translate(50%,-50%)}.adm-badge-dot{min-width:10px;width:10px;height:10px;border-radius:5px}.adm-badge-bordered{border:solid 1px var(--adm-color-text-light-solid)}.adm-button{--color: var(--adm-color-text-light-solid);--text-color: var(--adm-button-text-color, var(--adm-color-text));--background-color: var(--adm-button-background-color, var(--adm-color-background));--border-radius: var(--adm-button-border-radius, 4px);--border-width: var(--adm-button-border-width, 1px);--border-style: var(--adm-button-border-style, solid);--border-color: var(--adm-button-border-color, var(--adm-color-border));color:var(--text-color);background-color:var(--background-color);position:relative;display:inline-block;box-sizing:border-box;height:auto;padding:7px 12px;margin:0;font-size:var(--adm-font-size-9);line-height:1.4;text-align:center;border:var(--border-width) var(--border-style) var(--border-color);border-radius:var(--border-radius);cursor:pointer;transition:opacity ease .15s;-webkit-user-select:none;user-select:none}.adm-button:focus{outline:none}.adm-button:before{position:absolute;top:0;left:0;transform:translate(calc(var(--border-width) * -1),calc(var(--border-width) * -1));width:100%;height:100%;background-color:var(--adm-color-text-dark-solid);border:var(--border-width) var(--border-style) var(--adm-color-text-dark-solid);border-radius:var(--border-radius);opacity:0;content:\" \";box-sizing:content-box}.adm-button:active:before{opacity:.08}.adm-button-default.adm-button-fill-outline{--background-color: transparent;--border-color: var(--adm-color-text)}.adm-button-default.adm-button-fill-none{--background-color: transparent;--border-width: 0px}.adm-button:not(.adm-button-default){--text-color: var(--adm-color-text-light-solid);--background-color: var(--color);--border-color: var(--color)}.adm-button:not(.adm-button-default).adm-button-fill-outline{--text-color: var(--color);--background-color: transparent}.adm-button:not(.adm-button-default).adm-button-fill-none{--text-color: var(--color);--background-color: transparent;--border-width: 0px}.adm-button-primary{--color: var(--adm-color-primary)}.adm-button-success{--color: var(--adm-color-success)}.adm-button-danger{--color: var(--adm-color-danger)}.adm-button-warning{--color: var(--adm-color-warning)}.adm-button-block{display:block;width:100%}.adm-button-disabled{cursor:not-allowed;opacity:.4}.adm-button-disabled:active:before{display:none}.adm-button.adm-button-mini{padding-top:3px;padding-bottom:3px;font-size:var(--adm-font-size-main)}.adm-button.adm-button-mini.adm-button-shape-rounded{padding-left:9px;padding-right:9px}.adm-button.adm-button-small{padding-top:3px;padding-bottom:3px;font-size:var(--adm-font-size-7)}.adm-button.adm-button-large{padding-top:11px;padding-bottom:11px;font-size:var(--adm-font-size-10)}.adm-button.adm-button-shape-rounded{--border-radius: 1000px}.adm-button.adm-button-shape-rectangular{--border-radius: 0}.adm-button-loading{vertical-align:bottom}.adm-button-loading-wrapper{display:flex;height:1.4em;align-items:center;justify-content:center}.adm-button-loading-wrapper>.adm-loading{opacity:.6}.adm-dot-loading{display:inline-block}.adm-calendar .adm-calendar-header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding-top:4px}.adm-calendar .adm-calendar-header a.adm-calendar-arrow-button{padding:4px 8px;display:block;flex:none}.adm-calendar .adm-calendar-header a.adm-calendar-arrow-button svg{height:22px}.adm-calendar .adm-calendar-header a.adm-calendar-arrow-button.adm-calendar-arrow-button-right svg{transform:rotate(180deg)}.adm-calendar .adm-calendar-header .adm-calendar-title{font-size:var(--adm-font-size-10);flex:auto;text-align:center}.adm-calendar .adm-calendar-body{display:flex;flex-wrap:wrap}.adm-calendar-cells{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;padding:8px 8px 4px}.adm-calendar-cell{flex:none;box-sizing:border-box;width:calc(100% / 7);height:48px;margin-bottom:4px;padding:2px;color:var(--adm-color-text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.adm-calendar-cell.adm-calendar-cell-today{color:var(--adm-color-primary)}.adm-calendar-cell.adm-calendar-cell-disabled,.adm-calendar-cell.adm-calendar-cell-disabled .adm-calendar-cell-bottom{color:var(--adm-color-light)}.adm-calendar-cell.adm-calendar-cell-selected.adm-calendar-cell.adm-calendar-cell-selected{background:var(--adm-color-primary);color:var(--adm-color-white)}.adm-calendar-cell.adm-calendar-cell-selected .adm-calendar-cell-bottom{color:var(--adm-color-white)}.adm-calendar-cell.adm-calendar-cell-selected.adm-calendar-cell.adm-calendar-cell-selected-begin{border-top-left-radius:4px;border-bottom-left-radius:4px}.adm-calendar-cell.adm-calendar-cell-selected.adm-calendar-cell.adm-calendar-cell-selected-end{border-top-right-radius:4px;border-bottom-right-radius:4px}.adm-calendar-cell.adm-calendar-cell-disabled.adm-calendar-cell.adm-calendar-cell-selected{color:var(--adm-color-light)}.adm-calendar-cell .adm-calendar-cell-top{flex:none;font-size:var(--adm-font-size-10)}.adm-calendar-cell .adm-calendar-cell-bottom{flex:none;font-size:var(--adm-font-size-4);height:12px;line-height:12px;color:var(--adm-color-weak)}.adm-calendar-mark{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;border-bottom:solid 1px var(--adm-color-border);height:45px;box-sizing:border-box;font-size:var(--adm-font-size-7);padding:0 8px}.adm-calendar-mark .adm-calendar-mark-cell{flex:1;text-align:center}.adm-calendar-picker .adm-calendar-picker-title,.adm-calendar-picker .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-popup-title,.adm-calendar-picker-view .adm-calendar-picker-title,.adm-calendar-picker-view .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-popup-title,.adm-calendar-picker-popup .adm-calendar-picker-title,.adm-calendar-picker-popup .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-popup-title{flex:auto;font-size:var(--adm-font-size-10)}.adm-calendar-picker .adm-calendar-picker-header,.adm-calendar-picker .adm-calendar-picker-view-header,.adm-calendar-picker .adm-calendar-picker-popup-header,.adm-calendar-picker-view .adm-calendar-picker-header,.adm-calendar-picker-view .adm-calendar-picker-view-header,.adm-calendar-picker-view .adm-calendar-picker-popup-header,.adm-calendar-picker-popup .adm-calendar-picker-header,.adm-calendar-picker-popup .adm-calendar-picker-view-header,.adm-calendar-picker-popup .adm-calendar-picker-popup-header{padding:12px;border-bottom:1px solid var(--adm-color-border)}.adm-calendar-picker .adm-calendar-picker-header .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-view-header .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-popup-header .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-header .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-view-header .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-popup-header .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-header .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-view-header .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-popup-header .adm-calendar-picker-view-title{text-align:center}.adm-calendar-picker .adm-calendar-picker-body,.adm-calendar-picker .adm-calendar-picker-view-body,.adm-calendar-picker .adm-calendar-picker-popup-body,.adm-calendar-picker-view .adm-calendar-picker-body,.adm-calendar-picker-view .adm-calendar-picker-view-body,.adm-calendar-picker-view .adm-calendar-picker-popup-body,.adm-calendar-picker-popup .adm-calendar-picker-body,.adm-calendar-picker-popup .adm-calendar-picker-view-body,.adm-calendar-picker-popup .adm-calendar-picker-popup-body{height:64vh;overflow:auto}.adm-calendar-picker .adm-calendar-picker-body::-webkit-scrollbar,.adm-calendar-picker .adm-calendar-picker-view-body::-webkit-scrollbar,.adm-calendar-picker .adm-calendar-picker-popup-body::-webkit-scrollbar,.adm-calendar-picker-view .adm-calendar-picker-body::-webkit-scrollbar,.adm-calendar-picker-view .adm-calendar-picker-view-body::-webkit-scrollbar,.adm-calendar-picker-view .adm-calendar-picker-popup-body::-webkit-scrollbar,.adm-calendar-picker-popup .adm-calendar-picker-body::-webkit-scrollbar,.adm-calendar-picker-popup .adm-calendar-picker-view-body::-webkit-scrollbar,.adm-calendar-picker-popup .adm-calendar-picker-popup-body::-webkit-scrollbar{display:none}.adm-calendar-picker .adm-calendar-picker-body .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-view-body .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-popup-body .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-body .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-view-body .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-popup-body .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-body .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-view-body .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-popup-body .adm-calendar-picker-view-title{position:-webkit-sticky;position:sticky;top:0;padding:8px 20px;background-color:var(--adm-color-box)}.adm-calendar-picker .adm-calendar-picker-footer-bottom,.adm-calendar-picker .adm-calendar-picker-view-footer-bottom,.adm-calendar-picker .adm-calendar-picker-popup-footer-bottom,.adm-calendar-picker-view .adm-calendar-picker-footer-bottom,.adm-calendar-picker-view .adm-calendar-picker-view-footer-bottom,.adm-calendar-picker-view .adm-calendar-picker-popup-footer-bottom,.adm-calendar-picker-popup .adm-calendar-picker-footer-bottom,.adm-calendar-picker-popup .adm-calendar-picker-view-footer-bottom,.adm-calendar-picker-popup .adm-calendar-picker-popup-footer-bottom{padding:0 20px 16px}.adm-calendar-picker .adm-calendar-picker-footer .adm-divider,.adm-calendar-picker .adm-calendar-picker-view-footer .adm-divider,.adm-calendar-picker .adm-calendar-picker-popup-footer .adm-divider,.adm-calendar-picker-view .adm-calendar-picker-footer .adm-divider,.adm-calendar-picker-view .adm-calendar-picker-view-footer .adm-divider,.adm-calendar-picker-view .adm-calendar-picker-popup-footer .adm-divider,.adm-calendar-picker-popup .adm-calendar-picker-footer .adm-divider,.adm-calendar-picker-popup .adm-calendar-picker-view-footer .adm-divider,.adm-calendar-picker-popup .adm-calendar-picker-popup-footer .adm-divider{margin-top:0}.adm-calendar-picker .adm-calendar-picker-footer .adm-button,.adm-calendar-picker .adm-calendar-picker-view-footer .adm-button,.adm-calendar-picker .adm-calendar-picker-popup-footer .adm-button,.adm-calendar-picker-view .adm-calendar-picker-footer .adm-button,.adm-calendar-picker-view .adm-calendar-picker-view-footer .adm-button,.adm-calendar-picker-view .adm-calendar-picker-popup-footer .adm-button,.adm-calendar-picker-popup .adm-calendar-picker-footer .adm-button,.adm-calendar-picker-popup .adm-calendar-picker-view-footer .adm-button,.adm-calendar-picker-popup .adm-calendar-picker-popup-footer .adm-button{width:100%}.adm-calendar-picker-cells,.adm-calendar-picker-view-cells,.adm-calendar-picker-popup-cells{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;padding:4px 8px}.adm-calendar-picker-cell,.adm-calendar-picker-view-cell,.adm-calendar-picker-popup-cell{flex:none;box-sizing:border-box;width:calc(100% / 7);min-height:55px;margin-bottom:4px;padding:2px;color:var(--adm-color-text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}.adm-calendar-picker-cell.adm-calendar-picker-cell-today,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-today,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-today,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-today,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-today,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-today,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-today,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-today,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-today{color:var(--adm-color-primary)}.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-bottom{color:var(--adm-color-light)}.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected{background:rgba(22,119,255,.1);color:var(--adm-color-text)}.adm-calendar-picker-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-bottom{color:var(--adm-color-white)}.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin{background:var(--adm-color-primary);color:var(--adm-color-white);border-top-left-radius:4px;border-bottom-left-radius:4px}.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end{background:var(--adm-color-primary);color:var(--adm-color-white);border-top-right-radius:4px;border-bottom-right-radius:4px}.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected{color:var(--adm-color-light)}.adm-calendar-picker-cell .adm-calendar-picker-cell-date,.adm-calendar-picker-cell .adm-calendar-picker-view-cell-date,.adm-calendar-picker-cell .adm-calendar-picker-popup-cell-date,.adm-calendar-picker-view-cell .adm-calendar-picker-cell-date,.adm-calendar-picker-view-cell .adm-calendar-picker-view-cell-date,.adm-calendar-picker-view-cell .adm-calendar-picker-popup-cell-date,.adm-calendar-picker-popup-cell .adm-calendar-picker-cell-date,.adm-calendar-picker-popup-cell .adm-calendar-picker-view-cell-date,.adm-calendar-picker-popup-cell .adm-calendar-picker-popup-cell-date{flex:none;line-height:22px;font-size:var(--adm-font-size-8)}.adm-calendar-picker-cell .adm-calendar-picker-cell-top,.adm-calendar-picker-cell .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell .adm-calendar-picker-popup-cell-top,.adm-calendar-picker-view-cell .adm-calendar-picker-cell-top,.adm-calendar-picker-view-cell .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell .adm-calendar-picker-popup-cell-top,.adm-calendar-picker-popup-cell .adm-calendar-picker-cell-top,.adm-calendar-picker-popup-cell .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell .adm-calendar-picker-popup-cell-top,.adm-calendar-picker-cell .adm-calendar-picker-cell-bottom,.adm-calendar-picker-cell .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell .adm-calendar-picker-popup-cell-bottom,.adm-calendar-picker-view-cell .adm-calendar-picker-cell-bottom,.adm-calendar-picker-view-cell .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell .adm-calendar-picker-popup-cell-bottom,.adm-calendar-picker-popup-cell .adm-calendar-picker-cell-bottom,.adm-calendar-picker-popup-cell .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell .adm-calendar-picker-popup-cell-bottom{flex:none;font-size:var(--adm-font-size-1);height:14px;line-height:14px;color:var(--adm-color-weak)}.adm-calendar-picker-mark,.adm-calendar-picker-view-mark,.adm-calendar-picker-popup-mark{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;border-bottom:solid 1px var(--adm-color-border);height:45px;box-sizing:border-box;font-size:var(--adm-font-size-6);padding:0 8px}.adm-calendar-picker-mark .adm-calendar-picker-mark-cell,.adm-calendar-picker-mark .adm-calendar-picker-view-mark-cell,.adm-calendar-picker-mark .adm-calendar-picker-popup-mark-cell,.adm-calendar-picker-view-mark .adm-calendar-picker-mark-cell,.adm-calendar-picker-view-mark .adm-calendar-picker-view-mark-cell,.adm-calendar-picker-view-mark .adm-calendar-picker-popup-mark-cell,.adm-calendar-picker-popup-mark .adm-calendar-picker-mark-cell,.adm-calendar-picker-popup-mark .adm-calendar-picker-view-mark-cell,.adm-calendar-picker-popup-mark .adm-calendar-picker-popup-mark-cell{flex:1;text-align:center}.adm-divider-horizontal{display:flex;align-items:center;margin:16px 0;border-width:0;border-color:var(--adm-color-border);border-style:solid;color:var(--adm-color-weak);font-size:14px}.adm-divider-left.adm-divider-horizontal:before{max-width:10%}.adm-divider-right.adm-divider-horizontal:after{max-width:10%}.adm-divider-horizontal:after,.adm-divider-horizontal:before{flex:auto;display:block;content:\"\";border-style:inherit;border-color:inherit;border-width:1px 0 0}.adm-divider-horizontal .adm-divider-content{flex:none;padding:0 16px}.adm-divider-vertical{position:relative;top:-.06em;display:inline-block;height:.9em;margin:0 16px;vertical-align:middle;border-top:0;border-left:1px solid var(--adm-color-border)}.adm-capsule-tabs{position:relative;min-width:0}.adm-capsule-tabs-header{position:relative;padding:12px 6px;border-bottom:solid 1px var(--adm-color-border)}.adm-capsule-tabs-tab-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;position:relative;overflow-x:scroll;scrollbar-width:none}.adm-capsule-tabs-tab-list::-webkit-scrollbar{display:none}.adm-capsule-tabs-tab-wrapper{flex:auto;padding:0 6px}.adm-capsule-tabs-tab{position:relative;padding:8px 20px;margin:0 auto;border-radius:20px;cursor:pointer;font-size:var(--adm-font-size-7);text-align:center;white-space:nowrap;background-color:var(--adm-color-fill-content)}.adm-capsule-tabs-tab-active{color:var(--adm-color-text-light-solid);background-color:var(--adm-color-primary)}.adm-capsule-tabs-tab-disabled{opacity:.5;cursor:not-allowed}.adm-capsule-tabs-content{padding:12px}.adm-scroll-mask{position:absolute;top:0;bottom:0;z-index:1;width:30px;height:100%;pointer-events:none}.adm-scroll-mask-left{left:0;background:linear-gradient(to right,var(--adm-color-background),rgba(255,255,255,0))}.adm-scroll-mask-right{right:0;background:linear-gradient(to left,var(--adm-color-background),rgba(255,255,255,0))}.adm-card{background:var(--adm-color-background);border-radius:var(--adm-card-border-radius, 8px);padding:0 var(--adm-card-padding-inline, 12px)}.adm-card-header{position:relative;display:flex;justify-content:space-between;align-items:center;gap:var(--adm-card-header-gap, 8px);box-sizing:border-box;padding:var(--adm-card-header-padding-block, 12px) 0}.adm-card-header:not(:last-child){border-bottom:solid var(--adm-card-header-border-width, .5px) var(--adm-card-header-border-color, var(--adm-color-border))}.adm-card-header-title{font-size:var(--adm-font-size-7);line-height:1.4;font-weight:700}.adm-card-body{padding:var(--adm-card-body-padding-block, 12px) 0}.adm-picker{--header-button-font-size: var(--adm-font-size-7);--title-font-size: var(--adm-font-size-7);--item-font-size: var(--adm-font-size-8);--item-height: 34px;width:100%;height:300px;overflow:hidden;position:relative;display:flex;flex-direction:column;---item-font-size: var(--item-font-size);---item-height: var(--item-height)}.adm-picker .adm-picker-view.adm-picker-view{--item-font-size: var(---item-font-size);--item-height: var(---item-height)}.adm-picker-header{flex-shrink:0;border-bottom:solid 1px var(--adm-color-border);display:flex;justify-content:space-between;align-items:center;padding:4px}.adm-picker-header-button{font-size:var(--header-button-font-size);display:inline-block;padding:8px}.adm-picker-header-button-disabled,.adm-picker-header-button-disabled:active{opacity:.4;cursor:not-allowed}.adm-picker-header-title{padding:4px;font-size:var(--title-font-size);color:var(--adm-color-text);text-align:center;flex:1}.adm-picker-body{flex:1;width:100%;height:100%}.adm-picker-body>.adm-picker-view{--height: 100%}.adm-picker-popup .adm-popup-body{border-top-left-radius:8px;border-top-right-radius:8px}.adm-spin-loading{--color: var(--adm-color-weak);--size: 32px;width:var(--size);height:var(--size)}.adm-spin-loading-svg{width:100%;height:100%;animation:adm-spin-loading-rotate .8s infinite linear}.adm-spin-loading-svg>.adm-spin-loading-fill{stroke:var(--color)}@keyframes adm-spin-loading-rotate{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.adm-picker-view{--height: 240px;--item-height: 34px;--item-font-size: var(--adm-font-size-8);height:var(--height);width:100%;display:flex;position:relative;overflow:hidden;background:var(--adm-color-background)}.adm-picker-view-column{height:100%;flex:1;-webkit-user-select:none;user-select:none;touch-action:none;position:relative;z-index:0}.adm-picker-view-column-wheel{width:100%;cursor:-webkit-grab;cursor:grab;position:absolute;top:calc(50% - var(--item-height) / 2);left:0}.adm-picker-view-column-wheel:before{content:\" \";display:block;position:absolute;width:100%;height:100vh;top:-100vh}.adm-picker-view-column-wheel:after{content:\" \";display:block;position:absolute;width:100%;height:100vh;bottom:-100vh}.adm-picker-view-column-item{font-size:var(--item-font-size);padding:0 6px;height:var(--item-height);display:flex;justify-content:center;align-items:center}.adm-picker-view-column-item-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-picker-view-column-accessible{width:100%;height:100%;pointer-events:none;opacity:0;display:flex;flex-direction:column;position:relative;top:calc(var(--item-height) * -1);z-index:0;padding-bottom:1px}.adm-picker-view-column-accessible>*{flex:1;text-overflow:ellipsis}.adm-picker-view-column-accessible-current{position:absolute;width:100%;height:100%}.adm-picker-view-column-accessible-button{width:100%;height:100%}.adm-picker-view-mask{position:absolute;z-index:10000;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;pointer-events:none}.adm-picker-view-mask-top,.adm-picker-view-mask-bottom{flex:auto}.adm-picker-view-mask-middle{height:var(--item-height);box-sizing:border-box;flex:none;border-top:solid 1px var(--adm-color-border);border-bottom:solid 1px var(--adm-color-border)}.adm-picker-view-mask-top{background:var(--adm-color-background);-webkit-mask:linear-gradient(0deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.8) 50%,#000000 100%);mask:linear-gradient(0deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.8) 50%,#000000 100%)}.adm-picker-view-mask-bottom{background:var(--adm-color-background);-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.8) 50%,#000000 100%);mask:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.8) 50%,#000000 100%)}.adm-picker-view-loading-content{width:100%;height:100%;display:flex;justify-content:center;align-items:center}.adm-picker-view-item-height-measure{position:relative;left:0;top:0;height:var(--item-height);width:0;pointer-events:none}.adm-cascader-view{--height: auto}.adm-cascader-view-tabs.adm-tabs{--title-font-size: var(--adm-font-size-6);--content-padding: none}.adm-cascader-view-header-title{max-width:84px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.adm-cascader-view-content{height:var(--height);overflow-y:auto}.adm-cascader-view-content>.adm-check-list{--border-inner: none;--border-bottom: none;--border-top: none}.adm-cascader-view-item{font-size:var(--adm-font-size-6)}.adm-cascader-view-item-active{color:var(--adm-color-primary)}.adm-cascader-view .adm-list-inner{margin-bottom:0}.adm-cascader-view-skeleton{padding:16px 12px}.adm-cascader-view-skeleton .adm-skeleton{margin-bottom:16px;--height: 18px;--width: 80%;--border-radius: 2px}.adm-cascader-view-skeleton .adm-skeleton.adm-cascader-view-skeleton-line-3{--width: 90%}.adm-cascader-view-skeleton .adm-skeleton.adm-cascader-view-skeleton-line-4{--width: 60%}.adm-check-list-item-extra{font-size:var(--adm-font-size-10);line-height:1;color:var(--adm-color-primary)}.adm-check-list-item-readonly{cursor:unset}.adm-list{--header-font-size: var(--adm-font-size-7);--prefix-width: \"auto\";--prefix-padding-right: 12px;--align-items: center;--active-background-color: var(--adm-color-border);--border-inner: solid 1px var(--adm-color-border);--border-top: solid 1px var(--adm-color-border);--border-bottom: solid 1px var(--adm-color-border);--padding-left: 12px;--padding-right: 12px;--font-size: var(--adm-font-size-9);--extra-max-width: 70%}.adm-list-header{color:var(--adm-color-weak);font-size:var(--header-font-size);padding:8px var(--padding-right) 8px var(--padding-left)}.adm-list-body{background-color:var(--adm-color-background);overflow:hidden;font-size:var(--font-size)}.adm-list-body-inner{margin-top:-1px}.adm-list-default .adm-list-body{border-top:var(--border-top);border-bottom:var(--border-bottom)}.adm-list-card{margin:12px}.adm-list-card .adm-list-body{border-radius:8px}.adm-list-card .adm-list-header{padding-left:0}.adm-list-item{display:block;padding-left:var(--padding-left);position:relative;background-color:var(--adm-color-background);line-height:1.5}.adm-list-item-title,.adm-list-item-description{color:var(--adm-color-weak);font-size:var(--adm-font-size-main)}.adm-list-item-content{display:flex;align-items:var(--align-items);justify-content:flex-start;border-top:var(--border-inner);padding-right:var(--padding-right)}.adm-list-item-content-prefix{width:var(--prefix-width);flex:none;padding-right:var(--prefix-padding-right)}.adm-list-item-content-main{flex:auto;padding:12px 0}.adm-list-item-content-extra{flex:none;padding-left:12px;font-size:var(--adm-font-size-7);color:var(--adm-color-weak);max-width:var(--extra-max-width)}.adm-list-item-content-arrow{flex:none;display:flex;align-items:center;margin-left:4px;color:var(--adm-color-light);font-size:19px}.adm-list-item-disabled{cursor:not-allowed}.adm-list-item-disabled.adm-list-item-disabled>.adm-list-item-content>*{opacity:.4;pointer-events:none}a.adm-list-item:active:not(.adm-list-item-disabled){background-color:var(--active-background-color)}a.adm-list-item:active:not(.adm-list-item-disabled):after{content:\" \";display:block;position:absolute;width:100%;bottom:-1px;left:0;border-bottom:var(--border-inner)}.adm-skeleton{--width: 100%;--height: 0;--border-radius: 0;background-color:rgba(190,190,190,.2);border-radius:var(--border-radius);width:var(--width);height:var(--height);display:block}.adm-skeleton.adm-skeleton-animated{background:linear-gradient(90deg,rgba(190,190,190,.2) 25%,rgba(129,129,129,.24) 37%,rgba(190,190,190,.2) 63%);background-size:400% 100%;animation:adm-skeleton-loading 1.4s ease infinite}.adm-skeleton.adm-skeleton-title{--width: 45%;--height: 32px;--border-radius: 2px;margin-bottom:16px;margin-top:16px}.adm-skeleton.adm-skeleton-paragraph-line{--height: 18px;--border-radius: 2px;margin-top:12px;margin-bottom:12px}.adm-skeleton.adm-skeleton-paragraph-line:last-child{--width: 65%}@keyframes adm-skeleton-loading{0%{background-position:100% 50%}to{background-position:0 50%}}.adm-tabs{--title-font-size: var(--adm-font-size-9);--content-padding: 12px;--active-line-height: 2px;--active-line-border-radius: var(--active-line-height);--active-line-color: var(--adm-color-primary);--active-title-color: var(--adm-color-primary);position:relative;min-width:0}.adm-tabs-header{position:relative;border-bottom:solid 1px var(--adm-color-border)}.adm-tabs-tab-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;position:relative;overflow-x:scroll;scrollbar-width:none}.adm-tabs-tab-list::-webkit-scrollbar{display:none}.adm-tabs-tab-wrapper{padding:0 12px}.adm-tabs-tab-wrapper-stretch{flex:auto}.adm-tabs-tab{white-space:nowrap;padding:8px 0 10px;width:-webkit-min-content;width:min-content;margin:0 auto;font-size:var(--title-font-size);position:relative;cursor:pointer}.adm-tabs-tab-active{color:var(--active-title-color)}.adm-tabs-tab-disabled{opacity:.5;cursor:not-allowed}.adm-tabs-tab-line{position:absolute;bottom:0;height:var(--active-line-height);background:var(--active-line-color);border-radius:var(--active-line-border-radius)}.adm-tabs-content{padding:var(--content-padding)}.adm-tabs-header-mask{position:absolute;top:0;bottom:0;z-index:1;width:30px;height:100%;pointer-events:none}.adm-tabs-header-mask-left{left:0;background:linear-gradient(to right,var(--adm-color-background),rgba(255,255,255,0))}.adm-tabs-header-mask-right{right:0;background:linear-gradient(to left,var(--adm-color-background),rgba(255,255,255,0))}.adm-cascader{width:100%;overflow:hidden;position:relative;display:flex;flex-direction:column}.adm-cascader-header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 8px}.adm-cascader-header-button{font-size:var(--adm-font-size-7);display:inline-block;padding:4px}.adm-cascader-header-title{padding:4px;font-size:var(--adm-font-size-7);color:var(--adm-color-text);text-align:center;flex:1}.adm-cascader-body{flex:auto;height:100%;width:100%}.adm-cascader-body>.adm-cascader-view{--height: 310px}.adm-cascader-popup .adm-popup-body{border-top-left-radius:8px;border-top-right-radius:8px}.adm-center-popup{--background-color: var(--adm-center-popup-background-color, var(--adm-color-background));--border-radius: var(--adm-center-popup-border-radius, 8px);--max-width: var(--adm-center-popup-max-width, 75vw);--min-width: var(--adm-center-popup-min-width, 280px);--z-index: var(--adm-center-popup-z-index, 1000);position:fixed;z-index:var(--z-index)}.adm-center-popup .adm-center-popup-mask{z-index:0}.adm-center-popup-wrap{position:fixed;z-index:1;top:50%;left:50%;width:auto;min-width:var(--min-width);max-width:var(--max-width);transform:translate(-50%,-50%)}.adm-center-popup-body{background-color:var(--background-color);border-radius:var(--border-radius)}.adm-center-popup-close{position:absolute;z-index:100;right:8px;top:8px;cursor:pointer;padding:4px;font-size:18px;color:var(--adm-color-weak)}.adm-checkbox{--icon-size: 22px;--font-size: var(--adm-font-size-9);--gap: 8px;display:inline-flex;vertical-align:text-bottom;justify-content:flex-start;align-items:center;cursor:pointer}.adm-checkbox input{display:none}.adm-checkbox .adm-checkbox-icon{flex:none;border:1px solid var(--adm-color-light);border-radius:var(--icon-size);box-sizing:border-box;width:var(--icon-size);height:var(--icon-size);color:var(--adm-color-text-light-solid)}.adm-checkbox .adm-checkbox-icon>svg{display:block;width:100%;height:100%}.adm-checkbox.adm-checkbox-block{display:flex}.adm-checkbox.adm-checkbox-checked .adm-checkbox-icon{border-color:var(--adm-color-primary);background-color:var(--adm-color-primary)}.adm-checkbox.adm-checkbox-disabled{cursor:not-allowed}.adm-checkbox.adm-checkbox-disabled .adm-checkbox-content{opacity:.4}.adm-checkbox.adm-checkbox-disabled .adm-checkbox-icon.adm-checkbox-icon{color:var(--adm-color-light);border-color:var(--adm-color-light);background-color:var(--adm-color-fill-content)}.adm-checkbox .adm-checkbox-custom-icon{font-size:var(--icon-size)}.adm-checkbox.adm-checkbox-indeterminate .adm-checkbox-icon{background-color:var(--adm-color-background);color:var(--adm-color-primary)}.adm-checkbox-content{flex:0 1 auto;font-size:var(--font-size);padding-left:var(--gap)}.adm-collapse-panel-header .adm-list-item-content-main{padding:12px 0}.adm-collapse-arrow{transform:rotate(0);transition:all ease .3s}.adm-collapse-arrow-active{transform:rotate(-180deg)}.adm-collapse-panel-content{font-size:var(--adm-font-size-main);color:var(--adm-color-weak);overflow:hidden}.adm-dialog{--z-index: var(--adm-dialog-z-index, 1000);---z-index: var(--z-index)}.adm-dialog .adm-center-popup{--z-index: var(---z-index)}.adm-dialog-body{width:100%;max-height:70vh;font-size:var(--adm-font-size-6);overflow:hidden;display:flex;flex-direction:column}.adm-dialog-body>*{flex:none}.adm-dialog-body>.adm-dialog-content{flex:auto}.adm-dialog-body:not(.adm-dialog-with-image){padding-top:20px}.adm-dialog-image-container{margin-bottom:12px;max-height:40vh}.adm-dialog-header{margin-bottom:8px;padding:0 12px}.adm-dialog-title{margin-bottom:8px;padding:0 12px;font-weight:700;font-size:var(--adm-font-size-10);line-height:25px;text-align:center}.adm-dialog-content{padding:0 12px 20px;max-height:70vh;overflow-x:hidden;overflow-y:auto;font-size:var(--adm-font-size-7);line-height:1.4;color:var(--adm-color-text)}.adm-dialog-content-empty{padding:0;height:12px}.adm-dialog-footer{-webkit-user-select:none;user-select:none}.adm-dialog-footer .adm-dialog-action-row{display:flex;align-items:stretch;border-top:.5px solid var(--adm-color-border)}.adm-dialog-footer .adm-dialog-action-row>*{flex:1}.adm-dialog-footer .adm-dialog-action-row>.adm-dialog-button{padding:10px;font-size:var(--adm-font-size-10);line-height:25px;border-radius:0;border-right:solid .5px var(--adm-color-border)}.adm-dialog-footer .adm-dialog-action-row>.adm-dialog-button-bold{font-weight:700}.adm-dialog-footer .adm-dialog-action-row>.adm-dialog-button:last-child{border-right:none}.adm-dialog-image-container{overflow-y:auto}.adm-dropdown{background-color:var(--adm-color-background)}.adm-dropdown .adm-dropdown-nav{display:flex;border-bottom:1px solid transparent}.adm-dropdown-open .adm-dropdown-nav{border-bottom-color:var(--adm-color-border)}.adm-dropdown-item{display:flex;flex:1;justify-content:center;min-width:0;cursor:pointer}.adm-dropdown-item .adm-dropdown-item-title{display:flex;align-items:center;position:relative;max-width:100%;font-size:var(--adm-font-size-main);padding:12px}.adm-dropdown-item .adm-dropdown-item-title-text{margin-right:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.adm-dropdown-item .adm-dropdown-item-title-arrow{color:var(--adm-color-light);font-size:9px;transform:rotate(0) translateY(1px);transition:all ease .2s}.adm-dropdown-item .adm-dropdown-item-title-arrow-active{transform:rotate(-180deg) translateY(-1px)}.adm-dropdown-item .adm-dropdown-item-title:active{opacity:.7}.adm-dropdown-item-highlight{color:var(--adm-color-primary)}.adm-dropdown-item-active .adm-dropdown-item-title:after{margin-top:-1px;transform:rotate(135deg)}.adm-dropdown-item-content{width:100%;background:var(--adm-color-background)}.adm-dropdown-item-content-hidden{display:none}.adm-dropdown-popup{position:fixed;overflow:hidden;width:100%;right:0;bottom:0;left:0}.adm-dropdown-popup .adm-dropdown-popup-mask,.adm-dropdown-popup .adm-dropdown-popup-body{position:absolute}.adm-ellipsis{overflow:hidden;line-height:1.5;word-break:break-word}.adm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0}.adm-empty-image-container{display:flex;justify-content:center}.adm-empty-image-container .adm-empty-image{width:64px;height:intrinsic}.adm-empty-description{margin-top:8px;font-size:var(--adm-font-size-6);color:var(--adm-color-light)}.adm-error-block{--color: var(--adm-color-text);--image-height: var(--adm-error-block-image-height, 100px);--image-height-full-page: var(--adm-error-block-image-height-full-page, 200px);--image-width: var(--adm-error-block-image-width, auto);--image-width-full-page: var(--adm-error-block-image-width-full-page, auto);box-sizing:border-box;text-align:center}.adm-error-block-image{height:var(--image-height);width:var(--image-width);max-width:100%}.adm-error-block-image svg,.adm-error-block-image img{height:100%}.adm-error-block-description{font-size:var(--adm-font-size-4);color:var(--adm-color-weak);line-height:1.4;margin-top:12px}.adm-error-block-description-title{font-size:var(--adm-font-size-7)}.adm-error-block-description-subtitle{margin-top:8px}.adm-error-block-content{margin-top:12px}.adm-error-block-full-page{padding-top:calc(50vh - var(--image-height-full-page))}.adm-error-block-full-page .adm-error-block-image{height:var(--image-height-full-page);width:var(--image-width-full-page)}.adm-error-block-full-page .adm-error-block-description{margin-top:20px;font-size:var(--adm-font-size-main)}.adm-error-block-full-page .adm-error-block-description-title{font-size:20px;color:var(--adm-color-text)}.adm-floating-bubble{--initial-position-left: var(--initial-position-left);--initial-position-right: var(--initial-position-right);--initial-position-top: var(--initial-position-top);--initial-position-bottom: var(--initial-position-bottom);--z-index: 1;--edge-distance: 0;--size: 48px;--border-radius: 50%;--background: var(--adm-color-primary)}.adm-floating-bubble-boundary-outer{position:fixed;left:0;top:0;width:100vw;height:100vh;padding:var(--edge-distance);box-sizing:border-box;pointer-events:none}.adm-floating-bubble-boundary{position:relative;width:100%;height:100%}.adm-floating-bubble-button{position:fixed;top:var(--initial-position-top);bottom:var(--initial-position-bottom);left:var(--initial-position-left);right:var(--initial-position-right);box-sizing:border-box;width:var(--size);height:var(--size);display:flex;justify-content:center;align-items:center;overflow:hidden;cursor:pointer;transition:opacity ease .15s;-webkit-user-select:none;user-select:none;touch-action:none;background:var(--background);color:var(--adm-color-white);border-radius:var(--border-radius);z-index:var(--z-index)}.adm-floating-panel{--border-radius: 8px;--header-height: 28px;--z-index: var(--adm-floating-panel-z-index, 900);position:fixed;z-index:var(--z-index);left:0;width:100vw;display:flex;flex-direction:column;touch-action:none}.adm-floating-panel-mask{display:block;width:100%;height:100vh;position:absolute;left:0;top:-100vh;background:transparent}.adm-floating-panel:after{content:\"\";display:block;position:absolute;height:100vh;width:100vw;background:var(--adm-color-background)}.adm-floating-panel .adm-floating-panel-header{flex:none;height:var(--header-height);display:flex;justify-content:center;align-items:center;cursor:-webkit-grab;cursor:grab;-webkit-user-select:none;user-select:none;background-color:var(--adm-color-background);border-top-left-radius:var(--border-radius);border-top-right-radius:var(--border-radius)}.adm-floating-panel .adm-floating-panel-header .adm-floating-panel-bar{height:3px;width:20px;border-radius:10px;background:var(--adm-color-light)}.adm-floating-panel .adm-floating-panel-content{flex:1;overflow-y:scroll;background:var(--adm-color-background)}.adm-floating-panel-top{top:0}.adm-floating-panel-top:after{top:-100vh}.adm-floating-panel-bottom{bottom:0}.adm-floating-panel-bottom:after{bottom:-100vh}.adm-form{--border-inner: solid 1px var(--adm-border-color);--border-top: solid 1px var(--adm-border-color);--border-bottom: solid 1px var(--adm-border-color);--prefix-width: 6.8em;---border-inner: var(--border-inner);---border-top: var(--border-top);---border-bottom: var(--border-bottom);---prefix-width: var(--prefix-width)}.adm-form .adm-list.adm-list{--padding-left: 16px;--padding-right: 12px;--border-inner: var(---border-inner);--border-top: var(---border-top);--border-bottom: var(---border-bottom)}.adm-form .adm-form-footer{padding:20px 12px}.adm-form .adm-form-item-horizontal.adm-list-item{--prefix-width: var(---prefix-width)}.adm-form-list-operation{text-align:center;color:var(--adm-color-primary)}.adm-form-item+.adm-form-item{border-top:none}.adm-form-item-label{display:block;height:100%;line-height:1.5;box-sizing:border-box;position:relative;color:var(--adm-color-text-secondary)}.adm-form-item-label .adm-form-item-required-asterisk{position:absolute;left:-.6em;top:0;font-family:SimSun,sans-serif;color:var(--adm-color-danger);-webkit-user-select:none;user-select:none}.adm-form-item-label .adm-form-item-required-text{margin-left:4px;color:var(--adm-color-weak)}.adm-form-item-label-help{margin-left:4px;cursor:pointer}.adm-form-item-child{display:flex}.adm-form-item-child-position-normal{justify-content:normal}.adm-form-item-child-position-normal>*{flex:auto}.adm-form-item-child-position-right{justify-content:flex-end}.adm-form-item-child-position-right>*{flex:none}.adm-form-item-feedback-error{color:var(--adm-color-danger);margin-top:4px}.adm-form-item-feedback-warning{color:var(--adm-color-warning);margin-top:4px}.adm-form-item.adm-form-item-hidden{display:none}.adm-form-item.adm-form-item-horizontal.adm-list-item{--align-items: stretch}.adm-form-item.adm-form-item-horizontal .adm-list-item-content-prefix{padding-top:12px;padding-bottom:12px}.adm-form-item.adm-form-item-horizontal .adm-list-item-content-extra{align-self:center}.adm-form-item.adm-form-item-vertical .adm-form-item-label{font-size:var(--adm-font-size-7);margin-bottom:4px}.adm-popover{--z-index: var(--adm-popover-z-index, 1030);--background: #ffffff;--arrow-size: 8px;--content-padding: 8px 12px;color:var(--adm-color-text);position:absolute;top:0;left:0;z-index:var(--z-index);white-space:normal;text-align:left;cursor:auto;-webkit-user-select:text;user-select:text;animation:none}.adm-popover.adm-popover-dark{--background: rgba(0, 0, 0, .75);--adm-color-text: #ffffff;color:#fff}.adm-popover.adm-popover-dark .adm-popover-inner{box-shadow:none}.adm-popover:after{position:absolute;background:rgba(255,255,255,.01);content:\"\"}.adm-popover-hidden{display:none}.adm-popover-inner{background-color:var(--background);background-clip:padding-box;border-radius:8px;box-shadow:0 0 30px rgba(51,51,51,.2);font-size:var(--adm-font-size-7);width:-webkit-max-content;width:max-content;min-width:32px;max-width:calc(100vw - 24px);overflow-y:hidden}.adm-popover-inner-content{padding:var(--content-padding)}.adm-popover-arrow{position:absolute;display:block;height:var(--arrow-size);width:var(--arrow-size);overflow:visible;background:transparent}.adm-popover-arrow-icon{display:block;height:var(--arrow-size);width:calc(var(--arrow-size) / 8 * 15);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(var(--arrow-icon-rotate))}.adm-popover .adm-popover-arrow{color:var(--background)}.adm-popover-menu{--border-color: var(--adm-color-border)}.adm-popover-menu.adm-popover{--content-padding: 0}.adm-popover-menu-list{overflow:hidden;min-width:120px}.adm-popover-menu-list-inner{margin-top:-1px}.adm-popover-menu-list-scroll{padding-right:2px;overflow-y:scroll;-webkit-overflow-scrolling:auto}.adm-popover-menu-list-scroll::-webkit-scrollbar{-webkit-appearance:none;width:4px}.adm-popover-menu-list-scroll::-webkit-scrollbar-thumb{border-radius:4px;background-color:#ddd}.adm-popover-menu-item{display:flex;padding-left:20px;justify-content:flex-start;align-items:center;position:relative}.adm-popover-menu-item-icon{flex:none;padding-right:8px;font-size:20px}.adm-popover-menu-item-text{flex:auto;padding:14px 20px 14px 0;border-top:solid 1px var(--border-color)}.adm-popover-menu-item-disabled{cursor:not-allowed}.adm-popover-menu-item-disabled>*{opacity:.4}.adm-popover-menu-item:active:not(.adm-popover-menu-item-disabled){background-color:var(--border-color)}.adm-popover-menu-item:active:not(.adm-popover-menu-item-disabled):after{content:\" \";display:block;position:absolute;width:100%;bottom:-1px;left:0;border-bottom:solid 1px var(--border-color)}.adm-popover.adm-popover-dark.adm-popover-menu{--border-color: var(--adm-color-text);--background: rgba(0, 0, 0, .9)}.adm-grid{--gap: 0;--gap-horizontal: var(--gap);--gap-vertical: var(--gap);display:grid;grid-gap:10px;-webkit-column-gap:var(--gap-horizontal);column-gap:var(--gap-horizontal);row-gap:var(--gap-vertical);grid-template-columns:repeat(var(--columns),minmax(0,1fr));align-items:stretch}.adm-grid-item{grid-column-end:span var(--item-span)}.adm-image-viewer-content{width:100vw;height:100vh;touch-action:none;-webkit-user-select:none;user-select:none}.adm-image-viewer-footer{position:absolute;width:100%;bottom:0;z-index:1}.adm-image-viewer-slides{height:100%;position:relative;z-index:1;cursor:-webkit-grab;cursor:grab;touch-action:none}.adm-image-viewer-slides-inner{height:100%;white-space:nowrap}.adm-image-viewer-slides-inner>*{margin-right:16px}.adm-image-viewer-slide{position:relative;width:100%;height:100%;display:inline-block}.adm-image-viewer-control{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;cursor:-webkit-grab;cursor:grab;touch-action:none}.adm-image-viewer-image-wrapper{width:100%;height:100%;display:flex;justify-content:center;align-items:center}.adm-image-viewer-image-wrapper img{display:block;max-width:100%;max-height:100%}.adm-image-viewer-indicator{position:absolute;z-index:2;left:50%;top:12px;transform:translate(-50%);color:var(--adm-color-border);font-size:var(--adm-font-size-6)}.adm-space-item{flex:none}.adm-space{display:inline-flex;--gap: 8px;--gap-vertical: var(--gap);--gap-horizontal: var(--gap)}.adm-space-vertical{flex-direction:column}.adm-space-vertical>.adm-space-item{margin-bottom:var(--gap-vertical)}.adm-space-vertical>.adm-space-item:last-child{margin-bottom:0}.adm-space-horizontal{flex-direction:row}.adm-space-horizontal>.adm-space-item{margin-right:var(--gap-horizontal)}.adm-space-horizontal>.adm-space-item:last-child{margin-right:0}.adm-space-horizontal.adm-space-wrap{flex-wrap:wrap;margin-bottom:calc(var(--gap-vertical) * -1)}.adm-space-horizontal.adm-space-wrap>.adm-space-item{padding-bottom:var(--gap-vertical)}.adm-space.adm-space-block{display:flex}.adm-space-align-center{align-items:center}.adm-space-align-start{align-items:flex-start}.adm-space-align-end{align-items:flex-end}.adm-space-align-baseline{align-items:baseline}.adm-space-justify-center{justify-content:center}.adm-space-justify-start{justify-content:flex-start}.adm-space-justify-end{justify-content:flex-end}.adm-space-justify-between{justify-content:space-between}.adm-space-justify-around{justify-content:space-around}.adm-space-justify-evenly{justify-content:space-evenly}.adm-space-justify-stretch{justify-content:stretch}.adm-image-uploader{--cell-size: 80px;--gap: 12px;---gap: var(--gap);---gap-horizontal: var(--gap-horizontal, var(--gap));---gap-vertical: var(--gap-vertical, var(--gap))}.adm-image-uploader-grid,.adm-image-uploader-space{--gap: var(---gap);--gap-horizontal: var(---gap-horizontal);--gap-vertical: var(---gap-vertical)}.adm-image-uploader-cell{position:relative;width:var(--cell-size);height:var(--cell-size);border-radius:4px;overflow:hidden}.adm-image-uploader-cell-fail{border:red solid 1px;box-sizing:border-box}.adm-image-uploader-cell-delete{position:absolute;top:0;right:0;width:14px;height:14px;background-color:rgba(0,0,0,.7);border-radius:0 0 0 12px;font-size:8px;color:var(--adm-color-white);cursor:pointer}.adm-image-uploader-cell-delete-icon{position:absolute;left:4px;top:3px}.adm-image-uploader-cell-mask{position:absolute;top:0;right:0;bottom:0;left:0;color:var(--adm-color-white);background-color:rgba(50,50,51,.88)}.adm-image-uploader-cell-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;box-sizing:border-box;padding-top:8px}.adm-image-uploader-cell-mask-message{display:inline-block;padding:6px 4px;font-size:var(--adm-font-size-4)}.adm-image-uploader-cell-image{width:var(--cell-size);height:var(--cell-size)}.adm-image-uploader-upload-button-wrap{position:relative}.adm-image-uploader-upload-button-wrap .adm-image-uploader-upload-button{background-color:var(--adm-color-box);text-align:center;line-height:var(--cell-size);display:block}.adm-image-uploader-upload-button-wrap .adm-image-uploader-upload-button-icon{color:var(--adm-color-weak);font-size:32px}.adm-image-uploader-upload-button-wrap .adm-image-uploader-input{cursor:pointer;position:absolute;opacity:0;left:0;top:0;width:100%;height:100%;border-radius:4px}.adm-image-uploader .adm-image-uploader-gap-measure{position:absolute;left:0;top:0;height:var(--gap-horizontal);width:0}.adm-index-bar{--color: var(--adm-color-text);overflow:hidden;height:100%;position:relative;background-color:var(--adm-color-background);--sticky-offset-top: 0}.adm-index-bar-body{overflow:scroll;height:100%;width:100%}.adm-index-bar-body::-webkit-scrollbar{display:none}.adm-index-bar-anchor-title{display:flex;flex-direction:column;justify-content:center;height:35px;padding:0 12px;color:var(--adm-color-weak);font-size:var(--adm-font-size-main);background-color:var(--adm-color-fill-content)}.adm-index-bar-sidebar{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:910;overflow:visible;color:var(--adm-color-weak);font-size:var(--adm-font-size-4);-webkit-user-select:none;user-select:none;touch-action:none}.adm-index-bar-sidebar-bubble{position:absolute;top:50%;right:60px;width:47px;height:47px;color:var(--adm-color-text-light-solid);font-size:25px;line-height:47px;text-align:center;background:var(--adm-color-light);border-radius:50%;transform:translateY(-50%)}.adm-index-bar-sidebar-row{cursor:pointer;width:auto;text-align:right;position:relative;padding:0 12px}.adm-index-bar-sidebar-row>*{pointer-events:none}.adm-index-bar-sidebar-item{display:inline-flex;width:16px;height:16px;line-height:16px;justify-content:center;align-items:center}.adm-index-bar-sidebar-item-active{color:var(--adm-color-text-light-solid);background-color:var(--adm-color-primary);border-radius:50%}.adm-index-bar-sidebar-interacting{width:100%}.adm-index-bar-sticky .adm-index-bar-anchor-title{position:-webkit-sticky;position:sticky;z-index:900;top:var(--sticky-offset-top);left:0}.adm-infinite-scroll{color:var(--adm-color-weak);padding:18px;display:flex;justify-content:center;align-items:center;font-size:var(--adm-font-size-main)}.adm-infinite-scroll-failed-text{display:inline-block;margin-right:8px}.adm-input{--font-size: var(--adm-font-size-9);--color: var(--adm-color-text);--placeholder-color: var(--adm-color-light);--text-align: left;--background-color: transparent;display:flex;justify-content:flex-start;align-items:center;width:100%;max-width:100%;max-height:100%;min-height:24px;background-color:var(--background-color)}.adm-input-disabled{opacity:.4;cursor:not-allowed}.adm-input-element{flex:auto;display:inline-block;box-sizing:border-box;width:100%;max-width:100%;max-height:100%;padding:0;margin:0;color:var(--color);font-size:var(--font-size);line-height:1.5;background:transparent;border:0;outline:none;-webkit-appearance:none;appearance:none;min-height:1.5em;text-align:var(--text-align)}.adm-input-element::-webkit-input-placeholder{color:var(--placeholder-color);font-family:inherit}.adm-input-element::placeholder{color:var(--placeholder-color);font-family:inherit}.adm-input-element:-webkit-autofill{background-color:transparent}.adm-input-element:read-only{cursor:default}.adm-input-element:invalid{box-shadow:none}.adm-input-element::-ms-clear{display:none}.adm-input-element::-ms-reveal{display:none}.adm-input-element::-webkit-search-cancel-button{display:none}.adm-input-element::-webkit-search-decoration{display:none}.adm-input-element:disabled{opacity:1}.adm-input-element[type=date],.adm-input-element[type=time],.adm-input-element[type=datetime-local]{min-height:1.5em}.adm-input-element[type=search]{-webkit-appearance:none}.adm-input-element[readonly]{pointer-events:none}.adm-input-clear{flex:none;margin-left:8px;color:var(--adm-color-light);padding:4px;cursor:pointer}.adm-input-clear:active{color:var(--adm-color-weak)}.adm-input-clear .antd-mobile-icon{display:block;font-size:var(--adm-font-size-7)}.adm-jumbo-tabs{--gap: 8px;position:relative;min-width:0}.adm-jumbo-tabs-header{position:relative;border-bottom:solid 1px var(--adm-color-border)}.adm-jumbo-tabs-tab-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;position:relative;overflow-x:scroll;padding:0 var(--gap);scrollbar-width:none}.adm-jumbo-tabs-tab-list::-webkit-scrollbar{display:none}.adm-jumbo-tabs-tab-wrapper{flex:auto;padding:0 calc(var(--gap) / 2);text-align:center}.adm-jumbo-tabs-tab{display:flex;flex-direction:column;align-items:center;position:relative;width:-webkit-min-content;width:min-content;margin:0 auto;padding:12px 0;cursor:pointer;font-size:var(--adm-font-size-9);white-space:nowrap}.adm-jumbo-tabs-tab-title{line-height:24px;padding:0 4px}.adm-jumbo-tabs-tab-description{width:-webkit-min-content;width:min-content;padding:0 8px;border-radius:10px;color:var(--adm-color-weak);font-size:var(--adm-font-size-main);background-color:var(--adm-color-fill-content)}.adm-jumbo-tabs-tab-active{color:var(--adm-color-primary)}.adm-jumbo-tabs-tab-active .adm-jumbo-tabs-tab-description{color:var(--adm-color-text-light-solid);background-color:var(--adm-color-primary)}.adm-jumbo-tabs-tab-disabled{opacity:.5;cursor:not-allowed}.adm-jumbo-tabs-content{padding:12px}.adm-modal{--z-index: var(--adm-modal-z-index, 1000);---z-index: var(--z-index)}.adm-modal .adm-center-popup{--z-index: var(---z-index)}.adm-modal-body{width:100%;max-height:70vh;font-size:var(--adm-font-size-6);overflow:hidden;display:flex;flex-direction:column}.adm-modal-body>*{flex:none}.adm-modal-body>.adm-modal-content{flex:auto}.adm-modal-body:not(.adm-modal-with-image){padding-top:20px}.adm-modal-image-container{margin-bottom:12px;max-height:40vh;overflow-y:scroll}.adm-modal-header{margin-bottom:8px;padding:0 12px}.adm-modal-title{margin-bottom:8px;padding:0 12px;font-weight:700;font-size:var(--adm-font-size-10);line-height:25px;text-align:center}.adm-modal-content{padding:0 12px 12px;max-height:70vh;overflow-x:hidden;overflow-y:auto;font-size:var(--adm-font-size-7);line-height:1.4;color:var(--adm-color-text)}.adm-modal-footer{-webkit-user-select:none;user-select:none;padding:8px 12px 12px}.adm-modal-footer-empty{padding:0;height:8px}.adm-modal-footer.adm-space{--gap-vertical: 20px}.adm-modal-footer .adm-modal-button{font-size:var(--adm-font-size-10);line-height:25px}.adm-modal-footer .adm-modal-button:not(.adm-modal-button-primary){padding-top:0;padding-bottom:0}.adm-modal-footer .adm-modal-button:not(.adm-modal-button-primary):before{display:none}.adm-modal-footer .adm-modal-button:not(.adm-modal-button-primary):active{opacity:.7}.adm-nav-bar{--height: 45px;--border-bottom: none;display:flex;align-items:center;height:var(--height);border-bottom:var(--border-bottom);padding:0 12px;white-space:nowrap}.adm-nav-bar-left,.adm-nav-bar-right{flex:1}.adm-nav-bar-title{flex:auto;text-align:center;overflow:hidden;text-overflow:ellipsis}.adm-nav-bar-back{display:flex;align-items:center;margin-right:16px;padding:6px 0;cursor:pointer}.adm-nav-bar-back-arrow{font-size:24px;margin-right:4px}.adm-nav-bar-left{font-size:var(--adm-font-size-7);display:flex;justify-content:flex-start;align-items:center}.adm-nav-bar-title{justify-content:center;white-space:nowrap;font-size:var(--adm-font-size-10);padding:0 12px}.adm-nav-bar-right{text-align:right}.adm-notice-bar{--background-color: var(--adm-color-weak);--border-color: var(--adm-color-weak);--text-color: var(--adm-color-text-light-solid);--font-size: var(--adm-font-size-7);--icon-font-size: var(--adm-font-size-10);--height: 40px;--adm-notice-bar-border-radius: 4px;--adm-notice-bar-border-width: 1px;height:var(--height);box-sizing:border-box;font-size:var(--font-size);padding:0 12px;display:flex;align-items:center;justify-content:space-between;border:solid var(--adm-notice-bar-border-width) var(--border-color);border-left-width:0;border-right-width:0;background-color:var(--background-color);color:var(--text-color)}.adm-notice-bar>span[role=img]{color:var(--text-color)}.adm-notice-bar.adm-notice-bar-alert{--background-color: #fff9ed;--border-color: #fff3e9;--text-color: var(--adm-color-orange)}.adm-notice-bar.adm-notice-bar-error{--background-color: var(--adm-color-danger);--border-color: #d9281e;--text-color: #fff}.adm-notice-bar.adm-notice-bar-info{--background-color: #d0e4ff;--border-color: #bcd8ff;--text-color: var(--adm-color-primary)}.adm-notice-bar.adm-notice-bar-success{--background-color: #d1fff0;--border-color: #a8f0d8;--text-color: var(--adm-color-success)}.adm-notice-bar .adm-notice-bar-left{flex-shrink:0;margin-right:8px;font-size:var(--icon-font-size)}.adm-notice-bar .adm-notice-bar-content{flex:1;overflow:hidden;position:relative;height:100%;display:flex;align-items:center}.adm-notice-bar .adm-notice-bar-content .adm-notice-bar-content-inner{width:auto;transition-timing-function:linear;white-space:nowrap}.adm-notice-bar-wrap.adm-notice-bar .adm-notice-bar-content .adm-notice-bar-content-inner{white-space:normal}.adm-notice-bar .adm-notice-bar-right{display:flex;align-items:center;flex-shrink:0;margin-left:12px}.adm-notice-bar-close{width:24px;height:24px;margin-right:-3px;display:flex;align-items:center;justify-content:center;font-size:var(--adm-font-size-10)}.adm-notice-bar-wrap{height:auto;align-items:flex-start;padding-top:8px;padding-bottom:8px;line-height:22px}.adm-notice-bar-neutral{border-radius:var(--adm-notice-bar-border-radius)}.adm-notice-bar-rounded{border-radius:1000px}.adm-notice-bar-bordered{border-left-width:var(--adm-notice-bar-border-width);border-right-width:var(--adm-notice-bar-border-width)}.adm-notice-bar-without-border{border-top-width:0;border-bottom-width:0}.adm-number-keyboard-main{display:flex;flex-wrap:wrap;flex:1}.adm-number-keyboard-main.adm-number-keyboard-main-confirmed-style .adm-number-keyboard-key-sign{background-color:var(--adm-color-background)}.adm-number-keyboard-popup.adm-popup{width:100%;-webkit-user-select:none;user-select:none;z-index:1050}.adm-number-keyboard-popup.adm-popup .adm-popup-body{background-color:var(--adm-color-box)}.adm-number-keyboard-wrapper{display:flex}.adm-number-keyboard-header{height:34px;line-height:34px;border-top:solid 1px var(--adm-color-border);display:flex;justify-content:center;align-items:center;padding:0 12px;color:var(--adm-color-weak);background-color:var(--adm-color-background)}.adm-number-keyboard-header-close-button{padding:0 12px;font-size:16px}.adm-number-keyboard-header.adm-number-keyboard-header-with-title{justify-content:space-between}.adm-number-keyboard-header.adm-number-keyboard-header-with-title .adm-number-keyboard-header-close-button{padding-right:0}.adm-number-keyboard-footer{background:var(--adm-color-white)}.adm-number-keyboard-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adm-number-keyboard-confirm{width:25%}.adm-number-keyboard-key{flex:1 33.33%;position:relative;display:flex;align-items:center;justify-content:center;height:48px;font-size:22px;box-sizing:border-box;border:solid 1px var(--adm-color-border);border-bottom:none;border-left:none}.adm-number-keyboard-key:nth-child(3n),.adm-number-keyboard-key:last-child{border-right:none}.adm-number-keyboard-key:before{position:absolute;top:50%;left:50%;width:100%;height:100%;background-color:var(--adm-color-text-dark-solid);border:inherit;border-color:var(--adm-color-text-dark-solid);border-radius:inherit;transform:translate(-50%,-50%);opacity:0;content:\" \";box-sizing:content-box}.adm-number-keyboard-key.adm-number-keyboard-key-mid{flex-basis:66.67%}.adm-number-keyboard-key.adm-number-keyboard-key-sign:active:before{opacity:.1}.adm-number-keyboard-key.adm-number-keyboard-key-extra{border-left:solid 1px var(--adm-color-border);border-right:none}.adm-number-keyboard-key.adm-number-keyboard-key-extra,.adm-number-keyboard-key.adm-number-keyboard-key-number{background-color:var(--adm-color-background)}.adm-number-keyboard-key.adm-number-keyboard-key-extra:active:before,.adm-number-keyboard-key.adm-number-keyboard-key-number:active:before{opacity:.1}.adm-number-keyboard-key.adm-number-keyboard-key-ok{background-color:var(--adm-color-primary);color:var(--adm-color-white);height:144px;font-size:16px;border:none}.adm-page-indicator{display:flex;width:auto;--dot-color: var(--adm-color-light);--active-dot-color: var(--adm-color-primary);--dot-size: 3px;--active-dot-size: 13px;--dot-border-radius: 1px;--active-dot-border-radius: var(--dot-border-radius);--dot-spacing: 3px}.adm-page-indicator-dot{display:block;width:var(--dot-size);height:var(--dot-size);border-radius:var(--dot-border-radius);background:var(--dot-color)}.adm-page-indicator-dot:last-child{margin-right:0}.adm-page-indicator-dot-active{border-radius:var(--active-dot-border-radius);background:var(--active-dot-color)}.adm-page-indicator-color-white{--dot-color: rgba(255, 255, 255, .5);--active-dot-color: var(--adm-color-text-light-solid)}.adm-page-indicator-horizontal{flex-direction:row}.adm-page-indicator-horizontal .adm-page-indicator-dot{margin-right:var(--dot-spacing)}.adm-page-indicator-horizontal .adm-page-indicator-dot-active{width:var(--active-dot-size)}.adm-page-indicator-vertical{flex-direction:column}.adm-page-indicator-vertical .adm-page-indicator-dot{margin-bottom:var(--dot-spacing)}.adm-page-indicator-vertical .adm-page-indicator-dot-active{height:var(--active-dot-size)}.adm-passcode-input{position:relative;display:inline-block;--cell-size: 40px;--cell-gap: 6px;--dot-size: 10px;--border-color: var(--adm-color-border);--border-radius: 8px}.adm-passcode-input-cell-container{display:inline-flex;vertical-align:top}.adm-passcode-input.adm-passcode-input-rtl .adm-passcode-input-cell-container{flex-direction:row-reverse}.adm-passcode-input-cell{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:var(--adm-font-size-10);width:var(--cell-size);height:var(--cell-size);background:var(--adm-color-background)}.adm-passcode-input:not(.adm-passcode-input-seperated){border-radius:var(--border-radius);overflow:hidden;border:1px solid var(--border-color)}.adm-passcode-input:not(.adm-passcode-input-seperated) .adm-passcode-input-cell:not(:last-child){border-right:1px solid var(--border-color)}.adm-passcode-input:not(.adm-passcode-input-seperated).adm-passcode-input-focused{border-color:var(--adm-color-primary);box-shadow:0 0 2px 0 var(--adm-color-primary);outline:none}.adm-passcode-input:not(.adm-passcode-input-seperated).adm-passcode-input-error{border-color:var(--adm-color-danger);box-shadow:0 0 2px 0 var(--adm-color-danger);animation:.1s ease-in-out 0s 3 normal none running adm-shake-horizontal}.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell{border-radius:var(--border-radius);border:1px solid var(--border-color)}.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell:not(:last-child){margin-right:var(--cell-gap)}.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell-focused{border-color:var(--adm-color-primary);box-shadow:0 0 2px 0 var(--adm-color-primary)}.adm-passcode-input.adm-passcode-input-rtl:not(.adm-passcode-input-seperated) .adm-passcode-input-cell:first-child{border-right:none}.adm-passcode-input.adm-passcode-input-rtl:not(.adm-passcode-input-seperated) .adm-passcode-input-cell:last-child{border-right:1px solid var(--border-color)}.adm-passcode-input.adm-passcode-input-rtl.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell:first-child{margin-right:0}.adm-passcode-input.adm-passcode-input-rtl.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell:last-child{margin-right:var(--cell-gap)}.adm-passcode-input-seperated.adm-passcode-input-focused{outline:none}.adm-passcode-input.adm-passcode-input-seperated.adm-passcode-input-error{animation:.1s ease-in-out 0s 3 normal none running adm-shake-horizontal}.adm-passcode-input.adm-passcode-input-seperated.adm-passcode-input-error .adm-passcode-input-cell{border-color:var(--adm-color-danger);box-shadow:0 0 2px 0 var(--adm-color-danger)}.adm-passcode-input-cell-dot:before{content:\"\";width:var(--dot-size);height:var(--dot-size);border-radius:100%;background:var(--adm-color-text)}.adm-passcode-input-cell-caret:after{content:\"\";width:2px;height:1.1em;margin-left:1px;background:var(--adm-color-primary);animation:1s linear infinite adm-caret-blink}.adm-passcode-input>.adm-passcode-input-native-input{position:absolute;left:-200vw;top:0;display:block;width:50px;height:20px;opacity:.5}@keyframes adm-shake-horizontal{0%{transform:translate(0)}10%{transform:translate(-4px)}20%{transform:translate(5px)}30%{transform:translate(-1px)}40%{transform:translate(8px)}50%{transform:translate(0)}60%{transform:translate(-8px)}70%{transform:translate(1px)}80%{transform:translate(-5px)}90%{transform:translate(4px)}to{transform:translate(0)}}.adm-progress-bar{--track-width: var(--adm-progress-bar-track-width, 8px);--track-color: var(--adm-progress-bar-track-color, var(--adm-color-border));--fill-color: var(--adm-progress-bar-fill-color, var(--adm-color-primary));--text-width: var(--adm-progress-bar-text-width, 40px);display:flex;align-items:center}.adm-progress-bar-trail{flex:auto;background:var(--track-color);overflow:hidden;height:var(--track-width)}.adm-progress-bar-fill{transition:width .3s;background:var(--fill-color);height:var(--track-width)}.adm-progress-bar-text{flex:none;width:calc(var(--text-width) + 8px);padding-left:8px;color:var(--adm-color-weak)}.adm-progress-bar-rounded .adm-progress-bar-trail,.adm-progress-bar-rounded .adm-progress-bar-fill{border-radius:var(--track-width)}.adm-progress-circle{--track-width: var(--adm-progress-circle-track-width, 3px);--size: var(--adm-progress-circle-size, 50px);--track-color: var(--adm-progress-circle-track-color, var(--adm-color-border));--fill-color: var(--adm-progress-circle-fill-color, var(--adm-color-primary));--percent: 0;--pi: 3.14159265;--radius: calc(var(--size) / 2 - var(--track-width) / 2);--circumference: calc(var(--radius) * var(--pi) * 2);display:inline-block;width:var(--size);height:var(--size)}.adm-progress-circle-svg{width:100%;height:100%}.adm-progress-circle-svg>.adm-progress-circle-track,.adm-progress-circle-svg .adm-progress-circle-fill{stroke-width:var(--track-width);r:var(--radius);cx:calc(var(--size) / 2);cy:calc(var(--size) / 2);transform:rotate(-90deg);transform-origin:50% 50%}.adm-progress-circle-svg>.adm-progress-circle-track{stroke:var(--track-color)}.adm-progress-circle-svg>.adm-progress-circle-fill{transition:stroke-dashoffset .35s;stroke:var(--fill-color);stroke-dasharray:var(--circumference);stroke-dashoffset:calc(var(--circumference) * (1 - var(--percent) / 100));stroke-linecap:round}.adm-progress-circle-content{position:relative;margin:auto;width:100%;height:100%}.adm-progress-circle-info{position:absolute;width:100%;top:50%;left:50%;text-align:center;transform:translate(-50%,-50%)}.adm-pull-to-refresh-head{overflow:hidden;position:relative}.adm-pull-to-refresh-head-content{position:absolute;bottom:0;left:0;width:100%;color:var(--adm-color-weak);display:flex;justify-content:center;align-items:center}.adm-radio{--icon-size: 22px;--font-size: var(--adm-font-size-9);--gap: 8px;display:inline-flex;vertical-align:text-bottom;justify-content:flex-start;align-items:center;cursor:pointer}.adm-radio input[type=radio]{display:none}.adm-radio .adm-radio-icon{flex:none;border:1px solid var(--adm-color-light);border-radius:var(--icon-size);box-sizing:border-box;width:var(--icon-size);height:var(--icon-size);color:var(--adm-color-text-light-solid)}.adm-radio .adm-radio-icon>svg{display:block;width:100%;height:100%}.adm-radio.adm-radio-block{display:flex}.adm-radio.adm-radio-checked .adm-radio-icon{border-color:var(--adm-color-primary);background-color:var(--adm-color-primary)}.adm-radio.adm-radio-disabled{cursor:not-allowed}.adm-radio.adm-radio-disabled .adm-radio-content{opacity:.4}.adm-radio.adm-radio-disabled .adm-radio-icon{color:var(--adm-color-light);border-color:var(--adm-color-light);background-color:var(--adm-color-fill-content)}.adm-radio .adm-radio-custom-icon{font-size:var(--icon-size)}.adm-radio-content{flex:0 1 auto;font-size:var(--font-size);padding-left:var(--gap)}.adm-rate{--star-size: 24px;--active-color: var(--adm-color-yellow);--inactive-color: var(--adm-color-border);--inactive-color-half: var(--adm-color-border);display:inline-flex;touch-action:pan-y;-webkit-user-select:none;user-select:none}.adm-rate-box{position:relative}.adm-rate-star{padding:.125em;line-height:var(--star-size);font-size:var(--star-size);color:var(--inactive-color);text-align:center;overflow:hidden;cursor:pointer;box-sizing:border-box;transition:all .3s}.adm-rate-star-half{padding-right:0;width:50%;position:absolute;left:0;top:0}.adm-rate-star-active{color:var(--active-color)}.adm-rate-star-readonly{cursor:unset}.adm-rate.adm-rate-half .adm-rate-star-half:not(.adm-rate-star-active){color:var(--inactive-color-half)}.adm-result{padding:32px 12px;background-color:var(--adm-color-background)}.adm-result-icon{box-sizing:border-box;width:64px;height:64px;margin:0 auto 20px;padding:6px}.adm-result-icon .antd-mobile-icon{font-size:52px}.adm-result-title{color:var(--adm-color-text);font-size:var(--adm-font-size-10);line-height:1.4;text-align:center}.adm-result-description{margin-top:8px;color:var(--adm-color-weak);font-size:var(--adm-font-size-main);line-height:1.4;text-align:center}.adm-result-success .adm-result-icon .antd-mobile-icon{color:var(--adm-color-primary)}.adm-result-error .adm-result-icon .antd-mobile-icon{color:var(--adm-color-danger)}.adm-result-info .adm-result-icon .antd-mobile-icon{color:var(--adm-color-primary)}.adm-result-waiting .adm-result-icon .antd-mobile-icon{color:var(--adm-color-success)}.adm-result-warning .adm-result-icon .antd-mobile-icon{color:var(--adm-color-warning)}.adm-result-page{--background-color: var(--adm-color-primary);position:relative;background-color:var(--adm-color-box);min-height:100vh;width:100%}.adm-result-page-header{display:flex;align-items:center;flex-direction:column;background-color:transparent;position:relative;padding:20px 20px 100px;z-index:1;overflow:hidden}.adm-result-page-icon{color:var(--adm-color-text-light-solid);box-sizing:border-box;padding:2px;margin-bottom:8px}.adm-result-page-icon .antd-mobile-icon{font-size:32px}.adm-result-page-title{font-size:var(--adm-font-size-10);color:var(--adm-color-text-light-solid);line-height:1.4;text-align:center}.adm-result-page-description{margin-top:8px;margin-bottom:24px;font-size:var(--adm-font-size-6);color:rgba(255,255,255,.6);line-height:1.4;text-align:center}.adm-result-page-details{width:100%}.adm-result-page-detail{width:100%;display:flex;flex-direction:row;justify-content:space-between;margin-bottom:5px;color:var(--adm-color-text-light-solid);font-size:var(--adm-font-size-6)}.adm-result-page-detail-bold{font-weight:600}.adm-result-page-collapse{opacity:.6;width:10px;height:10px;margin:auto auto 5px;border-top:2px solid var(--adm-color-text-light-solid);border-right:2px solid var(--adm-color-text-light-solid);transform:rotate(135deg)}.adm-result-page-collapse-active{transform:rotate(-45deg)}.adm-result-page-bgWrapper{position:relative;align-self:flex-start;top:54px}.adm-result-page-bg{--width: 440vw;position:absolute;height:var(--width);width:var(--width);left:calc((var(--width) - 100vw) * -1 / 2 - 20px);top:calc(var(--width) * -1 + 1vw);border-radius:50%;background-color:var(--background-color);z-index:-1}.adm-result-page-content{position:relative;padding:12px;top:-104px;z-index:2}.adm-result-page-footer{position:fixed;bottom:0;width:100%;padding:12px 12px 24px;display:flex;justify-content:center;background-color:var(--adm-color-box);z-index:3;box-sizing:border-box}.adm-result-page-footer-btn{flex:1;max-width:calc((100vw - 36px)/2)}.adm-result-page-footer-space{width:12px}.adm-result-page-card{border-radius:8px;background-color:var(--adm-color-background)}.adm-search-bar{--height: 32px;--padding-left: 8px;--background: var(--adm-color-fill-content);--border-radius: 6px;--placeholder-color: var(--adm-color-weak);---placeholder-color: var(--placeholder-color);display:flex;justify-content:center;align-items:center;height:var(--height)}.adm-search-bar .adm-search-bar-input-box{flex:auto;background:var(--background);border-radius:var(--border-radius);border:solid 1px transparent;display:flex;justify-content:center;align-items:center;padding-left:var(--padding-left)}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input-box-icon{flex:none;color:var(--adm-color-light);font-size:var(--adm-font-size-8)}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input{flex:auto;padding:4px 8px 4px 4px;height:calc(var(--height) - 2px);box-sizing:border-box}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input.adm-input{--placeholder-color: var(---placeholder-color);--font-size: var(--adm-font-size-7)}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input .adm-input-element{line-height:19px}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input.adm-search-bar-input-without-icon{padding-left:8px}.adm-search-bar .adm-search-bar-suffix{flex:none;margin-left:4px}.adm-search-bar .adm-search-bar-cancel-button.adm-button{padding:3px 12px}.adm-search-bar-active .adm-input.adm-input.adm-input{--placeholder-color: var(--adm-color-light)}.adm-search-bar-active .adm-search-bar-input-box{border-color:var(--adm-color-primary);background:var(--adm-color-background)}.adm-segmented{--segmented-background: var(--adm-color-fill-content);--segmented-item-color: var(--adm-color-text-secondary);--segmented-item-selected-background: var(--adm-color-background);--segmented-item-selected-color: var(--adm-color-text);--segmented-item-disabled-color: var(--adm-color-weak);--transition-time-function: cubic-bezier(.645, .045, .355, 1);display:inline-block;padding:2px;color:var(--segmented-item-color);background-color:var(--segmented-background);border-radius:2px;transition:all .3s var(--transition-time-function)}.adm-segmented-group{position:relative;display:flex;align-items:stretch;justify-items:flex-start;width:100%}.adm-segmented.adm-segmented-block{display:flex}.adm-segmented.adm-segmented-block .adm-segmented-item{flex:1;min-width:0}.adm-segmented-item{position:relative;text-align:center;cursor:pointer;transition:color .3s var(--transition-time-function)}.adm-segmented-item-selected{background-color:var(--segmented-item-selected-background);border-radius:2px;box-shadow:0 2px 8px -2px rgba(0,0,0,.05),0 1px 4px -1px rgba(0,0,0,.07),0 0 1px rgba(0,0,0,.08);color:var(--segmented-item-selected-color)}.adm-segmented-item-label{min-height:10px;padding:0 11px;line-height:28px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;word-break:keep-all}.adm-segmented-item-icon+*{margin-left:6px}.adm-segmented-item-input{position:absolute;top:0;left:0;width:0;height:0;opacity:0;pointer-events:none}.adm-segmented-item-disabled{color:var(--segmented-item-disabled-color);cursor:not-allowed}.adm-segmented-thumb{background-color:var(--segmented-item-selected-background);border-radius:2px;box-shadow:0 2px 8px -2px rgba(0,0,0,.05),0 1px 4px -1px rgba(0,0,0,.07),0 0 1px rgba(0,0,0,.08);position:absolute;top:0;left:0;width:0;height:100%;padding:4px 0;box-sizing:border-box}.adm-segmented-thumb-motion-appear-active{transition:transform .3s var(--transition-time-function),width .3s var(--transition-time-function);will-change:transform,width}.segmented-disabled-item{color:var(--segmented-item-disabled-color);cursor:not-allowed}.segmented-item-selected{background-color:var(--segmented-item-selected-background);border-radius:2px;box-shadow:0 2px 8px -2px rgba(0,0,0,.05),0 1px 4px -1px rgba(0,0,0,.07),0 0 1px rgba(0,0,0,.08)}.segmented-text-ellipsis{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;word-break:keep-all}.adm-selector{--color: var(--adm-color-fill-content);--checked-color: var(--adm-color-wathet);--text-color: var(--adm-color-text);--checked-text-color: var(--adm-color-primary);--border: none;--checked-border: none;--border-radius: 2px;--padding: 8px 16px;--gap: 8px;---gap: var(--gap);---gap-horizontal: var(--gap-horizontal, var(--gap));---gap-vertical: var(--gap-vertical, var(--gap));overflow:hidden;font-size:var(--adm-font-size-7);line-height:1.4}.adm-selector .adm-space.adm-space{--gap: 12px}.adm-selector .adm-grid{--gap: var(---gap);--gap-horizontal: var(---gap-horizontal);--gap-vertical: var(---gap-vertical)}.adm-selector-item{padding:var(--padding);position:relative;background-color:var(--color);border:var(--border);border-radius:var(--border-radius);color:var(--text-color);opacity:1;cursor:pointer;display:inline-block;text-align:center;overflow:hidden;vertical-align:top}.adm-selector-item-description{font-size:var(--adm-font-size-main);color:var(--adm-color-weak)}.adm-selector-item-active,.adm-selector-item-multiple-active{color:var(--checked-text-color);background-color:var(--checked-color);border:var(--checked-border)}.adm-selector-item .adm-selector-check-mark-wrapper{position:absolute;right:0;bottom:0;width:0;height:0;border-top:solid 8px transparent;border-bottom:solid 8px var(--adm-color-primary);border-left:solid 10px transparent;border-right:solid 10px var(--adm-color-primary)}.adm-selector-item .adm-selector-check-mark-wrapper>svg{position:absolute;left:0;top:0;height:6px;width:8px}.adm-selector-item-disabled{cursor:not-allowed;opacity:.4}.adm-side-bar{--height: 100%;--width: 105px;--item-border-radius: 8px;--background-color: var(--adm-color-fill-content);width:var(--width);height:var(--height);box-sizing:border-box;font-size:var(--adm-font-size-main);overflow-y:auto;transform:translateZ(0);-webkit-transform:translateZ(0);background-color:var(--background-color);display:flex;flex-direction:column}.adm-side-bar-items{flex:none;overflow:hidden}.adm-side-bar-extra-space{flex:auto;overflow:hidden;position:relative}.adm-side-bar-item{display:flex;align-items:center;box-sizing:border-box;padding:16px 12px;position:relative;cursor:pointer;background-color:var(--background-color);overflow:visible}.adm-side-bar-item-highlight{position:absolute;height:100%;width:2px;left:-12px;top:0;background:var(--adm-color-primary);border-radius:2px}.adm-side-bar-item-active{color:var(--adm-color-primary);background-color:var(--adm-color-background);position:relative}.adm-side-bar-item-corner{width:var(--item-border-radius);height:var(--item-border-radius);position:absolute;z-index:100;right:0;-webkit-user-select:none;user-select:none;pointer-events:none}.adm-side-bar-item-corner-top{top:0;transform:rotate(-90deg)}.adm-side-bar-item-corner-bottom{bottom:0}.adm-side-bar-item-disabled{cursor:not-allowed}.adm-side-bar-item-disabled .adm-side-bar-item-title{opacity:.4}.adm-side-bar-badge.adm-badge{--right: -4px}.adm-slider{--fill-color: var(--adm-color-primary);padding:5px 14px;list-style:none;-webkit-user-select:none;user-select:none}.adm-slider-track-container{padding:8px 0}.adm-slider-track{position:relative;width:100%;height:3px;background-color:var(--adm-color-fill-content);border-radius:3px}.adm-slider-fill{position:absolute;z-index:1;height:3px;border-radius:3px;background-color:var(--fill-color)}.adm-slider-ticks{position:absolute;width:100%;height:3px;background:transparent}.adm-slider-tick{position:absolute;top:-2px;width:7px;height:7px;margin-left:-3px;background-color:var(--adm-color-fill-content);border-radius:50%}.adm-slider-tick-active{background-color:var(--fill-color)}.adm-slider-thumb{width:28px;height:28px;margin:2px;border-radius:50%;text-align:center;line-height:28px;background:var(--adm-color-text-light-solid);box-shadow:0 2px 5px rgba(0,0,0,.12);color:var(--fill-color)}.adm-slider-thumb:focus{outline:none}.adm-slider-thumb-icon{width:12px;height:12px;margin:8px;-webkit-user-select:none;user-select:none}.adm-slider-thumb-container{cursor:-webkit-grab;cursor:grab;touch-action:none;position:absolute;z-index:2;width:32px;height:32px;border-radius:50%;top:50%;transform:translate(-50%,-50%)}.adm-slider-mark{position:relative;width:100%;overflow:visible;font-size:var(--adm-font-size-3);height:11px;margin-top:10px}.adm-slider-mark-text{position:absolute;display:inline-block;line-height:1;color:var(--adm-color-text);text-align:center;word-break:keep-all;-webkit-user-select:none;user-select:none;transform:translate(-50%)}.adm-slider-disabled .adm-slider-mark,.adm-slider-disabled .adm-slider-thumb-icon{opacity:.4}.adm-slider-disabled .adm-slider-tick-active:after,.adm-slider-disabled .adm-slider-fill:after{content:\"\";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;background-color:rgba(255,255,255,.6)}.adm-slider-disabled .adm-slider-thumb{cursor:not-allowed;box-shadow:0 2px 5px rgba(0,0,0,.06)}.adm-slider-disabled .adm-slider-mark-text,.adm-slider-disabled .adm-slider-tick{cursor:not-allowed;box-shadow:none}.adm-stepper{--height: 28px;--input-width: 44px;--input-font-size: var(--adm-font-size-main);--input-font-color: var(--adm-color-text);--input-background-color: var(--adm-color-fill-content);--border-radius: 2px;--border: none;--border-inner: solid 2px transparent;--active-border: var(--border);--button-font-size: var(--adm-font-size-7);--button-text-color: var(--adm-color-primary);--button-background-color: var(--adm-color-fill-content);--button-width: var(--height);display:flex;align-items:center;box-sizing:border-box;position:relative;overflow:hidden;width:calc(var(--input-width) + 2 * var(--button-width));border:var(--border);border-radius:var(--border-radius)}.adm-stepper-active{border:var(--active-border)}.adm-stepper-middle{flex:1;border-left:var(--border-inner);border-right:var(--border-inner)}.adm-stepper .adm-stepper-input{height:var(--height);--background-color: var(--input-background-color);--font-size: var(--input-font-size);--color: var(--input-font-color);--text-align: center}.adm-stepper-minus,.adm-stepper-plus{width:var(--button-width);height:var(--height);padding:0;color:var(--button-text-color);background-color:var(--button-background-color);font-size:var(--button-font-size);--border-width: 0}.adm-stepper-minus:disabled,.adm-stepper-plus:disabled{color:var(--adm-color-weak)}.adm-stepper-minus svg,.adm-stepper-plus svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}.adm-stepper-minus,.adm-stepper-plus{border-radius:0}.adm-step{--line-to-next-color: var(--adm-color-border);--icon-color: var(--adm-color-border);position:relative;z-index:0}.adm-step .adm-step-indicator{position:relative}.adm-step .adm-step-indicator:after{content:\"\";position:absolute;z-index:0;background-color:var(--line-to-next-color)}.adm-step .adm-step-indicator .adm-step-icon-container{position:absolute;z-index:1;color:var(--icon-color)}.adm-step .adm-step-indicator .adm-step-icon-container>.antd-mobile-icon{display:block}.adm-step:last-child .adm-step-indicator:after{display:none}.adm-step-status-finish{--line-to-next-color: var(--adm-color-primary)}.adm-step-status-wait{--icon-color: var(--adm-color-border)}.adm-step-status-wait .adm-step-title{color:var(--adm-color-weak)}.adm-step-status-process{--icon-color: var(--adm-color-primary)}.adm-step-status-process .adm-step-title{color:var(--adm-color-primary)}.adm-step-status-finish{--icon-color: var(--adm-color-primary)}.adm-step-status-error{--icon-color: var(--adm-color-danger)}.adm-step-status-error .adm-step-title{color:var(--adm-color-danger)}.adm-steps{--title-font-size: var(--adm-font-size-main);--description-font-size: var(--adm-font-size-4);--indicator-margin-right: 0;--icon-size: 18px;width:100%;box-sizing:border-box}.adm-steps-horizontal{display:flex;justify-content:space-around;padding:8px 0}.adm-steps-horizontal .adm-step{flex:1}.adm-steps-horizontal .adm-step .adm-step-indicator{width:100%;height:24px}.adm-steps-horizontal .adm-step .adm-step-indicator:after{left:50%;top:50%;height:1px;transform:translateY(-50%);width:100%}.adm-steps-horizontal .adm-step .adm-step-indicator .adm-step-icon-container{left:50%;top:50%;transform:translate(-50%,-50%)}.adm-steps-horizontal .adm-step-content{text-align:center;font-size:var(--description-font-size);padding:2px 8px 0}.adm-steps-horizontal .adm-step-content .adm-step-title{font-size:var(--title-font-size)}.adm-steps-horizontal .adm-step-content .adm-step-description{margin-top:4px;color:var(--adm-color-weak)}.adm-steps-vertical{padding:8px 16px}.adm-steps-vertical .adm-step{display:flex;align-items:stretch}.adm-steps-vertical .adm-step .adm-step-indicator{flex:none;width:24px;margin-right:var(--indicator-margin-right)}.adm-steps-vertical .adm-step .adm-step-indicator:after{left:50%;top:calc(var(--title-font-size) * 1.5 / 2);width:1px;transform:translate(-50%);height:100%}.adm-steps-vertical .adm-step .adm-step-indicator .adm-step-icon-container{top:calc(var(--title-font-size) * 1.5 / 2);left:50%;transform:translate(-50%,-50%)}.adm-steps-vertical .adm-step:last-child .adm-step-content{padding-bottom:0}.adm-steps-vertical .adm-step .adm-step-content{flex:auto;padding-bottom:24px}.adm-steps-vertical .adm-step .adm-step-content .adm-step-title{font-size:var(--title-font-size);line-height:1.5}.adm-steps-vertical .adm-step .adm-step-content .adm-step-description{padding-top:4px;font-size:var(--description-font-size);color:var(--adm-color-weak)}.adm-step-icon-container{font-size:var(--icon-size)}.adm-step-icon-dot{display:block;width:8px;height:8px;background:currentColor;border-radius:4px}.adm-swipe-action{--background: var(--adm-color-background);background:var(--background);cursor:-webkit-grab;cursor:grab;overflow:hidden;touch-action:pan-y}.adm-swipe-action-track{position:relative;overflow:visible}.adm-swipe-action-actions{position:absolute;display:flex;justify-content:center;align-items:stretch;width:auto;white-space:nowrap}.adm-swipe-action-actions-right{left:100%;top:0;height:100%}.adm-swipe-action-actions-left{right:100%;top:0;height:100%}.adm-swipe-action-action-button.adm-button{--border-radius: 0;--border-width: 0;--text-color: var(--adm-color-text-light-solid);padding-left:20px;padding-right:20px}.adm-swiper{--height: auto;--width: 100%;--border-radius: 0;--track-padding: 0;--slide-size: 100%;--track-offset: 0%;display:block;width:var(--width);height:var(--height);position:relative;border-radius:var(--border-radius);z-index:0;overflow:hidden}.adm-swiper-track{width:100%;height:100%;white-space:nowrap;padding:var(--track-padding)}.adm-swiper-track-allow-touch-move{cursor:-webkit-grab;cursor:grab}.adm-swiper-track-inner{width:100%;height:100%;overflow:visible;position:relative;display:flex;flex-wrap:nowrap}.adm-swiper-slide,.adm-swiper-slide-placeholder{width:100%;height:100%;display:block;position:relative;white-space:unset;flex:none}.adm-swiper-item{display:block;width:100%;height:100%;white-space:normal}.adm-swiper-horizontal .adm-swiper-track-allow-touch-move{touch-action:pan-y}.adm-swiper-horizontal .adm-swiper-indicator{position:absolute;bottom:6px;left:50%;transform:translate(-50%)}.adm-swiper-horizontal .adm-swiper-track{transform:translate(var(--track-offset))}.adm-swiper-horizontal .adm-swiper-track-inner{flex-direction:row;width:var(--slide-size)}.adm-swiper-vertical .adm-swiper-track-allow-touch-move{touch-action:pan-x}.adm-swiper-vertical .adm-swiper-indicator{position:absolute;right:6px;top:50%;transform:translateY(-50%)}.adm-swiper-vertical .adm-swiper-track{transform:translateY(var(--track-offset))}.adm-swiper-vertical .adm-swiper-track-inner{flex-direction:column;height:var(--slide-size)}@keyframes loading-rotate{to{transform:rotate(1turn)}}.adm-switch{--checked-color: var(--adm-color-primary);--height: 31px;--width: 51px;--border-width: 2px;display:inline-block;vertical-align:middle;box-sizing:border-box;position:relative;align-self:center;cursor:pointer}.adm-switch input{display:none}.adm-switch-checkbox{min-width:var(--width);height:var(--height);box-sizing:border-box;border-radius:31px;background:var(--adm-color-border);z-index:0;overflow:hidden;line-height:var(--height)}.adm-switch-checkbox:before{content:\" \";position:absolute;left:var(--border-width);top:var(--border-width);width:calc(100% - 2 * var(--border-width));height:calc(var(--height) - 2 * var(--border-width));border-radius:calc(var(--height) - 2 * var(--border-width));box-sizing:border-box;background:var(--adm-color-background);z-index:1;transition:all .2s;transform:scale(1)}.adm-switch-handle{display:flex;justify-content:center;align-items:center;width:calc(var(--height) - 2 * var(--border-width));height:calc(var(--height) - 2 * var(--border-width));border-radius:calc(var(--height) - 2 * var(--border-width));background:var(--adm-color-text-light-solid);position:absolute;z-index:2;top:var(--border-width);left:var(--border-width);transition:all .2s;box-shadow:0 0 2px rgba(0,0,0,.2),0 2px 11.5px rgba(0,0,0,.08),-1px 2px 2px rgba(0,0,0,.1)}.adm-switch-inner{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;margin:0 8px 0 calc(var(--height) - var(--border-width) + 5px);height:100%;color:var(--adm-color-weak);transition:margin .2s;font-size:var(--adm-font-size-7)}.adm-switch.adm-switch-checked .adm-switch-checkbox{background:var(--checked-color)}.adm-switch.adm-switch-checked .adm-switch-checkbox:before{transform:scale(0)}.adm-switch.adm-switch-checked .adm-switch-handle{left:calc(100% - (var(--height) - var(--border-width)))}.adm-switch.adm-switch-checked .adm-switch-inner{margin:0 calc(var(--height) - var(--border-width) + 5px) 0 8px;color:var(--adm-color-text-light-solid)}.adm-switch.adm-switch-disabled{cursor:not-allowed;opacity:.4}.adm-switch-spin-icon{width:14px;height:14px;animation:loading-rotate 1s linear infinite}.adm-tab-bar-wrap{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;overflow:hidden;min-height:48px}.adm-tab-bar-item{flex:1;color:var(--adm-color-text-secondary);white-space:nowrap;padding:4px 8px;width:-webkit-min-content;width:min-content;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column}.adm-tab-bar-item-icon{font-size:24px;height:24px;line-height:1}.adm-tab-bar-item-title{font-size:var(--adm-font-size-2);line-height:15px}.adm-tab-bar-item-title-with-icon{margin-top:2px}.adm-tab-bar-item-active{color:var(--adm-color-primary)}.adm-tab-bar-icon-badge{--top: 6px}.adm-tab-bar-title-badge{--right: -2px;--top: -2px}.adm-tag{--border-radius: var(--adm-tag-border-radius, 2px);padding:2px 4px;font-size:var(--adm-font-size-3);line-height:1;font-weight:400;background:var(--background-color);color:var(--text-color);display:inline-block;white-space:nowrap;border-radius:var(--border-radius);border:1px solid var(--border-color);box-sizing:border-box}.adm-tag-round{border-radius:100px}.adm-text-area{--font-size: var(--adm-font-size-9);--color: var(--adm-color-text);--placeholder-color: var(--adm-color-light);--disabled-color: var(--adm-color-weak);--text-align: left;--count-text-align: right;position:relative;width:100%;max-width:100%;max-height:100%}.adm-text-area-element{font-family:var(--adm-font-family);resize:none;flex:auto;display:block;box-sizing:border-box;width:100%;max-width:100%;max-height:100%;padding:0;margin:0;color:var(--color);font-size:var(--font-size);line-height:1.5;background:transparent;border:0;outline:none;-webkit-appearance:none;appearance:none;min-height:1.5em;text-align:var(--text-align)}.adm-text-area-element::-webkit-input-placeholder{color:var(--placeholder-color);font-family:inherit}.adm-text-area-element::placeholder{color:var(--placeholder-color);font-family:inherit}.adm-text-area-element:-webkit-autofill{background-color:transparent}.adm-text-area-element:disabled{color:var(--disabled-color);cursor:not-allowed;opacity:1;-webkit-text-fill-color:var(--disabled-color)}.adm-text-area-element:read-only{cursor:default}.adm-text-area-element:invalid{box-shadow:none}.adm-text-area-element::-ms-clear{display:none}.adm-text-area-element-hidden{visibility:hidden;position:absolute;top:0;left:0;z-index:-1000}.adm-text-area-count{text-align:var(--count-text-align);color:var(--adm-color-weak);font-size:var(--adm-font-size-9);padding-top:8px}.adm-toast-mask .adm-toast-wrap{position:fixed;top:0;left:0;width:100%;height:100%;text-align:center}.adm-toast-mask .adm-toast-main{display:inline-block;position:relative;top:50%;transform:translateY(-50%);width:auto;max-width:204px;max-height:70%;overflow:auto;color:#fff;word-break:break-all;background-color:rgba(0,0,0,.7);border-radius:8px;pointer-events:all;font-size:var(--adm-font-size-7);line-height:1.5;box-sizing:border-box;text-align:initial}.adm-toast-mask .adm-toast-main-text{padding:12px;min-width:0}.adm-toast-mask .adm-toast-main-icon{padding:35px 12px;min-width:150px}.adm-toast-mask .adm-toast-main-icon .adm-toast-icon{text-align:center;margin-bottom:8px;font-size:36px;line-height:1}.adm-toast-loading{--size: 48px;margin:0 auto 8px}.adm-tree-select,.adm-tree-select-multiple{display:flex;height:100%;font-size:var(--adm-font-size-main);background-color:var(--adm-color-white)}.adm-tree-select-column,.adm-tree-select-multiple-column{overflow-y:auto;transform:translateZ(0);-webkit-transform:translateZ(0)}.adm-tree-select-column:first-child,.adm-tree-select-multiple-column:first-child{background-color:var(--adm-color-box)}.adm-tree-select-column:nth-child(2),.adm-tree-select-multiple-column:nth-child(2){background-color:var(--adm-color-box)}.adm-tree-select-item,.adm-tree-select-multiple-item{display:flex;align-items:center;min-height:50px;box-sizing:border-box;padding:6px 12px;position:relative}.adm-tree-select-item-active,.adm-tree-select-multiple-item-expand{color:var(--adm-color-primary);font-weight:700;background-color:#fff}.adm-tree-select-multiple-item-checkbox{margin-right:8px}.adm-tree-select-multiple-dot{position:absolute;top:50%;margin-top:-3px;right:8px;width:6px;height:6px;background:var(--adm-color-primary);border-radius:3px}.adm-virtual-input{--font-size: var(--adm-font-size-9);--color: var(--adm-color-text);--placeholder-color: var(--adm-color-light);--disabled-color: var(--adm-color-weak);--text-align: left;--caret-width: var(--adm-virtual-input-caret-width, 2px);--caret-color: var(--adm-virtual-input-caret-color, var(--adm-color-primary));display:flex;justify-content:flex-start;align-items:center;position:relative;text-align:var(--text-align);font-size:var(--font-size);line-height:1.5;white-space:nowrap;color:var(--color)}.adm-virtual-input>*{vertical-align:top}.adm-virtual-input-content{flex:auto;display:inline-block;position:relative;z-index:1;width:100%;max-width:100%;overflow-y:hidden;overflow-x:scroll;letter-spacing:1px;padding-right:var(--caret-width);outline:none;scrollbar-width:none}.adm-virtual-input-content::-webkit-scrollbar{display:none}.adm-virtual-input-trap{width:10px;height:10px;position:absolute;opacity:0;left:0}.adm-virtual-input-placeholder{display:block;position:absolute;z-index:0;left:0;top:0;width:100%;overflow:hidden;text-align:var(--text-align);color:var(--placeholder-color)}.adm-virtual-input-caret-container{display:inline-block;width:0;margin:0;padding:0;overflow:visible;height:1.3em;vertical-align:top;position:relative}.adm-virtual-input-caret{width:var(--caret-width);height:95%;background-color:var(--caret-color);position:absolute;top:5%;left:0;z-index:1}.adm-virtual-input-focused{outline:none}.adm-virtual-input-focused .adm-virtual-input-caret{animation-name:adm-caret-blink;animation-duration:1s;animation-timing-function:linear;animation-iteration-count:infinite}.adm-virtual-input-disabled{color:var(--disabled-color)}.adm-virtual-input-caret-dragging .adm-virtual-input-caret{animation:none!important}@keyframes adm-caret-blink{0%{opacity:1}60%{opacity:1}80%{opacity:0}to{opacity:0}}.adm-virtual-input-clear{flex:none;margin-left:8px;color:var(--placeholder-color);padding:3px;cursor:pointer}.adm-virtual-input-clear .antd-mobile-icon{display:block;font-size:var(--adm-font-size-6)}.adm-water-mark{--z-index: var(--adm-water-mark-z-index, 2000);position:absolute;z-index:var(--z-index);left:0;right:0;top:0;bottom:0;pointer-events:none;background-repeat:repeat}.adm-water-mark-full-page{position:fixed}.adm-footer{--background-color: var(--adm-color-background);color:var(--adm-color-text);display:flex;flex-direction:column;align-items:center;background-color:var(--background-color)}.adm-footer-label{width:100%}.adm-footer-label .adm-divider.adm-divider{color:var(--adm-color-light)}.adm-footer-links{margin:8px 0;color:var(--adm-color-primary);white-space:nowrap}.adm-footer-links a{text-decoration:none}.adm-footer-content{display:flex;align-items:center;margin:8px 0;color:var(--adm-color-light)}.adm-footer-chips{display:flex;align-items:center;white-space:nowrap;margin:8px 0}.adm-footer-chip{white-space:nowrap;margin-right:20px;font-size:12px;background-color:var(--adm-color-fill-content);color:var(--adm-color-weak);padding:4px 12px;border-radius:100px}.adm-footer-chip-link{cursor:pointer;background-color:var(--adm-color-wathet);color:var(--adm-color-primary)}.adm-footer-chip:last-child{margin-right:0}\n";
-		// src_client/Controls.tsx
-		function RequestError({ message, retry, t }) {
-			return /* @__PURE__ */ react$1.default.createElement("div", {
-				className: "health-feedback",
-				role: "alert"
-			}, /* @__PURE__ */ react$1.default.createElement("span", null, t(message)), retry && /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "button",
-				onClick: retry
-			}, t("retry")));
-		}
-		function Progress({ label }) {
-			return /* @__PURE__ */ react$1.default.createElement("div", {
-				className: "health-progress",
-				role: "status"
-			}, /* @__PURE__ */ react$1.default.createElement("span", null, label), /* @__PURE__ */ react$1.default.createElement("progress", { "aria-label": label }));
-		}
-		function ConfirmAction({ title, children, confirm, onCancel, onConfirm, danger = true, t }) {
-			const ref = (0, react$1.useRef)(null);
-			const label = (0, react$1.useId)();
-			(0, react$1.useEffect)(() => {
-				const dialog = ref.current;
-				if (!dialog) return;
-				dialog.showModal();
-				dialog.querySelector("button")?.focus();
-				return () => dialog.close();
-			}, []);
-			return /* @__PURE__ */ react$1.default.createElement("dialog", {
-				ref,
-				"aria-labelledby": label,
-				"aria-describedby": `${label}-description`,
-				onCancel: (event) => {
-					event.preventDefault();
-					onCancel();
-				}
-			}, /* @__PURE__ */ react$1.default.createElement("h2", { id: label }, title), /* @__PURE__ */ react$1.default.createElement("p", { id: `${label}-description` }, children), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "button",
-				onClick: onCancel
-			}, t("cancel")), /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "button",
-				className: danger ? "health-danger" : "health-primary",
-				onClick: onConfirm
-			}, confirm)));
-		}
 		// src_client/api.ts
 		async function postJson(path, payload) {
 			const response = await fetch(`api/dsh-health/${path}`, {
@@ -2091,60 +2046,375 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				bindingId
 			});
 		}
-		// src_client/Patients.tsx
-		function usePatients(bindingId, enabled, onBindingChanged) {
-			const [data, setData] = (0, react$1.useState)();
-			const [failure, setFailure] = (0, react$1.useState)();
-			const [loading, setLoading] = (0, react$1.useState)(false);
-			const [writing, setWriting] = (0, react$1.useState)(false);
-			const [attempt, setAttempt] = (0, react$1.useState)(0);
-			const mounted = (0, react$1.useRef)(false);
-			const version = (0, react$1.useRef)(0);
-			(0, react$1.useEffect)(() => {
-				mounted.current = true;
-				return () => {
-					mounted.current = false;
-				};
+		// src_client/components/Controls.tsx
+		function RequestError({ message, retry, t }) {
+			return /* @__PURE__ */ react.default.createElement("div", {
+				className: "health-feedback",
+				role: "alert"
+			}, /* @__PURE__ */ react.default.createElement("span", null, t(message)), retry && /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				onClick: retry
+			}, t("retry")));
+		}
+		function Progress({ label }) {
+			return /* @__PURE__ */ react.default.createElement("div", {
+				className: "health-progress",
+				role: "status"
+			}, /* @__PURE__ */ react.default.createElement("span", null, label), /* @__PURE__ */ react.default.createElement("progress", { "aria-label": label }));
+		}
+		function ConfirmAction({ title, children, confirm, onCancel, onConfirm, danger = true, t }) {
+			const ref = (0, react.useRef)(null);
+			const label = (0, react.useId)();
+			(0, react.useEffect)(() => {
+				const dialog = ref.current;
+				if (!dialog) return;
+				dialog.showModal();
+				dialog.querySelector("button")?.focus();
+				return () => dialog.close();
 			}, []);
-			(0, react$1.useEffect)(() => {
-				if (!enabled) return;
+			return /* @__PURE__ */ react.default.createElement("dialog", {
+				ref,
+				"aria-labelledby": label,
+				"aria-describedby": `${label}-description`,
+				onCancel: (event) => {
+					event.preventDefault();
+					onCancel();
+				}
+			}, /* @__PURE__ */ react.default.createElement("h2", { id: label }, title), /* @__PURE__ */ react.default.createElement("p", { id: `${label}-description` }, children), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				onClick: onCancel
+			}, t("cancel")), /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				className: danger ? "health-danger" : "health-primary",
+				onClick: onConfirm
+			}, confirm)));
+		}
+		// src_client/components/SyncFeedback.tsx
+		function SyncFeedback({ bindingId, t }) {
+			const [status, setStatus] = (0, react.useState)();
+			const [error, setError] = (0, react.useState)();
+			const [retrying, setRetrying] = (0, react.useState)(false);
+			const freshness = (0, react.useRef)(0);
+			const pollNow = (0, react.useRef)(() => {});
+			(0, react.useEffect)(() => {
 				let active = true;
+				let timer;
+				async function refresh() {
+					const stamp = freshness.current;
+					try {
+						const result = await reqSync("status", bindingId);
+						if (!active || stamp !== freshness.current) return;
+						if (result.ok === false) setError(result.error === "bindingChanged" ? void 0 : result.error);
+						else {
+							setError(void 0);
+							setStatus(result.status);
+						}
+					} catch {
+						if (active && stamp === freshness.current) setError("syncReadFailed");
+					} finally {
+						if (active) timer = setTimeout(refresh, 2e3);
+					}
+				}
+				pollNow.current = () => {
+					clearTimeout(timer);
+					refresh();
+				};
+				refresh();
+				return () => {
+					active = false;
+					clearTimeout(timer);
+				};
+			}, [bindingId]);
+			async function retry() {
+				setRetrying(true);
+				try {
+					const result = await reqSync("retry", bindingId);
+					freshness.current += 1;
+					if (result.ok === false) setError(result.error);
+					else {
+						setError(void 0);
+						setStatus(result.status);
+					}
+				} catch {
+					setError("syncReadFailed");
+				} finally {
+					setRetrying(false);
+				}
+			}
+			if (error) return /* @__PURE__ */ react.default.createElement(RequestError, {
+				message: error,
+				retry: pollNow.current,
+				t
+			});
+			if (!status || status.state === "idle") return null;
+			if (status.state === "failed") return /* @__PURE__ */ react.default.createElement(RequestError, {
+				message: status.error,
+				retry: retrying ? void 0 : retry,
+				t
+			});
+			return /* @__PURE__ */ react.default.createElement("p", {
+				className: "health-muted",
+				role: "status"
+			}, t(status.state === "running" ? "syncRunning" : "syncPending"));
+		}
+		// node_modules/.pnpm/zustand@5.1.0_@types+react@18.3.32_react@18.3.1_use-sync-external-store@1.7.0_react@18.3.1_/node_modules/zustand/esm/vanilla.mjs
+		var createStoreImpl = (createState) => {
+			let state;
+			const listeners = /* @__PURE__ */ new Set();
+			const setState = (partial, replace) => {
+				const nextState = typeof partial === "function" ? partial(state) : partial;
+				if (!Object.is(nextState, state)) {
+					const previousState = state;
+					state = (replace != null ? replace : typeof nextState !== "object" || nextState === null) ? nextState : Object.assign({}, state, nextState);
+					listeners.forEach((listener) => listener(state, previousState));
+				}
+			};
+			const getState = () => state;
+			const getInitialState = () => initialState;
+			const subscribe = (listener) => {
+				listeners.add(listener);
+				return () => listeners.delete(listener);
+			};
+			const api = {
+				setState,
+				getState,
+				getInitialState,
+				subscribe
+			};
+			const initialState = state = createState(setState, getState, api);
+			return api;
+		};
+		var createStore = ((createState) => createState ? createStoreImpl(createState) : createStoreImpl);
+		// node_modules/.pnpm/zustand@5.1.0_@types+react@18.3.32_react@18.3.1_use-sync-external-store@1.7.0_react@18.3.1_/node_modules/zustand/esm/react.mjs
+		var identity = (arg) => arg;
+		function useStore(api, selector = identity) {
+			const slice = react.default.useSyncExternalStore(api.subscribe, react.default.useCallback(() => selector(api.getState()), [api, selector]), () => selector(api.getInitialState()));
+			react.default.useDebugValue(slice);
+			return slice;
+		}
+		// src_client/store/github.ts
+		var BindingRequestError = class extends Error {
+			constructor(messageKey) {
+				super(messageKey);
+				this.messageKey = messageKey;
+			}
+		};
+		function bindingErrorMessage(error) {
+			return error instanceof BindingRequestError ? error.messageKey : "connectionError";
+		}
+		async function readRepository(user) {
+			const result = await reqGithubRepository({ action: "status" });
+			if (result.ok === false) throw new BindingRequestError(result.error);
+			if (result.action !== "status") throw new Error("Unexpected repository status");
+			return {
+				user,
+				repository: result.repository,
+				repositoryChecked: true,
+				disconnectBindingId: result.disconnectBindingId,
+				needsDisconnect: result.needsDisconnect,
+				cleanup: result.cleanup
+			};
+		}
+		var bindingStore = createStore()((set, get) => {
+			let reading;
+			let writing;
+			let initialization = 0;
+			function refresh(load) {
+				const promise = Promise.resolve().then(async () => {
+					await writing;
+					if (reading !== request) return reading?.promise ?? get().binding;
+					request.started = true;
+					try {
+						const binding = await load();
+						await writing;
+						if (reading !== request) return reading?.promise ?? get().binding;
+						set({ binding });
+						return binding;
+					} catch (error) {
+						await writing;
+						if (reading !== request) return reading?.promise ?? get().binding;
+						throw error;
+					}
+				});
+				const request = {
+					promise,
+					started: false
+				};
+				reading = request;
+				return promise;
+			}
+			const readBinding = () => refresh(async () => {
+				const auth = await reqGithubAuth({ action: "status" });
+				if (auth.ok === false) throw new BindingRequestError(auth.error);
+				if (auth.user) return readRepository(auth.user);
+				return {
+					user: null,
+					repository: null,
+					repositoryChecked: true,
+					disconnectBindingId: null,
+					needsDisconnect: false,
+					cleanup: auth.cleanup ?? null
+				};
+			});
+			function write(operation) {
+				const startedIn = initialization;
+				const request = (writing ?? Promise.resolve()).then(() => operation((binding) => {
+					if (startedIn !== initialization) return;
+					if (reading?.started) reading = void 0;
+					set({ binding });
+				}));
+				const settled = request.catch(() => void 0).finally(() => {
+					if (writing === settled) writing = void 0;
+				});
+				writing = settled;
+				return request;
+			}
+			function disconnect(target) {
+				const binding = get().binding;
+				return write(async (save) => {
+					const bindingId = binding.disconnectBindingId;
+					const result = target === "pat" ? await reqGithubAuth({
+						action: "disconnect",
+						bindingId
+					}) : await reqGithubRepository({
+						action: "disconnect",
+						bindingId
+					});
+					if (result.ok === false) throw new BindingRequestError(result.error);
+					if ("action" in result && result.action !== "disconnect") throw new Error("Unexpected disconnect result");
+					save({
+						user: target === "pat" ? null : binding.user,
+						repository: null,
+						repositoryChecked: true,
+						disconnectBindingId: null,
+						needsDisconnect: false,
+						cleanup: result.cleanup ?? null
+					});
+				});
+			}
+			return {
+				binding: void 0,
+				initialize() {
+					initialization += 1;
+					set({ binding: void 0 });
+					return readBinding();
+				},
+				readBinding,
+				readRepositoryBinding: () => refresh(() => {
+					const { binding } = get();
+					if (!binding?.user) throw new BindingRequestError("invalidPat");
+					return readRepository(binding.user);
+				}),
+				authorizePat: (pat) => write(async (save) => {
+					const result = await reqGithubAuth({
+						action: "authorize",
+						pat
+					});
+					if (result.ok === false) throw new BindingRequestError(result.error);
+					if (!result.user) throw new BindingRequestError("invalidPat");
+					save({
+						user: result.user,
+						repository: null,
+						repositoryChecked: false,
+						disconnectBindingId: null,
+						needsDisconnect: false,
+						cleanup: result.cleanup ?? null
+					});
+				}),
+				async findRepository() {
+					const result = await reqGithubRepository({ action: "find" });
+					if (result.ok === false) throw new BindingRequestError(result.error);
+					if (result.action !== "find") throw new Error("Unexpected repository lookup");
+					return result.available;
+				},
+				bindRepository: (action) => write(async (save) => {
+					const binding = get().binding;
+					if (!binding?.user) throw new BindingRequestError("invalidPat");
+					const result = await reqGithubRepository({
+						action,
+						fullName: `${binding.user.login}/health`
+					});
+					if (result.ok === false) {
+						if (result.cleanup) save({
+							...binding,
+							cleanup: result.cleanup
+						});
+						throw new BindingRequestError(action === "create" && result.error === "repoAccessDenied" ? "repoCreateAccessDenied" : result.error);
+					}
+					if (result.action !== action) throw new Error("Unexpected binding result");
+					save({
+						...binding,
+						repository: result.repository,
+						disconnectBindingId: result.repository.id,
+						needsDisconnect: false,
+						cleanup: null
+					});
+				}),
+				disconnectPat: () => disconnect("pat"),
+				disconnectRepository: () => disconnect("repository"),
+				retryCleanup: () => write(async (save) => {
+					const result = await reqGithubRepository({ action: "retryCleanup" });
+					if (result.ok === false) throw new BindingRequestError(result.error);
+					if (result.action !== "retryCleanup") throw new Error("Unexpected cleanup result");
+					save({
+						...get().binding,
+						cleanup: result.cleanup
+					});
+				})
+			};
+		});
+		function useGithub(selector) {
+			return useStore(bindingStore, selector);
+		}
+		// src_client/usePatients.ts
+		/** 管理「我的」和「患者管理」共用的患者状态与读写请求。 */
+		function usePatients(bindingId, enabled, onBindingChanged) {
+			const [data, setData] = (0, react.useState)();
+			const [failure, setFailure] = (0, react.useState)();
+			const [loading, setLoading] = (0, react.useState)(false);
+			const [writing, setWriting] = (0, react.useState)(false);
+			const version = (0, react.useRef)(0);
+			(0, react.useEffect)(() => {
+				if (!enabled) return;
+				load();
+				return () => {
+					version.current += 1;
+				};
+			}, [
+				bindingId,
+				enabled,
+				onBindingChanged
+			]);
+			async function load() {
 				const request = ++version.current;
-				const current = () => active && version.current === request;
+				const current = () => version.current === request;
 				setLoading(true);
 				setFailure(void 0);
-				reqPatients({ action: "list" }, bindingId).then((result) => {
+				try {
+					const result = await reqPatients({ action: "list" }, bindingId);
 					if (!current()) return;
 					if (result.ok === false) {
 						if (result.error === "bindingChanged") onBindingChanged();
 						else setFailure({
 							message: result.error,
-							retry: () => setAttempt((value) => value + 1)
+							retry: () => void load()
 						});
 					} else if (result.bindingId === bindingId) setData(result);
-				}).catch(() => {
+				} catch {
 					if (current()) setFailure({
 						message: "connectionError",
-						retry: () => setAttempt((value) => value + 1)
+						retry: () => void load()
 					});
-				}).finally(() => {
+				} finally {
 					if (current()) setLoading(false);
-				});
-				return () => {
-					active = false;
-				};
-			}, [
-				bindingId,
-				enabled,
-				attempt,
-				onBindingChanged
-			]);
+				}
+			}
 			async function mutate(request, onSaved) {
 				const retry = () => {
 					mutate(request, onSaved);
 				};
 				const revision = ++version.current;
-				const current = () => mounted.current && revision === version.current;
+				const current = () => revision === version.current;
 				setLoading(false);
 				setWriting(true);
 				setFailure(void 0);
@@ -2171,7 +2441,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						retry
 					});
 				} finally {
-					if (mounted.current) setWriting(false);
+					if (current()) setWriting(false);
 				}
 			}
 			return {
@@ -2183,24 +2453,332 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				clearFailure: () => setFailure(void 0)
 			};
 		}
+		// src_client/views/auth/GithubAuth.tsx
+		function GithubAuth({ t, busy, onAuthorize }) {
+			const patId = (0, react.useId)();
+			function submit(event) {
+				event.preventDefault();
+				const input = event.currentTarget.elements.namedItem("pat");
+				onAuthorize(input.value);
+				input.value = "";
+			}
+			return /* @__PURE__ */ react.default.createElement("form", {
+				className: "health-stack",
+				onSubmit: submit,
+				autoComplete: "off"
+			}, /* @__PURE__ */ react.default.createElement("label", { htmlFor: patId }, t("pat")), /* @__PURE__ */ react.default.createElement("input", {
+				id: patId,
+				name: "pat",
+				type: "password",
+				required: true,
+				disabled: busy,
+				"aria-describedby": `${patId}-help`
+			}), /* @__PURE__ */ react.default.createElement("p", {
+				id: `${patId}-help`,
+				className: "health-muted"
+			}, t("patPermissions")), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
+				type: "submit",
+				className: "health-primary",
+				disabled: busy
+			}, t("authorize")), /* @__PURE__ */ react.default.createElement("a", {
+				href: "https://github.com/settings/personal-access-tokens/new",
+				target: "_blank",
+				rel: "noreferrer"
+			}, t("createFineGrainedPat")), /* @__PURE__ */ react.default.createElement("a", {
+				href: "https://github.com/settings/tokens/new?description=DSH%20Health",
+				target: "_blank",
+				rel: "noreferrer"
+			}, t("createClassicPat"))));
+		}
+		// src_client/views/auth/WorkspaceStep.tsx
+		async function requestWorkspace(payload) {
+			const result = await reqWorkspace(payload);
+			if (result.ok === false) throw new BindingRequestError(result.error);
+			return result.workspace;
+		}
+		function WorkspaceStep({ bindingId, onDone, onBindingChanged, t }) {
+			const [workspace, setWorkspace] = (0, react.useState)();
+			const [error, setError] = (0, react.useState)();
+			const [busy, setBusy] = (0, react.useState)();
+			const [confirmDelete, setConfirmDelete] = (0, react.useState)(false);
+			(0, react.useEffect)(() => {
+				load();
+			}, []);
+			async function load() {
+				setError(void 0);
+				setWorkspace(void 0);
+				try {
+					setWorkspace(await requestWorkspace({
+						action: "status",
+						bindingId
+					}));
+				} catch (failure) {
+					setError(bindingErrorMessage(failure));
+				}
+			}
+			function reload() {
+				load();
+			}
+			async function update(action) {
+				if (busy) return;
+				setConfirmDelete(false);
+				setError(void 0);
+				setBusy(action === "create" ? "workspaceCreating" : "workspaceDeleting");
+				try {
+					setWorkspace(await requestWorkspace(action === "create" ? {
+						action,
+						bindingId
+					} : {
+						action,
+						bindingId,
+						workspaceId: workspace.id
+					}));
+				} catch (failure) {
+					setError(bindingErrorMessage(failure));
+				} finally {
+					setBusy(void 0);
+				}
+			}
+			const retry = error === "bindingChanged" ? onBindingChanged : error === "workspaceChanged" || error && workspace === void 0 ? reload : void 0;
+			return /* @__PURE__ */ react.default.createElement(react.default.Fragment, null, workspace && /* @__PURE__ */ react.default.createElement("p", null, t("workspaceRegistered"), " · ", /* @__PURE__ */ react.default.createElement("strong", null, workspace.title)), workspace === null && /* @__PURE__ */ react.default.createElement("p", { className: "health-muted" }, t("workspaceOptional")), busy && /* @__PURE__ */ react.default.createElement(Progress, { label: t(busy) }), workspace === void 0 && !error && /* @__PURE__ */ react.default.createElement(Progress, { label: t("workspaceLoading") }), error && /* @__PURE__ */ react.default.createElement(RequestError, {
+				message: error,
+				t,
+				retry
+			}), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, workspace === null && /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				disabled: !!busy || error === "bindingChanged",
+				onClick: () => update("create")
+			}, t("workspaceCreate")), workspace?.canDelete && /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				className: "health-danger",
+				disabled: !!busy || error === "bindingChanged" || error === "workspaceChanged",
+				onClick: () => setConfirmDelete(true)
+			}, t("workspaceDelete")), /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				className: "health-primary",
+				onClick: onDone
+			}, t("finishBinding"))), confirmDelete && /* @__PURE__ */ react.default.createElement(ConfirmAction, {
+				title: t("workspaceDelete"),
+				confirm: t("workspaceDelete"),
+				onCancel: () => setConfirmDelete(false),
+				onConfirm: () => update("delete"),
+				t
+			}, t("workspaceDeleteNotice")));
+		}
+		// src_client/views/auth/GithubBinding.tsx
+		function GithubBinding({ t, initialStep, onDone, onBindingChanged }) {
+			const binding = useGithub((state) => state.binding);
+			const authorizePat = useGithub((state) => state.authorizePat);
+			const readRepositoryBinding = useGithub((state) => state.readRepositoryBinding);
+			const findRepository = useGithub((state) => state.findRepository);
+			const bindRepository = useGithub((state) => state.bindRepository);
+			const disconnectPat = useGithub((state) => state.disconnectPat);
+			const disconnectRepository = useGithub((state) => state.disconnectRepository);
+			const retryCleanup = useGithub((state) => state.retryCleanup);
+			const { user, repository, repositoryChecked, cleanup, needsDisconnect } = binding;
+			const [step, setStep] = (0, react.useState)(initialStep);
+			const lastStep = (0, react.useRef)(initialStep);
+			const stepHeading = (0, react.useRef)(null);
+			const [busy, setBusy] = (0, react.useState)();
+			const [error, setError] = (0, react.useState)();
+			const [confirmation, setConfirmation] = (0, react.useState)();
+			const [requiresDisconnect, setRequiresDisconnect] = (0, react.useState)(false);
+			const [discovery, setDiscovery] = (0, react.useState)();
+			const lookupVersion = (0, react.useRef)(0);
+			const fixedRepository = `${user?.login}/health`;
+			(0, react.useEffect)(() => {
+				if (initialStep === 2) lookupRepository();
+			}, []);
+			(0, react.useEffect)(() => {
+				if (lastStep.current !== step) {
+					stepHeading.current?.focus();
+					lastStep.current = step;
+				}
+			}, [step]);
+			async function lookupRepository(reread = false) {
+				const version = ++lookupVersion.current;
+				setDiscovery(void 0);
+				try {
+					const state = reread || !repositoryChecked ? await readRepositoryBinding() : binding;
+					if (version !== lookupVersion.current) return;
+					if (state.repository || state.needsDisconnect) return;
+					const available = await findRepository();
+					if (version === lookupVersion.current) setDiscovery({ available });
+				} catch (failure) {
+					if (version === lookupVersion.current) setDiscovery({ error: bindingErrorMessage(failure) });
+				}
+			}
+			function enterStep(next, reread = false) {
+				setError(void 0);
+				setStep(next);
+				if (next === 2) lookupRepository(reread);
+			}
+			async function run(label, operation) {
+				if (busy) return;
+				setBusy(label);
+				setError(void 0);
+				setConfirmation(void 0);
+				try {
+					await operation();
+				} catch (failure) {
+					const message = bindingErrorMessage(failure);
+					if (step === 2 && message === "bindingRequiresDisconnect") setRequiresDisconnect(true);
+					setError(message);
+				} finally {
+					setBusy(void 0);
+				}
+			}
+			function authorize(pat) {
+				return run("authorizing", async () => {
+					await authorizePat(pat);
+					enterStep(2, true);
+				});
+			}
+			function bind(action) {
+				return run(action === "create" ? "repoCreating" : "repoDownloading", async () => {
+					await bindRepository(action);
+					setStep(3);
+				});
+			}
+			function disconnect(target) {
+				return run("disconnecting", async () => {
+					await (target === "pat" ? disconnectPat() : disconnectRepository());
+					setRequiresDisconnect(false);
+					if (target === "repository") await lookupRepository(true);
+				});
+			}
+			function retryLookup() {
+				lookupRepository();
+			}
+			function recover(message) {
+				return message === "bindingChanged" || step === 2 && message === "invalidPat" ? onBindingChanged : void 0;
+			}
+			const canChangeRepository = !!(repository || needsDisconnect || requiresDisconnect);
+			return /* @__PURE__ */ react.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react.default.createElement("section", { className: "health-card health-stack" }, /* @__PURE__ */ react.default.createElement("p", {
+				ref: stepHeading,
+				className: "health-muted health-step",
+				tabIndex: -1
+			}, t(`bindingStep${step}`)), step === 1 && (user ? /* @__PURE__ */ react.default.createElement(react.default.Fragment, null, /* @__PURE__ */ react.default.createElement("p", null, t("authorized"), " ", /* @__PURE__ */ react.default.createElement("strong", null, "@", user.login)), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				className: "health-danger",
+				disabled: !!busy,
+				onClick: () => setConfirmation("pat")
+			}, t("disconnectPat")), /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				className: "health-primary",
+				disabled: !!busy,
+				onClick: () => enterStep(2)
+			}, t("continueBinding")))) : /* @__PURE__ */ react.default.createElement(GithubAuth, {
+				t,
+				busy: !!busy,
+				onAuthorize: authorize
+			})), step === 2 && /* @__PURE__ */ react.default.createElement(react.default.Fragment, null, /* @__PURE__ */ react.default.createElement("h2", null, repository?.fullName ?? fixedRepository), canChangeRepository ? /* @__PURE__ */ react.default.createElement(react.default.Fragment, null, repository ? /* @__PURE__ */ react.default.createElement("p", { className: "health-path" }, repository.localProjectPath) : !error && /* @__PURE__ */ react.default.createElement(RequestError, {
+				message: "bindingRequiresDisconnect",
+				t
+			}), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				className: "health-danger",
+				disabled: !!busy,
+				onClick: () => setConfirmation("repository")
+			}, t("disconnectRepository")), repository && /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				className: "health-primary",
+				disabled: !!busy,
+				onClick: () => enterStep(3)
+			}, t("continueBinding")))) : discovery?.error ? /* @__PURE__ */ react.default.createElement(RequestError, {
+				message: discovery.error,
+				retry: recover(discovery.error) ?? retryLookup,
+				t
+			}) : discovery?.available === void 0 ? !busy && /* @__PURE__ */ react.default.createElement(Progress, { label: t(repositoryChecked ? "repoFinding" : "repoChecking") }) : /* @__PURE__ */ react.default.createElement(react.default.Fragment, null, /* @__PURE__ */ react.default.createElement("p", { className: "health-muted" }, t(discovery.available ? "repoAvailable" : "repoMissing")), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				className: "health-primary",
+				disabled: !!busy || !!cleanup,
+				onClick: () => discovery.available ? void bind("download") : setConfirmation("create")
+			}, t(discovery.available ? "repoDownload" : "repoCreate"))))), step === 3 && repository && /* @__PURE__ */ react.default.createElement(WorkspaceStep, {
+				key: repository.id,
+				bindingId: repository.id,
+				onDone,
+				onBindingChanged,
+				t
+			}), busy && /* @__PURE__ */ react.default.createElement(Progress, { label: t(busy) }), error && /* @__PURE__ */ react.default.createElement(RequestError, {
+				message: error,
+				retry: recover(error),
+				t
+			})), cleanup && /* @__PURE__ */ react.default.createElement("section", {
+				className: "health-card health-stack",
+				role: "status"
+			}, /* @__PURE__ */ react.default.createElement("p", null, t(cleanup.state === "workspaceFailed" ? "cleanupWorkspaceFailed" : "cleanupDirectoryFailed")), /* @__PURE__ */ react.default.createElement("p", { className: "health-path" }, cleanup.path), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
+				type: "button",
+				disabled: !!busy,
+				onClick: () => run("cleaningUp", retryCleanup)
+			}, t("retryCleanup")))), confirmation && /* @__PURE__ */ react.default.createElement(ConfirmAction, {
+				title: t(confirmation === "create" ? "repoCreate" : confirmation === "pat" ? "disconnectPat" : "disconnectRepository"),
+				confirm: t(confirmation === "create" ? "repoCreate" : "confirmDisconnect"),
+				onCancel: () => setConfirmation(void 0),
+				onConfirm: () => confirmation === "create" ? void bind("create") : void disconnect(confirmation),
+				danger: confirmation !== "create",
+				t
+			}, t(confirmation === "create" ? "repoConfirmPrivate" : "disconnectNotice")));
+		}
+		// src_client/views/auth/BindingPage.tsx
+		/** GitHub 绑定页，从「我的」进入时先刷新绑定状态，再显示绑定流程。 */
+		function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }) {
+			const hasBinding = useGithub((state) => !!state.binding);
+			const readBinding = useGithub((state) => state.readBinding);
+			const [checked, setChecked] = (0, react.useState)(!fromMe);
+			const [error, setError] = (0, react.useState)();
+			(0, react.useEffect)(() => {
+				if (fromMe) load();
+			}, []);
+			async function load() {
+				setError(void 0);
+				try {
+					await readBinding();
+					setChecked(true);
+				} catch (failure) {
+					setError(bindingErrorMessage(failure));
+				}
+			}
+			function renderContent() {
+				if (error) return /* @__PURE__ */ react.default.createElement(RequestError, {
+					message: error,
+					retry: () => void load(),
+					t
+				});
+				else if (!checked) return /* @__PURE__ */ react.default.createElement(Progress, { label: t("loading") });
+				else return /* @__PURE__ */ react.default.createElement(GithubBinding, {
+					initialStep,
+					onDone,
+					onBindingChanged,
+					t
+				});
+			}
+			if (!hasBinding && !fromMe) return /* @__PURE__ */ react.default.createElement(Navigate, {
+				replace: true,
+				to: "/"
+			});
+			return /* @__PURE__ */ react.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react.default.createElement("div", { className: "health-width" }, renderContent()));
+		}
+		// src_client/views/Patients.tsx
 		function operationId() {
 			return Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 		}
-		function Patients({ t, view }) {
-			const nameId = (0, react$1.useId)();
-			const keyId = (0, react$1.useId)();
-			const nameInput = (0, react$1.useRef)(null);
-			const [adding, setAdding] = (0, react$1.useState)(false);
-			const [deleting, setDeleting] = (0, react$1.useState)();
-			const [names, setNames] = (0, react$1.useState)({
+		/** 患者管理页，展示患者列表，支持新增、删除和切换当前患者。 */
+		function Patients({ t }) {
+			const { data, loading, writing, failure, mutate, clearFailure } = useOutletContext();
+			const nameId = (0, react.useId)();
+			const keyId = (0, react.useId)();
+			const nameInput = (0, react.useRef)(null);
+			const [adding, setAdding] = (0, react.useState)(false);
+			const [deleting, setDeleting] = (0, react.useState)();
+			const [names, setNames] = (0, react.useState)({
 				name: "",
 				key: ""
 			});
-			const { data, loading, writing, failure, mutate, clearFailure } = view;
 			const busy = loading || writing;
 			const nameInvalid = failure?.message === "patientNameInvalid";
 			const keyInvalid = failure?.message === "patientKeyInvalid" || failure?.message === "patientKeyExists";
-			(0, react$1.useEffect)(() => {
+			(0, react.useEffect)(() => {
 				if (adding) nameInput.current?.focus();
 			}, [adding]);
 			function add(event) {
@@ -2217,12 +2795,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					setAdding(false);
 				});
 			}
-			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, !data && !failure && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t("patientsLoading")), data && /* @__PURE__ */ react$1.default.createElement("section", { className: "health-card health-stack" }, data.patients.length === 0 ? /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("noPatients")) : /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, data.patients.map((patient) => {
+			return /* @__PURE__ */ react.default.createElement("div", { className: "health-stack" }, !data && !failure && /* @__PURE__ */ react.default.createElement("p", { role: "status" }, t("patientsLoading")), data && /* @__PURE__ */ react.default.createElement("section", { className: "health-card health-stack" }, data.patients.length === 0 ? /* @__PURE__ */ react.default.createElement("p", { className: "health-muted" }, t("noPatients")) : /* @__PURE__ */ react.default.createElement("ul", { className: "health-list" }, data.patients.map((patient) => {
 				const selected = data.current?.key === patient.key;
-				return /* @__PURE__ */ react$1.default.createElement("li", {
+				return /* @__PURE__ */ react.default.createElement("li", {
 					key: patient.key,
 					className: "health-patient"
-				}, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("strong", null, patient.name), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, patient.key)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("button", {
+				}, /* @__PURE__ */ react.default.createElement("div", null, /* @__PURE__ */ react.default.createElement("strong", null, patient.name), /* @__PURE__ */ react.default.createElement("span", { className: "health-muted" }, patient.key)), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
 					type: "button",
 					disabled: busy || selected,
 					"aria-pressed": selected,
@@ -2230,13 +2808,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						action: "select",
 						key: patient.key
 					})
-				}, t(selected ? "selectedPatient" : "selectPatient")), /* @__PURE__ */ react$1.default.createElement("button", {
+				}, t(selected ? "selectedPatient" : "selectPatient")), /* @__PURE__ */ react.default.createElement("button", {
 					type: "button",
 					disabled: busy,
 					"aria-label": `${t("delete")} ${patient.name}`,
 					onClick: () => setDeleting(patient)
 				}, t("delete"))));
-			})), !adding && /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("button", {
+			})), !adding && /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
 				type: "button",
 				className: "health-primary",
 				disabled: busy,
@@ -2244,10 +2822,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					clearFailure();
 					setAdding(true);
 				}
-			}, t("addPatient")))), adding && /* @__PURE__ */ react$1.default.createElement("form", {
+			}, t("addPatient")))), adding && /* @__PURE__ */ react.default.createElement("form", {
 				className: "health-card health-stack",
 				onSubmit: add
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("addPatient")), /* @__PURE__ */ react$1.default.createElement("label", { htmlFor: nameId }, t("patientName")), /* @__PURE__ */ react$1.default.createElement("input", {
+			}, /* @__PURE__ */ react.default.createElement("h2", null, t("addPatient")), /* @__PURE__ */ react.default.createElement("label", { htmlFor: nameId }, t("patientName")), /* @__PURE__ */ react.default.createElement("input", {
 				id: nameId,
 				ref: nameInput,
 				value: names.name,
@@ -2262,11 +2840,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					});
 					clearFailure();
 				}
-			}), nameInvalid && /* @__PURE__ */ react$1.default.createElement("p", {
+			}), nameInvalid && /* @__PURE__ */ react.default.createElement("p", {
 				id: `${nameId}-error`,
 				className: "health-feedback",
 				role: "alert"
-			}, t(failure.message)), /* @__PURE__ */ react$1.default.createElement("label", { htmlFor: keyId }, t("patientKey")), /* @__PURE__ */ react$1.default.createElement("input", {
+			}, t(failure.message)), /* @__PURE__ */ react.default.createElement("label", { htmlFor: keyId }, t("patientKey")), /* @__PURE__ */ react.default.createElement("input", {
 				id: keyId,
 				value: names.key,
 				disabled: busy,
@@ -2282,29 +2860,29 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					});
 					clearFailure();
 				}
-			}), keyInvalid && /* @__PURE__ */ react$1.default.createElement("p", {
+			}), keyInvalid && /* @__PURE__ */ react.default.createElement("p", {
 				id: `${keyId}-error`,
 				className: "health-feedback",
 				role: "alert"
-			}, t(failure.message)), /* @__PURE__ */ react$1.default.createElement("p", {
+			}, t(failure.message)), /* @__PURE__ */ react.default.createElement("p", {
 				id: `${keyId}-help`,
 				className: "health-muted"
-			}, t("patientKeyHelp")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("button", {
+			}, t("patientKeyHelp")), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
 				type: "submit",
 				className: "health-primary",
 				disabled: busy || !!failure?.retry
-			}, t("save")), /* @__PURE__ */ react$1.default.createElement("button", {
+			}, t("save")), /* @__PURE__ */ react.default.createElement("button", {
 				type: "button",
 				disabled: writing,
 				onClick: () => {
 					setAdding(false);
 					clearFailure();
 				}
-			}, t("cancel")))), failure && (!adding || !nameInvalid && !keyInvalid) && /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			}, t("cancel")))), failure && (!adding || !nameInvalid && !keyInvalid) && /* @__PURE__ */ react.default.createElement(RequestError, {
 				message: failure.message,
 				retry: busy ? void 0 : failure.retry,
 				t
-			}), writing && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t("patientsSaving")), deleting && /* @__PURE__ */ react$1.default.createElement(ConfirmAction, {
+			}), writing && /* @__PURE__ */ react.default.createElement("p", { role: "status" }, t("patientsSaving")), deleting && /* @__PURE__ */ react.default.createElement(ConfirmAction, {
 				title: `${t("deletePatient")} · ${deleting.name} (${deleting.key})`,
 				confirm: t("delete"),
 				onCancel: () => setDeleting(void 0),
@@ -2319,589 +2897,71 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				t
 			}, t("patientDeleteNotice")));
 		}
-		// src_client/SyncFeedback.tsx
-		function SyncFeedback({ bindingId, t }) {
-			const [status, setStatus] = (0, react$1.useState)();
-			const [error, setError] = (0, react$1.useState)();
-			const [attempt, setAttempt] = (0, react$1.useState)(0);
-			const [retrying, setRetrying] = (0, react$1.useState)(false);
-			(0, react$1.useEffect)(() => {
-				let active = true;
-				let timer;
-				async function refresh() {
-					try {
-						const result = await reqSync("status", bindingId);
-						if (!active) return;
-						if (result.ok === false) setError(result.error === "bindingChanged" ? void 0 : result.error);
-						else {
-							setError(void 0);
-							setStatus(result.status);
-						}
-					} catch {
-						if (active) setError("syncReadFailed");
-					} finally {
-						if (active) timer = setTimeout(refresh, 2e3);
-					}
-				}
-				refresh();
-				return () => {
-					active = false;
-					clearTimeout(timer);
-				};
-			}, [bindingId, attempt]);
-			async function retry() {
-				setRetrying(true);
-				try {
-					const result = await reqSync("retry", bindingId);
-					if (result.ok === false) setError(result.error);
-					else {
-						setError(void 0);
-						setStatus(result.status);
-					}
-				} catch {
-					setError("syncReadFailed");
-				} finally {
-					setRetrying(false);
-					setAttempt((value) => value + 1);
-				}
-			}
-			if (error) return /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: error,
-				retry: () => setAttempt((value) => value + 1),
-				t
-			});
-			if (!status || status.state === "idle") return null;
-			if (status.state === "failed") return /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: status.error,
-				retry: retrying ? void 0 : retry,
-				t
-			});
-			return /* @__PURE__ */ react$1.default.createElement("p", {
-				className: "health-muted",
-				role: "status"
-			}, t(status.state === "running" ? "syncRunning" : "syncPending"));
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/global/index.js
-		if (!!(typeof window !== "undefined" && typeof document !== "undefined" && window.document && window.document.createElement)) document.addEventListener("touchstart", () => {}, true);
-		// node_modules/.pnpm/tslib@2.9.1/node_modules/tslib/tslib.es6.mjs
-		function __awaiter(thisArg, _arguments, P, generator) {
-			function adopt(value) {
-				return value instanceof P ? value : new P(function(resolve) {
-					resolve(value);
-				});
-			}
-			return new (P || (P = Promise))(function(resolve, reject) {
-				function fulfilled(value) {
-					try {
-						step(generator.next(value));
-					} catch (e) {
-						reject(e);
-					}
-				}
-				function rejected(value) {
-					try {
-						step(generator["throw"](value));
-					} catch (e) {
-						reject(e);
-					}
-				}
-				function step(result) {
-					result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected);
-				}
-				step((generator = generator.apply(thisArg, _arguments || [])).next());
-			});
-		}
-		/*!
-		Copyright (c) 2018 Jed Watson.
-		Licensed under the MIT License (MIT), see
-		http://jedwatson.github.io/classnames
-		*/
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/native-props.js
-		var import_classnames = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
-			var define;
-			(function() {
-				"use strict";
-				var hasOwn = {}.hasOwnProperty;
-				function classNames() {
-					var classes = "";
-					for (var i = 0; i < arguments.length; i++) {
-						var arg = arguments[i];
-						if (arg) classes = appendClass(classes, parseValue(arg));
-					}
-					return classes;
-				}
-				function parseValue(arg) {
-					if (typeof arg === "string" || typeof arg === "number") return arg;
-					if (typeof arg !== "object") return "";
-					if (Array.isArray(arg)) return classNames.apply(null, arg);
-					if (arg.toString !== Object.prototype.toString && !arg.toString.toString().includes("[native code]")) return arg.toString();
-					var classes = "";
-					for (var key in arg) if (hasOwn.call(arg, key) && arg[key]) classes = appendClass(classes, key);
-					return classes;
-				}
-				function appendClass(value, newClass) {
-					if (!newClass) return value;
-					if (value) return value + " " + newClass;
-					return value + newClass;
-				}
-				if (typeof module !== "undefined" && module.exports) {
-					classNames.default = classNames;
-					module.exports = classNames;
-				} else if (typeof define === "function" && typeof define.amd === "object" && define.amd) define("classnames", [], function() {
-					return classNames;
-				});
-				else window.classNames = classNames;
-			})();
-		})))());
-		function withNativeProps(props, element) {
-			const p = Object.assign({}, element.props);
-			if (props.className) p.className = (0, import_classnames.default)(element.props.className, props.className);
-			if (props.style) p.style = Object.assign(Object.assign({}, p.style), props.style);
-			if (props.tabIndex !== void 0) p.tabIndex = props.tabIndex;
-			for (const key in props) {
-				if (!props.hasOwnProperty(key)) continue;
-				if (key.startsWith("data-") || key.startsWith("aria-")) p[key] = props[key];
-			}
-			return react.default.cloneElement(element, p);
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/with-default-props.js
-		function mergeProps(...items) {
-			const ret = {};
-			items.forEach((item) => {
-				if (item) Object.keys(item).forEach((key) => {
-					if (item[key] !== void 0) ret[key] = item[key];
-				});
-			});
-			return ret;
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dot-loading/dot-loading.js
-		var classPrefix$1 = `adm-dot-loading`;
-		var colorRecord = {
-			default: "var(--adm-color-weak)",
-			primary: "var(--adm-color-primary)",
-			white: "var(--adm-color-white)"
-		};
-		var defaultProps$1 = { color: "default" };
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dot-loading/index.js
-		var dot_loading_default = (0, react.memo)((p) => {
-			var _a;
-			const props = mergeProps(defaultProps$1, p);
-			return withNativeProps(props, react.default.createElement("div", {
-				style: { color: (_a = colorRecord[props.color]) !== null && _a !== void 0 ? _a : props.color },
-				className: (0, import_classnames.default)("adm-loading", classPrefix$1)
-			}, react.default.createElement("svg", {
-				height: "1em",
-				viewBox: "0 0 100 40",
-				style: { verticalAlign: "-0.125em" }
-			}, react.default.createElement("g", {
-				stroke: "none",
-				strokeWidth: "1",
-				fill: "none",
-				fillRule: "evenodd"
-			}, react.default.createElement("g", { transform: "translate(-100.000000, -71.000000)" }, react.default.createElement("g", { transform: "translate(95.000000, 71.000000)" }, react.default.createElement("g", { transform: "translate(5.000000, 0.000000)" }, [
-				0,
-				1,
-				2
-			].map((i) => react.default.createElement("rect", {
-				key: i,
-				fill: "currentColor",
-				x: 20 + i * 26,
-				y: "16",
-				width: "8",
-				height: "8",
-				rx: "2"
-			}, react.default.createElement("animate", {
-				attributeName: "y",
-				from: "16",
-				to: "16",
-				dur: "2s",
-				begin: `${i * .2}s`,
-				repeatCount: "indefinite",
-				values: "16; 6; 26; 16; 16",
-				keyTimes: "0; 0.1; 0.3; 0.4; 1"
-			}))))))))));
-		});
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/validate.js
-		function isPromise(obj) {
-			return !!obj && typeof obj === "object" && typeof obj.then === "function";
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/button/button.js
-		var classPrefix = `adm-button`;
-		var defaultProps = {
-			color: "default",
-			fill: "solid",
-			block: false,
-			loading: false,
-			loadingIcon: react.default.createElement(dot_loading_default, { color: "currentColor" }),
-			type: "button",
-			shape: "default",
-			size: "middle"
-		};
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/button/index.js
-		var button_default = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps, p);
-			const [innerLoading, setInnerLoading] = (0, react.useState)(false);
-			const nativeButtonRef = (0, react.useRef)(null);
-			const loading = props.loading === "auto" ? innerLoading : props.loading;
-			const disabled = props.disabled || loading;
-			(0, react.useImperativeHandle)(ref, () => ({ get nativeElement() {
-				return nativeButtonRef.current;
-			} }));
-			const handleClick = (e) => __awaiter(void 0, void 0, void 0, function* () {
-				if (!props.onClick) return;
-				const promise = props.onClick(e);
-				if (isPromise(promise)) try {
-					setInnerLoading(true);
-					yield promise;
-					setInnerLoading(false);
-				} catch (e) {
-					setInnerLoading(false);
-					throw e;
-				}
-			});
-			return withNativeProps(props, react.default.createElement("button", {
-				ref: nativeButtonRef,
-				type: props.type,
-				form: props.form,
-				onClick: handleClick,
-				className: (0, import_classnames.default)(classPrefix, {
-					[`${classPrefix}-${props.color}`]: props.color,
-					[`${classPrefix}-block`]: props.block,
-					[`${classPrefix}-disabled`]: disabled,
-					[`${classPrefix}-fill-outline`]: props.fill === "outline",
-					[`${classPrefix}-fill-none`]: props.fill === "none",
-					[`${classPrefix}-mini`]: props.size === "mini",
-					[`${classPrefix}-small`]: props.size === "small",
-					[`${classPrefix}-large`]: props.size === "large",
-					[`${classPrefix}-loading`]: loading
-				}, `${classPrefix}-shape-${props.shape}`),
-				disabled,
-				onMouseDown: props.onMouseDown,
-				onMouseUp: props.onMouseUp,
-				onTouchStart: props.onTouchStart,
-				onTouchEnd: props.onTouchEnd
-			}, loading ? react.default.createElement("div", { className: `${classPrefix}-loading-wrapper` }, props.loadingIcon, props.loadingText) : react.default.createElement("span", null, props.children)));
-		});
-		// src_client/views/auth/GithubAuth.tsx
-		function GithubAuth({ t, busy, onAuthorize }) {
-			const patId = (0, react$1.useId)();
-			function submit(event) {
-				event.preventDefault();
-				const input = event.currentTarget.elements.namedItem("pat");
-				onAuthorize(input.value);
-				input.value = "";
-			}
-			return /* @__PURE__ */ react$1.default.createElement("form", {
-				className: "health-stack",
-				onSubmit: submit,
-				autoComplete: "off"
-			}, /* @__PURE__ */ react$1.default.createElement("label", { htmlFor: patId }, t("pat")), /* @__PURE__ */ react$1.default.createElement("input", {
-				id: patId,
-				name: "pat",
-				type: "password",
-				required: true,
-				disabled: busy,
-				"aria-describedby": `${patId}-help`
-			}), /* @__PURE__ */ react$1.default.createElement("p", {
-				id: `${patId}-help`,
-				className: "health-muted"
-			}, t("patPermissions")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "submit",
-				className: "health-primary",
-				disabled: busy
-			}, t("authorize")), /* @__PURE__ */ react$1.default.createElement("a", {
-				href: "https://github.com/settings/personal-access-tokens/new",
-				target: "_blank",
-				rel: "noreferrer"
-			}, t("createFineGrainedPat")), /* @__PURE__ */ react$1.default.createElement("a", {
-				href: "https://github.com/settings/tokens/new?description=DSH%20Health",
-				target: "_blank",
-				rel: "noreferrer"
-			}, t("createClassicPat"))));
-		}
-		// src_client/views/auth/GithubBinding.tsx
-		async function readBinding() {
-			const auth = await reqGithubAuth({ action: "status" });
-			if (auth.ok === false) throw new BindingRequestError(auth.error);
-			if (!auth.user) return {
-				user: null,
-				repository: null,
-				needsDisconnect: auth.canDisconnect,
-				cleanup: auth.cleanup ?? null
-			};
-			return readRepositoryBinding(auth.user);
-		}
-		async function readRepositoryBinding(user) {
-			const result = await reqGithubRepository({ action: "status" });
-			if (result.ok === false) throw new BindingRequestError(result.error);
-			if (result.action !== "status") throw new Error("Unexpected repository status");
-			return {
-				user,
-				repository: result.repository,
-				needsDisconnect: result.needsDisconnect,
-				cleanup: result.cleanup
-			};
-		}
-		var BindingRequestError = class extends Error {
-			constructor(messageKey) {
-				super(messageKey);
-				this.messageKey = messageKey;
-			}
-		};
-		function GithubBinding({ t, binding, onBinding, onDone, onBindingChanged, fromMe }) {
-			const { user, repository, cleanup, needsDisconnect } = binding;
-			const [busy, setBusy] = (0, react$1.useState)();
-			const [pendingUser, setPendingUser] = (0, react$1.useState)();
-			const [error, setError] = (0, react$1.useState)();
-			const [confirmation, setConfirmation] = (0, react$1.useState)();
-			const [available, setAvailable] = (0, react$1.useState)();
-			const [discoveryError, setDiscoveryError] = (0, react$1.useState)();
-			const [attempt, setAttempt] = (0, react$1.useState)(0);
-			const [workspace, setWorkspace] = (0, react$1.useState)();
-			const [workspaceError, setWorkspaceError] = (0, react$1.useState)();
-			const [workspaceAttempt, setWorkspaceAttempt] = (0, react$1.useState)(0);
-			const login = user?.login;
-			const bindingId = repository?.id;
-			(0, react$1.useEffect)(() => {
-				if (!login || bindingId || needsDisconnect) return;
-				let active = true;
-				setAvailable(void 0);
-				setDiscoveryError(void 0);
-				reqGithubRepository({ action: "find" }).then((result) => {
-					if (!active) return;
-					if (result.ok === false) setDiscoveryError(result.error);
-					else if (result.action === "find") setAvailable(result.available);
-					else setDiscoveryError("connectionError");
-				}).catch(() => {
-					if (active) setDiscoveryError("connectionError");
-				});
-				return () => {
-					active = false;
-				};
-			}, [
-				login,
-				bindingId,
-				needsDisconnect,
-				attempt
-			]);
-			(0, react$1.useEffect)(() => {
-				if (!bindingId) return;
-				let active = true;
-				setWorkspace(void 0);
-				setWorkspaceError(void 0);
-				reqWorkspace({
-					action: "status",
-					bindingId
-				}).then((result) => {
-					if (!active) return;
-					if (result.ok === false) {
-						if (result.error === "bindingChanged") onBindingChanged();
-						else setWorkspaceError(result.error);
-					} else setWorkspace(result.workspace);
-				}).catch(() => {
-					if (active) setWorkspaceError("connectionError");
-				});
-				return () => {
-					active = false;
-				};
-			}, [
-				bindingId,
-				workspaceAttempt,
-				onBindingChanged
-			]);
-			async function run(label, operation) {
-				setBusy(label);
+		// src_client/views/Startup.tsx
+		/** 启动检查页，读取 GitHub 绑定状态并跳转到病历页或对应的绑定步骤。 */
+		function Startup({ enteringPanel, refresh, t }) {
+			const navigate = useNavigate();
+			const initialize = useGithub((state) => state.initialize);
+			const readBinding = useGithub((state) => state.readBinding);
+			const [error, setError] = (0, react.useState)();
+			const cachedBinding = useGithub((state) => enteringPanel || refresh ? void 0 : state.binding);
+			const started = (0, react.useRef)(false);
+			(0, react.useEffect)(() => {
+				start();
+			}, []);
+			async function start() {
+				const first = !started.current;
+				started.current = true;
 				setError(void 0);
-				setConfirmation(void 0);
 				try {
-					await operation();
+					const binding = await (first && cachedBinding ? Promise.resolve(cachedBinding) : first && enteringPanel ? initialize() : readBinding());
+					if (binding.repository) navigate("/records", { replace: true });
+					else navigate("/github-binding", {
+						replace: true,
+						state: { step: binding.user ? 2 : 1 }
+					});
 				} catch (failure) {
-					setError(failure instanceof BindingRequestError ? failure.messageKey : "connectionError");
-				} finally {
-					setBusy(void 0);
+					setError(bindingErrorMessage(failure));
 				}
 			}
-			async function authorize(pat) {
-				await run("authorizing", async () => {
-					const result = await reqGithubAuth({
-						action: "authorize",
-						pat
-					});
-					if (result.ok === false) throw new BindingRequestError(result.error);
-					if (!result.user) throw new BindingRequestError("invalidPat");
-					setPendingUser(result.user);
-					onBinding(await readRepositoryBinding(result.user));
-					setPendingUser(void 0);
-				});
-			}
-			async function retryRepositoryStatus() {
-				await run("loading", async () => {
-					onBinding(await readRepositoryBinding(pendingUser));
-					setPendingUser(void 0);
-				});
-			}
-			async function bind(action) {
-				await run(action === "create" ? "repoCreating" : "repoDownloading", async () => {
-					const result = await reqGithubRepository({
-						action,
-						fullName: `${login}/health`
-					});
-					if (result.ok === false) {
-						if (result.cleanup) onBinding({
-							...binding,
-							cleanup: result.cleanup
-						});
-						throw new BindingRequestError(action === "create" && result.error === "repoAccessDenied" ? "repoCreateAccessDenied" : result.error);
-					}
-					if (result.action !== "create" && result.action !== "download") throw new Error("Unexpected binding result");
-					onBinding({
-						...binding,
-						repository: result.repository,
-						needsDisconnect: false,
-						cleanup: null
-					});
-				});
-			}
-			async function createWorkspace() {
-				await run("workspaceCreating", async () => {
-					const result = await reqWorkspace({
-						action: "create",
-						bindingId
-					});
-					if (result.ok === false) throw new BindingRequestError(result.error);
-					setWorkspaceError(void 0);
-					setWorkspace(result.workspace);
-				});
-			}
-			async function disconnect(target) {
-				await run("disconnecting", async () => {
-					const result = target === "pat" ? await reqGithubAuth({
-						action: "disconnect",
-						bindingId
-					}) : await reqGithubRepository({
-						action: "disconnect",
-						bindingId
-					});
-					if (result.ok === false) {
-						if (result.error === "bindingChanged") {
-							onBindingChanged();
-							return;
-						}
-						throw new BindingRequestError(result.error);
-					}
-					if ("action" in result && result.action !== "disconnect") throw new Error("Unexpected disconnect result");
-					setPendingUser(void 0);
-					onBinding({
-						user: target === "pat" ? null : user,
-						repository: null,
-						needsDisconnect: false,
-						cleanup: result.cleanup ?? null
-					});
-					setAvailable(void 0);
-					setWorkspace(void 0);
-					setAttempt((value) => value + 1);
-				});
-			}
-			async function retryCleanup() {
-				await run("cleaningUp", async () => {
-					const result = await reqGithubRepository({ action: "retryCleanup" });
-					if (result.ok === false) throw new BindingRequestError(result.error);
-					if (result.action !== "retryCleanup") throw new Error("Unexpected cleanup result");
-					onBinding({
-						...binding,
-						cleanup: result.cleanup
-					});
-				});
-			}
-			const step = !user ? 1 : !repository ? 2 : 3;
-			const showWorkspaceStatus = workspace === void 0 && !workspaceError;
-			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement("section", { className: "health-card health-stack" }, /* @__PURE__ */ react$1.default.createElement("p", {
-				className: "health-muted health-step",
-				"aria-live": "polite"
-			}, t(`bindingStep${step}`)), user && /* @__PURE__ */ react$1.default.createElement("p", null, t("authorized"), " ", /* @__PURE__ */ react$1.default.createElement("strong", null, "@", login)), step === 1 && !pendingUser && /* @__PURE__ */ react$1.default.createElement(GithubAuth, {
-				t,
-				busy: !!busy,
-				onAuthorize: authorize
-			}), pendingUser && /* @__PURE__ */ react$1.default.createElement("p", null, t("authorized"), " ", /* @__PURE__ */ react$1.default.createElement("strong", null, "@", pendingUser.login)), step === 2 && /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("h2", null, login, "/health"), needsDisconnect ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: "bindingRequiresDisconnect",
-				t
-			}) : discoveryError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: discoveryError,
-				retry: () => setAttempt((value) => value + 1),
-				t
-			}) : available === void 0 ? /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("repoFinding") }) : /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(available ? "repoAvailable" : "repoMissing")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "button",
-				className: "health-primary",
-				disabled: !!busy || !!cleanup,
-				onClick: () => available ? void bind("download") : setConfirmation("create")
-			}, t(available ? "repoDownload" : "repoCreate"))))), step === 3 && /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("h2", null, repository.fullName), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-path" }, repository.localProjectPath), showWorkspaceStatus && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t("workspaceLoading")), workspaceError && /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: workspaceError,
-				t,
-				retry: () => setWorkspaceAttempt((value) => value + 1)
-			}), workspace ? /* @__PURE__ */ react$1.default.createElement("p", null, t("workspaceRegistered"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, workspace.title)) : /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("workspaceOptional")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, !workspace && !showWorkspaceStatus && /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "button",
-				className: "health-primary",
-				disabled: !!busy,
-				onClick: createWorkspace
-			}, t("workspaceCreate")), /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "button",
-				className: workspace ? "health-primary" : void 0,
-				disabled: !!busy,
-				onClick: onDone
-			}, t(fromMe ? "returnToMe" : workspace ? "finishBinding" : "skipWorkspace")))), busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			return /* @__PURE__ */ react.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react.default.createElement("div", { className: "health-width" }, error ? /* @__PURE__ */ react.default.createElement(RequestError, {
 				message: error,
-				retry: pendingUser ? retryRepositoryStatus : void 0,
+				retry: () => void start(),
 				t
-			})), cleanup && /* @__PURE__ */ react$1.default.createElement("section", {
-				className: "health-card health-stack",
-				role: "status"
-			}, /* @__PURE__ */ react$1.default.createElement("p", null, t(cleanup.state === "workspaceFailed" ? "cleanupWorkspaceFailed" : "cleanupDirectoryFailed")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-path" }, cleanup.path), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "button",
-				disabled: !!busy,
-				onClick: retryCleanup
-			}, t("retryCleanup")))), (user || needsDisconnect || pendingUser || error === "bindingRequiresDisconnect") && /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, (repository || user && needsDisconnect) && /* @__PURE__ */ react$1.default.createElement(button_default, {
-				color: "danger",
-				disabled: !!busy,
-				onClick: () => setConfirmation("repository")
-			}, t("disconnectRepository")), /* @__PURE__ */ react$1.default.createElement("button", {
-				type: "button",
-				disabled: !!busy,
-				onClick: () => setConfirmation("pat")
-			}, t("disconnectPat"))), confirmation && /* @__PURE__ */ react$1.default.createElement(ConfirmAction, {
-				title: t(confirmation === "create" ? "repoCreate" : confirmation === "pat" ? "disconnectPat" : "disconnectRepository"),
-				confirm: t(confirmation === "create" ? "repoCreate" : "confirmDisconnect"),
-				onCancel: () => setConfirmation(void 0),
-				onConfirm: () => confirmation === "create" ? void bind("create") : void disconnect(confirmation),
-				danger: confirmation !== "create",
-				t
-			}, t(confirmation === "create" ? "repoConfirmPrivate" : "disconnectNotice")));
+			}) : /* @__PURE__ */ react.default.createElement(Progress, { label: t("loading") })));
 		}
 		// src_client/views/TabMe.tsx
+		/** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */
 		function TabMe({ t }) {
 			const navigate = useNavigate();
 			const { data, failure } = useOutletContext();
-			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement("section", { className: "health-card health-stack" }, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("currentPatient")), data ? /* @__PURE__ */ react$1.default.createElement("h2", null, data.current?.name ?? t("unboundPatient")) : !failure && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t("patientsLoading")), failure && /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			return /* @__PURE__ */ react.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react.default.createElement("section", { className: "health-card health-stack" }, /* @__PURE__ */ react.default.createElement("p", { className: "health-muted" }, t("currentPatient")), data ? /* @__PURE__ */ react.default.createElement("h2", null, data.current?.name ?? t("unboundPatient")) : !failure && /* @__PURE__ */ react.default.createElement("p", { role: "status" }, t("patientsLoading")), failure && /* @__PURE__ */ react.default.createElement(RequestError, {
 				message: failure.message,
 				retry: failure.retry,
 				t
-			})), /* @__PURE__ */ react$1.default.createElement("section", { className: "health-card health-menu" }, /* @__PURE__ */ react$1.default.createElement("button", {
+			})), /* @__PURE__ */ react.default.createElement("section", { className: "health-card health-menu" }, /* @__PURE__ */ react.default.createElement("button", {
 				type: "button",
 				onClick: () => navigate("/me/patients")
-			}, t("patients"), " ", /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "›")), /* @__PURE__ */ react$1.default.createElement("button", {
+			}, t("patients"), " ", /* @__PURE__ */ react.default.createElement("span", { "aria-hidden": "true" }, "›")), /* @__PURE__ */ react.default.createElement("button", {
 				type: "button",
-				onClick: () => navigate("/github-binding", { state: { fromMe: true } })
-			}, t("githubBinding"), " ", /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "›"))));
+				onClick: () => navigate("/github-binding", { state: {
+					fromMe: true,
+					step: 1
+				} })
+			}, t("githubBinding"), " ", /* @__PURE__ */ react.default.createElement("span", { "aria-hidden": "true" }, "›"))));
 		}
 		// src_client/views/TabMedInfo.tsx
+		/** 病历页，目前显示病历功能暂未开放的提示。 */
 		function TabMedInfo({ t }) {
-			return /* @__PURE__ */ react$1.default.createElement("section", { className: "health-card" }, /* @__PURE__ */ react$1.default.createElement("p", null, t("recordsEmpty")));
+			return /* @__PURE__ */ react.default.createElement("section", { className: "health-card" }, /* @__PURE__ */ react.default.createElement("p", null, t("recordsEmpty")));
 		}
 		// src_client/views/TabUploadMed.tsx
+		/** 上传页，展示文件和文件夹两个暂未开放的上传入口。 */
 		function TabUploadMed({ t }) {
-			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, [["uploadFile", "uploadFileHelp"], ["uploadFolder", "uploadFolderHelp"]].map(([name, description]) => /* @__PURE__ */ react$1.default.createElement("section", {
+			return /* @__PURE__ */ react.default.createElement("div", { className: "health-stack" }, [["uploadFile", "uploadFileHelp"], ["uploadFolder", "uploadFolderHelp"]].map(([name, description]) => /* @__PURE__ */ react.default.createElement("section", {
 				className: "health-card health-stack",
 				key: name
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t(name)), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(description)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("button", {
+			}, /* @__PURE__ */ react.default.createElement("h2", null, t(name)), /* @__PURE__ */ react.default.createElement("p", { className: "health-muted" }, t(description)), /* @__PURE__ */ react.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react.default.createElement("button", {
 				type: "button",
 				disabled: true
 			}, `${t(name)} · ${t("unavailable")}`)))));
@@ -2909,6 +2969,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		// src_client/HealthPanel.css?inline
 		var HealthPanel_default = ".health-panel {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-1);\n\n  .health-width {\n    box-sizing: border-box;\n    width: min(100%, 640px);\n    margin-inline: auto;\n    padding-inline: 16px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--dsw-alias-border-l3);\n  }\n\n  .health-header .health-width {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; }\n  h2 { font-size: 1.06rem; font-weight: 650; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding-block: 16px 24px;\n  }\n\n  .health-stack { display: grid; gap: 12px; }\n  .health-muted { color: var(--dsw-alias-label-secondary); }\n  .health-step, .health-path { font-size: .875rem; }\n  .health-path { overflow-wrap: anywhere; }\n\n  .health-card {\n    min-width: 0;\n    padding: 16px;\n    border: 1px solid var(--dsw-alias-border-l3);\n    border-radius: 12px;\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); }\n\n  .health-primary {\n    background: var(--dsw-alias-button-primary-fill);\n    color: var(--dsw-alias-label-primary-foreground);\n  }\n\n  .health-feedback, .health-danger { color: var(--dsw-alias-state-error-primary); }\n\n  .health-feedback, .health-progress {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  progress { max-width: 100%; accent-color: var(--dsw-alias-brand-primary); }\n\n  .health-menu { padding: 0 16px; }\n  .health-menu button {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    width: 100%;\n    min-height: 52px;\n    padding-inline: 0;\n    border: 0;\n    border-radius: 0;\n  }\n\n  .health-menu button + button { border-top: 1px solid var(--dsw-alias-border-l3); }\n\n  .health-list { padding: 0; list-style: none; }\n  .health-patient {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    gap: 10px;\n    align-items: center;\n    min-height: 58px;\n    overflow-wrap: anywhere;\n  }\n\n  .health-patient > div:first-child { display: grid; gap: 4px; }\n  .health-patient + .health-patient { border-top: 1px solid var(--dsw-alias-border-l3); }\n\n  .health-nav {\n    flex: none;\n    padding-bottom: env(safe-area-inset-bottom);\n    border-top: 1px solid var(--dsw-alias-border-l3);\n  }\n\n  .health-nav .health-width { display: grid; grid-template-columns: repeat(3, 1fr); }\n\n  .health-nav button {\n    display: grid;\n    min-height: 56px;\n    place-items: center;\n    color: var(--dsw-alias-label-secondary);\n    border: 0;\n    border-radius: 0;\n    border-top: 2px solid transparent;\n  }\n\n  .health-nav button[aria-current=\"page\"] {\n    border-color: var(--dsw-alias-brand-primary);\n    color: var(--dsw-alias-brand-primary);\n    font-weight: 650;\n  }\n\n  dialog {\n    box-sizing: border-box;\n    width: min(calc(100% - 32px), 440px);\n    padding: 20px;\n    border: 1px solid var(--dsw-alias-border-l3);\n    border-radius: 12px;\n    color: var(--dsw-alias-label-primary);\n    background: var(--dsw-alias-bg-layer-1);\n  }\n\n  dialog p { margin-block: 12px 16px; }\n  dialog .health-actions { justify-content: end; }\n}\n";
 		// src_client/HealthPanel.tsx
+		var initialEntries = [{
+			pathname: "/",
+			state: { enteringPanel: true }
+		}];
 		var tabs = [
 			{
 				path: "/records",
@@ -2923,118 +2987,68 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				title: "me"
 			}
 		];
+		/** 健康管理面板入口，挂载页面路由和共享布局。 */
 		function HealthPanel({ t }) {
-			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, null, /* @__PURE__ */ react$1.default.createElement(HealthApp, { t }));
+			return /* @__PURE__ */ react.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react.default.createElement(HealthApp, { t }));
 		}
 		function HealthApp({ t }) {
 			const location = useLocation();
 			const navigate = useNavigate();
-			const [binding, setBinding] = (0, react$1.useState)();
-			const [error, setError] = (0, react$1.useState)();
-			const [attempt, setAttempt] = (0, react$1.useState)(0);
-			const [managementCheck, setManagementCheck] = (0, react$1.useState)();
+			const repository = useGithub((state) => state.binding?.repository);
 			const path = location.pathname;
-			const fromMe = !!location.state?.fromMe;
-			const verifyingManagement = path === "/github-binding" && fromMe;
-			const repository = binding?.repository;
-			const onBindingChanged = (0, react$1.useCallback)(() => {
-				setBinding(void 0);
-				setError(void 0);
-				setAttempt((value) => value + 1);
-				navigate("/", { replace: true });
+			const fromMe = path === "/github-binding" && !!location.state?.fromMe;
+			const onBindingChanged = (0, react.useCallback)(() => {
+				navigate("/", {
+					replace: true,
+					state: { refresh: true }
+				});
 			}, [navigate]);
-			(0, react$1.useEffect)(() => {
-				let active = true;
-				setError(void 0);
-				readBinding().then((value) => {
-					if (active) setBinding(value);
-				}).catch((failure) => {
-					if (active) setError(failure instanceof BindingRequestError ? failure.messageKey : "connectionError");
-				});
-				return () => {
-					active = false;
-				};
-			}, [attempt]);
-			(0, react$1.useEffect)(() => {
-				if (!verifyingManagement) return;
-				let active = true;
-				setManagementCheck(void 0);
-				readBinding().then((value) => {
-					if (!active) return;
-					setBinding(value);
-					setManagementCheck({ key: location.key });
-				}).catch((failure) => {
-					if (!active) return;
-					setManagementCheck({
-						key: location.key,
-						error: failure instanceof BindingRequestError ? failure.messageKey : "connectionError"
-					});
-				});
-				return () => {
-					active = false;
-				};
-			}, [
-				verifyingManagement,
-				location.key,
-				attempt
-			]);
-			const checked = !verifyingManagement || managementCheck?.key === location.key;
-			const managementError = verifyingManagement && checked ? managementCheck?.error : void 0;
 			const title = tabs.find((tab) => tab.path === path)?.title ?? (path === "/me/patients" ? "patients" : path === "/github-binding" ? "githubBinding" : "panel");
-			return /* @__PURE__ */ react$1.default.createElement("section", { className: "health-panel" }, /* @__PURE__ */ react$1.default.createElement("style", null, style_default), /* @__PURE__ */ react$1.default.createElement("style", null, HealthPanel_default), /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width" }, path === "/me/patients" && /* @__PURE__ */ react$1.default.createElement("button", {
+			return /* @__PURE__ */ react.default.createElement("section", { className: "health-panel" }, /* @__PURE__ */ react.default.createElement("style", null, style_default), /* @__PURE__ */ react.default.createElement("style", null, HealthPanel_default), /* @__PURE__ */ react.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react.default.createElement("div", { className: "health-width" }, (path === "/me/patients" || fromMe) && /* @__PURE__ */ react.default.createElement("button", {
 				type: "button",
 				"aria-label": t("back"),
 				onClick: () => navigate(-1)
-			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", null, t(title)))), /* @__PURE__ */ react$1.default.createElement(Routes, null, /* @__PURE__ */ react$1.default.createElement(Route, {
+			}, /* @__PURE__ */ react.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react.default.createElement("h1", null, t(title)))), /* @__PURE__ */ react.default.createElement(Routes, null, /* @__PURE__ */ react.default.createElement(Route, {
 				path: "/",
-				element: binding ? /* @__PURE__ */ react$1.default.createElement(Navigate, {
-					replace: true,
-					to: repository ? "/records" : "/github-binding"
-				}) : /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width" }, error ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
-					message: error,
-					retry: () => setAttempt((value) => value + 1),
+				element: /* @__PURE__ */ react.default.createElement(Startup, {
+					key: location.key,
+					enteringPanel: !!location.state?.enteringPanel,
+					refresh: !!location.state?.refresh,
 					t
-				}) : /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("loading") })))
-			}), /* @__PURE__ */ react$1.default.createElement(Route, {
-				path: "/github-binding",
-				element: binding ? /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width" }, !checked ? /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("loading") }) : managementError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
-					message: managementError,
-					retry: () => setAttempt((value) => value + 1),
-					t
-				}) : /* @__PURE__ */ react$1.default.createElement(GithubBinding, {
-					t,
-					binding,
-					onBinding: setBinding,
-					fromMe,
-					onBindingChanged,
-					onDone: () => fromMe ? navigate(-1) : navigate("/records", { replace: true })
-				}))) : /* @__PURE__ */ react$1.default.createElement(Navigate, {
-					replace: true,
-					to: "/"
 				})
-			}), /* @__PURE__ */ react$1.default.createElement(Route, { element: repository ? /* @__PURE__ */ react$1.default.createElement(BoundPanel, {
+			}), /* @__PURE__ */ react.default.createElement(Route, {
+				path: "/github-binding",
+				element: /* @__PURE__ */ react.default.createElement(BindingPage, {
+					key: location.key,
+					fromMe,
+					initialStep: location.state?.step ?? 1,
+					onDone: () => navigate("/records", { replace: true }),
+					onBindingChanged,
+					t
+				})
+			}), /* @__PURE__ */ react.default.createElement(Route, { element: repository ? /* @__PURE__ */ react.default.createElement(BoundPanel, {
 				key: repository.id,
 				repository,
 				t,
 				onBindingChanged
-			}) : /* @__PURE__ */ react$1.default.createElement(Navigate, {
+			}) : /* @__PURE__ */ react.default.createElement(Navigate, {
 				replace: true,
 				to: "/"
-			}) }, /* @__PURE__ */ react$1.default.createElement(Route, {
+			}) }, /* @__PURE__ */ react.default.createElement(Route, {
 				path: "/records",
-				element: /* @__PURE__ */ react$1.default.createElement(TabMedInfo, { t })
-			}), /* @__PURE__ */ react$1.default.createElement(Route, {
+				element: /* @__PURE__ */ react.default.createElement(TabMedInfo, { t })
+			}), /* @__PURE__ */ react.default.createElement(Route, {
 				path: "/upload",
-				element: /* @__PURE__ */ react$1.default.createElement(TabUploadMed, { t })
-			}), /* @__PURE__ */ react$1.default.createElement(Route, {
+				element: /* @__PURE__ */ react.default.createElement(TabUploadMed, { t })
+			}), /* @__PURE__ */ react.default.createElement(Route, {
 				path: "/me",
-				element: /* @__PURE__ */ react$1.default.createElement(TabMe, { t })
-			}), /* @__PURE__ */ react$1.default.createElement(Route, {
+				element: /* @__PURE__ */ react.default.createElement(TabMe, { t })
+			}), /* @__PURE__ */ react.default.createElement(Route, {
 				path: "/me/patients",
-				element: /* @__PURE__ */ react$1.default.createElement(PatientPage, { t })
-			})), /* @__PURE__ */ react$1.default.createElement(Route, {
+				element: /* @__PURE__ */ react.default.createElement(Patients, { t })
+			})), /* @__PURE__ */ react.default.createElement(Route, {
 				path: "*",
-				element: /* @__PURE__ */ react$1.default.createElement(Navigate, {
+				element: /* @__PURE__ */ react.default.createElement(Navigate, {
 					replace: true,
 					to: "/"
 				})
@@ -3044,24 +3058,18 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const { pathname } = useLocation();
 			const navigate = useNavigate();
 			const patients = usePatients(repository.id, pathname.startsWith("/me"), onBindingChanged);
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width health-stack" }, /* @__PURE__ */ react$1.default.createElement(SyncFeedback, {
+			return /* @__PURE__ */ react.default.createElement(react.default.Fragment, null, /* @__PURE__ */ react.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react.default.createElement("div", { className: "health-width health-stack" }, /* @__PURE__ */ react.default.createElement(SyncFeedback, {
 				bindingId: repository.id,
 				t
-			}), /* @__PURE__ */ react$1.default.createElement(Outlet, { context: patients }))), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react$1.default.createElement("nav", {
+			}), /* @__PURE__ */ react.default.createElement(Outlet, { context: patients }))), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react.default.createElement("nav", {
 				className: "health-nav",
 				"aria-label": t("navigation")
-			}, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width" }, tabs.map((tab) => /* @__PURE__ */ react$1.default.createElement("button", {
+			}, /* @__PURE__ */ react.default.createElement("div", { className: "health-width" }, tabs.map((tab) => /* @__PURE__ */ react.default.createElement("button", {
 				type: "button",
 				key: tab.path,
 				"aria-current": pathname === tab.path ? "page" : void 0,
 				onClick: () => navigate(tab.path, { replace: true })
 			}, t(tab.title))))));
-		}
-		function PatientPage({ t }) {
-			return /* @__PURE__ */ react$1.default.createElement(Patients, {
-				t,
-				view: useOutletContext()
-			});
 		}
 		var dictionaries = {
 			zh: {
@@ -3102,7 +3110,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				patientConflict: "本地档案或资料存在冲突，请检查相关文件和 Git 暂存区后重试。",
 				patientWriteFailed: "无法完成本地变更，请检查目录权限和磁盘空间后重试。",
 				operationInvalid: "该操作无法继续，请刷新患者档案后重试。",
-				bindingChanged: "GitHub 绑定已变更，请重新打开 Health。",
+				bindingChanged: "GitHub 绑定已变更，请重新检查绑定状态。",
 				save: "保存",
 				delete: "删除",
 				cancel: "取消",
@@ -3112,7 +3120,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				bindingStep2: "第 2 步 · 绑定仓库",
 				bindingStep3: "第 3 步 · 工作区登记（可选）",
 				pat: "GitHub 个人访问令牌（PAT）",
-				authorize: "授权",
+				authorize: "绑定",
+				continueBinding: "继续",
 				authorizing: "正在验证 PAT…",
 				authorized: "已授权",
 				createFineGrainedPat: "创建细粒度 PAT",
@@ -3124,11 +3133,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				storageUnavailable: "无法读取或保存本地 GitHub 凭据，请重试。",
 				connectionError: "无法连接到 DSH Host，请重试。",
 				bindingRequiresDisconnect: "当前本地仓库需要解除绑定后才能继续。",
+				repoChecking: "正在检查仓库绑定…",
 				repoFinding: "正在查找 health 仓库…",
 				repoAvailable: "找到 health 仓库，可以下载到本地。",
 				repoMissing: "未找到可访问的 health 仓库。可以检查 PAT 的仓库访问权限，或创建私有仓库。",
-				repoDownload: "下载并绑定",
-				repoCreate: "创建私有仓库",
+				repoDownload: "选择",
+				repoCreate: "新建",
 				repoConfirmPrivate: "将在当前 GitHub 账号下创建私有 health 仓库。创建需要 PAT 的仓库管理权限。",
 				repoCreating: "正在创建并初始化仓库…",
 				repoDownloading: "正在下载并配置仓库…",
@@ -3141,16 +3151,19 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				repoLocalError: "无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。",
 				workspaceLoading: "正在读取工作区登记…",
 				workspaceReadFailed: "无法读取工作区登记。",
-				workspaceCreateFailed: "无法登记「健康管理」工作区。可重试或先跳过。",
+				workspaceCreateFailed: "无法登记「健康管理」工作区。可重试或直接完成。",
 				workspaceCreating: "正在登记工作区…",
+				workspaceDeleting: "正在删除工作区登记…",
+				workspaceDeleteFailed: "无法删除工作区登记，请重试。",
+				workspaceChanged: "工作区登记已变更，请重新读取。",
 				workspaceOptional: "登记后可在 DSH 工作区内使用健康管理技能。",
 				workspaceRegistered: "已登记工作区",
-				workspaceCreate: "登记工作区",
-				finishBinding: "进入病历",
-				skipWorkspace: "跳过并进入病历",
-				returnToMe: "返回我的",
-				disconnectRepository: "解除仓库绑定",
-				disconnectPat: "解除 PAT 绑定",
+				workspaceCreate: "新建工作区",
+				workspaceDelete: "删除工作区",
+				workspaceDeleteNotice: "将移除 DSH 工作区登记。仓库、本地资料和 DSH 会话历史会保留。",
+				finishBinding: "完成",
+				disconnectRepository: "换 repo",
+				disconnectPat: "解除绑定",
 				confirmDisconnect: "确认解绑",
 				disconnecting: "正在解除绑定…",
 				disconnectNotice: "Host 将尝试删除本地仓库，包括尚未同步的变更。GitHub 提交历史和 DSH 会话历史会保留。",
@@ -3205,7 +3218,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				patientConflict: "A local file or Git index conflict prevented this change.",
 				patientWriteFailed: "Could not finish this local change. Check directory permissions and available disk space.",
 				operationInvalid: "This operation could not continue. Reload the patient list and try again.",
-				bindingChanged: "The GitHub binding changed. Reopen Health.",
+				bindingChanged: "The GitHub binding changed. Check the binding again.",
 				save: "Save",
 				delete: "Delete",
 				cancel: "Cancel",
@@ -3215,7 +3228,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				bindingStep2: "Step 2 · Bind repository",
 				bindingStep3: "Step 3 · Workspace registration (optional)",
 				pat: "GitHub personal access token (PAT)",
-				authorize: "Authorize",
+				authorize: "Bind",
+				continueBinding: "Continue",
 				authorizing: "Verifying PAT…",
 				authorized: "Authorized",
 				createFineGrainedPat: "Create a fine-grained PAT",
@@ -3227,11 +3241,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				storageUnavailable: "Could not read or save the local GitHub credentials.",
 				connectionError: "Could not connect to the DSH Host. Try again.",
 				bindingRequiresDisconnect: "Disconnect the existing local repository to continue.",
+				repoChecking: "Checking repository binding…",
 				repoFinding: "Looking for the health repository…",
 				repoAvailable: "The health repository is available to download.",
 				repoMissing: "No accessible health repository was found. Check the PAT permissions or create a private repository.",
-				repoDownload: "Download and bind",
-				repoCreate: "Create private repository",
+				repoDownload: "Select",
+				repoCreate: "Create",
 				repoConfirmPrivate: "This creates a private health repository under your GitHub account. The PAT needs repository administration permission.",
 				repoCreating: "Creating and initializing the repository…",
 				repoDownloading: "Downloading and setting up the repository…",
@@ -3244,15 +3259,18 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				repoLocalError: "Could not read or set up the local repository. Check DSH directory permissions and available space.",
 				workspaceLoading: "Checking workspace registration…",
 				workspaceReadFailed: "Could not read workspace registration.",
-				workspaceCreateFailed: "Could not register the Health workspace. Retry or skip for now.",
+				workspaceCreateFailed: "Could not register the Health workspace. Retry or finish setup.",
 				workspaceCreating: "Registering workspace…",
+				workspaceDeleting: "Removing the workspace registration…",
+				workspaceDeleteFailed: "Could not remove the workspace registration. Try again.",
+				workspaceChanged: "The workspace registration changed. Check it again.",
 				workspaceOptional: "Register a workspace to use the Health skill in DSH.",
 				workspaceRegistered: "Registered workspace",
-				workspaceCreate: "Register workspace",
-				finishBinding: "Open records",
-				skipWorkspace: "Skip and open records",
-				returnToMe: "Back to Me",
-				disconnectRepository: "Disconnect repository",
+				workspaceCreate: "Create workspace",
+				workspaceDelete: "Delete workspace",
+				workspaceDeleteNotice: "This removes the DSH workspace registration. The repository, local files and DSH conversation history will be kept.",
+				finishBinding: "Finish",
+				disconnectRepository: "Change repository",
 				disconnectPat: "Disconnect PAT",
 				confirmDisconnect: "Disconnect",
 				disconnecting: "Disconnecting…",
@@ -3275,7 +3293,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		var panelId = "dsh-health";
 		var locale = "health";
 		function HealthIcon({ size = 16 }) {
-			return (0, react$1.createElement)("svg", {
+			return (0, react.createElement)("svg", {
 				viewBox: "0 0 24 24",
 				width: size,
 				height: size,
@@ -3284,7 +3302,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				strokeWidth: 1.75,
 				strokeLinejoin: "round",
 				"aria-hidden": true
-			}, (0, react$1.createElement)("path", { d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }));
+			}, (0, react.createElement)("path", { d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }));
 		}
 		var inject = ["slots", "locale"];
 		function apply(ctx) {

@@ -3,7 +3,7 @@ import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '../src_host/types'
 import type { Translate } from './components/Controls'
-import { SyncFeedback } from './SyncFeedback'
+import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'
 import { usePatients } from './usePatients'
 import { BindingPage } from './views/auth/BindingPage'

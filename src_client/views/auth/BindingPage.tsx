@@ -28,12 +28,20 @@ export function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }
     }
   }
 
+  function renderContent() {
+    if (error) {
+      return <RequestError message={error} retry={() => void load()} t={t} />
+    } else if (!checked) {
+      return <Progress label={t('loading')} />
+    } else {
+      return <GithubBinding initialStep={initialStep} onDone={onDone} onBindingChanged={onBindingChanged} t={t} />
+    }
+  }
+
   if (!hasBinding && !fromMe) return <Navigate replace to="/" />
   return (
     <div className="health-main"><div className="health-width">
-      {error ? <RequestError message={error} retry={() => void load()} t={t} />
-        : !checked ? <Progress label={t('loading')} />
-          : <GithubBinding initialStep={initialStep} onDone={onDone} onBindingChanged={onBindingChanged} t={t} />}
+      {renderContent()}
     </div></div>
   )
 }
