@@ -11794,18 +11794,13 @@ async function checkAuthorization(pat) {
 				ok: true,
 				login: null,
 				user: null,
-				canDisconnect: hasConfiguredRepository() || !!getGitHubSettings().initializing || !!getGitHubSettings().pat,
 				cleanup: cleanupResult()
 			};
 		}
 		return result;
 	}
 	if (pat !== void 0) {
-		const owner = configuredFullName()?.split("/")[0];
-		if (owner && owner.toLowerCase() !== result.login.toLowerCase()) return {
-			ok: false,
-			error: "bindingRequiresDisconnect"
-		};
+		if (pat !== getGitHubSettings().pat) await stopRepositorySync();
 		await saveGitHubSettings({ pat });
 	}
 	user = result.user;
@@ -11974,11 +11969,8 @@ async function handleAuthorization(request) {
 					cleanup: await disconnectBinding(true)
 				};
 			}
-			const result = await (payload?.action === "authorize" ? checkAuthorization(typeof payload.pat === "string" ? payload.pat.trim() : "") : checkAuthorization());
-			return result.ok ? {
-				...result,
-				disconnectBindingId: getGitHubSettings().binding?.id ?? null
-			} : result;
+			if (payload?.action === "authorize") return await checkAuthorization(typeof payload.pat === "string" ? payload.pat.trim() : "");
+			return await checkAuthorization();
 		} catch {
 			return {
 				ok: false,

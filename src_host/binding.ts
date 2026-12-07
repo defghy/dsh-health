@@ -22,16 +22,13 @@ export async function checkAuthorization(pat?: string) {
     if (pat === undefined && result.error === 'invalidPat') {
       user = null
       await stopRepositorySync()
-      return { ok: true as const, login: null, user: null, canDisconnect: hasConfiguredRepository() || !!getGitHubSettings().initializing || !!getGitHubSettings().pat, cleanup: cleanupResult() }
+      return { ok: true as const, login: null, user: null, cleanup: cleanupResult() }
     }
     return result
   }
 
   if (pat !== undefined) {
-    const owner = configuredFullName()?.split('/')[0]
-    if (owner && owner.toLowerCase() !== result.login.toLowerCase()) {
-      return { ok: false as const, error: 'bindingRequiresDisconnect' as const }
-    }
+    if (pat !== getGitHubSettings().pat) await stopRepositorySync()
     await saveGitHubSettings({ pat })
   }
   user = result.user

@@ -8,7 +8,6 @@ export type AuthorizationError =
   | 'githubDenied'
   | 'githubUnavailable'
   | 'storageUnavailable'
-  | 'bindingRequiresDisconnect'
   | 'bindingChanged'
 
 export interface GitHubUser {
@@ -23,7 +22,7 @@ export type CleanupResult =
   | null
 
 export type AuthorizationResult =
-  | { ok: true; login: string | null; user: GitHubUser | null; canDisconnect?: boolean; disconnectBindingId?: string | null; cleanup?: CleanupResult }
+  | { ok: true; login: string | null; user: GitHubUser | null; cleanup?: CleanupResult }
   | { ok: false; error: AuthorizationError }
 
 export interface GitHubRepository {

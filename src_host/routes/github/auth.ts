@@ -1,7 +1,6 @@
 import { checkAuthorization, disconnectBinding, matchesBinding, getBinding } from '../../binding'
 import { withRepositoryLock } from '../../operations'
 import { repositorySync } from '../../repository-sync'
-import { getGitHubSettings } from '../../store/github'
 import type { AuthorizationResult } from '../../types'
 import { parseReqQuery } from '../utils'
 
@@ -16,10 +15,10 @@ export async function handleAuthorization(request: Request) {
         const cleanup = await disconnectBinding(true)
         return { ok: true, login: null, user: null, cleanup }
       }
-      const result = await (payload?.action === 'authorize'
-        ? checkAuthorization(typeof payload.pat === 'string' ? payload.pat.trim() : '')
-        : checkAuthorization())
-      return result.ok ? { ...result, disconnectBindingId: getGitHubSettings().binding?.id ?? null } : result
+      if (payload?.action === 'authorize') {
+        return await checkAuthorization(typeof payload.pat === 'string' ? payload.pat.trim() : '')
+      }
+      return await checkAuthorization()
     } catch {
       return { ok: false, error: 'storageUnavailable' }
     }

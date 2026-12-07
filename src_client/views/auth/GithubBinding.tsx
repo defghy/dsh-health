@@ -114,20 +114,18 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
       <section className="health-card health-stack">
         <p ref={stepHeading} className="health-muted health-step" tabIndex={-1}>{t(`bindingStep${step}`)}</p>
         {step === 1 && (
-          <>
-            {user ? <p>{t('authorized')} <strong>@{user.login}</strong></p>
-              : <GithubAuth t={t} busy={!!busy} onAuthorize={authorize} />}
-            {!user && needsDisconnect && <p className="health-muted">{t('savedAuthorizationExpired')}</p>}
-            {(user || needsDisconnect || error === 'bindingRequiresDisconnect') && (
+          user ? (
+            <>
+              <p>{t('authorized')} <strong>@{user.login}</strong></p>
               <div className="health-actions">
                 <button type="button" className="health-danger" disabled={!!busy} onClick={() => setConfirmation('pat')}>
                   {t('disconnectPat')}
                 </button>
-                {user && <button type="button" className="health-primary" disabled={!!busy}
-                  onClick={() => advance(2)}>{t('continueBinding')}</button>}
+                <button type="button" className="health-primary" disabled={!!busy}
+                  onClick={() => advance(2)}>{t('continueBinding')}</button>
               </div>
-            )}
-          </>
+            </>
+          ) : <GithubAuth t={t} busy={!!busy} onAuthorize={authorize} />
         )}
         {step === 2 && (
           <>

@@ -79,7 +79,7 @@ const bindingStore = createStore<BindingStore>()((set, get) => {
     if (auth.user) return readRepository(auth.user)
     return {
       user: null, repository: null, repositoryChecked: true,
-      disconnectBindingId: auth.disconnectBindingId, needsDisconnect: !!auth.canDisconnect, cleanup: auth.cleanup ?? null,
+      disconnectBindingId: null, needsDisconnect: false, cleanup: auth.cleanup ?? null,
     }
   })
 
@@ -133,7 +133,7 @@ const bindingStore = createStore<BindingStore>()((set, get) => {
       if (!result.user) throw new BindingRequestError('invalidPat')
       save({
         user: result.user, repository: null, repositoryChecked: false,
-        disconnectBindingId: result.disconnectBindingId, needsDisconnect: false, cleanup: result.cleanup ?? null,
+        disconnectBindingId: null, needsDisconnect: false, cleanup: result.cleanup ?? null,
       })
     }),
     async findRepository() {
