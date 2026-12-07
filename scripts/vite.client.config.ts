@@ -14,8 +14,8 @@ export default defineConfig({
   plugins: [Components({
     rootDir: root,
     local: false,
-    dts: { filename: 'src_client/components' },
-    resolvers: [AntdMobileResolver()],
+    dts: { filename: 'src_client/tmp/components' },
+    resolvers: [AntdMobileResolver({ prefix: 'Ant' })],
   })],
   build: {
     outDir: 'dist/client',

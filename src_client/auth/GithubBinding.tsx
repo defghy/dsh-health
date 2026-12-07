@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { Button } from 'antd-mobile'
 import type { CleanupResult, GitHubRepository, GitHubUser } from '../../src_host/types'
 import { reqGithubAuth, reqGithubRepository, reqWorkspace } from '../api'
 import { ConfirmAction, Progress, RequestError } from '../Controls'
@@ -227,9 +226,9 @@ export function GithubBinding({ t, binding, onBinding, onDone, onBindingChanged,
       {(user || needsDisconnect || pendingUser || error === 'bindingRequiresDisconnect') && (
         <div className="health-actions">
           {(repository || (user && needsDisconnect)) && (
-            <Button color="danger" disabled={!!busy} onClick={() => setConfirmation('repository')}>
+            <AntButton color="danger" disabled={!!busy} onClick={() => setConfirmation('repository')}>
               {t('disconnectRepository')}
-            </Button>
+            </AntButton>
           )}
           <button type="button" disabled={!!busy} onClick={() => setConfirmation('pat')}>{t('disconnectPat')}</button>
         </div>
