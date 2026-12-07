@@ -4,6 +4,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "jsx": "react",
     "allowJs": false,
