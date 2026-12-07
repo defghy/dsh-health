@@ -1,14 +1,14 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext } from 'react-router'
+import React, { useCallback } from 'react'
+import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '../src_host/types'
-import { Progress, RequestError } from './components/Controls'
 import type { Translate } from './components/Controls'
-import { Patients, usePatients } from './Patients'
-import type { PatientView } from './Patients'
 import { SyncFeedback } from './SyncFeedback'
-import { bindingErrorMessage, useGithub } from './store/github'
-import { GithubBinding } from './views/auth/GithubBinding'
+import { useGithub } from './store/github'
+import { usePatients } from './usePatients'
+import { BindingPage } from './views/auth/BindingPage'
+import { Patients } from './views/Patients'
+import { Startup } from './views/Startup'
 import { TabMe } from './views/TabMe'
 import { TabMedInfo } from './views/TabMedInfo'
 import { TabUploadMed } from './views/TabUploadMed'
@@ -22,6 +22,7 @@ const tabs = [
   { path: '/me', title: 'me' },
 ]
 
+/** 健康管理面板入口，挂载页面路由和共享布局。 */
 export function HealthPanel({ t }: { t: Translate }) {
   return <MemoryRouter initialEntries={initialEntries}><HealthApp t={t} /></MemoryRouter>
 }
@@ -63,78 +64,11 @@ function HealthApp({ t }: { t: Translate }) {
           <Route path="/records" element={<TabMedInfo t={t} />} />
           <Route path="/upload" element={<TabUploadMed t={t} />} />
           <Route path="/me" element={<TabMe t={t} />} />
-          <Route path="/me/patients" element={<PatientPage t={t} />} />
+          <Route path="/me/patients" element={<Patients t={t} />} />
         </Route>
         <Route path="*" element={<Navigate replace to="/" />} />
       </Routes>
     </section>
-  )
-}
-
-function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean; refresh: boolean; t: Translate }) {
-  const navigate = useNavigate()
-  const initialize = useGithub(state => state.initialize)
-  const readBinding = useGithub(state => state.readBinding)
-  const [error, setError] = useState<string>()
-  const cachedBinding = useGithub(state => enteringPanel || refresh ? undefined : state.binding)
-  // Only the first launch may reuse the cached snapshot or initialize the Host;
-  // a retry always reads the binding back.
-  const started = useRef(false)
-
-  useEffect(() => { void start() }, [])
-
-  async function start() {
-    const first = !started.current
-    started.current = true
-    setError(undefined)
-    try {
-      const result = first && cachedBinding ? Promise.resolve(cachedBinding)
-        : first && enteringPanel ? initialize() : readBinding()
-      const binding = await result
-      if (binding.repository) navigate('/records', { replace: true })
-      else navigate('/github-binding', { replace: true, state: { step: binding.user ? 2 : 1 } })
-    } catch (failure) {
-      setError(bindingErrorMessage(failure))
-    }
-  }
-
-  return (
-    <div className="health-main"><div className="health-width">
-      {error ? <RequestError message={error} retry={() => void start()} t={t} />
-        : <Progress label={t('loading')} />}
-    </div></div>
-  )
-}
-
-function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }: {
-  fromMe: boolean; initialStep: 1 | 2; onDone: () => void; onBindingChanged: () => void; t: Translate
-}) {
-  const hasBinding = useGithub(state => !!state.binding)
-  const readBinding = useGithub(state => state.readBinding)
-  const [checked, setChecked] = useState(!fromMe)
-  const [error, setError] = useState<string>()
-
-  useEffect(() => {
-    if (fromMe) void load()
-  }, [])
-
-  async function load() {
-    setError(undefined)
-    try {
-      await readBinding()
-      setChecked(true)
-    } catch (failure) {
-      setError(bindingErrorMessage(failure))
-    }
-  }
-
-  if (!hasBinding && !fromMe) return <Navigate replace to="/" />
-  return (
-    <div className="health-main"><div className="health-width">
-      {error ? <RequestError message={error} retry={() => void load()} t={t} />
-        : !checked ? <Progress label={t('loading')} />
-          : <GithubBinding initialStep={initialStep} onDone={onDone} onBindingChanged={onBindingChanged} t={t} />}
-    </div></div>
   )
 }
 
@@ -162,8 +96,4 @@ function BoundPanel({ repository, onBindingChanged, t }: {
       )}
     </>
   )
-}
-
-function PatientPage({ t }: { t: Translate }) {
-  return <Patients t={t} view={useOutletContext<PatientView>()} />
 }

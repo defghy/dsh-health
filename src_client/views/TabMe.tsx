@@ -2,8 +2,9 @@ import React from 'react'
 import { useNavigate, useOutletContext } from 'react-router'
 import { RequestError } from '../components/Controls'
 import type { Translate } from '../components/Controls'
-import type { PatientView } from '../Patients'
+import type { PatientView } from '../usePatients'
 
+/** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */
 export function TabMe({ t }: { t: Translate }) {
   const navigate = useNavigate()
   const { data, failure } = useOutletContext<PatientView>()

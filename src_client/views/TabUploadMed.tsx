@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Translate } from '../components/Controls'
 
+/** 上传页，展示文件和文件夹两个暂未开放的上传入口。 */
 export function TabUploadMed({ t }: { t: Translate }) {
   return (
     <div className="health-stack">

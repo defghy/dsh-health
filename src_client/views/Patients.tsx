@@ -1,91 +1,24 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Patient, PatientRequest, PatientResult } from '../src_host/types'
-import { reqPatients } from './api'
-import { ConfirmAction, RequestError } from './components/Controls'
-import type { Translate } from './components/Controls'
-
-type PatientData = Extract<PatientResult, { ok: true }>
-type PatientFailure = { message: string; retry?: () => void }
-
-export function usePatients(bindingId: string, enabled: boolean, onBindingChanged: () => void) {
-  const [data, setData] = useState<PatientData>()
-  const [failure, setFailure] = useState<PatientFailure>()
-  const [loading, setLoading] = useState(false)
-  const [writing, setWriting] = useState(false)
-  const version = useRef(0)
-
-  useEffect(() => {
-    if (!enabled) return
-    void load()
-    // Leaving 我的 invalidates any list request still in flight.
-    return () => { version.current += 1 }
-  }, [bindingId, enabled, onBindingChanged])
-
-  async function load() {
-    const request = ++version.current
-    const current = () => version.current === request
-    // Keep the latest state visible when moving between 我的 and 患者管理.
-    setLoading(true)
-    setFailure(undefined)
-    try {
-      const result = await reqPatients({ action: 'list' }, bindingId)
-      if (!current()) return
-      if (result.ok === false) {
-        if (result.error === 'bindingChanged') onBindingChanged()
-        else setFailure({ message: result.error, retry: () => void load() })
-      } else if (result.bindingId === bindingId) setData(result)
-    } catch {
-      if (current()) setFailure({ message: 'connectionError', retry: () => void load() })
-    } finally {
-      if (current()) setLoading(false)
-    }
-  }
-
-  async function mutate(request: PatientRequest, onSaved?: () => void) {
-    const retry = () => { void mutate(request, onSaved) }
-    const revision = ++version.current
-    const current = () => revision === version.current
-    setLoading(false)
-    setWriting(true)
-    setFailure(undefined)
-    try {
-      const result = await reqPatients(request, bindingId)
-      if (!current()) return
-      if (result.ok === false) {
-        if (result.error === 'bindingChanged') onBindingChanged()
-        else setFailure({
-          message: result.error,
-          retry: ['patientWriteFailed', 'patientPathInvalid', 'patientConflict'].includes(result.error) ? retry : undefined,
-        })
-      } else if (result.bindingId === bindingId) {
-        setData(result)
-        onSaved?.()
-      }
-    } catch {
-      if (current()) setFailure({ message: 'connectionError', retry })
-    } finally {
-      if (current()) setWriting(false)
-    }
-  }
-
-  return { data, loading, writing, failure, mutate, clearFailure: () => setFailure(undefined) }
-}
-
-export type PatientView = ReturnType<typeof usePatients>
+import { useOutletContext } from 'react-router'
+import type { Patient } from '../../src_host/types'
+import { ConfirmAction, RequestError } from '../components/Controls'
+import type { Translate } from '../components/Controls'
+import type { PatientView } from '../usePatients'
 
 function operationId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export function Patients({ t, view }: { t: Translate; view: PatientView }) {
+/** 患者管理页，展示患者列表，支持新增、删除和切换当前患者。 */
+export function Patients({ t }: { t: Translate }) {
+  const { data, loading, writing, failure, mutate, clearFailure } = useOutletContext<PatientView>()
   const nameId = useId()
   const keyId = useId()
   const nameInput = useRef<HTMLInputElement>(null)
   const [adding, setAdding] = useState(false)
   const [deleting, setDeleting] = useState<Patient>()
   const [names, setNames] = useState({ name: '', key: '' })
-  const { data, loading, writing, failure, mutate, clearFailure } = view
   const busy = loading || writing
   const nameInvalid = failure?.message === 'patientNameInvalid'
   const keyInvalid = failure?.message === 'patientKeyInvalid' || failure?.message === 'patientKeyExists'
