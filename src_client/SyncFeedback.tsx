@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import type { SyncStatus } from '../src_host/types'
 import { reqSync } from './api'
-import { RequestError } from './Controls'
-import type { Translate } from './Controls'
+import { RequestError } from './components/Controls'
+import type { Translate } from './components/Controls'
 
 export function SyncFeedback({ bindingId, t }: { bindingId: string; t: Translate }) {
   const [status, setStatus] = useState<SyncStatus>()

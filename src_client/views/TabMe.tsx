@@ -1,7 +1,7 @@
 import React from 'react'
 import { useNavigate, useOutletContext } from 'react-router'
-import { RequestError } from '../Controls'
-import type { Translate } from '../Controls'
+import { RequestError } from '../components/Controls'
+import type { Translate } from '../components/Controls'
 import type { PatientView } from '../Patients'
 
 export function TabMe({ t }: { t: Translate }) {

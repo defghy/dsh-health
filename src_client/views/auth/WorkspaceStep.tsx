@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import type { WorkspaceRegistration, WorkspaceRequest } from '../../../src_host/types'
 import { reqWorkspace } from '../../api'
-import { ConfirmAction, Progress, RequestError } from '../../Controls'
-import type { Translate } from '../../Controls'
+import { ConfirmAction, Progress, RequestError } from '../../components/Controls'
+import type { Translate } from '../../components/Controls'
 import { BindingRequestError, bindingErrorMessage } from '../../store/github'
 
 async function requestWorkspace(payload: WorkspaceRequest) {

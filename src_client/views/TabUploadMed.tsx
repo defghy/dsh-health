@@ -1,5 +1,5 @@
 import React from 'react'
-import type { Translate } from '../Controls'
+import type { Translate } from '../components/Controls'
 
 export function TabUploadMed({ t }: { t: Translate }) {
   return (
