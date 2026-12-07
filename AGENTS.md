@@ -10,3 +10,8 @@ src_host/
 |-- store/                    # 管理 GitHub 凭据和仓库设置的读取、保存与缓存
 `-- templates/                # 健康管理git项目初始化模板，包含必要的skill
 ```
+
+# 组件库：antd-mobile
+
+组件库`antd-mobile`用法
+请查询：/home/hy911/project/libs/react/ant-design-mobile/docs
