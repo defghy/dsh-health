@@ -15,3 +15,5 @@ src_host/
 
 组件库`antd-mobile`用法
 请查询：/home/hy911/project/libs/react/ant-design-mobile/docs
+
+在 JSX 中使用 `antd-mobile` 组件时，统一加 `Ant` 前缀，例如 `<AntButton>`、`<AntInput>` 和 `<AntPopup>`。`scripts/vite.client.config.ts` 中的 `AntdMobileResolver` 会自动导入这些组件。

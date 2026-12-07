@@ -10,7 +10,8 @@ const results = await Promise.all(configFiles.map(configFile => build({
   build: { write: false },
 })));
 
-const outputs = results.flat().flatMap(result => result.output);
+// HealthPanel already mounts the complete component stylesheet from client.js.
+const outputs = results.flat().flatMap(result => result.output).filter(output => output.fileName !== 'client.css');
 
 await Promise.all(outputs.map(async output => {
   const path = new URL(output.fileName, root);
