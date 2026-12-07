@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 
 const buildIntervalMs = 300;
 const run = promisify(execFile);
-const sources = ['../src_client/', '../src_host/'];
+const watchDirectories = ['../src_client/', '../src_host/', './'];
 const buildScript = fileURLToPath(new URL('./build.mjs', import.meta.url));
 
 let timer;
@@ -35,7 +35,7 @@ async function buildPlugin() {
   }
 }
 
-for (const path of sources) {
+for (const path of watchDirectories) {
   const source = new URL(path, import.meta.url);
   watch(source, { recursive: true }, scheduleBuild);
   console.log(`监听 ${fileURLToPath(source)}`);

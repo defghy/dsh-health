@@ -20,6 +20,6 @@
     "lib": ["esnext", "dom", "dom.iterable", "scripthost"],
     "types": ["node"]
   },
-  "include": ["src_client", "src_host"],
+  "include": ["src_client", "src_host", "scripts/*.config.ts"],
   "exclude": ["node_modules/**"]
 }

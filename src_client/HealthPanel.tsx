@@ -8,7 +8,7 @@ import type { Translate } from './Controls'
 import { Patients, usePatients } from './Patients'
 import type { PatientView } from './Patients'
 import { SyncFeedback } from './SyncFeedback'
-import css from './HealthPanel.css'
+import css from './HealthPanel.css?inline'
 
 const tabs = [
   { path: '/records', title: 'records' },
