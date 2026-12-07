@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { ConfirmAction, Progress, RequestError } from '../../components/Controls'
 import type { Translate } from '../../components/Controls'
 import { bindingErrorMessage, useGithub } from '../../store/github'
+import { usePatients } from '../../store/patients'
 import { GithubAuth } from './GithubAuth'
 import { WorkspaceStep } from './WorkspaceStep'
 
@@ -18,6 +19,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   const readRepositoryBinding = useGithub(state => state.readRepositoryBinding)
   const findRepository = useGithub(state => state.findRepository)
   const bindRepository = useGithub(state => state.bindRepository)
+  const { load: loadPatients } = usePatients()
   const disconnectPat = useGithub(state => state.disconnectPat)
   const disconnectRepository = useGithub(state => state.disconnectRepository)
   const retryCleanup = useGithub(state => state.retryCleanup)
@@ -95,6 +97,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   function bind(action: 'create' | 'download') {
     return run(action === 'create' ? 'repoCreating' : 'repoDownloading', async () => {
       await bindRepository(action)
+      void loadPatients()
       setStep(3)
     })
   }

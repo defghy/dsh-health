@@ -675,9 +675,6 @@ window.__ModuleLoader__.load({
 			]);
 		}
 		var OutletContext = react.createContext(null);
-		function useOutletContext() {
-			return react.useContext(OutletContext);
-		}
 		function useOutlet(context) {
 			let outlet = react.useContext(RouteContext).outlet;
 			return react.useMemo(() => outlet && /* @__PURE__ */ react.createElement(OutletContext.Provider, { value: context }, outlet), [outlet, context]);
@@ -2366,92 +2363,74 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function useGithub(selector) {
 			return useStore(bindingStore, selector);
 		}
-		// src_client/usePatients.ts
-		/** 管理「我的」和「患者管理」共用的患者状态与读写请求。 */
-		function usePatients(bindingId, enabled, onBindingChanged) {
-			const [data, setData] = (0, react.useState)();
-			const [failure, setFailure] = (0, react.useState)();
-			const [loading, setLoading] = (0, react.useState)(false);
-			const [writing, setWriting] = (0, react.useState)(false);
-			const version = (0, react.useRef)(0);
-			(0, react.useEffect)(() => {
-				if (!enabled) return;
-				load();
-				return () => {
-					version.current += 1;
-				};
-			}, [
-				bindingId,
-				enabled,
-				onBindingChanged
-			]);
-			async function load() {
-				const request = ++version.current;
-				const current = () => version.current === request;
-				setLoading(true);
-				setFailure(void 0);
-				try {
-					const result = await reqPatients({ action: "list" }, bindingId);
-					if (!current()) return;
-					if (result.ok === false) {
-						if (result.error === "bindingChanged") onBindingChanged();
-						else setFailure({
-							message: result.error,
-							retry: () => void load()
-						});
-					} else if (result.bindingId === bindingId) setData(result);
-				} catch {
-					if (current()) setFailure({
-						message: "connectionError",
-						retry: () => void load()
-					});
-				} finally {
-					if (current()) setLoading(false);
-				}
-			}
-			async function mutate(request, onSaved) {
+		// src_client/store/patients.ts
+		var initialState = {
+			data: void 0,
+			failure: void 0,
+			loading: false,
+			writing: false
+		};
+		var retryableWrites = [
+			"patientWriteFailed",
+			"patientPathInvalid",
+			"patientConflict"
+		];
+		var patientStore = createStore()((set, get) => {
+			let bindingVersion = 0;
+			bindingStore.subscribe((state, previous) => {
+				if (state.binding?.repository?.id === previous.binding?.repository?.id) return;
+				bindingVersion += 1;
+				set(initialState);
+			});
+			async function run(request, onSaved) {
+				const state = get();
+				const bindingId = bindingStore.getState().binding?.repository?.id;
+				if (!bindingId || state.loading || state.writing) return;
+				const loading = request.action === "list";
+				if (!loading && state.data?.bindingId !== bindingId) return;
+				const version = bindingVersion;
+				const current = () => version === bindingVersion;
 				const retry = () => {
-					mutate(request, onSaved);
+					if (current()) run(request, onSaved);
 				};
-				const revision = ++version.current;
-				const current = () => revision === version.current;
-				setLoading(false);
-				setWriting(true);
-				setFailure(void 0);
+				set({
+					loading,
+					writing: !loading,
+					failure: void 0
+				});
 				try {
 					const result = await reqPatients(request, bindingId);
 					if (!current()) return;
-					if (result.ok === false) {
-						if (result.error === "bindingChanged") onBindingChanged();
-						else setFailure({
-							message: result.error,
-							retry: [
-								"patientWriteFailed",
-								"patientPathInvalid",
-								"patientConflict"
-							].includes(result.error) ? retry : void 0
-						});
-					} else if (result.bindingId === bindingId) {
-						setData(result);
+					if (result.ok === false) set({ failure: {
+						message: result.error,
+						retry: loading || retryableWrites.includes(result.error) ? retry : void 0
+					} });
+					else if (result.bindingId === bindingId) {
+						set({ data: result });
 						onSaved?.();
-					}
+					} else set({ failure: { message: "bindingChanged" } });
 				} catch {
-					if (current()) setFailure({
+					if (current()) set({ failure: {
 						message: "connectionError",
 						retry
-					});
+					} });
 				} finally {
-					if (current()) setWriting(false);
+					if (current()) set({
+						loading: false,
+						writing: false
+					});
 				}
 			}
 			return {
-				data,
-				loading,
-				writing,
-				failure,
-				mutate,
-				clearFailure: () => setFailure(void 0)
+				...initialState,
+				load: () => run({ action: "list" }),
+				mutate: run,
+				clearFailure: () => set({ failure: void 0 })
 			};
+		});
+		/** 「我的」和「患者管理」共用的患者数据和操作。 */
+		function usePatients() {
+			return useStore(patientStore);
 		}
 		// src_client/views/auth/GithubAuth.tsx
 		function GithubAuth({ t, busy, onAuthorize }) {
@@ -2572,6 +2551,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const readRepositoryBinding = useGithub((state) => state.readRepositoryBinding);
 			const findRepository = useGithub((state) => state.findRepository);
 			const bindRepository = useGithub((state) => state.bindRepository);
+			const { load: loadPatients } = usePatients();
 			const disconnectPat = useGithub((state) => state.disconnectPat);
 			const disconnectRepository = useGithub((state) => state.disconnectRepository);
 			const retryCleanup = useGithub((state) => state.retryCleanup);
@@ -2637,6 +2617,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			function bind(action) {
 				return run(action === "create" ? "repoCreating" : "repoDownloading", async () => {
 					await bindRepository(action);
+					loadPatients();
 					setStep(3);
 				});
 			}
@@ -2765,7 +2746,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		/** 患者管理页，展示患者列表，支持新增、删除和切换当前患者。 */
 		function Patients({ t }) {
-			const { data, loading, writing, failure, mutate, clearFailure } = useOutletContext();
+			const { data, loading, writing, failure, load, mutate, clearFailure } = usePatients();
 			const nameId = (0, react.useId)();
 			const keyId = (0, react.useId)();
 			const nameInput = (0, react.useRef)(null);
@@ -2778,6 +2759,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const busy = loading || writing;
 			const nameInvalid = failure?.message === "patientNameInvalid";
 			const keyInvalid = failure?.message === "patientKeyInvalid" || failure?.message === "patientKeyExists";
+			(0, react.useEffect)(() => {
+				load();
+			}, [load]);
 			(0, react.useEffect)(() => {
 				if (adding) nameInput.current?.focus();
 			}, [adding]);
@@ -2934,7 +2918,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		/** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */
 		function TabMe({ t }) {
 			const navigate = useNavigate();
-			const { data, failure } = useOutletContext();
+			const { data, failure, load } = usePatients();
+			(0, react.useEffect)(() => {
+				load();
+			}, [load]);
 			return /* @__PURE__ */ react.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react.default.createElement("section", { className: "health-card health-stack" }, /* @__PURE__ */ react.default.createElement("p", { className: "health-muted" }, t("currentPatient")), data ? /* @__PURE__ */ react.default.createElement("h2", null, data.current?.name ?? t("unboundPatient")) : !failure && /* @__PURE__ */ react.default.createElement("p", { role: "status" }, t("patientsLoading")), failure && /* @__PURE__ */ react.default.createElement(RequestError, {
 				message: failure.message,
 				retry: failure.retry,
@@ -3029,8 +3016,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}), /* @__PURE__ */ react.default.createElement(Route, { element: repository ? /* @__PURE__ */ react.default.createElement(BoundPanel, {
 				key: repository.id,
 				repository,
-				t,
-				onBindingChanged
+				t
 			}) : /* @__PURE__ */ react.default.createElement(Navigate, {
 				replace: true,
 				to: "/"
@@ -3054,14 +3040,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				})
 			})));
 		}
-		function BoundPanel({ repository, onBindingChanged, t }) {
+		function BoundPanel({ repository, t }) {
 			const { pathname } = useLocation();
 			const navigate = useNavigate();
-			const patients = usePatients(repository.id, pathname.startsWith("/me"), onBindingChanged);
 			return /* @__PURE__ */ react.default.createElement(react.default.Fragment, null, /* @__PURE__ */ react.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react.default.createElement("div", { className: "health-width health-stack" }, /* @__PURE__ */ react.default.createElement(SyncFeedback, {
 				bindingId: repository.id,
 				t
-			}), /* @__PURE__ */ react.default.createElement(Outlet, { context: patients }))), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react.default.createElement("nav", {
+			}), /* @__PURE__ */ react.default.createElement(Outlet, null))), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react.default.createElement("nav", {
 				className: "health-nav",
 				"aria-label": t("navigation")
 			}, /* @__PURE__ */ react.default.createElement("div", { className: "health-width" }, tabs.map((tab) => /* @__PURE__ */ react.default.createElement("button", {

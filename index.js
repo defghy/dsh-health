@@ -11637,7 +11637,9 @@ async function patientAction(payload) {
 	return withRepositoryLock(async () => {
 		try {
 			const repository = await getBinding();
-			if (!repository || repository.id !== payload?.bindingId) throw new PatientFailure("bindingChanged");
+			if (!repository) throw new PatientFailure("bindingChanged");
+			const reading = payload?.action === "list" || payload?.action === "current";
+			if (payload?.bindingId !== repository.id && !(reading && payload.bindingId === void 0)) throw new PatientFailure("bindingChanged");
 			const journal = await resumePatientWrite(repository);
 			const raw = await readPatientFile(repository);
 			let patients = parsePatients(raw);

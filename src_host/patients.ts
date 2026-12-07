@@ -81,11 +81,15 @@ export async function getCurrentPatient(): Promise<Patient | null> {
   })
 }
 
-export async function patientAction(payload: PatientRequest & { bindingId: string }): Promise<PatientResult> {
+export async function patientAction(payload: PatientRequest & { bindingId?: string }): Promise<PatientResult> {
   return withRepositoryLock(async () => {
     try {
       const repository = await getBinding()
-      if (!repository || repository.id !== payload?.bindingId) throw new PatientFailure('bindingChanged')
+      if (!repository) throw new PatientFailure('bindingChanged')
+      const reading = payload?.action === 'list' || payload?.action === 'current'
+      if (payload?.bindingId !== repository.id && !(reading && payload.bindingId === undefined)) {
+        throw new PatientFailure('bindingChanged')
+      }
       const journal = await resumePatientWrite(repository)
       const raw = await readPatientFile(repository)
       let patients = parsePatients(raw)

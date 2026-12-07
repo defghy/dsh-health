@@ -9,7 +9,7 @@ onInitCtx(ctx => {
     methods: ['POST'],
     requestBody: 'buffered',
     async fetch(request) {
-      return Response.json(await patientAction(await parseReqQuery<PatientRequest & { bindingId: string }>(request)))
+      return Response.json(await patientAction(await parseReqQuery<PatientRequest & { bindingId?: string }>(request)))
     },
   }), 'health: patient route')
 })

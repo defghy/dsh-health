@@ -1,10 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useOutletContext } from 'react-router'
 import type { Patient } from '../../src_host/types'
 import { ConfirmAction, RequestError } from '../components/Controls'
 import type { Translate } from '../components/Controls'
-import type { PatientView } from '../usePatients'
+import { usePatients } from '../store/patients'
 
 function operationId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
@@ -12,7 +11,7 @@ function operationId() {
 
 /** 患者管理页，展示患者列表，支持新增、删除和切换当前患者。 */
 export function Patients({ t }: { t: Translate }) {
-  const { data, loading, writing, failure, mutate, clearFailure } = useOutletContext<PatientView>()
+  const { data, loading, writing, failure, load, mutate, clearFailure } = usePatients()
   const nameId = useId()
   const keyId = useId()
   const nameInput = useRef<HTMLInputElement>(null)
@@ -22,6 +21,7 @@ export function Patients({ t }: { t: Translate }) {
   const busy = loading || writing
   const nameInvalid = failure?.message === 'patientNameInvalid'
   const keyInvalid = failure?.message === 'patientKeyInvalid' || failure?.message === 'patientKeyExists'
+  useEffect(() => { void load() }, [load])
   useEffect(() => {
     if (adding) nameInput.current?.focus()
   }, [adding])

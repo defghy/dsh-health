@@ -1,13 +1,14 @@
-import React from 'react'
-import { useNavigate, useOutletContext } from 'react-router'
+import React, { useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import { RequestError } from '../components/Controls'
 import type { Translate } from '../components/Controls'
-import type { PatientView } from '../usePatients'
+import { usePatients } from '../store/patients'
 
 /** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */
 export function TabMe({ t }: { t: Translate }) {
   const navigate = useNavigate()
-  const { data, failure } = useOutletContext<PatientView>()
+  const { data, failure, load } = usePatients()
+  useEffect(() => { void load() }, [load])
   return (
     <div className="health-stack">
       <section className="health-card health-stack">

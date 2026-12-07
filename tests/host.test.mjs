@@ -399,6 +399,7 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   const { id } = await f.start('create')
   assert.equal(f.createCount(), 1)
   assert.equal(f.pushCount(), 0)
+  assert.deepEqual(await patient(f, id, { action: 'list' }), { ok: true, bindingId: id, patients: [], current: null })
   const add = (key, operationId = key) => patient(f, id, { action: 'add', key, name: key, operationId })
   assert.equal((await add('alice')).ok, true)
   clock.tick(5000)
@@ -496,7 +497,8 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
     assert.equal(await readFile(file, 'utf8'), invalid)
   }
   await rm(file)
-  assert.deepEqual((await patient(f, id, { action: 'list' })).patients, [])
+  assert.deepEqual(await f.post('patients', { action: 'list' }), { ok: true, bindingId: id, patients: [], current: null })
+  assert.equal((await patient(f, 'old-binding', { action: 'list' })).error, 'bindingChanged')
   await assert.rejects(access(file), { code: 'ENOENT' })
   await writeFile(file, original)
 
@@ -504,6 +506,7 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
   assert.equal((await patient(f, id, { action: 'add', key: 'alice', name: 'Duplicate', operationId: 'duplicate' })).error, 'patientKeyExists')
   assert.equal((await patient(f, id, { action: 'delete', key: '../outside', operationId: 'escape' })).error, 'patientKeyInvalid')
 
+  assert.equal((await f.post('patients', { action: 'select', key: 'alice' })).error, 'bindingChanged')
   await patient(f, id, { action: 'select', key: 'alice' })
   f.restart()
   await f.post(auth, { action: 'status' })
@@ -556,6 +559,9 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
   await assert.rejects(access(f.local), { code: 'ENOENT' })
 
   const rebound = await f.start()
+  const refreshed = await patient(f, rebound.id, { action: 'list' })
+  assert.equal(refreshed.bindingId, rebound.id)
+  assert.equal(refreshed.current, null)
   const staleDisconnect = await f.post(repo, { action: 'disconnect', bindingId: id })
   assert.equal(staleDisconnect.error, 'bindingChanged')
   const preexisting = await f.registry.create(rebound.localProjectPath, 'User-owned')

@@ -5,7 +5,6 @@ import type { GitHubRepository } from '../src_host/types'
 import type { Translate } from './components/Controls'
 import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'
-import { usePatients } from './usePatients'
 import { BindingPage } from './views/auth/BindingPage'
 import { Patients } from './views/Patients'
 import { Startup } from './views/Startup'
@@ -59,7 +58,7 @@ function HealthApp({ t }: { t: Translate }) {
           <BindingPage key={location.key} fromMe={fromMe} initialStep={location.state?.step ?? 1}
             onDone={() => navigate('/records', { replace: true })} onBindingChanged={onBindingChanged} t={t} />
         } />
-        <Route element={repository ? <BoundPanel key={repository.id} repository={repository} t={t} onBindingChanged={onBindingChanged} />
+        <Route element={repository ? <BoundPanel key={repository.id} repository={repository} t={t} />
           : <Navigate replace to="/" />}>
           <Route path="/records" element={<TabMedInfo t={t} />} />
           <Route path="/upload" element={<TabUploadMed t={t} />} />
@@ -72,18 +71,15 @@ function HealthApp({ t }: { t: Translate }) {
   )
 }
 
-function BoundPanel({ repository, onBindingChanged, t }: {
-  repository: GitHubRepository; onBindingChanged: () => void; t: Translate
-}) {
+function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Translate }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const patients = usePatients(repository.id, pathname.startsWith('/me'), onBindingChanged)
   return (
     <>
       <div className="health-main">
         <div className="health-width health-stack">
           <SyncFeedback bindingId={repository.id} t={t} />
-          <Outlet context={patients} />
+          <Outlet />
         </div>
       </div>
       {tabs.some(tab => tab.path === pathname) && (

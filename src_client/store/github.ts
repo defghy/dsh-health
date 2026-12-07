@@ -45,7 +45,7 @@ async function readRepository(user: GitHubUser): Promise<BindingState> {
   }
 }
 
-const bindingStore = createStore<BindingStore>()((set, get) => {
+export const bindingStore = createStore<BindingStore>()((set, get) => {
   let reading: { promise: Promise<BindingState>; started: boolean } | undefined
   let writing: Promise<void> | undefined
   let initialization = 0
