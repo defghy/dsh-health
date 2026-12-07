@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import type { CleanupResult, GitHubRepository, GitHubUser } from '../../src_host/types'
-import { reqGithubAuth, reqGithubRepository, reqWorkspace } from '../api'
-import { ConfirmAction, Progress, RequestError } from '../Controls'
-import type { Translate } from '../Controls'
+import type { CleanupResult, GitHubRepository, GitHubUser } from '../../../src_host/types'
+import { reqGithubAuth, reqGithubRepository, reqWorkspace } from '../../api'
+import { ConfirmAction, Progress, RequestError } from '../../Controls'
+import type { Translate } from '../../Controls'
 import { GithubAuth } from './GithubAuth'
 
 export interface BindingState {

@@ -2,13 +2,16 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext } from 'react-router'
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '../src_host/types'
-import { BindingRequestError, GithubBinding, readBinding } from './auth/GithubBinding'
-import type { BindingState } from './auth/GithubBinding'
 import { Progress, RequestError } from './Controls'
 import type { Translate } from './Controls'
 import { Patients, usePatients } from './Patients'
 import type { PatientView } from './Patients'
 import { SyncFeedback } from './SyncFeedback'
+import { BindingRequestError, GithubBinding, readBinding } from './views/auth/GithubBinding'
+import type { BindingState } from './views/auth/GithubBinding'
+import { TabMe } from './views/TabMe'
+import { TabMedInfo } from './views/TabMedInfo'
+import { TabUploadMed } from './views/TabUploadMed'
 import css from './HealthPanel.css?inline'
 
 const tabs = [
@@ -101,9 +104,9 @@ function HealthApp({ t }: { t: Translate }) {
         } />
         <Route element={repository ? <BoundPanel key={repository.id} repository={repository} t={t} onBindingChanged={onBindingChanged} />
           : <Navigate replace to="/" />}>
-          <Route path="/records" element={<section className="health-card"><p>{t('recordsEmpty')}</p></section>} />
-          <Route path="/upload" element={<Upload t={t} />} />
-          <Route path="/me" element={<Me t={t} />} />
+          <Route path="/records" element={<TabMedInfo t={t} />} />
+          <Route path="/upload" element={<TabUploadMed t={t} />} />
+          <Route path="/me" element={<TabMe t={t} />} />
           <Route path="/me/patients" element={<PatientPage t={t} />} />
         </Route>
         <Route path="*" element={<Navigate replace to="/" />} />
@@ -135,41 +138,6 @@ function BoundPanel({ repository, onBindingChanged, t }: {
         </nav>
       )}
     </>
-  )
-}
-
-function Upload({ t }: { t: Translate }) {
-  return (
-    <div className="health-stack">
-      {[['uploadFile', 'uploadFileHelp'], ['uploadFolder', 'uploadFolderHelp']].map(([name, description]) => (
-        <section className="health-card health-stack" key={name}>
-          <h2>{t(name)}</h2>
-          <p className="health-muted">{t(description)}</p>
-          <div className="health-actions"><button type="button" disabled>{`${t(name)} · ${t('unavailable')}`}</button></div>
-        </section>
-      ))}
-    </div>
-  )
-}
-
-function Me({ t }: { t: Translate }) {
-  const navigate = useNavigate()
-  const { data, failure } = useOutletContext<PatientView>()
-  return (
-    <div className="health-stack">
-      <section className="health-card health-stack">
-        <p className="health-muted">{t('currentPatient')}</p>
-        {data ? <h2>{data.current?.name ?? t('unboundPatient')}</h2>
-          : !failure && <p role="status">{t('patientsLoading')}</p>}
-        {failure && <RequestError message={failure.message} retry={failure.retry} t={t} />}
-      </section>
-      <section className="health-card health-menu">
-        <button type="button" onClick={() => navigate('/me/patients')}>{t('patients')} <span aria-hidden="true">›</span></button>
-        <button type="button" onClick={() => navigate('/github-binding', { state: { fromMe: true } })}>
-          {t('githubBinding')} <span aria-hidden="true">›</span>
-        </button>
-      </section>
-    </div>
   )
 }
 

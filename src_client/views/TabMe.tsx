@@ -1,0 +1,26 @@
+import React from 'react'
+import { useNavigate, useOutletContext } from 'react-router'
+import { RequestError } from '../Controls'
+import type { Translate } from '../Controls'
+import type { PatientView } from '../Patients'
+
+export function TabMe({ t }: { t: Translate }) {
+  const navigate = useNavigate()
+  const { data, failure } = useOutletContext<PatientView>()
+  return (
+    <div className="health-stack">
+      <section className="health-card health-stack">
+        <p className="health-muted">{t('currentPatient')}</p>
+        {data ? <h2>{data.current?.name ?? t('unboundPatient')}</h2>
+          : !failure && <p role="status">{t('patientsLoading')}</p>}
+        {failure && <RequestError message={failure.message} retry={failure.retry} t={t} />}
+      </section>
+      <section className="health-card health-menu">
+        <button type="button" onClick={() => navigate('/me/patients')}>{t('patients')} <span aria-hidden="true">›</span></button>
+        <button type="button" onClick={() => navigate('/github-binding', { state: { fromMe: true } })}>
+          {t('githubBinding')} <span aria-hidden="true">›</span>
+        </button>
+      </section>
+    </div>
+  )
+}
