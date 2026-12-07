@@ -17,23 +17,22 @@ export function WorkspaceStep({ bindingId, onDone, onBindingChanged, t }: {
   const [workspace, setWorkspace] = useState<WorkspaceRegistration | null>()
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState<string>()
-  const [attempt, setAttempt] = useState(0)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  useEffect(() => {
-    let active = true
-    void requestWorkspace({ action: 'status', bindingId }).then(result => {
-      if (active) setWorkspace(result)
-    }).catch(failure => {
-      if (active) setError(bindingErrorMessage(failure))
-    })
-    return () => { active = false }
-  }, [attempt, bindingId])
+  useEffect(() => { void load() }, [])
 
-  function reload() {
+  async function load() {
     setError(undefined)
     setWorkspace(undefined)
-    setAttempt(value => value + 1)
+    try {
+      setWorkspace(await requestWorkspace({ action: 'status', bindingId }))
+    } catch (failure) {
+      setError(bindingErrorMessage(failure))
+    }
+  }
+
+  function reload() {
+    void load()
   }
 
   async function update(action: 'create' | 'delete') {

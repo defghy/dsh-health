@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext } from 'react-router'
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '../src_host/types'
@@ -76,25 +76,31 @@ function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean; refres
   const initialize = useGithub(state => state.initialize)
   const readBinding = useGithub(state => state.readBinding)
   const [error, setError] = useState<string>()
-  const [attempt, setAttempt] = useState(0)
-  const cachedBinding = useGithub(state => enteringPanel || refresh || attempt ? undefined : state.binding)
+  const cachedBinding = useGithub(state => enteringPanel || refresh ? undefined : state.binding)
+  // Only the first launch may reuse the cached snapshot or initialize the Host;
+  // a retry always reads the binding back.
+  const started = useRef(false)
 
-  useEffect(() => {
-    let active = true
+  useEffect(() => { void start() }, [])
+
+  async function start() {
+    const first = !started.current
+    started.current = true
     setError(undefined)
-    const result = cachedBinding ? Promise.resolve(cachedBinding)
-      : enteringPanel && !attempt ? initialize() : readBinding()
-    void result.then(binding => {
-      if (!active) return
+    try {
+      const result = first && cachedBinding ? Promise.resolve(cachedBinding)
+        : first && enteringPanel ? initialize() : readBinding()
+      const binding = await result
       if (binding.repository) navigate('/records', { replace: true })
       else navigate('/github-binding', { replace: true, state: { step: binding.user ? 2 : 1 } })
-    }).catch(failure => { if (active) setError(bindingErrorMessage(failure)) })
-    return () => { active = false }
-  }, [attempt, cachedBinding, enteringPanel, initialize, navigate, readBinding])
+    } catch (failure) {
+      setError(bindingErrorMessage(failure))
+    }
+  }
 
   return (
     <div className="health-main"><div className="health-width">
-      {error ? <RequestError message={error} retry={() => setAttempt(value => value + 1)} t={t} />
+      {error ? <RequestError message={error} retry={() => void start()} t={t} />
         : <Progress label={t('loading')} />}
     </div></div>
   )
@@ -107,22 +113,25 @@ function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }: {
   const readBinding = useGithub(state => state.readBinding)
   const [checked, setChecked] = useState(!fromMe)
   const [error, setError] = useState<string>()
-  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    if (!fromMe) return
-    let active = true
+    if (fromMe) void load()
+  }, [])
+
+  async function load() {
     setError(undefined)
-    void readBinding().then(() => {
-      if (active) setChecked(true)
-    }).catch(failure => { if (active) setError(bindingErrorMessage(failure)) })
-    return () => { active = false }
-  }, [attempt, fromMe, readBinding])
+    try {
+      await readBinding()
+      setChecked(true)
+    } catch (failure) {
+      setError(bindingErrorMessage(failure))
+    }
+  }
 
   if (!hasBinding && !fromMe) return <Navigate replace to="/" />
   return (
     <div className="health-main"><div className="health-width">
-      {error ? <RequestError message={error} retry={() => setAttempt(value => value + 1)} t={t} />
+      {error ? <RequestError message={error} retry={() => void load()} t={t} />
         : !checked ? <Progress label={t('loading')} />
           : <GithubBinding initialStep={initialStep} onDone={onDone} onBindingChanged={onBindingChanged} t={t} />}
     </div></div>

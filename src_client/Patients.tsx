@@ -2,8 +2,8 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Patient, PatientRequest, PatientResult } from '../src_host/types'
 import { reqPatients } from './api'
-import { ConfirmAction, RequestError } from './Controls'
-import type { Translate } from './Controls'
+import { ConfirmAction, RequestError } from './components/Controls'
+import type { Translate } from './components/Controls'
 
 type PatientData = Extract<PatientResult, { ok: true }>
 type PatientFailure = { message: string; retry?: () => void }
@@ -13,38 +13,39 @@ export function usePatients(bindingId: string, enabled: boolean, onBindingChange
   const [failure, setFailure] = useState<PatientFailure>()
   const [loading, setLoading] = useState(false)
   const [writing, setWriting] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  const mounted = useRef(false)
   const version = useRef(0)
-  useEffect(() => {
-    mounted.current = true
-    return () => { mounted.current = false }
-  }, [])
 
   useEffect(() => {
     if (!enabled) return
-    let active = true
+    void load()
+    // Leaving 我的 invalidates any list request still in flight.
+    return () => { version.current += 1 }
+  }, [bindingId, enabled, onBindingChanged])
+
+  async function load() {
     const request = ++version.current
-    const current = () => active && version.current === request
+    const current = () => version.current === request
     // Keep the latest state visible when moving between 我的 and 患者管理.
     setLoading(true)
     setFailure(undefined)
-    void reqPatients({ action: 'list' }, bindingId).then(result => {
+    try {
+      const result = await reqPatients({ action: 'list' }, bindingId)
       if (!current()) return
       if (result.ok === false) {
         if (result.error === 'bindingChanged') onBindingChanged()
-        else setFailure({ message: result.error, retry: () => setAttempt(value => value + 1) })
+        else setFailure({ message: result.error, retry: () => void load() })
       } else if (result.bindingId === bindingId) setData(result)
-    }).catch(() => {
-      if (current()) setFailure({ message: 'connectionError', retry: () => setAttempt(value => value + 1) })
-    }).finally(() => { if (current()) setLoading(false) })
-    return () => { active = false }
-  }, [bindingId, enabled, attempt, onBindingChanged])
+    } catch {
+      if (current()) setFailure({ message: 'connectionError', retry: () => void load() })
+    } finally {
+      if (current()) setLoading(false)
+    }
+  }
 
   async function mutate(request: PatientRequest, onSaved?: () => void) {
     const retry = () => { void mutate(request, onSaved) }
     const revision = ++version.current
-    const current = () => mounted.current && revision === version.current
+    const current = () => revision === version.current
     setLoading(false)
     setWriting(true)
     setFailure(undefined)
@@ -64,7 +65,7 @@ export function usePatients(bindingId: string, enabled: boolean, onBindingChange
     } catch {
       if (current()) setFailure({ message: 'connectionError', retry })
     } finally {
-      if (mounted.current) setWriting(false)
+      if (current()) setWriting(false)
     }
   }
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ConfirmAction, Progress, RequestError } from '../../Controls'
-import type { Translate } from '../../Controls'
+import { ConfirmAction, Progress, RequestError } from '../../components/Controls'
+import type { Translate } from '../../components/Controls'
 import { bindingErrorMessage, useGithub } from '../../store/github'
 import { GithubAuth } from './GithubAuth'
 import { WorkspaceStep } from './WorkspaceStep'
@@ -29,27 +29,15 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   const [error, setError] = useState<string>()
   const [confirmation, setConfirmation] = useState<Confirmation>()
   const [requiresDisconnect, setRequiresDisconnect] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  const [lookup, setLookup] = useState<{ binding: typeof binding; attempt: number; available?: boolean; error?: string }>()
-  const discovery = lookup?.binding === binding && lookup.attempt === attempt ? lookup : undefined
+  const [discovery, setDiscovery] = useState<{ available?: boolean; error?: string }>()
+  const lookupVersion = useRef(0)
   const fixedRepository = `${user?.login}/health`
 
+  // Arriving directly on step 2 is the only lookup the mount has to start;
+  // every later lookup is started by the action that leads into step 2.
   useEffect(() => {
-    if (step !== 2 || !user || repository || needsDisconnect || requiresDisconnect) return
-    let active = true
-    if (repositoryChecked) {
-      void findRepository().then(available => {
-        if (active) setLookup({ binding, attempt, available })
-      }).catch(failure => {
-        if (active) setLookup({ binding, attempt, error: bindingErrorMessage(failure) })
-      })
-    } else {
-      void readRepositoryBinding().catch(failure => {
-        if (active) setLookup({ binding, attempt, error: bindingErrorMessage(failure) })
-      })
-    }
-    return () => { active = false }
-  }, [attempt, binding, findRepository, needsDisconnect, readRepositoryBinding, repository, repositoryChecked, requiresDisconnect, step, user])
+    if (initialStep === 2) void lookupRepository()
+  }, [])
 
   useEffect(() => {
     if (lastStep.current !== step) {
@@ -57,6 +45,28 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
       lastStep.current = step
     }
   }, [step])
+
+  async function lookupRepository(reread = false) {
+    const version = ++lookupVersion.current
+    setDiscovery(undefined)
+    try {
+      // A read may reveal an existing repository or a pending cleanup, in which
+      // case there is nothing left to discover.
+      const state = reread || !repositoryChecked ? await readRepositoryBinding() : binding
+      if (version !== lookupVersion.current) return
+      if (state.repository || state.needsDisconnect) return
+      const available = await findRepository()
+      if (version === lookupVersion.current) setDiscovery({ available })
+    } catch (failure) {
+      if (version === lookupVersion.current) setDiscovery({ error: bindingErrorMessage(failure) })
+    }
+  }
+
+  function enterStep(next: 2 | 3, reread = false) {
+    setError(undefined)
+    setStep(next)
+    if (next === 2) void lookupRepository(reread)
+  }
 
   async function run(label: string, operation: () => Promise<void>) {
     if (busy) return
@@ -77,7 +87,8 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   function authorize(pat: string) {
     return run('authorizing', async () => {
       await authorizePat(pat)
-      setStep(2)
+      // The PAT write resets repositoryChecked, so step 2 must re-read the binding.
+      enterStep(2, true)
     })
   }
 
@@ -92,16 +103,13 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
     return run('disconnecting', async () => {
       await (target === 'pat' ? disconnectPat() : disconnectRepository())
       setRequiresDisconnect(false)
+      // Freeing the conflicting repository reopens step 2 discovery with fresh state.
+      if (target === 'repository') await lookupRepository(true)
     })
   }
 
-  function advance(next: 2 | 3) {
-    setError(undefined)
-    setStep(next)
-  }
-
   function retryLookup() {
-    setAttempt(value => value + 1)
+    void lookupRepository()
   }
 
   function recover(message: string) {
@@ -122,7 +130,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                   {t('disconnectPat')}
                 </button>
                 <button type="button" className="health-primary" disabled={!!busy}
-                  onClick={() => advance(2)}>{t('continueBinding')}</button>
+                  onClick={() => enterStep(2)}>{t('continueBinding')}</button>
               </div>
             </>
           ) : <GithubAuth t={t} busy={!!busy} onAuthorize={authorize} />
@@ -139,7 +147,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                     {t('disconnectRepository')}
                   </button>
                   {repository && <button type="button" className="health-primary" disabled={!!busy}
-                    onClick={() => advance(3)}>{t('continueBinding')}</button>}
+                    onClick={() => enterStep(3)}>{t('continueBinding')}</button>}
                 </div>
               </>
             ) : discovery?.error ? (
