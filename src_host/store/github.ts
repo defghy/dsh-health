@@ -6,6 +6,7 @@ interface OwnedWorkspace {
   id: string
   bindingId: string
   path: string
+  pendingTitle?: string
 }
 
 interface Cleanup {

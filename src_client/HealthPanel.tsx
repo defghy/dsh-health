@@ -7,12 +7,14 @@ import type { Translate } from './Controls'
 import { Patients, usePatients } from './Patients'
 import type { PatientView } from './Patients'
 import { SyncFeedback } from './SyncFeedback'
-import { BindingRequestError, GithubBinding, readBinding } from './views/auth/GithubBinding'
-import type { BindingState } from './views/auth/GithubBinding'
+import { bindingErrorMessage, useGithub } from './store/github'
+import { GithubBinding } from './views/auth/GithubBinding'
 import { TabMe } from './views/TabMe'
 import { TabMedInfo } from './views/TabMedInfo'
 import { TabUploadMed } from './views/TabUploadMed'
 import css from './HealthPanel.css?inline'
+
+const initialEntries = [{ pathname: '/', state: { enteringPanel: true } }]
 
 const tabs = [
   { path: '/records', title: 'records' },
@@ -21,55 +23,19 @@ const tabs = [
 ]
 
 export function HealthPanel({ t }: { t: Translate }) {
-  return <MemoryRouter><HealthApp t={t} /></MemoryRouter>
+  return <MemoryRouter initialEntries={initialEntries}><HealthApp t={t} /></MemoryRouter>
 }
 
 function HealthApp({ t }: { t: Translate }) {
   const location = useLocation()
   const navigate = useNavigate()
-  const [binding, setBinding] = useState<BindingState>()
-  const [error, setError] = useState<string>()
-  const [attempt, setAttempt] = useState(0)
-  const [managementCheck, setManagementCheck] = useState<{ key: string; error?: string }>()
+  const repository = useGithub(state => state.binding?.repository)
   const path = location.pathname
-  const fromMe = !!location.state?.fromMe
-  const verifyingManagement = path === '/github-binding' && fromMe
-  const repository = binding?.repository
+  const fromMe = path === '/github-binding' && !!location.state?.fromMe
   const onBindingChanged = useCallback(() => {
-    setBinding(undefined)
-    setError(undefined)
-    setAttempt(value => value + 1)
-    navigate('/', { replace: true })
+    navigate('/', { replace: true, state: { refresh: true } })
   }, [navigate])
 
-  useEffect(() => {
-    let active = true
-    setError(undefined)
-    void readBinding().then(value => {
-      if (active) setBinding(value)
-    }).catch(failure => {
-      if (active) setError(failure instanceof BindingRequestError ? failure.messageKey : 'connectionError')
-    })
-    return () => { active = false }
-  }, [attempt])
-
-  useEffect(() => {
-    if (!verifyingManagement) return
-    let active = true
-    setManagementCheck(undefined)
-    void readBinding().then(value => {
-      if (!active) return
-      setBinding(value)
-      setManagementCheck({ key: location.key })
-    }).catch(failure => {
-      if (!active) return
-      setManagementCheck({ key: location.key, error: failure instanceof BindingRequestError ? failure.messageKey : 'connectionError' })
-    })
-    return () => { active = false }
-  }, [verifyingManagement, location.key, attempt])
-
-  const checked = !verifyingManagement || managementCheck?.key === location.key
-  const managementError = verifyingManagement && checked ? managementCheck?.error : undefined
   const title = tabs.find(tab => tab.path === path)?.title
     ?? (path === '/me/patients' ? 'patients' : path === '/github-binding' ? 'githubBinding' : 'panel')
 
@@ -79,28 +45,18 @@ function HealthApp({ t }: { t: Translate }) {
       <style>{css}</style>
       <header className="health-header">
         <div className="health-width">
-          {path === '/me/patients' && (
+          {(path === '/me/patients' || fromMe) && (
             <button type="button" aria-label={t('back')} onClick={() => navigate(-1)}><span aria-hidden="true">‹</span></button>
           )}
           <h1>{t(title)}</h1>
         </div>
       </header>
       <Routes>
-        <Route path="/" element={
-          binding ? <Navigate replace to={repository ? '/records' : '/github-binding'} />
-            : <div className="health-main"><div className="health-width">
-                {error ? <RequestError message={error} retry={() => setAttempt(value => value + 1)} t={t} />
-                  : <Progress label={t('loading')} />}
-              </div></div>
-        } />
+        <Route path="/" element={<Startup key={location.key} enteringPanel={!!location.state?.enteringPanel}
+          refresh={!!location.state?.refresh} t={t} />} />
         <Route path="/github-binding" element={
-          binding ? <div className="health-main"><div className="health-width">
-            {!checked ? <Progress label={t('loading')} />
-              : managementError ? <RequestError message={managementError} retry={() => setAttempt(value => value + 1)} t={t} />
-                : <GithubBinding t={t} binding={binding} onBinding={setBinding} fromMe={fromMe}
-                    onBindingChanged={onBindingChanged}
-                    onDone={() => fromMe ? navigate(-1) : navigate('/records', { replace: true })} />}
-          </div></div> : <Navigate replace to="/" />
+          <BindingPage key={location.key} fromMe={fromMe} initialStep={location.state?.step ?? 1}
+            onDone={() => navigate('/records', { replace: true })} onBindingChanged={onBindingChanged} t={t} />
         } />
         <Route element={repository ? <BoundPanel key={repository.id} repository={repository} t={t} onBindingChanged={onBindingChanged} />
           : <Navigate replace to="/" />}>
@@ -112,6 +68,64 @@ function HealthApp({ t }: { t: Translate }) {
         <Route path="*" element={<Navigate replace to="/" />} />
       </Routes>
     </section>
+  )
+}
+
+function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean; refresh: boolean; t: Translate }) {
+  const navigate = useNavigate()
+  const initialize = useGithub(state => state.initialize)
+  const readBinding = useGithub(state => state.readBinding)
+  const [error, setError] = useState<string>()
+  const [attempt, setAttempt] = useState(0)
+  const cachedBinding = useGithub(state => enteringPanel || refresh || attempt ? undefined : state.binding)
+
+  useEffect(() => {
+    let active = true
+    setError(undefined)
+    const result = cachedBinding ? Promise.resolve(cachedBinding)
+      : enteringPanel && !attempt ? initialize() : readBinding()
+    void result.then(binding => {
+      if (!active) return
+      if (binding.repository) navigate('/records', { replace: true })
+      else navigate('/github-binding', { replace: true, state: { step: binding.user ? 2 : 1 } })
+    }).catch(failure => { if (active) setError(bindingErrorMessage(failure)) })
+    return () => { active = false }
+  }, [attempt, cachedBinding, enteringPanel, initialize, navigate, readBinding])
+
+  return (
+    <div className="health-main"><div className="health-width">
+      {error ? <RequestError message={error} retry={() => setAttempt(value => value + 1)} t={t} />
+        : <Progress label={t('loading')} />}
+    </div></div>
+  )
+}
+
+function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }: {
+  fromMe: boolean; initialStep: 1 | 2; onDone: () => void; onBindingChanged: () => void; t: Translate
+}) {
+  const hasBinding = useGithub(state => !!state.binding)
+  const readBinding = useGithub(state => state.readBinding)
+  const [checked, setChecked] = useState(!fromMe)
+  const [error, setError] = useState<string>()
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    if (!fromMe) return
+    let active = true
+    setError(undefined)
+    void readBinding().then(() => {
+      if (active) setChecked(true)
+    }).catch(failure => { if (active) setError(bindingErrorMessage(failure)) })
+    return () => { active = false }
+  }, [attempt, fromMe, readBinding])
+
+  if (!hasBinding && !fromMe) return <Navigate replace to="/" />
+  return (
+    <div className="health-main"><div className="health-width">
+      {error ? <RequestError message={error} retry={() => setAttempt(value => value + 1)} t={t} />
+        : !checked ? <Progress label={t('loading')} />
+          : <GithubBinding initialStep={initialStep} onDone={onDone} onBindingChanged={onBindingChanged} t={t} />}
+    </div></div>
   )
 }
 

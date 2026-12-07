@@ -30,7 +30,10 @@ export async function handleRepository(request: Request) {
       switch (payload?.action) {
         case 'status': {
           const repository = await getBinding()
-          return { ok: true, action: 'status', repository, needsDisconnect: !repository && hasConfiguredRepository(), cleanup: cleanupResult() }
+          return {
+            ok: true, action: 'status', repository, disconnectBindingId: getGitHubSettings().binding?.id ?? null,
+            needsDisconnect: !repository && hasConfiguredRepository(), cleanup: cleanupResult(),
+          }
         }
         case 'find':
           return { ok: true, action: 'find', fullName, available: !!await getRepository(fullName) }

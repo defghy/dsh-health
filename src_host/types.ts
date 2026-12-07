@@ -23,7 +23,7 @@ export type CleanupResult =
   | null
 
 export type AuthorizationResult =
-  | { ok: true; login: string | null; user: GitHubUser | null; canDisconnect?: boolean; cleanup?: CleanupResult }
+  | { ok: true; login: string | null; user: GitHubUser | null; canDisconnect?: boolean; disconnectBindingId?: string | null; cleanup?: CleanupResult }
   | { ok: false; error: AuthorizationError }
 
 export interface GitHubRepository {
@@ -53,17 +53,25 @@ export type RepositoryError =
   | 'bindingChanged'
 
 export type RepositoryResult =
-  | { ok: true; action: 'status'; repository: GitHubRepository | null; needsDisconnect: boolean; cleanup: CleanupResult }
+  | { ok: true; action: 'status'; repository: GitHubRepository | null; disconnectBindingId: string | null; needsDisconnect: boolean; cleanup: CleanupResult }
   | { ok: true; action: 'find'; fullName: string; available: boolean }
   | { ok: true; action: 'create' | 'download'; repository: GitHubRepository }
   | { ok: true; action: 'disconnect' | 'retryCleanup'; cleanup: CleanupResult }
   | { ok: false; error: RepositoryError; cleanup?: CleanupResult }
 
-export type WorkspaceRequest = { action: 'status' | 'create'; bindingId: string }
+export type WorkspaceRequest =
+  | { action: 'status' | 'create'; bindingId: string }
+  | { action: 'delete'; bindingId: string; workspaceId: string }
+
+export interface WorkspaceRegistration {
+  id: string
+  title: string
+  canDelete: boolean
+}
 
 export type WorkspaceResult =
-  | { ok: true; workspace: { id: string; title: string } | null }
-  | { ok: false; error: 'workspaceReadFailed' | 'workspaceCreateFailed' | 'bindingChanged' }
+  | { ok: true; workspace: WorkspaceRegistration | null }
+  | { ok: false; error: 'workspaceReadFailed' | 'workspaceCreateFailed' | 'workspaceDeleteFailed' | 'workspaceChanged' | 'bindingChanged' }
 
 export interface Patient {
   name: string

@@ -17,7 +17,7 @@ export function TabMe({ t }: { t: Translate }) {
       </section>
       <section className="health-card health-menu">
         <button type="button" onClick={() => navigate('/me/patients')}>{t('patients')} <span aria-hidden="true">›</span></button>
-        <button type="button" onClick={() => navigate('/github-binding', { state: { fromMe: true } })}>
+        <button type="button" onClick={() => navigate('/github-binding', { state: { fromMe: true, step: 1 } })}>
           {t('githubBinding')} <span aria-hidden="true">›</span>
         </button>
       </section>

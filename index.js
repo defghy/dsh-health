@@ -11974,8 +11974,11 @@ async function handleAuthorization(request) {
 					cleanup: await disconnectBinding(true)
 				};
 			}
-			if (payload?.action === "authorize") return await checkAuthorization(typeof payload.pat === "string" ? payload.pat.trim() : "");
-			return await checkAuthorization();
+			const result = await (payload?.action === "authorize" ? checkAuthorization(typeof payload.pat === "string" ? payload.pat.trim() : "") : checkAuthorization());
+			return result.ok ? {
+				...result,
+				disconnectBindingId: getGitHubSettings().binding?.id ?? null
+			} : result;
 		} catch {
 			return {
 				ok: false,
@@ -12057,6 +12060,7 @@ async function handleRepository(request) {
 						ok: true,
 						action: "status",
 						repository,
+						disconnectBindingId: getGitHubSettings().binding?.id ?? null,
 						needsDisconnect: !repository && hasConfiguredRepository(),
 						cleanup: cleanupResult()
 					};
@@ -12251,11 +12255,12 @@ onInitCtx((ctx) => {
 	}), "health: GitHub repository route");
 });
 // src_host/routes/workspace.ts
+var workspaceTitle = "健康管理";
 async function workspaceAction(payload) {
-	const error = payload?.action === "create" ? "workspaceCreateFailed" : "workspaceReadFailed";
-	if (payload?.action !== "status" && payload?.action !== "create") return {
+	const action = payload?.action;
+	if (action !== "status" && action !== "create" && action !== "delete") return {
 		ok: false,
-		error
+		error: "workspaceReadFailed"
 	};
 	return withRepositoryLock(async () => {
 		try {
@@ -12266,31 +12271,60 @@ async function workspaceAction(payload) {
 			};
 			const path = await normalizeManagedDirectory(repository.localProjectPath);
 			const registry = getCtx().workspaceRegistry;
+			const saved = getGitHubSettings().workspace;
+			let owned = saved?.bindingId === repository.id && saved.path === path ? saved : null;
+			if (payload.action === "delete") {
+				if (!owned || owned.id !== payload.workspaceId) return {
+					ok: false,
+					error: "workspaceChanged"
+				};
+				const id = owned.id;
+				const registered = registry.get(id);
+				if (registered && registered.path !== path) return {
+					ok: false,
+					error: "workspaceChanged"
+				};
+				if (registered) await registry.delete(id);
+				await saveGitHubSettings({ workspace: null });
+				owned = null;
+			}
 			let workspace = await registry.resolveByPath(path);
-			if (!workspace && payload.action === "create") {
-				workspace = await registry.create(path, "健康管理");
-				try {
-					await saveGitHubSettings({ workspace: {
+			if (!workspace && action === "create") {
+				const pendingTitle = `${workspaceTitle} (${randomUUID()})`;
+				workspace = await registry.create(path, pendingTitle);
+				if (workspace.path === path && workspace.title === pendingTitle) {
+					owned = {
 						id: workspace.id,
 						bindingId: repository.id,
-						path: workspace.path
-					} });
-				} catch (error) {
-					await registry.delete(workspace.id);
-					throw error;
+						path,
+						pendingTitle
+					};
+					try {
+						await saveGitHubSettings({ workspace: owned });
+					} catch (failure) {
+						await registry.delete(workspace.id);
+						throw failure;
+					}
 				}
 			}
+			if (!workspace) return {
+				ok: true,
+				workspace: null
+			};
+			const canDelete = owned?.id === workspace.id && workspace.path === path;
+			if (canDelete && workspace.title === owned.pendingTitle) await workspace.setTitle(workspaceTitle);
 			return {
 				ok: true,
-				workspace: workspace ? {
+				workspace: {
 					id: workspace.id,
-					title: workspace.title
-				} : null
+					title: workspace.title,
+					canDelete
+				}
 			};
 		} catch {
 			return {
 				ok: false,
-				error
+				error: action === "delete" ? "workspaceDeleteFailed" : action === "create" ? "workspaceCreateFailed" : "workspaceReadFailed"
 			};
 		}
 	});
