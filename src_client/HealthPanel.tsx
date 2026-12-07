@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext } from 'react-router'
+import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '../src_host/types'
 import { BindingRequestError, GithubBinding, readBinding } from './auth/GithubBinding'
 import type { BindingState } from './auth/GithubBinding'
@@ -71,6 +72,7 @@ function HealthApp({ t }: { t: Translate }) {
 
   return (
     <section className="health-panel">
+      <style>{antdMobileCss}</style>
       <style>{css}</style>
       <header className="health-header">
         <div className="health-width">

@@ -1,19 +1,22 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import Components from 'unplugin-react-auto-components/vite'
+import { AntdMobileResolver } from 'unplugin-react-auto-components/resolvers'
 import manifest from '../package.json' with { type: 'json' }
 
+const root = fileURLToPath(new URL('../', import.meta.url))
+
 export default defineConfig({
-  root: fileURLToPath(new URL('../', import.meta.url)),
-  plugins: [{
-    name: 'inline-antd-mobile-css',
-    enforce: 'pre',
-    async resolveId(source, importer) {
-      if (importer?.includes('/antd-mobile/') && source.endsWith('.css')) {
-        // The panel mounts its own styles from the client bundle.
-        return this.resolve(`${source}?inline`, importer)
-      }
-    },
-  }],
+  root,
+  define: {
+    'process.env.NODE_ENV': JSON.stringify('production'),
+  },
+  plugins: [Components({
+    rootDir: root,
+    local: false,
+    dts: { filename: 'src_client/components' },
+    resolvers: [AntdMobileResolver()],
+  })],
   build: {
     outDir: 'dist/client',
     copyPublicDir: false,
@@ -23,6 +26,7 @@ export default defineConfig({
       entry: fileURLToPath(new URL('../src_client/index.ts', import.meta.url)),
       formats: ['cjs'],
       fileName: () => 'client.js',
+      cssFileName: 'client',
     },
     rolldownOptions: {
       external: ['react'],

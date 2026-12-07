@@ -57,22 +57,7 @@
     gap: 8px;
   }
 
-  button, input {
-    box-sizing: border-box;
-    min-height: 42px;
-    border: 1px solid var(--dsw-alias-border-l3);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font: inherit;
-    color: inherit;
-    background: var(--dsw-alias-bg-layer-1);
-  }
-
-  button { cursor: pointer; }
-  button:disabled { opacity: .55; cursor: default; }
   button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); }
-  input { width: 100%; min-width: 0; }
-  a { color: var(--dsw-alias-brand-primary); }
 
   .health-primary {
     background: var(--dsw-alias-button-primary-fill);
