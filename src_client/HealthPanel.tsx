@@ -80,7 +80,7 @@ function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Transl
     <>
       <div className="health-main">
         <div className="health-width health-stack">
-          <SyncFeedback bindingId={repository.id} t={t} />
+          <SyncFeedback key={repository.id} t={t} />
           <Outlet />
         </div>
       </div>

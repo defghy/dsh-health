@@ -174,7 +174,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
           </>
         )}
         {step === 3 && repository && (
-          <WorkspaceStep key={repository.id} bindingId={repository.id} onDone={onDone}
+          <WorkspaceStep key={repository.id} onDone={onDone}
             onBindingChanged={onBindingChanged} t={t} />
         )}
         {busy && <Progress label={t(busy)} />}

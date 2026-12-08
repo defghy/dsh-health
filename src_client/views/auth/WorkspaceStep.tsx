@@ -1,18 +1,17 @@
 import React, { useEffect, useState } from 'react'
-import type { WorkspaceRegistration, WorkspaceRequest } from '../../../src_host/types'
-import { reqWorkspace } from '../../api'
+import type { WorkspaceRegistration, WorkspaceResult } from '../../../src_host/types'
+import { reqCreateWorkspace, reqDeleteWorkspace, reqWorkspaceStatus } from '../../api'
 import { ConfirmAction, Progress, RequestError } from '../../components/Controls'
 import type { Translate } from '../../components/Controls'
 import { BindingRequestError, bindingErrorMessage } from '../../store/github'
 
-async function requestWorkspace(payload: WorkspaceRequest) {
-  const result = await reqWorkspace(payload)
+function unwrapWorkspace(result: WorkspaceResult) {
   if (result.ok === false) throw new BindingRequestError(result.error)
   return result.workspace
 }
 
-export function WorkspaceStep({ bindingId, onDone, onBindingChanged, t }: {
-  bindingId: string; onDone: () => void; onBindingChanged: () => void; t: Translate
+export function WorkspaceStep({ onDone, onBindingChanged, t }: {
+  onDone: () => void; onBindingChanged: () => void; t: Translate
 }) {
   const [workspace, setWorkspace] = useState<WorkspaceRegistration | null>()
   const [error, setError] = useState<string>()
@@ -25,7 +24,7 @@ export function WorkspaceStep({ bindingId, onDone, onBindingChanged, t }: {
     setError(undefined)
     setWorkspace(undefined)
     try {
-      setWorkspace(await requestWorkspace({ action: 'status', bindingId }))
+      setWorkspace(unwrapWorkspace(await reqWorkspaceStatus()))
     } catch (failure) {
       setError(bindingErrorMessage(failure))
     }
@@ -41,9 +40,10 @@ export function WorkspaceStep({ bindingId, onDone, onBindingChanged, t }: {
     setError(undefined)
     setBusy(action === 'create' ? 'workspaceCreating' : 'workspaceDeleting')
     try {
-      setWorkspace(await requestWorkspace(action === 'create'
-        ? { action, bindingId }
-        : { action, bindingId, workspaceId: workspace.id }))
+      const result = await (action === 'create'
+        ? reqCreateWorkspace()
+        : reqDeleteWorkspace(workspace.id))
+      setWorkspace(unwrapWorkspace(result))
     } catch (failure) {
       setError(bindingErrorMessage(failure))
     } finally {

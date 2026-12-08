@@ -310,7 +310,7 @@ test('repository identity survives failed validation and reauthorization', async
 test('workspace removal checks ownership and preserves the repository and conversation history', async t => {
   const f = await fixture(t, { empty: false })
   const { id } = await f.start()
-  const request = (action, fields = {}) => f.post('workspace', { action, bindingId: id, ...fields })
+  const request = (action, fields = {}) => f.post('workspace', { action, ...fields })
   const report = join(f.local, 'users', 'alice', 'report.txt')
   const remoteHead = git(f.remotePath, 'rev-parse', 'HEAD')
   const { workspace } = await request('create')
@@ -441,7 +441,8 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   await f.post(auth, { action: 'status' })
   assert.equal((await syncState(f, id, 'failed')).status.error, 'syncPushFailed')
   assert.equal((await patient(f, id, { action: 'list' })).patients.length, 5)
-  assert.equal((await f.post('sync', { action: 'retry', bindingId: id })).status.state, 'pending')
+  assert.equal((await f.post('sync', { action: 'status' })).status.state, 'failed')
+  assert.equal((await f.post('sync', { action: 'retry' })).status.state, 'pending')
   f.mode('lost')
   clock.tick(19999)
   assert.equal(f.pushCount(), 3)
@@ -506,11 +507,10 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
   assert.equal((await patient(f, id, { action: 'add', key: 'alice', name: 'Duplicate', operationId: 'duplicate' })).error, 'patientKeyExists')
   assert.equal((await patient(f, id, { action: 'delete', key: '../outside', operationId: 'escape' })).error, 'patientKeyInvalid')
 
-  assert.equal((await f.post('patients', { action: 'select', key: 'alice' })).error, 'bindingChanged')
-  await patient(f, id, { action: 'select', key: 'alice' })
+  assert.equal((await f.post('patients', { action: 'select', key: 'alice' })).current.name, 'Alice')
   f.restart()
   await f.post(auth, { action: 'status' })
-  assert.equal((await patient(f, id, { action: 'current' })).current.name, 'Alice')
+  assert.equal((await f.post('patients', { action: 'current' })).current.name, 'Alice')
   assert.equal(f.pushCount(), 0)
 
   const users = join(f.local, 'users')
@@ -526,8 +526,8 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
     { action: 'delete', key: 'alice', operationId: 'three' },
   ]
   // Each completed request consumes the latest local file.
-  assert.equal((await patient(f, id, requests[0])).ok, true)
-  const responses = await Promise.all(requests.slice(1).map(request => patient(f, id, request)))
+  assert.equal((await f.post('patients', requests[0])).ok, true)
+  const responses = await Promise.all(requests.slice(1).map(request => f.post('patients', request)))
   assert.ok(responses.every(response => response.ok))
   const deleted = await patient(f, id, requests[2])
   assert.equal(deleted.current, null)

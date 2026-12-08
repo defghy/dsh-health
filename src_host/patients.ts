@@ -86,9 +86,7 @@ export async function patientAction(payload: PatientRequest & { bindingId?: stri
   return withRepositoryLock(async () => {
     try {
       const repository = await getBinding()
-      if (!repository) throw new PatientFailure('bindingChanged')
-      const reading = payload?.action === 'list' || payload?.action === 'current'
-      if (payload?.bindingId !== repository.id && !(reading && payload.bindingId === undefined)) {
+      if (!repository || !payload || (payload.bindingId !== undefined && payload.bindingId !== repository.id)) {
         throw new PatientFailure('bindingChanged')
       }
       const journal = await resumePatientWrite(repository)

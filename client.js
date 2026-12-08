@@ -14173,26 +14173,114 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			if (!response.ok) throw new Error(`Health request failed (${response.status})`);
 			return response.json();
 		}
-		function reqGithubAuth(payload) {
-			return postJson("github/auth", payload);
+		/** 查询 GitHub 授权状态。 */
+		function reqAuthStatus() {
+			return postJson("github/auth", { action: "status" });
 		}
-		function reqGithubRepository(payload) {
-			return postJson("github/repo", payload);
+		/** 解除 GitHub 授权。 */
+		function reqDisconnectAuth() {
+			return postJson("github/auth", { action: "disconnect" });
 		}
-		function reqWorkspace(payload) {
-			return postJson("workspace", payload);
+		/** 使用 PAT 授权 GitHub。 */
+		function reqAuthorizePat(pat) {
+			return postJson("github/auth", {
+				action: "authorize",
+				pat
+			});
 		}
-		function reqPatients(payload, bindingId) {
+		/** 查询仓库绑定状态。 */
+		function reqRepoStatus() {
+			return postJson("github/repo", { action: "status" });
+		}
+		/** 查找健康仓库。 */
+		function reqFindRepo() {
+			return postJson("github/repo", { action: "find" });
+		}
+		/** 重试仓库清理。 */
+		function reqRetryRepoCleanup() {
+			return postJson("github/repo", { action: "retryCleanup" });
+		}
+		/** 解除仓库绑定。 */
+		function reqDisconnectRepo() {
+			return postJson("github/repo", { action: "disconnect" });
+		}
+		/** 下载仓库。 */
+		function reqDownloadRepo(fullName) {
+			return postJson("github/repo", {
+				action: "download",
+				fullName
+			});
+		}
+		/** 创建仓库。 */
+		function reqCreateRepo(fullName) {
+			return postJson("github/repo", {
+				action: "create",
+				fullName
+			});
+		}
+		/** 查询工作区注册状态。 */
+		function reqWorkspaceStatus() {
+			return postJson("workspace", { action: "status" });
+		}
+		/** 注册工作区。 */
+		function reqCreateWorkspace() {
+			return postJson("workspace", { action: "create" });
+		}
+		/** 取消注册工作区。 */
+		function reqDeleteWorkspace(workspaceId) {
+			return postJson("workspace", {
+				action: "delete",
+				workspaceId
+			});
+		}
+		/** 查询患者列表。 */
+		function reqListPatients() {
+			return postJson("patients", { action: "list" });
+		}
+		/** 查询当前患者。 */
+		function reqCurrentPatient() {
+			return postJson("patients", { action: "current" });
+		}
+		/** 切换当前患者。 */
+		function reqSelectPatient(key) {
 			return postJson("patients", {
-				...payload,
-				bindingId
+				action: "select",
+				key
 			});
 		}
-		function reqSync(action, bindingId) {
-			return postJson("sync", {
-				action,
-				bindingId
+		/** 新增患者。 */
+		function reqAddPatient(key, name, operationId) {
+			return postJson("patients", {
+				action: "add",
+				key,
+				name,
+				operationId
 			});
+		}
+		/** 修改患者姓名。 */
+		function reqRenamePatient(key, name, operationId) {
+			return postJson("patients", {
+				action: "rename",
+				key,
+				name,
+				operationId
+			});
+		}
+		/** 删除患者。 */
+		function reqDeletePatient(key, operationId) {
+			return postJson("patients", {
+				action: "delete",
+				key,
+				operationId
+			});
+		}
+		/** 查询 Git 同步状态。 */
+		function reqSyncStatus() {
+			return postJson("sync", { action: "status" });
+		}
+		/** 重试 Git 同步。 */
+		function reqRetrySync() {
+			return postJson("sync", { action: "retry" });
 		}
 		// src_client/components/Controls.tsx
 		function RequestError({ message, retry, t }) {
@@ -14286,7 +14374,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}));
 		}
 		// src_client/components/SyncFeedback.tsx
-		function SyncFeedback({ bindingId, t }) {
+		function SyncFeedback({ t }) {
 			const [status, setStatus] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const [retrying, setRetrying] = (0, react$1.useState)(false);
@@ -14298,7 +14386,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				async function refresh() {
 					const stamp = freshness.current;
 					try {
-						const result = await reqSync("status", bindingId);
+						const result = await reqSyncStatus();
 						if (!active || stamp !== freshness.current) return;
 						if (result.ok === false) setError(result.error === "bindingChanged" ? void 0 : result.error);
 						else {
@@ -14320,11 +14408,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					active = false;
 					clearTimeout(timer);
 				};
-			}, [bindingId]);
+			}, []);
 			async function retry() {
 				setRetrying(true);
 				try {
-					const result = await reqSync("retry", bindingId);
+					const result = await reqRetrySync();
 					freshness.current += 1;
 					if (result.ok === false) setError(result.error);
 					else {
@@ -14396,14 +14484,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return error instanceof BindingRequestError ? error.messageKey : "connectionError";
 		}
 		async function readRepository(user) {
-			const result = await reqGithubRepository({ action: "status" });
+			const result = await reqRepoStatus();
 			if (result.ok === false) throw new BindingRequestError(result.error);
 			if (result.action !== "status") throw new Error("Unexpected repository status");
 			return {
 				user,
 				repository: result.repository,
 				repositoryChecked: true,
-				disconnectBindingId: result.disconnectBindingId,
 				needsDisconnect: result.needsDisconnect,
 				cleanup: result.cleanup
 			};
@@ -14437,14 +14524,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				return promise;
 			}
 			const readBinding = () => refresh(async () => {
-				const auth = await reqGithubAuth({ action: "status" });
+				const auth = await reqAuthStatus();
 				if (auth.ok === false) throw new BindingRequestError(auth.error);
 				if (auth.user) return readRepository(auth.user);
 				return {
 					user: null,
 					repository: null,
 					repositoryChecked: true,
-					disconnectBindingId: null,
 					needsDisconnect: false,
 					cleanup: auth.cleanup ?? null
 				};
@@ -14463,23 +14549,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				return request;
 			}
 			function disconnect(target) {
-				const binding = get().binding;
 				return write(async (save) => {
-					const bindingId = binding.disconnectBindingId;
-					const result = target === "pat" ? await reqGithubAuth({
-						action: "disconnect",
-						bindingId
-					}) : await reqGithubRepository({
-						action: "disconnect",
-						bindingId
-					});
+					const result = target === "pat" ? await reqDisconnectAuth() : await reqDisconnectRepo();
 					if (result.ok === false) throw new BindingRequestError(result.error);
 					if ("action" in result && result.action !== "disconnect") throw new Error("Unexpected disconnect result");
 					save({
-						user: target === "pat" ? null : binding.user,
+						user: target === "pat" ? null : get().binding?.user ?? null,
 						repository: null,
 						repositoryChecked: true,
-						disconnectBindingId: null,
 						needsDisconnect: false,
 						cleanup: result.cleanup ?? null
 					});
@@ -14499,23 +14576,19 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					return readRepository(binding.user);
 				}),
 				authorizePat: (pat) => write(async (save) => {
-					const result = await reqGithubAuth({
-						action: "authorize",
-						pat
-					});
+					const result = await reqAuthorizePat(pat);
 					if (result.ok === false) throw new BindingRequestError(result.error);
 					if (!result.user) throw new BindingRequestError("invalidPat");
 					save({
 						user: result.user,
 						repository: null,
 						repositoryChecked: false,
-						disconnectBindingId: null,
 						needsDisconnect: false,
 						cleanup: result.cleanup ?? null
 					});
 				}),
 				async findRepository() {
-					const result = await reqGithubRepository({ action: "find" });
+					const result = await reqFindRepo();
 					if (result.ok === false) throw new BindingRequestError(result.error);
 					if (result.action !== "find") throw new Error("Unexpected repository lookup");
 					return result.available;
@@ -14523,10 +14596,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				bindRepository: (action) => write(async (save) => {
 					const binding = get().binding;
 					if (!binding?.user) throw new BindingRequestError("invalidPat");
-					const result = await reqGithubRepository({
-						action,
-						fullName: `${binding.user.login}/health`
-					});
+					const fullName = `${binding.user.login}/health`;
+					const result = await (action === "create" ? reqCreateRepo(fullName) : reqDownloadRepo(fullName));
 					if (result.ok === false) {
 						if (result.cleanup) save({
 							...binding,
@@ -14538,7 +14609,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					save({
 						...binding,
 						repository: result.repository,
-						disconnectBindingId: result.repository.id,
 						needsDisconnect: false,
 						cleanup: null
 					});
@@ -14546,7 +14616,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				disconnectPat: () => disconnect("pat"),
 				disconnectRepository: () => disconnect("repository"),
 				retryCleanup: () => write(async (save) => {
-					const result = await reqGithubRepository({ action: "retryCleanup" });
+					const result = await reqRetryRepoCleanup();
 					if (result.ok === false) throw new BindingRequestError(result.error);
 					if (result.action !== "retryCleanup") throw new Error("Unexpected cleanup result");
 					save({
@@ -14571,6 +14641,16 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			"patientPathInvalid",
 			"patientConflict"
 		];
+		function requestPatients(request) {
+			switch (request.action) {
+				case "list": return reqListPatients();
+				case "current": return reqCurrentPatient();
+				case "select": return reqSelectPatient(request.key);
+				case "add": return reqAddPatient(request.key, request.name, request.operationId);
+				case "rename": return reqRenamePatient(request.key, request.name, request.operationId);
+				case "delete": return reqDeletePatient(request.key, request.operationId);
+			}
+		}
 		var patientStore = createStore()((set, get) => {
 			let bindingVersion = 0;
 			bindingStore.subscribe((state, previous) => {
@@ -14580,10 +14660,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			});
 			async function run(request, onSaved) {
 				const state = get();
-				const bindingId = bindingStore.getState().binding?.repository?.id;
-				if (!bindingId || state.loading || state.writing) return;
+				if (!bindingStore.getState().binding?.repository || state.loading || state.writing) return;
 				const loading = request.action === "list";
-				if (!loading && state.data?.bindingId !== bindingId) return;
+				if (!loading && !state.data) return;
 				const version = bindingVersion;
 				const current = () => version === bindingVersion;
 				const retry = () => {
@@ -14595,16 +14674,16 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					failure: void 0
 				});
 				try {
-					const result = await reqPatients(request, bindingId);
+					const result = await requestPatients(request);
 					if (!current()) return;
 					if (result.ok === false) set({ failure: {
 						message: result.error,
 						retry: loading || retryableWrites.includes(result.error) ? retry : void 0
 					} });
-					else if (result.bindingId === bindingId) {
+					else {
 						set({ data: result });
 						onSaved?.();
-					} else set({ failure: { message: "bindingChanged" } });
+					}
 				} catch {
 					if (current()) set({ failure: {
 						message: "connectionError",
@@ -14667,12 +14746,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, t("createClassicPat"))));
 		}
 		// src_client/views/auth/WorkspaceStep.tsx
-		async function requestWorkspace(payload) {
-			const result = await reqWorkspace(payload);
+		function unwrapWorkspace(result) {
 			if (result.ok === false) throw new BindingRequestError(result.error);
 			return result.workspace;
 		}
-		function WorkspaceStep({ bindingId, onDone, onBindingChanged, t }) {
+		function WorkspaceStep({ onDone, onBindingChanged, t }) {
 			const [workspace, setWorkspace] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const [busy, setBusy] = (0, react$1.useState)();
@@ -14684,10 +14762,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				setError(void 0);
 				setWorkspace(void 0);
 				try {
-					setWorkspace(await requestWorkspace({
-						action: "status",
-						bindingId
-					}));
+					setWorkspace(unwrapWorkspace(await reqWorkspaceStatus()));
 				} catch (failure) {
 					setError(bindingErrorMessage(failure));
 				}
@@ -14701,14 +14776,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				setError(void 0);
 				setBusy(action === "create" ? "workspaceCreating" : "workspaceDeleting");
 				try {
-					setWorkspace(await requestWorkspace(action === "create" ? {
-						action,
-						bindingId
-					} : {
-						action,
-						bindingId,
-						workspaceId: workspace.id
-					}));
+					const result = await (action === "create" ? reqCreateWorkspace() : reqDeleteWorkspace(workspace.id));
+					setWorkspace(unwrapWorkspace(result));
 				} catch (failure) {
 					setError(bindingErrorMessage(failure));
 				} finally {
@@ -14873,7 +14942,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				onClick: () => discovery.available ? void bind("download") : setConfirmation("create")
 			}, t(discovery.available ? "repoDownload" : "repoCreate"))))), step === 3 && repository && /* @__PURE__ */ react$1.default.createElement(WorkspaceStep, {
 				key: repository.id,
-				bindingId: repository.id,
 				onDone,
 				onBindingChanged,
 				t
@@ -15243,7 +15311,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const { pathname } = useLocation();
 			const navigate = useNavigate();
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width health-stack" }, /* @__PURE__ */ react$1.default.createElement(SyncFeedback, {
-				bindingId: repository.id,
+				key: repository.id,
 				t
 			}), /* @__PURE__ */ react$1.default.createElement(Outlet, null))), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react$1.default.createElement("nav", {
 				className: "health-nav",

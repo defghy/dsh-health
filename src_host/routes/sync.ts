@@ -11,11 +11,13 @@ onInitCtx(ctx => {
     methods: ['POST'],
     requestBody: 'buffered',
     async fetch(request) {
-      const payload = await parseReqQuery<{ action: 'status' | 'retry'; bindingId: string }>(request)
+      const payload = await parseReqQuery<{ action: 'status' | 'retry'; bindingId?: string }>(request)
       const result = await withRepositoryLock(async (): Promise<SyncResult> => {
         try {
           const repository = await getBinding()
-          if (!repository || repository.id !== payload?.bindingId) return { ok: false, error: 'bindingChanged' }
+          if (!repository || !payload || (payload.bindingId !== undefined && repository.id !== payload.bindingId)) {
+            return { ok: false, error: 'bindingChanged' }
+          }
           const worker = await repositorySync(repository)
           return { ok: true, status: payload.action === 'retry' ? await worker.retry() : worker.status() }
         } catch {

@@ -11637,9 +11637,7 @@ async function patientAction(payload) {
 	return withRepositoryLock(async () => {
 		try {
 			const repository = await getBinding();
-			if (!repository) throw new PatientFailure("bindingChanged");
-			const reading = payload?.action === "list" || payload?.action === "current";
-			if (payload?.bindingId !== repository.id && !(reading && payload.bindingId === void 0)) throw new PatientFailure("bindingChanged");
+			if (!repository || !payload || payload.bindingId !== void 0 && payload.bindingId !== repository.id) throw new PatientFailure("bindingChanged");
 			const journal = await resumePatientWrite(repository);
 			const raw = await readPatientFile(repository);
 			let patients = parsePatients(raw);
@@ -12259,7 +12257,7 @@ async function workspaceAction(payload) {
 	return withRepositoryLock(async () => {
 		try {
 			const repository = await getBinding();
-			if (!repository || repository.id !== payload.bindingId) return {
+			if (!repository || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
 				ok: false,
 				error: "bindingChanged"
 			};
@@ -12355,7 +12353,7 @@ onInitCtx((ctx) => {
 			const result = await withRepositoryLock(async () => {
 				try {
 					const repository = await getBinding();
-					if (!repository || repository.id !== payload?.bindingId) return {
+					if (!repository || !payload || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
 						ok: false,
 						error: "bindingChanged"
 					};

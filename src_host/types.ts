@@ -61,8 +61,8 @@ export type RepositoryResult =
   | { ok: false; error: RepositoryError; cleanup?: CleanupResult }
 
 export type WorkspaceRequest =
-  | { action: 'status' | 'create'; bindingId: string }
-  | { action: 'delete'; bindingId: string; workspaceId: string }
+  | { action: 'status' | 'create'; bindingId?: string }
+  | { action: 'delete'; bindingId?: string; workspaceId: string }
 
 export interface WorkspaceRegistration {
   id: string

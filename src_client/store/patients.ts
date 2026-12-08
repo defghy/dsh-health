@@ -1,7 +1,9 @@
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import type { PatientRequest, PatientResult } from '../../src_host/types'
-import { reqPatients } from '../api'
+import {
+  reqAddPatient, reqCurrentPatient, reqDeletePatient, reqListPatients, reqRenamePatient, reqSelectPatient,
+} from '../api'
 import { bindingStore } from './github'
 
 type PatientData = Extract<PatientResult, { ok: true }>
@@ -21,6 +23,23 @@ interface PatientStore {
 const initialState = { data: undefined, failure: undefined, loading: false, writing: false }
 const retryableWrites = ['patientWriteFailed', 'patientPathInvalid', 'patientConflict']
 
+function requestPatients(request: PatientRequest): Promise<PatientResult> {
+  switch (request.action) {
+    case 'list':
+      return reqListPatients()
+    case 'current':
+      return reqCurrentPatient()
+    case 'select':
+      return reqSelectPatient(request.key)
+    case 'add':
+      return reqAddPatient(request.key, request.name, request.operationId)
+    case 'rename':
+      return reqRenamePatient(request.key, request.name, request.operationId)
+    case 'delete':
+      return reqDeletePatient(request.key, request.operationId)
+  }
+}
+
 const patientStore = createStore<PatientStore>()((set, get) => {
   let bindingVersion = 0
   bindingStore.subscribe((state, previous) => {
@@ -31,26 +50,24 @@ const patientStore = createStore<PatientStore>()((set, get) => {
 
   async function run(request: PatientRequest, onSaved?: () => void) {
     const state = get()
-    const bindingId = bindingStore.getState().binding?.repository?.id
-    if (!bindingId || state.loading || state.writing) return
+    const repository = bindingStore.getState().binding?.repository
+    if (!repository || state.loading || state.writing) return
 
     const loading = request.action === 'list'
-    if (!loading && state.data?.bindingId !== bindingId) return
+    if (!loading && !state.data) return
 
     const version = bindingVersion
     const current = () => version === bindingVersion
     const retry = () => { if (current()) void run(request, onSaved) }
     set({ loading, writing: !loading, failure: undefined })
     try {
-      const result = await reqPatients(request, bindingId)
+      const result = await requestPatients(request)
       if (!current()) return
       if (result.ok === false) {
         set({ failure: { message: result.error, retry: loading || retryableWrites.includes(result.error) ? retry : undefined } })
-      } else if (result.bindingId === bindingId) {
+      } else {
         set({ data: result })
         onSaved?.()
-      } else {
-        set({ failure: { message: 'bindingChanged' } })
       }
     } catch {
       if (current()) set({ failure: { message: 'connectionError', retry } })

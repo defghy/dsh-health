@@ -14,7 +14,9 @@ export async function workspaceAction(payload: WorkspaceRequest): Promise<Worksp
   return withRepositoryLock(async () => {
     try {
       const repository = await getBinding()
-      if (!repository || repository.id !== payload.bindingId) return { ok: false, error: 'bindingChanged' }
+      if (!repository || (payload.bindingId !== undefined && repository.id !== payload.bindingId)) {
+        return { ok: false, error: 'bindingChanged' }
+      }
       const path = await normalizeManagedDirectory(repository.localProjectPath)
       const registry = getCtx().workspaceRegistry
       const saved = getGitHubSettings().workspace

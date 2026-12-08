@@ -1,13 +1,15 @@
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import type { CleanupResult, GitHubRepository, GitHubUser } from '../../src_host/types'
-import { reqGithubAuth, reqGithubRepository } from '../api'
+import {
+  reqAuthStatus, reqAuthorizePat, reqCreateRepo, reqDisconnectAuth, reqDisconnectRepo,
+  reqDownloadRepo, reqFindRepo, reqRepoStatus, reqRetryRepoCleanup,
+} from '../api'
 
 interface BindingState {
   user: GitHubUser | null
   repository: GitHubRepository | null
   repositoryChecked: boolean
-  disconnectBindingId: string | null
   needsDisconnect: boolean
   cleanup: CleanupResult
 }
@@ -36,12 +38,12 @@ export function bindingErrorMessage(error: unknown) {
 }
 
 async function readRepository(user: GitHubUser): Promise<BindingState> {
-  const result = await reqGithubRepository({ action: 'status' })
+  const result = await reqRepoStatus()
   if (result.ok === false) throw new BindingRequestError(result.error)
   if (result.action !== 'status') throw new Error('Unexpected repository status')
   return {
     user, repository: result.repository, repositoryChecked: true,
-    disconnectBindingId: result.disconnectBindingId, needsDisconnect: result.needsDisconnect, cleanup: result.cleanup,
+    needsDisconnect: result.needsDisconnect, cleanup: result.cleanup,
   }
 }
 
@@ -74,12 +76,12 @@ export const bindingStore = createStore<BindingStore>()((set, get) => {
   }
 
   const readBinding = () => refresh(async () => {
-    const auth = await reqGithubAuth({ action: 'status' })
+    const auth = await reqAuthStatus()
     if (auth.ok === false) throw new BindingRequestError(auth.error)
     if (auth.user) return readRepository(auth.user)
     return {
       user: null, repository: null, repositoryChecked: true,
-      disconnectBindingId: null, needsDisconnect: false, cleanup: auth.cleanup ?? null,
+      needsDisconnect: false, cleanup: auth.cleanup ?? null,
     }
   })
 
@@ -99,17 +101,15 @@ export const bindingStore = createStore<BindingStore>()((set, get) => {
   }
 
   function disconnect(target: 'pat' | 'repository') {
-    const binding = get().binding
     return write(async save => {
-      const bindingId = binding.disconnectBindingId
       const result = target === 'pat'
-        ? await reqGithubAuth({ action: 'disconnect', bindingId })
-        : await reqGithubRepository({ action: 'disconnect', bindingId })
+        ? await reqDisconnectAuth()
+        : await reqDisconnectRepo()
       if (result.ok === false) throw new BindingRequestError(result.error)
       if ('action' in result && result.action !== 'disconnect') throw new Error('Unexpected disconnect result')
       save({
-        user: target === 'pat' ? null : binding.user, repository: null, repositoryChecked: true,
-        disconnectBindingId: null, needsDisconnect: false, cleanup: result.cleanup ?? null,
+        user: target === 'pat' ? null : get().binding?.user ?? null, repository: null, repositoryChecked: true,
+        needsDisconnect: false, cleanup: result.cleanup ?? null,
       })
     })
   }
@@ -128,16 +128,16 @@ export const bindingStore = createStore<BindingStore>()((set, get) => {
       return readRepository(binding.user)
     }),
     authorizePat: pat => write(async save => {
-      const result = await reqGithubAuth({ action: 'authorize', pat })
+      const result = await reqAuthorizePat(pat)
       if (result.ok === false) throw new BindingRequestError(result.error)
       if (!result.user) throw new BindingRequestError('invalidPat')
       save({
         user: result.user, repository: null, repositoryChecked: false,
-        disconnectBindingId: null, needsDisconnect: false, cleanup: result.cleanup ?? null,
+        needsDisconnect: false, cleanup: result.cleanup ?? null,
       })
     }),
     async findRepository() {
-      const result = await reqGithubRepository({ action: 'find' })
+      const result = await reqFindRepo()
       if (result.ok === false) throw new BindingRequestError(result.error)
       if (result.action !== 'find') throw new Error('Unexpected repository lookup')
       return result.available
@@ -145,18 +145,19 @@ export const bindingStore = createStore<BindingStore>()((set, get) => {
     bindRepository: action => write(async save => {
       const binding = get().binding
       if (!binding?.user) throw new BindingRequestError('invalidPat')
-      const result = await reqGithubRepository({ action, fullName: `${binding.user.login}/health` })
+      const fullName = `${binding.user.login}/health`
+      const result = await (action === 'create' ? reqCreateRepo(fullName) : reqDownloadRepo(fullName))
       if (result.ok === false) {
         if (result.cleanup) save({ ...binding, cleanup: result.cleanup })
         throw new BindingRequestError(action === 'create' && result.error === 'repoAccessDenied' ? 'repoCreateAccessDenied' : result.error)
       }
       if (result.action !== action) throw new Error('Unexpected binding result')
-      save({ ...binding, repository: result.repository, disconnectBindingId: result.repository.id, needsDisconnect: false, cleanup: null })
+      save({ ...binding, repository: result.repository, needsDisconnect: false, cleanup: null })
     }),
     disconnectPat: () => disconnect('pat'),
     disconnectRepository: () => disconnect('repository'),
     retryCleanup: () => write(async save => {
-      const result = await reqGithubRepository({ action: 'retryCleanup' })
+      const result = await reqRetryRepoCleanup()
       if (result.ok === false) throw new BindingRequestError(result.error)
       if (result.action !== 'retryCleanup') throw new Error('Unexpected cleanup result')
       save({ ...get().binding, cleanup: result.cleanup })

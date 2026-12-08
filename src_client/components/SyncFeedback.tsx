@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { SyncStatus } from '../../src_host/types'
-import { reqSync } from '../api'
+import { reqRetrySync, reqSyncStatus } from '../api'
 import { Progress, RequestError } from './Controls'
 import type { Translate } from './Controls'
 
-export function SyncFeedback({ bindingId, t }: { bindingId: string; t: Translate }) {
+export function SyncFeedback({ t }: { t: Translate }) {
   const [status, setStatus] = useState<SyncStatus>()
   const [error, setError] = useState<string>()
   const [retrying, setRetrying] = useState(false)
@@ -18,7 +18,7 @@ export function SyncFeedback({ bindingId, t }: { bindingId: string; t: Translate
     async function refresh() {
       const stamp = freshness.current
       try {
-        const result = await reqSync('status', bindingId)
+        const result = await reqSyncStatus()
         if (!active || stamp !== freshness.current) return
         if (result.ok === false) setError(result.error === 'bindingChanged' ? undefined : result.error)
         else {
@@ -40,12 +40,12 @@ export function SyncFeedback({ bindingId, t }: { bindingId: string; t: Translate
       active = false
       clearTimeout(timer)
     }
-  }, [bindingId])
+  }, [])
 
   async function retry() {
     setRetrying(true)
     try {
-      const result = await reqSync('retry', bindingId)
+      const result = await reqRetrySync()
       freshness.current += 1
       if (result.ok === false) setError(result.error)
       else {
