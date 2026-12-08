@@ -40,6 +40,11 @@ interface ReportBase {
     files?: string[]; // 原报告文件路径
 }
 
+export enum ReportType {
+    lab = 'lab',
+    exam = 'exam',
+}
+
 // 单项检验结果
 export interface LabResultItem {
     name: string; // 检验指标名
@@ -57,7 +62,7 @@ export interface LabResultItem {
 
 // 检验单
 export interface LabReport extends ReportBase {
-    type: 'lab'; // 检验单标记
+    type: ReportType.lab; // 检验单标记
     sample?: string; // 表头标本类型
     sampleNo?: string; // 标本编号
     sampleState?: string; // 标本状态
@@ -70,7 +75,7 @@ export interface LabReport extends ReportBase {
 
 // 检查单
 export interface ExaminationReport extends ReportBase {
-    type: 'examination'; // 检查单标记
+    type: ReportType.exam; // 检查单标记
     part?: string; // 检查部位
     examAt?: string; // 实际检查时间
     examiner?: string; // 检查执行人姓名

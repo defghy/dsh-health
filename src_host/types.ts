@@ -1,3 +1,5 @@
+import type { Patient } from '../types/health'
+
 export type AuthorizationRequest =
   | { action: 'status' }
   | { action: 'disconnect'; bindingId?: string | null }
@@ -71,11 +73,6 @@ export interface WorkspaceRegistration {
 export type WorkspaceResult =
   | { ok: true; workspace: WorkspaceRegistration | null }
   | { ok: false; error: 'workspaceReadFailed' | 'workspaceCreateFailed' | 'workspaceDeleteFailed' | 'workspaceChanged' | 'bindingChanged' }
-
-export interface Patient {
-  name: string
-  key: string
-}
 
 export type PatientRequest =
   | { action: 'list' | 'current' }

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Patient } from '../../src_host/types'
+import type { Patient } from '../../types/health'
 import { ConfirmAction, Progress, RequestError, RequiredInput } from '../components/Controls'
 import type { Translate } from '../components/Controls'
 import { usePatients } from '../store/patients'

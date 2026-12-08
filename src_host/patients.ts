@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { lstat, readFile, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import type { Patient } from '../types/health'
 import { sync } from './api-github'
 import { getBinding, normalizeManagedDirectory } from './binding'
 import { withRepositoryLock } from './operations'
@@ -8,7 +9,7 @@ import { isMissing } from './paths'
 import { compareIndex, readBranch } from './repository-tree'
 import { getGitHubSettings, saveGitHubSettings } from './store/github'
 import { readLocalState, repositoryStatePath, writeAtomic } from './store/repository'
-import type { GitHubRepository, Patient, PatientError, PatientRequest, PatientResult } from './types'
+import type { GitHubRepository, PatientError, PatientRequest, PatientResult } from './types'
 
 const patientKeyPattern = /^[a-z][a-z0-9_-]*$/
 const patientFile = 'user.json'

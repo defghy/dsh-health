@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 
 const buildIntervalMs = 300;
 const run = promisify(execFile);
-const watchDirectories = ['../src_client/', '../src_host/', './'];
+const watchDirectories = ['../src_client/', '../src_host/', '../types/', './'];
 const buildScript = fileURLToPath(new URL('./build.mjs', import.meta.url));
 
 let timer;
