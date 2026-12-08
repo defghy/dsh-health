@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { SyncStatus } from '../../src_host/types'
 import { reqSync } from '../api'
-import { RequestError } from './Controls'
+import { Progress, RequestError } from './Controls'
 import type { Translate } from './Controls'
 
 export function SyncFeedback({ bindingId, t }: { bindingId: string; t: Translate }) {
@@ -64,5 +64,5 @@ export function SyncFeedback({ bindingId, t }: { bindingId: string; t: Translate
   if (status.state === 'failed') {
     return <RequestError message={status.error} retry={retrying ? undefined : retry} t={t} />
   }
-  return <p className="health-muted" role="status">{t(status.state === 'running' ? 'syncRunning' : 'syncPending')}</p>
+  return <Progress label={t(status.state === 'running' ? 'syncRunning' : 'syncPending')} />
 }

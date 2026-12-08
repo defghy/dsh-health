@@ -12,23 +12,23 @@
   --adm-font-size-8: 16px;
   --adm-font-size-9: 17px;
   --adm-font-size-10: 18px;
-  --adm-color-primary: #1677ff;
+  --adm-color-primary: var(--dsw-alias-brand-primary, #1677ff);
   --adm-color-success: #00b578;
   --adm-color-warning: #ff8f1f;
-  --adm-color-danger: #ff3141;
+  --adm-color-danger: var(--dsw-alias-state-error-primary, #ff3141);
   --adm-color-yellow: #ff9f18;
   --adm-color-orange: #ff6430;
   --adm-color-wathet: #e7f1ff;
-  --adm-color-text: #333333;
-  --adm-color-text-secondary: #666666;
+  --adm-color-text: var(--dsw-alias-label-primary, #333333);
+  --adm-color-text-secondary: var(--dsw-alias-label-secondary, #666666);
   --adm-color-weak: #999999;
   --adm-color-light: #cccccc;
-  --adm-color-border: #eeeeee;
-  --adm-color-background: #ffffff;
+  --adm-color-border: var(--dsw-alias-border-l3, #eeeeee);
+  --adm-color-background: var(--dsw-alias-bg-layer-1, #ffffff);
   --adm-color-highlight: var(--adm-color-danger);
   --adm-color-white: #ffffff;
   --adm-color-box: #f5f5f5;
-  --adm-color-text-light-solid: var(--adm-color-white);
+  --adm-color-text-light-solid: var(--dsw-alias-label-primary-foreground, var(--adm-color-white));
   --adm-color-text-dark-solid: #000000;
   --adm-color-fill-content: var(--adm-color-box);
   --adm-font-size-main: var(--adm-font-size-5);
@@ -38,20 +38,20 @@
   --adm-border-color: var(--adm-color-border);
 }
 html[data-prefers-color-scheme='dark'] .health-panel {
-  --adm-color-primary: #3086ff;
+  --adm-color-primary: var(--dsw-alias-brand-primary, #3086ff);
   --adm-color-success: #34b368;
   --adm-color-warning: #ffa930;
-  --adm-color-danger: #ff4a58;
+  --adm-color-danger: var(--dsw-alias-state-error-primary, #ff4a58);
   --adm-color-yellow: #ffa930;
   --adm-color-orange: #e65a2b;
   --adm-color-wathet: #0d2543;
-  --adm-color-text: #e6e6e6;
-  --adm-color-text-secondary: #b3b3b3;
+  --adm-color-text: var(--dsw-alias-label-primary, #e6e6e6);
+  --adm-color-text-secondary: var(--dsw-alias-label-secondary, #b3b3b3);
   --adm-color-weak: #808080;
   --adm-color-light: #4d4d4d;
-  --adm-color-border: #2b2b2b;
+  --adm-color-border: var(--dsw-alias-border-l3, #2b2b2b);
   --adm-color-box: #0a0a0a;
-  --adm-color-background: #1a1a1a;
+  --adm-color-background: var(--dsw-alias-bg-layer-1, #1a1a1a);
   --adm-color-background-body: var(--adm-color-background);
   --adm-border-color: var(--adm-color-border);
 }

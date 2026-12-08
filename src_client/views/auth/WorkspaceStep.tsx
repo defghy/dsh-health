@@ -63,17 +63,17 @@ export function WorkspaceStep({ bindingId, onDone, onBindingChanged, t }: {
       {error && <RequestError message={error} t={t} retry={retry} />}
       <div className="health-actions">
         {workspace === null && (
-          <button type="button" disabled={!!busy || error === 'bindingChanged'} onClick={() => update('create')}>
+          <AntButton disabled={!!busy || error === 'bindingChanged'} onClick={() => update('create')}>
             {t('workspaceCreate')}
-          </button>
+          </AntButton>
         )}
         {workspace?.canDelete && (
-          <button type="button" className="health-danger"
+          <AntButton color="danger" fill="outline"
             disabled={!!busy || error === 'bindingChanged' || error === 'workspaceChanged'} onClick={() => setConfirmDelete(true)}>
             {t('workspaceDelete')}
-          </button>
+          </AntButton>
         )}
-        <button type="button" className="health-primary" onClick={onDone}>{t('finishBinding')}</button>
+        <AntButton color="primary" onClick={onDone}>{t('finishBinding')}</AntButton>
       </div>
       {confirmDelete && (
         <ConfirmAction title={t('workspaceDelete')} confirm={t('workspaceDelete')}

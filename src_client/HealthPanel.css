@@ -1,12 +1,20 @@
 .health-panel {
+  --adm-button-border-radius: var(--adm-radius-m);
+  --adm-card-border-radius: var(--adm-radius-l);
+  --adm-card-padding-inline: 16px;
+  --adm-card-body-padding-block: 16px;
+  --adm-center-popup-border-radius: var(--adm-radius-l);
+  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));
+  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   padding-top: var(--dsh-frame-top-clearance, 0px);
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-bg-layer-1);
+  color: var(--adm-color-text);
+  background: var(--adm-color-background);
+  font-size: var(--adm-font-size-6);
 
   .health-width {
     box-sizing: border-box;
@@ -17,7 +25,7 @@
 
   .health-header {
     flex: none;
-    border-bottom: 1px solid var(--dsw-alias-border-l3);
+    border-bottom: 1px solid var(--adm-color-border);
   }
 
   .health-header .health-width {
@@ -27,9 +35,17 @@
     min-height: 56px;
   }
 
+  .health-back {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
   h1, h2, p, ul { margin: 0; }
-  h1 { font-size: 1.25rem; font-weight: 650; }
-  h2 { font-size: 1.06rem; font-weight: 650; }
+  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }
+  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }
 
   .health-main {
     flex: 1 1 auto;
@@ -38,16 +54,14 @@
     padding-block: 16px 24px;
   }
 
-  .health-stack { display: grid; gap: 12px; }
-  .health-muted { color: var(--dsw-alias-label-secondary); }
+  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .health-muted { color: var(--adm-color-text-secondary); }
   .health-step, .health-path { font-size: .875rem; }
   .health-path { overflow-wrap: anywhere; }
 
   .health-card {
     min-width: 0;
-    padding: 16px;
-    border: 1px solid var(--dsw-alias-border-l3);
-    border-radius: 12px;
+    border: 1px solid var(--adm-color-border);
   }
 
   .health-actions {
@@ -57,14 +71,29 @@
     gap: 8px;
   }
 
-  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); }
-
-  .health-primary {
-    background: var(--dsw-alias-button-primary-fill);
-    color: var(--dsw-alias-label-primary-foreground);
+  .adm-button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--adm-color-primary);
+    outline-offset: 2px;
   }
 
-  .health-feedback, .health-danger { color: var(--dsw-alias-state-error-primary); }
+  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {
+    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));
+  }
+
+  .health-input {
+    --font-size: 16px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--adm-color-border);
+    border-radius: var(--adm-radius-m);
+  }
+
+  .health-input:has(input[aria-invalid="true"]) { border-color: var(--adm-color-danger); }
+  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }
+
+  .health-feedback { color: var(--adm-color-danger); }
+  .health-progress { color: var(--adm-color-text-secondary); }
 
   .health-feedback, .health-progress {
     display: flex;
@@ -73,21 +102,23 @@
     gap: 8px;
   }
 
-  progress { max-width: 100%; accent-color: var(--dsw-alias-brand-primary); }
-
-  .health-menu { padding: 0 16px; }
-  .health-menu button {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    min-height: 52px;
-    padding-inline: 0;
-    border: 0;
-    border-radius: 0;
+  .health-menu {
+    --adm-card-padding-inline: 0px;
+    --adm-card-body-padding-block: 0px;
   }
 
-  .health-menu button + button { border-top: 1px solid var(--dsw-alias-border-l3); }
+  .health-menu .adm-list {
+    --border-top: 0;
+    --border-bottom: 0;
+    --padding-left: 16px;
+    --padding-right: 16px;
+    --font-size: 16px;
+  }
+
+  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }
+  .health-menu .adm-list-item-content { min-height: 52px; }
+  .health-menu .adm-list-item-content-arrow { color: var(--adm-color-text-secondary); }
+  .health-menu-action { padding-inline: 16px 44px; text-align: start; }
 
   .health-list { padding: 0; list-style: none; }
   .health-patient {
@@ -101,42 +132,39 @@
   }
 
   .health-patient > div:first-child { display: grid; gap: 4px; }
-  .health-patient + .health-patient { border-top: 1px solid var(--dsw-alias-border-l3); }
+  .health-patient + .health-patient { border-top: 1px solid var(--adm-color-border); }
 
   .health-nav {
     flex: none;
-    padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--dsw-alias-border-l3);
+    border-top: 1px solid var(--adm-color-border);
   }
 
-  .health-nav .health-width { display: grid; grid-template-columns: repeat(3, 1fr); }
-
-  .health-nav button {
-    display: grid;
-    min-height: 56px;
-    place-items: center;
-    color: var(--dsw-alias-label-secondary);
-    border: 0;
-    border-radius: 0;
-    border-top: 2px solid transparent;
+  .health-nav .adm-tab-bar-wrap { min-height: 56px; }
+  .health-nav .adm-badge-wrapper { position: static; }
+  .health-nav .adm-tab-bar-item-title {
+    font-size: var(--adm-font-size-6);
+    line-height: 1.4;
   }
 
-  .health-nav button[aria-current="page"] {
-    border-color: var(--dsw-alias-brand-primary);
-    color: var(--dsw-alias-brand-primary);
+  .health-nav .adm-tab-bar-item-active {
+    box-shadow: inset 0 2px var(--adm-color-primary);
     font-weight: 650;
   }
 
-  dialog {
-    box-sizing: border-box;
-    width: min(calc(100% - 32px), 440px);
-    padding: 20px;
-    border: 1px solid var(--dsw-alias-border-l3);
-    border-radius: 12px;
-    color: var(--dsw-alias-label-primary);
-    background: var(--dsw-alias-bg-layer-1);
+  .health-menu-action, .health-tab-action {
+    --text-color: inherit;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font: inherit;
+    white-space: normal;
   }
 
-  dialog p { margin-block: 12px 16px; }
-  dialog .health-actions { justify-content: end; }
+  .health-menu-action:focus-visible, .health-tab-action:focus-visible { outline-offset: -3px; }
+
+  .health-dialog { display: contents; }
+  .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }
+  .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }
+  .adm-dialog-button:focus-visible { outline-offset: -4px; }
 }

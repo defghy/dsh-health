@@ -25,8 +25,9 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   const retryCleanup = useGithub(state => state.retryCleanup)
   const { user, repository, repositoryChecked, cleanup, needsDisconnect } = binding
   const [step, setStep] = useState<1 | 2 | 3>(initialStep)
-  const lastStep = useRef<1 | 2 | 3>(initialStep)
   const stepHeading = useRef<HTMLParagraphElement>(null)
+  // Skips the commit for the mount render: entering the page must not steal focus.
+  const mounted = useRef(false)
   const [busy, setBusy] = useState<string>()
   const [error, setError] = useState<string>()
   const [confirmation, setConfirmation] = useState<Confirmation>()
@@ -41,11 +42,13 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
     if (initialStep === 2) void lookupRepository()
   }, [])
 
+  // The heading is always mounted, so moving focus to it is what makes a screen
+  // reader announce the new step. This has to run after the commit: inside a
+  // handler the node is reused and still carries the previous step's text, which
+  // is exactly what the screen reader would read out.
   useEffect(() => {
-    if (lastStep.current !== step) {
-      stepHeading.current?.focus()
-      lastStep.current = step
-    }
+    if (!mounted.current) { mounted.current = true; return }
+    stepHeading.current?.focus()
   }, [step])
 
   async function lookupRepository(reread = false) {
@@ -64,6 +67,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
     }
   }
 
+  // The only way to change step, so every transition gets the same focus handling.
   function enterStep(next: 2 | 3, reread = false) {
     setError(undefined)
     setStep(next)
@@ -98,7 +102,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
     return run(action === 'create' ? 'repoCreating' : 'repoDownloading', async () => {
       await bindRepository(action)
       void loadPatients()
-      setStep(3)
+      enterStep(3)
     })
   }
 
@@ -122,18 +126,17 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   const canChangeRepository = !!(repository || needsDisconnect || requiresDisconnect)
   return (
     <div className="health-stack">
-      <section className="health-card health-stack">
+      <AntCard className="health-card" bodyClassName="health-stack">
         <p ref={stepHeading} className="health-muted health-step" tabIndex={-1}>{t(`bindingStep${step}`)}</p>
         {step === 1 && (
           user ? (
             <>
               <p>{t('authorized')} <strong>@{user.login}</strong></p>
               <div className="health-actions">
-                <button type="button" className="health-danger" disabled={!!busy} onClick={() => setConfirmation('pat')}>
+                <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation('pat')}>
                   {t('disconnectPat')}
-                </button>
-                <button type="button" className="health-primary" disabled={!!busy}
-                  onClick={() => enterStep(2)}>{t('continueBinding')}</button>
+                </AntButton>
+                <AntButton color="primary" disabled={!!busy} onClick={() => enterStep(2)}>{t('continueBinding')}</AntButton>
               </div>
             </>
           ) : <GithubAuth t={t} busy={!!busy} onAuthorize={authorize} />
@@ -146,11 +149,11 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                 {repository ? <p className="health-path">{repository.localProjectPath}</p>
                   : !error && <RequestError message="bindingRequiresDisconnect" t={t} />}
                 <div className="health-actions">
-                  <button type="button" className="health-danger" disabled={!!busy} onClick={() => setConfirmation('repository')}>
+                  <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation('repository')}>
                     {t('disconnectRepository')}
-                  </button>
-                  {repository && <button type="button" className="health-primary" disabled={!!busy}
-                    onClick={() => enterStep(3)}>{t('continueBinding')}</button>}
+                  </AntButton>
+                  {repository && <AntButton color="primary" disabled={!!busy}
+                    onClick={() => enterStep(3)}>{t('continueBinding')}</AntButton>}
                 </div>
               </>
             ) : discovery?.error ? (
@@ -161,10 +164,10 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
               <>
                 <p className="health-muted">{t(discovery.available ? 'repoAvailable' : 'repoMissing')}</p>
                 <div className="health-actions">
-                  <button type="button" className="health-primary" disabled={!!busy || !!cleanup}
+                  <AntButton color="primary" disabled={!!busy || !!cleanup}
                     onClick={() => discovery.available ? void bind('download') : setConfirmation('create')}>
                     {t(discovery.available ? 'repoDownload' : 'repoCreate')}
-                  </button>
+                  </AntButton>
                 </div>
               </>
             )}
@@ -176,16 +179,18 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
         )}
         {busy && <Progress label={t(busy)} />}
         {error && <RequestError message={error} retry={recover(error)} t={t} />}
-      </section>
+      </AntCard>
 
       {cleanup && (
-        <section className="health-card health-stack" role="status">
-          <p>{t(cleanup.state === 'workspaceFailed' ? 'cleanupWorkspaceFailed' : 'cleanupDirectoryFailed')}</p>
-          <p className="health-path">{cleanup.path}</p>
-          <div className="health-actions">
-            <button type="button" disabled={!!busy} onClick={() => run('cleaningUp', retryCleanup)}>{t('retryCleanup')}</button>
+        <AntCard className="health-card" bodyClassName="health-stack">
+          <div className="health-stack" role="status">
+            <p>{t(cleanup.state === 'workspaceFailed' ? 'cleanupWorkspaceFailed' : 'cleanupDirectoryFailed')}</p>
+            <p className="health-path">{cleanup.path}</p>
           </div>
-        </section>
+          <div className="health-actions">
+            <AntButton disabled={!!busy} onClick={() => run('cleaningUp', retryCleanup)}>{t('retryCleanup')}</AntButton>
+          </div>
+        </AntCard>
       )}
 
       {confirmation && (

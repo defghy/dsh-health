@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { RequestError } from '../components/Controls'
+import { Progress, RequestError } from '../components/Controls'
 import type { Translate } from '../components/Controls'
 import { usePatients } from '../store/patients'
 
@@ -11,18 +11,27 @@ export function TabMe({ t }: { t: Translate }) {
   useEffect(() => { void load() }, [load])
   return (
     <div className="health-stack">
-      <section className="health-card health-stack">
+      <AntCard className="health-card" bodyClassName="health-stack">
         <p className="health-muted">{t('currentPatient')}</p>
         {data ? <h2>{data.current?.name ?? t('unboundPatient')}</h2>
-          : !failure && <p role="status">{t('patientsLoading')}</p>}
+          : !failure && <Progress label={t('patientsLoading')} />}
         {failure && <RequestError message={failure.message} retry={failure.retry} t={t} />}
-      </section>
-      <section className="health-card health-menu">
-        <button type="button" onClick={() => navigate('/me/patients')}>{t('patients')} <span aria-hidden="true">›</span></button>
-        <button type="button" onClick={() => navigate('/github-binding', { state: { fromMe: true, step: 1 } })}>
-          {t('githubBinding')} <span aria-hidden="true">›</span>
-        </button>
-      </section>
+      </AntCard>
+      <AntCard className="health-card health-menu">
+        <AntList>
+          <AntList.Item arrow>
+            <AntButton className="health-menu-action" fill="none" onClick={() => navigate('/me/patients')}>
+              {t('patients')}
+            </AntButton>
+          </AntList.Item>
+          <AntList.Item arrow>
+            <AntButton className="health-menu-action" fill="none"
+              onClick={() => navigate('/github-binding', { state: { fromMe: true, step: 1 } })}>
+              {t('githubBinding')}
+            </AntButton>
+          </AntList.Item>
+        </AntList>
+      </AntCard>
     </div>
   )
 }

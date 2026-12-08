@@ -1,7 +1,7 @@
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Patient } from '../../src_host/types'
-import { ConfirmAction, RequestError } from '../components/Controls'
+import { ConfirmAction, Progress, RequestError, RequiredInput } from '../components/Controls'
 import type { Translate } from '../components/Controls'
 import { usePatients } from '../store/patients'
 
@@ -14,7 +14,6 @@ export function Patients({ t }: { t: Translate }) {
   const { data, loading, writing, failure, load, mutate, clearFailure } = usePatients()
   const nameId = useId()
   const keyId = useId()
-  const nameInput = useRef<HTMLInputElement>(null)
   const [adding, setAdding] = useState(false)
   const [deleting, setDeleting] = useState<Patient>()
   const [names, setNames] = useState({ name: '', key: '' })
@@ -22,9 +21,6 @@ export function Patients({ t }: { t: Translate }) {
   const nameInvalid = failure?.message === 'patientNameInvalid'
   const keyInvalid = failure?.message === 'patientKeyInvalid' || failure?.message === 'patientKeyExists'
   useEffect(() => { void load() }, [load])
-  useEffect(() => {
-    if (adding) nameInput.current?.focus()
-  }, [adding])
 
   function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -36,9 +32,9 @@ export function Patients({ t }: { t: Translate }) {
 
   return (
     <div className="health-stack">
-      {!data && !failure && <p role="status">{t('patientsLoading')}</p>}
+      {!data && !failure && <Progress label={t('patientsLoading')} />}
       {data && (
-        <section className="health-card health-stack">
+        <AntCard className="health-card" bodyClassName="health-stack">
           {data.patients.length === 0 ? <p className="health-muted">{t('noPatients')}</p> : (
             <ul className="health-list">
               {data.patients.map(patient => {
@@ -47,45 +43,48 @@ export function Patients({ t }: { t: Translate }) {
                   <li key={patient.key} className="health-patient">
                     <div><strong>{patient.name}</strong><span className="health-muted">{patient.key}</span></div>
                     <div className="health-actions">
-                      <button type="button" disabled={busy || selected} aria-pressed={selected}
+                      <AntButton size="small" disabled={busy || selected} aria-pressed={selected}
                         onClick={() => void mutate({ action: 'select', key: patient.key })}>
                         {t(selected ? 'selectedPatient' : 'selectPatient')}
-                      </button>
-                      <button type="button" disabled={busy} aria-label={`${t('delete')} ${patient.name}`}
-                        onClick={() => setDeleting(patient)}>{t('delete')}</button>
+                      </AntButton>
+                      <AntButton size="small" color="danger" fill="outline" disabled={busy}
+                        aria-label={`${t('delete')} ${patient.name}`}
+                        onClick={() => setDeleting(patient)}>{t('delete')}</AntButton>
                     </div>
                   </li>
                 )
               })}
             </ul>
           )}
-          {!adding && <div className="health-actions"><button type="button" className="health-primary" disabled={busy}
-            onClick={() => { clearFailure(); setAdding(true) }}>{t('addPatient')}</button></div>}
-        </section>
+          {!adding && <div className="health-actions"><AntButton color="primary" disabled={busy}
+            onClick={() => { clearFailure(); setAdding(true) }}>{t('addPatient')}</AntButton></div>}
+        </AntCard>
       )}
       {adding && (
-        <form className="health-card health-stack" onSubmit={add}>
-          <h2>{t('addPatient')}</h2>
-          <label htmlFor={nameId}>{t('patientName')}</label>
-          <input id={nameId} ref={nameInput} value={names.name} disabled={busy} required
-            aria-invalid={nameInvalid || undefined} aria-describedby={nameInvalid ? `${nameId}-error` : undefined}
-            onChange={event => { setNames({ ...names, name: event.target.value }); clearFailure() }} />
-          {nameInvalid && <p id={`${nameId}-error`} className="health-feedback" role="alert">{t(failure.message)}</p>}
-          <label htmlFor={keyId}>{t('patientKey')}</label>
-          <input id={keyId} value={names.key} disabled={busy} required aria-invalid={keyInvalid || undefined}
-            aria-describedby={keyInvalid ? `${keyId}-help ${keyId}-error` : `${keyId}-help`}
-            autoCapitalize="none" spellCheck={false}
-            onChange={event => { setNames({ ...names, key: event.target.value }); clearFailure() }} />
-          {keyInvalid && <p id={`${keyId}-error`} className="health-feedback" role="alert">{t(failure.message)}</p>}
-          <p id={`${keyId}-help`} className="health-muted">{t('patientKeyHelp')}</p>
-          <div className="health-actions">
-            <button type="submit" className="health-primary" disabled={busy || !!failure?.retry}>{t('save')}</button>
-            <button type="button" disabled={writing} onClick={() => { setAdding(false); clearFailure() }}>{t('cancel')}</button>
-          </div>
-        </form>
+        <AntCard className="health-card">
+          <form className="health-stack" onSubmit={add}>
+            <h2>{t('addPatient')}</h2>
+            <label htmlFor={nameId}>{t('patientName')}</label>
+            <RequiredInput id={nameId} autoFocus value={names.name} disabled={busy}
+              invalid={nameInvalid} describedBy={nameInvalid ? `${nameId}-error` : undefined}
+              onChange={name => { setNames({ ...names, name }); clearFailure() }} />
+            {nameInvalid && <p id={`${nameId}-error`} className="health-feedback" role="alert">{t(failure.message)}</p>}
+            <label htmlFor={keyId}>{t('patientKey')}</label>
+            <RequiredInput id={keyId} value={names.key} disabled={busy} invalid={keyInvalid}
+              describedBy={keyInvalid ? `${keyId}-help ${keyId}-error` : `${keyId}-help`}
+              autoCapitalize="none" spellCheck={false}
+              onChange={key => { setNames({ ...names, key }); clearFailure() }} />
+            {keyInvalid && <p id={`${keyId}-error`} className="health-feedback" role="alert">{t(failure.message)}</p>}
+            <p id={`${keyId}-help`} className="health-muted">{t('patientKeyHelp')}</p>
+            <div className="health-actions">
+              <AntButton type="submit" color="primary" disabled={busy || !!failure?.retry}>{t('save')}</AntButton>
+              <AntButton disabled={writing} onClick={() => { setAdding(false); clearFailure() }}>{t('cancel')}</AntButton>
+            </div>
+          </form>
+        </AntCard>
       )}
       {failure && (!adding || (!nameInvalid && !keyInvalid)) && <RequestError message={failure.message} retry={busy ? undefined : failure.retry} t={t} />}
-      {writing && <p role="status">{t('patientsSaving')}</p>}
+      {writing && <Progress label={t('patientsSaving')} />}
       {deleting && (
         <ConfirmAction
           title={`${t('deletePatient')} · ${deleting.name} (${deleting.key})`}

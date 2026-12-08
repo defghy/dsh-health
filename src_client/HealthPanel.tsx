@@ -46,7 +46,9 @@ function HealthApp({ t }: { t: Translate }) {
       <header className="health-header">
         <div className="health-width">
           {(path === '/me/patients' || fromMe) && (
-            <button type="button" aria-label={t('back')} onClick={() => navigate(-1)}><span aria-hidden="true">‹</span></button>
+            <AntButton className="health-back" fill="none" aria-label={t('back')} onClick={() => navigate(-1)}>
+              <span aria-hidden="true">‹</span>
+            </AntButton>
           )}
           <h1>{t(title)}</h1>
         </div>
@@ -85,8 +87,15 @@ function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Transl
       {tabs.some(tab => tab.path === pathname) && (
         <nav className="health-nav" aria-label={t('navigation')}>
           <div className="health-width">
-            {tabs.map(tab => <button type="button" key={tab.path} aria-current={pathname === tab.path ? 'page' : undefined}
-              onClick={() => navigate(tab.path, { replace: true })}>{t(tab.title)}</button>)}
+            <AntTabBar activeKey={pathname} onChange={path => navigate(path, { replace: true })} safeArea>
+              {tabs.map(tab => (
+                <AntTabBar.Item key={tab.path} title={
+                  <AntButton className="health-tab-action" fill="none" aria-current={pathname === tab.path ? 'page' : undefined}>
+                    {t(tab.title)}
+                  </AntButton>
+                } />
+              ))}
+            </AntTabBar>
           </div>
         </nav>
       )}
