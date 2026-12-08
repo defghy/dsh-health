@@ -1,7 +1,10 @@
 import type { Context } from '@deepseek-ai/cordis'
-import { resetBinding, resumeBinding } from './binding'
+import { checkAuthorization, getBinding, resetBinding } from './binding'
 import { resetGitHubSettings } from './store/github'
 import { initCtx } from './global'
+import { withRepositoryLock } from './operations'
+import { repositorySync } from './repository-sync'
+import { resumePatientWrite } from './routes/patients/journal'
 import './routes'
 
 export const inject = ['connection', 'credentials', 'workspaceRegistry']
@@ -15,4 +18,16 @@ export function apply(ctx: Context) {
       resetGitHubSettings()
     }
   }, 'health: GitHub settings and repository sync')
+}
+
+async function resumeBinding() {
+  await withRepositoryLock(async () => {
+    const result = await checkAuthorization()
+    if (!result.ok || !result.user) return
+    const binding = await getBinding()
+    if (binding) {
+      await repositorySync(binding)
+      await resumePatientWrite(binding)
+    }
+  })
 }

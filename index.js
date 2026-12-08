@@ -11491,7 +11491,7 @@ async function parseRepository(response, expectedName, failure) {
 		branch: data.default_branch
 	};
 }
-async function createRepository(fullName) {
+async function createRepository$1(fullName) {
 	return parseRepository(await requestRepository("/user/repos", "repoCreateFailed", {
 		method: "POST",
 		body: {
@@ -11589,196 +11589,6 @@ async function pushRepository(fullName, localProjectPath, branch, ref, signal, e
 		throw error;
 	});
 	if (!result.ok || !result.refs?.[branchRef]?.ok) throw new Error("Git push failed");
-}
-// src_host/patients.ts
-var patientKeyPattern = /^[a-z][a-z0-9_-]*$/;
-var patientFile = "user.json";
-var PatientFailure = class extends Error {
-	constructor(code) {
-		super(code);
-		this.code = code;
-	}
-};
-async function readPatientFile(repository) {
-	const path = join(repository.localProjectPath, patientFile);
-	try {
-		if (!(await lstat(path)).isFile()) throw new PatientFailure("patientFileInvalid");
-		return await readFile(path, "utf8");
-	} catch (error) {
-		if (isMissing(error)) return null;
-		if (error instanceof PatientFailure) throw error;
-		throw new PatientFailure("patientReadFailed");
-	}
-}
-function parsePatients(raw) {
-	if (raw === null) return [];
-	try {
-		const records = JSON.parse(raw);
-		if (!Array.isArray(records)) throw new Error("Expected an array");
-		const keys = /* @__PURE__ */ new Set();
-		return records.map((record) => {
-			if (typeof record?.name !== "string" || !record.name.trim() || !validKey(record.key) || keys.has(record.key)) throw new Error("Invalid patient");
-			keys.add(record.key);
-			return record;
-		});
-	} catch {
-		throw new PatientFailure("patientFileInvalid");
-	}
-}
-function validKey(key) {
-	return typeof key === "string" && patientKeyPattern.test(key);
-}
-function selectedPatient(repository, patients) {
-	const { selection } = getGitHubSettings();
-	if (selection?.bindingId !== repository.id) return null;
-	return patients.find((patient) => patient.key === selection.key) ?? null;
-}
-async function patientAction(payload) {
-	return withRepositoryLock(async () => {
-		try {
-			const repository = await getBinding();
-			if (!repository || !payload || payload.bindingId !== void 0 && payload.bindingId !== repository.id) throw new PatientFailure("bindingChanged");
-			const journal = await resumePatientWrite(repository);
-			const raw = await readPatientFile(repository);
-			let patients = parsePatients(raw);
-			switch (payload.action) {
-				case "list":
-				case "current": break;
-				case "select":
-					if (!validKey(payload.key)) throw new PatientFailure("patientKeyInvalid");
-					if (!patients.some((patient) => patient.key === payload.key)) throw new PatientFailure("patientMissing");
-					await saveGitHubSettings({ selection: {
-						bindingId: repository.id,
-						key: payload.key
-					} });
-					break;
-				case "add":
-				case "rename":
-				case "delete":
-					patients = await mutatePatients(repository, journal, payload, raw, patients);
-					break;
-				default: throw new PatientFailure("operationInvalid");
-			}
-			return {
-				ok: true,
-				bindingId: repository.id,
-				patients,
-				current: selectedPatient(repository, patients)
-			};
-		} catch (error) {
-			return {
-				ok: false,
-				error: error instanceof PatientFailure ? error.code : "patientWriteFailed"
-			};
-		}
-	});
-}
-async function mutatePatients(repository, journal, operation, before, patients) {
-	const { action, operationId, key } = operation;
-	if (typeof operationId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(operationId)) throw new PatientFailure("operationInvalid");
-	if (!validKey(key)) throw new PatientFailure("patientKeyInvalid");
-	const name = action === "delete" ? void 0 : typeof operation.name === "string" ? operation.name.trim() : "";
-	if (name === "") throw new PatientFailure("patientNameInvalid");
-	const id = createHash("sha256").update(operationId).digest("hex");
-	const fingerprint = JSON.stringify([
-		action,
-		key,
-		name
-	]);
-	if (Object.hasOwn(journal.state.receipts, id)) {
-		if (journal.state.receipts[id] !== fingerprint) throw new PatientFailure("operationInvalid");
-		return patients;
-	}
-	const exists = patients.some((patient) => patient.key === key);
-	if (action === "add" && exists) throw new PatientFailure("patientKeyExists");
-	if (action !== "add" && !exists) throw new PatientFailure("patientMissing");
-	let updated;
-	if (action === "add") updated = [...patients, {
-		name,
-		key
-	}];
-	else if (action === "rename") updated = patients.map((patient) => patient.key === key ? {
-		...patient,
-		name
-	} : patient);
-	else updated = patients.filter((patient) => patient.key !== key);
-	const deletedKey = action === "delete" ? key : void 0;
-	const scope = deletedKey ? [patientFile, `users/${key}`] : [patientFile];
-	const dir = repository.localProjectPath;
-	if ((await compareIndex(dir, await readBranch(dir, repository.branch), scope)).some((entry) => !entry.unchanged)) throw new PatientFailure("patientConflict");
-	const directory = deletedKey ? await inspectPatientDirectory(repository, deletedKey) : void 0;
-	const pending = {
-		id,
-		fingerprint,
-		before,
-		after: `${JSON.stringify(updated, null, 2)}\n`,
-		deletedKey,
-		directory
-	};
-	await writeAtomic(journal.path, JSON.stringify({
-		...journal.state,
-		pending
-	}));
-	await finishPatientWrite(repository, journal.path, journal.state, pending);
-	return updated;
-}
-async function resumePatientWrite(repository) {
-	const path = await repositoryStatePath(repository.localProjectPath, "patients.json");
-	const state = await readLocalState(path) ?? { receipts: {} };
-	if (state.pending) await finishPatientWrite(repository, path, state, state.pending);
-	return {
-		path,
-		state
-	};
-}
-async function inspectPatientDirectory(repository, key) {
-	if (!validKey(key)) throw new PatientFailure("patientKeyInvalid");
-	await normalizeManagedDirectory(repository.localProjectPath);
-	const users = join(repository.localProjectPath, "users");
-	try {
-		if (!(await lstat(users)).isDirectory()) throw new PatientFailure("patientPathInvalid");
-		const target = await lstat(join(users, key));
-		if (!target.isDirectory()) throw new PatientFailure("patientPathInvalid");
-		return {
-			ino: target.ino,
-			dev: target.dev
-		};
-	} catch (error) {
-		if (isMissing(error)) return void 0;
-		throw error;
-	}
-}
-async function finishPatientWrite(repository, path, state, pending) {
-	const dir = repository.localProjectPath;
-	const current = await readPatientFile(repository);
-	if (current !== pending.before && current !== pending.after) throw new PatientFailure("patientConflict");
-	const key = pending.deletedKey;
-	const trash = key ? await repositoryStatePath(dir, `delete-${pending.id}`) : void 0;
-	if (key) {
-		const directory = await inspectPatientDirectory(repository, key);
-		if (directory) {
-			if (!pending.directory || directory.ino !== pending.directory.ino || directory.dev !== pending.directory.dev) throw new PatientFailure("patientPathInvalid");
-			await rename(join(dir, "users", key), trash);
-		}
-	}
-	if (current !== pending.after) await writeAtomic(join(dir, patientFile), pending.after, { temporaryDirectory: dirname(path) });
-	if (await readPatientFile(repository) !== pending.after) throw new PatientFailure("patientConflict");
-	if (key) {
-		await rm(trash, {
-			recursive: true,
-			force: true,
-			maxRetries: 3
-		});
-		const { selection } = getGitHubSettings();
-		if (selection?.bindingId === repository.id && selection.key === key) await saveGitHubSettings({ selection: null });
-		await sync(repository, {
-			[patientFile]: "file",
-			[`users/${key}`]: "delete"
-		});
-	} else await sync(repository, { [patientFile]: "file" });
-	state.receipts[pending.id] = pending.fingerprint;
-	state.pending = void 0;
-	await writeAtomic(path, JSON.stringify(state));
 }
 // src_host/binding.ts
 var user = null;
@@ -11933,20 +11743,157 @@ async function retryCleanup() {
 		return cleanupResult();
 	}
 }
-async function resumeBinding() {
-	await withRepositoryLock(async () => {
-		const result = await checkAuthorization();
-		if (!result.ok || !result.user) return;
-		const binding = await getBinding();
-		if (binding) {
-			await repositorySync(binding);
-			await resumePatientWrite(binding);
-		}
-	});
-}
 function resetBinding() {
 	user = null;
 	stopRepositorySync();
+}
+// src_host/routes/patients/utils.ts
+var patientKeyPattern = /^[a-z][a-z0-9_-]*$/;
+function validKey(key) {
+	return typeof key === "string" && patientKeyPattern.test(key);
+}
+function selectedPatient(repository, patients) {
+	const { selection } = getGitHubSettings();
+	if (selection?.bindingId !== repository.id) return null;
+	return patients.find((patient) => patient.key === selection.key) ?? null;
+}
+function patientResult(repository, patients) {
+	return {
+		ok: true,
+		bindingId: repository.id,
+		patients,
+		current: selectedPatient(repository, patients)
+	};
+}
+// src_host/routes/patients/state.ts
+var patientFile = "user.json";
+var PatientFailure = class extends Error {
+	constructor(code) {
+		super(code);
+		this.code = code;
+	}
+};
+async function readPatientFile(repository) {
+	const path = join(repository.localProjectPath, patientFile);
+	try {
+		if (!(await lstat(path)).isFile()) throw new PatientFailure("patientFileInvalid");
+		return await readFile(path, "utf8");
+	} catch (error) {
+		if (isMissing(error)) return null;
+		if (error instanceof PatientFailure) throw error;
+		throw new PatientFailure("patientReadFailed");
+	}
+}
+function parsePatients(raw) {
+	if (raw === null) return [];
+	try {
+		const records = JSON.parse(raw);
+		if (!Array.isArray(records)) throw new Error("Expected an array");
+		const keys = /* @__PURE__ */ new Set();
+		return records.map((record) => {
+			if (typeof record?.name !== "string" || !record.name.trim() || !validKey(record.key) || keys.has(record.key)) throw new Error("Invalid patient");
+			keys.add(record.key);
+			return record;
+		});
+	} catch {
+		throw new PatientFailure("patientFileInvalid");
+	}
+}
+// src_host/routes/patients/journal.ts
+async function writePatients({ repository, journal, raw: before, patients }, operation, update) {
+	const { action, operationId, key } = operation;
+	if (typeof operationId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(operationId)) throw new PatientFailure("operationInvalid");
+	if (!validKey(key)) throw new PatientFailure("patientKeyInvalid");
+	const name = action === "delete" ? void 0 : typeof operation.name === "string" ? operation.name.trim() : "";
+	if (name === "") throw new PatientFailure("patientNameInvalid");
+	const id = createHash("sha256").update(operationId).digest("hex");
+	const fingerprint = JSON.stringify([
+		action,
+		key,
+		name
+	]);
+	if (Object.hasOwn(journal.state.receipts, id)) {
+		if (journal.state.receipts[id] !== fingerprint) throw new PatientFailure("operationInvalid");
+		return patients;
+	}
+	const updated = update(patients, key, name);
+	const deletedKey = action === "delete" ? key : void 0;
+	const scope = deletedKey ? [patientFile, `users/${key}`] : [patientFile];
+	const dir = repository.localProjectPath;
+	if ((await compareIndex(dir, await readBranch(dir, repository.branch), scope)).some((entry) => !entry.unchanged)) throw new PatientFailure("patientConflict");
+	const directory = deletedKey ? await inspectPatientDirectory(repository, deletedKey) : void 0;
+	const pending = {
+		id,
+		fingerprint,
+		before,
+		after: `${JSON.stringify(updated, null, 2)}\n`,
+		deletedKey,
+		directory
+	};
+	await writeAtomic(journal.path, JSON.stringify({
+		...journal.state,
+		pending
+	}));
+	await finishPatientWrite(repository, journal.path, journal.state, pending);
+	return updated;
+}
+async function resumePatientWrite(repository) {
+	const path = await repositoryStatePath(repository.localProjectPath, "patients.json");
+	const state = await readLocalState(path) ?? { receipts: {} };
+	if (state.pending) await finishPatientWrite(repository, path, state, state.pending);
+	return {
+		path,
+		state
+	};
+}
+async function inspectPatientDirectory(repository, key) {
+	if (!validKey(key)) throw new PatientFailure("patientKeyInvalid");
+	await normalizeManagedDirectory(repository.localProjectPath);
+	const users = join(repository.localProjectPath, "users");
+	try {
+		if (!(await lstat(users)).isDirectory()) throw new PatientFailure("patientPathInvalid");
+		const target = await lstat(join(users, key));
+		if (!target.isDirectory()) throw new PatientFailure("patientPathInvalid");
+		return {
+			ino: target.ino,
+			dev: target.dev
+		};
+	} catch (error) {
+		if (isMissing(error)) return void 0;
+		throw error;
+	}
+}
+async function finishPatientWrite(repository, path, state, pending) {
+	const dir = repository.localProjectPath;
+	const current = await readPatientFile(repository);
+	if (current !== pending.before && current !== pending.after) throw new PatientFailure("patientConflict");
+	const key = pending.deletedKey;
+	const trash = key ? await repositoryStatePath(dir, `delete-${pending.id}`) : void 0;
+	if (key) {
+		const directory = await inspectPatientDirectory(repository, key);
+		if (directory) {
+			if (!pending.directory || directory.ino !== pending.directory.ino || directory.dev !== pending.directory.dev) throw new PatientFailure("patientPathInvalid");
+			await rename(join(dir, "users", key), trash);
+		}
+	}
+	if (current !== pending.after) await writeAtomic(join(dir, patientFile), pending.after, { temporaryDirectory: dirname(path) });
+	if (await readPatientFile(repository) !== pending.after) throw new PatientFailure("patientConflict");
+	if (key) {
+		await rm(trash, {
+			recursive: true,
+			force: true,
+			maxRetries: 3
+		});
+		const { selection } = getGitHubSettings();
+		if (selection?.bindingId === repository.id && selection.key === key) await saveGitHubSettings({ selection: null });
+		await sync(repository, {
+			[patientFile]: "file",
+			[`users/${key}`]: "delete"
+		});
+	} else await sync(repository, { [patientFile]: "file" });
+	state.receipts[pending.id] = pending.fingerprint;
+	state.pending = void 0;
+	await writeAtomic(path, JSON.stringify(state));
 }
 // src_host/routes/utils.ts
 async function parseActionRequest(request) {
@@ -11959,25 +11906,37 @@ async function parseActionRequest(request) {
 		action
 	};
 }
-// src_host/routes/github/auth.ts
+// src_host/routes/github/auth/authorize.ts
+function authorize(pat) {
+	return checkAuthorization(typeof pat === "string" ? pat.trim() : "");
+}
+// src_host/routes/github/auth/disconnect.ts
+async function disconnectAuthorization(bindingId) {
+	if (!matchesBinding(bindingId)) return {
+		ok: false,
+		error: "bindingChanged"
+	};
+	return {
+		ok: true,
+		login: null,
+		user: null,
+		cleanup: await disconnectBinding(true)
+	};
+}
+// src_host/routes/github/auth/status.ts
+function getAuthorizationStatus() {
+	return checkAuthorization();
+}
+// src_host/routes/github/auth/index.ts
 async function handleAuthorization(request) {
 	const payload = await parseActionRequest(request);
 	const result = await withRepositoryLock(async () => {
 		try {
-			if (payload?.action === "disconnect") {
-				if (!matchesBinding(payload.bindingId)) return {
-					ok: false,
-					error: "bindingChanged"
-				};
-				return {
-					ok: true,
-					login: null,
-					user: null,
-					cleanup: await disconnectBinding(true)
-				};
+			switch (payload?.action) {
+				case "disconnect": return await disconnectAuthorization(payload.bindingId);
+				case "authorize": return await authorize(payload.pat);
+				default: return await getAuthorizationStatus();
 			}
-			if (payload?.action === "authorize") return await checkAuthorization(typeof payload.pat === "string" ? payload.pat.trim() : "");
-			return await checkAuthorization();
 		} catch {
 			return {
 				ok: false,
@@ -12036,76 +11995,7 @@ async function installHealthParseFiles(projectPath, schedule) {
 	await schedule(templatePath);
 	await rm(staged);
 }
-// src_host/routes/github/repo.ts
-async function handleRepository(request) {
-	const payload = await parseActionRequest(request);
-	const result = await withRepositoryLock(async () => {
-		try {
-			if (payload?.action === "retryCleanup") return {
-				ok: true,
-				action: "retryCleanup",
-				cleanup: await retryCleanup()
-			};
-			const user = getVerifiedUser();
-			if (!user) return {
-				ok: false,
-				error: "invalidPat"
-			};
-			const fullName = fixedRepositoryName(user.login);
-			switch (payload?.action) {
-				case "status": {
-					const repository = await getBinding();
-					return {
-						ok: true,
-						action: "status",
-						repository,
-						disconnectBindingId: getGitHubSettings().binding?.id ?? null,
-						needsDisconnect: !repository && hasConfiguredRepository(),
-						cleanup: cleanupResult()
-					};
-				}
-				case "find": return {
-					ok: true,
-					action: "find",
-					fullName,
-					available: !!await getRepository(fullName)
-				};
-				case "disconnect":
-					if (!matchesBinding(payload.bindingId)) return {
-						ok: false,
-						error: "bindingChanged"
-					};
-					return {
-						ok: true,
-						action: "disconnect",
-						cleanup: await disconnectBinding(false)
-					};
-				case "download":
-					if (typeof payload.fullName !== "string" || payload.fullName.toLowerCase() !== fullName.toLowerCase()) return {
-						ok: false,
-						error: "repoInvalid"
-					};
-					return await bindRepository(fullName, "download");
-				case "create":
-					if (payload.fullName !== void 0 && (typeof payload.fullName !== "string" || payload.fullName.toLowerCase() !== fullName.toLowerCase())) return {
-						ok: false,
-						error: "repoInvalid"
-					};
-					return await bindRepository(fullName, "create");
-				default: return {
-					ok: false,
-					error: "repoInvalid"
-				};
-			}
-		} catch (error) {
-			return {
-				ok: false,
-				error: error instanceof RepositoryFailure ? error.error : "repoLocalError"
-			};
-		}
-	});
-	return Response.json(result);
-}
+// src_host/routes/github/repo/bind.ts
 async function bindRepository(fullName, action) {
 	const existing = await getBinding();
 	if (existing) return {
@@ -12130,7 +12020,7 @@ async function bindRepository(fullName, action) {
 	if (!repository) {
 		let remote = await getRepository(fullName);
 		if (!remote && action === "create") {
-			remote = await createRepository(fullName);
+			remote = await createRepository$1(fullName);
 			remote.branch = "main";
 		}
 		if (!remote) return {
@@ -12238,6 +12128,99 @@ async function initializeCheckout(repository) {
 		});
 	}
 }
+// src_host/routes/github/repo/utils.ts
+function matchesRepositoryName(fullName, requestedName) {
+	return typeof requestedName === "string" && requestedName.toLowerCase() === fullName.toLowerCase();
+}
+// src_host/routes/github/repo/create.ts
+async function createRepository(fullName, requestedName) {
+	if (requestedName !== void 0 && !matchesRepositoryName(fullName, requestedName)) return {
+		ok: false,
+		error: "repoInvalid"
+	};
+	return bindRepository(fullName, "create");
+}
+// src_host/routes/github/repo/disconnect.ts
+async function disconnectRepository(bindingId) {
+	if (!matchesBinding(bindingId)) return {
+		ok: false,
+		error: "bindingChanged"
+	};
+	return {
+		ok: true,
+		action: "disconnect",
+		cleanup: await disconnectBinding(false)
+	};
+}
+// src_host/routes/github/repo/download.ts
+async function downloadRepository(fullName, requestedName) {
+	if (!matchesRepositoryName(fullName, requestedName)) return {
+		ok: false,
+		error: "repoInvalid"
+	};
+	return bindRepository(fullName, "download");
+}
+// src_host/routes/github/repo/find.ts
+async function findRepository(fullName) {
+	return {
+		ok: true,
+		action: "find",
+		fullName,
+		available: !!await getRepository(fullName)
+	};
+}
+// src_host/routes/github/repo/retryCleanup.ts
+async function retryRepositoryCleanup() {
+	return {
+		ok: true,
+		action: "retryCleanup",
+		cleanup: await retryCleanup()
+	};
+}
+// src_host/routes/github/repo/status.ts
+async function getRepositoryStatus() {
+	const repository = await getBinding();
+	return {
+		ok: true,
+		action: "status",
+		repository,
+		disconnectBindingId: getGitHubSettings().binding?.id ?? null,
+		needsDisconnect: !repository && hasConfiguredRepository(),
+		cleanup: cleanupResult()
+	};
+}
+// src_host/routes/github/repo/index.ts
+async function handleRepository(request) {
+	const payload = await parseActionRequest(request);
+	const result = await withRepositoryLock(async () => {
+		try {
+			if (payload?.action === "retryCleanup") return await retryRepositoryCleanup();
+			const user = getVerifiedUser();
+			if (!user) return {
+				ok: false,
+				error: "invalidPat"
+			};
+			const fullName = fixedRepositoryName(user.login);
+			switch (payload?.action) {
+				case "status": return await getRepositoryStatus();
+				case "find": return await findRepository(fullName);
+				case "disconnect": return await disconnectRepository(payload.bindingId);
+				case "download": return await downloadRepository(fullName, payload.fullName);
+				case "create": return await createRepository(fullName, payload.fullName);
+				default: return {
+					ok: false,
+					error: "repoInvalid"
+				};
+			}
+		} catch (error) {
+			return {
+				ok: false,
+				error: error instanceof RepositoryFailure ? error.error : "repoLocalError"
+			};
+		}
+	});
+	return Response.json(result);
+}
 // src_host/routes/github/index.ts
 onInitCtx((ctx) => {
 	ctx.effect(() => ctx.connection.fetch.register({
@@ -12253,73 +12236,111 @@ onInitCtx((ctx) => {
 		fetch: handleRepository
 	}), "health: GitHub repository route");
 });
-// src_host/routes/workspace.ts
+// src_host/routes/workspace/utils.ts
 var workspaceTitle = "健康管理";
-async function workspaceAction(payload) {
+async function workspaceResult({ path, owned }, workspace) {
+	if (!workspace) return {
+		ok: true,
+		workspace: null
+	};
+	const canDelete = owned?.id === workspace.id && workspace.path === path;
+	if (canDelete && workspace.title === owned.pendingTitle) await workspace.setTitle(workspaceTitle);
+	return {
+		ok: true,
+		workspace: {
+			id: workspace.id,
+			title: workspace.title,
+			canDelete
+		}
+	};
+}
+// src_host/routes/workspace/create.ts
+async function createWorkspace(context) {
+	const { bindingId, path, registry } = context;
+	let owned = context.owned;
+	let workspace = await registry.resolveByPath(path);
+	if (!workspace) {
+		const pendingTitle = `${workspaceTitle} (${randomUUID()})`;
+		workspace = await registry.create(path, pendingTitle);
+		if (workspace.path === path && workspace.title === pendingTitle) {
+			owned = {
+				id: workspace.id,
+				bindingId,
+				path,
+				pendingTitle
+			};
+			try {
+				await saveGitHubSettings({ workspace: owned });
+			} catch (failure) {
+				await registry.delete(workspace.id);
+				throw failure;
+			}
+		}
+	}
+	return workspaceResult({
+		...context,
+		owned
+	}, workspace);
+}
+// src_host/routes/workspace/delete.ts
+async function deleteWorkspace(context, workspaceId) {
+	const { owned, path, registry } = context;
+	if (!owned || owned.id !== workspaceId) return {
+		ok: false,
+		error: "workspaceChanged"
+	};
+	const id = owned.id;
+	const registered = registry.get(id);
+	if (registered && registered.path !== path) return {
+		ok: false,
+		error: "workspaceChanged"
+	};
+	if (registered) await registry.delete(id);
+	await saveGitHubSettings({ workspace: null });
+	return workspaceResult({
+		...context,
+		owned: null
+	}, await registry.resolveByPath(path));
+}
+// src_host/routes/workspace/state.ts
+async function getWorkspaceContext(bindingId) {
+	const repository = await getBinding();
+	if (!repository || bindingId !== void 0 && repository.id !== bindingId) return null;
+	const path = await normalizeManagedDirectory(repository.localProjectPath);
+	const registry = getCtx().workspaceRegistry;
+	const saved = getGitHubSettings().workspace;
+	const owned = saved?.bindingId === repository.id && saved.path === path ? saved : null;
+	return {
+		bindingId: repository.id,
+		path,
+		registry,
+		owned
+	};
+}
+// src_host/routes/workspace/status.ts
+async function getWorkspaceStatus(context) {
+	return workspaceResult(context, await context.registry.resolveByPath(context.path));
+}
+// src_host/routes/workspace/index.ts
+async function handleWorkspace(request) {
+	const payload = await parseActionRequest(request);
 	const action = payload?.action;
-	if (action !== "status" && action !== "create" && action !== "delete") return {
+	if (action !== "status" && action !== "create" && action !== "delete") return Response.json({
 		ok: false,
 		error: "workspaceReadFailed"
-	};
-	return withRepositoryLock(async () => {
+	});
+	const result = await withRepositoryLock(async () => {
 		try {
-			const repository = await getBinding();
-			if (!repository || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
+			const workspace = await getWorkspaceContext(payload.bindingId);
+			if (!workspace) return {
 				ok: false,
 				error: "bindingChanged"
 			};
-			const path = await normalizeManagedDirectory(repository.localProjectPath);
-			const registry = getCtx().workspaceRegistry;
-			const saved = getGitHubSettings().workspace;
-			let owned = saved?.bindingId === repository.id && saved.path === path ? saved : null;
-			if (payload.action === "delete") {
-				if (!owned || owned.id !== payload.workspaceId) return {
-					ok: false,
-					error: "workspaceChanged"
-				};
-				const id = owned.id;
-				const registered = registry.get(id);
-				if (registered && registered.path !== path) return {
-					ok: false,
-					error: "workspaceChanged"
-				};
-				if (registered) await registry.delete(id);
-				await saveGitHubSettings({ workspace: null });
-				owned = null;
+			switch (payload.action) {
+				case "status": return await getWorkspaceStatus(workspace);
+				case "create": return await createWorkspace(workspace);
+				case "delete": return await deleteWorkspace(workspace, payload.workspaceId);
 			}
-			let workspace = await registry.resolveByPath(path);
-			if (!workspace && action === "create") {
-				const pendingTitle = `${workspaceTitle} (${randomUUID()})`;
-				workspace = await registry.create(path, pendingTitle);
-				if (workspace.path === path && workspace.title === pendingTitle) {
-					owned = {
-						id: workspace.id,
-						bindingId: repository.id,
-						path,
-						pendingTitle
-					};
-					try {
-						await saveGitHubSettings({ workspace: owned });
-					} catch (failure) {
-						await registry.delete(workspace.id);
-						throw failure;
-					}
-				}
-			}
-			if (!workspace) return {
-				ok: true,
-				workspace: null
-			};
-			const canDelete = owned?.id === workspace.id && workspace.path === path;
-			if (canDelete && workspace.title === owned.pendingTitle) await workspace.setTitle(workspaceTitle);
-			return {
-				ok: true,
-				workspace: {
-					id: workspace.id,
-					title: workspace.title,
-					canDelete
-				}
-			};
 		} catch {
 			return {
 				ok: false,
@@ -12327,57 +12348,151 @@ async function workspaceAction(payload) {
 			};
 		}
 	});
+	return Response.json(result);
 }
 onInitCtx((ctx) => {
 	ctx.effect(() => ctx.connection.fetch.register({
 		path: "/api/dsh-health/workspace",
 		methods: ["POST"],
 		requestBody: "buffered",
-		async fetch(request) {
-			return Response.json(await workspaceAction(await parseActionRequest(request)));
-		}
+		fetch: handleWorkspace
 	}), "health: workspace route");
 });
-// src_host/routes/patients.ts
+// src_host/routes/patients/add.ts
+async function addPatient(state, payload) {
+	const patients = await writePatients(state, payload, (patients, key, name) => {
+		if (patients.some((patient) => patient.key === key)) throw new PatientFailure("patientKeyExists");
+		return [...patients, {
+			name,
+			key
+		}];
+	});
+	return patientResult(state.repository, patients);
+}
+// src_host/routes/patients/current.ts
+function currentPatient({ repository, patients }) {
+	return patientResult(repository, patients);
+}
+// src_host/routes/patients/delete.ts
+async function deletePatient(state, payload) {
+	const patients = await writePatients(state, payload, (patients, key) => {
+		if (!patients.some((patient) => patient.key === key)) throw new PatientFailure("patientMissing");
+		return patients.filter((patient) => patient.key !== key);
+	});
+	return patientResult(state.repository, patients);
+}
+// src_host/routes/patients/list.ts
+function listPatients({ repository, patients }) {
+	return patientResult(repository, patients);
+}
+// src_host/routes/patients/rename.ts
+async function renamePatient(state, payload) {
+	const patients = await writePatients(state, payload, (patients, key, name) => {
+		if (!patients.some((patient) => patient.key === key)) throw new PatientFailure("patientMissing");
+		return patients.map((patient) => patient.key === key ? {
+			...patient,
+			name
+		} : patient);
+	});
+	return patientResult(state.repository, patients);
+}
+// src_host/routes/patients/select.ts
+async function selectPatient({ repository, patients }, key) {
+	if (!validKey(key)) throw new PatientFailure("patientKeyInvalid");
+	if (!patients.some((patient) => patient.key === key)) throw new PatientFailure("patientMissing");
+	await saveGitHubSettings({ selection: {
+		bindingId: repository.id,
+		key
+	} });
+	return patientResult(repository, patients);
+}
+// src_host/routes/patients/index.ts
+async function handlePatients(request) {
+	const payload = await parseActionRequest(request);
+	const result = await withRepositoryLock(async () => {
+		try {
+			const repository = await getBinding();
+			if (!repository || !payload || payload.bindingId !== void 0 && payload.bindingId !== repository.id) return {
+				ok: false,
+				error: "bindingChanged"
+			};
+			const journal = await resumePatientWrite(repository);
+			const raw = await readPatientFile(repository);
+			const state = {
+				repository,
+				journal,
+				raw,
+				patients: parsePatients(raw)
+			};
+			switch (payload.action) {
+				case "list": return listPatients(state);
+				case "current": return currentPatient(state);
+				case "select": return await selectPatient(state, payload.key);
+				case "add": return await addPatient(state, payload);
+				case "rename": return await renamePatient(state, payload);
+				case "delete": return await deletePatient(state, payload);
+				default: return {
+					ok: false,
+					error: "operationInvalid"
+				};
+			}
+		} catch (error) {
+			return {
+				ok: false,
+				error: error instanceof PatientFailure ? error.code : "patientWriteFailed"
+			};
+		}
+	});
+	return Response.json(result);
+}
 onInitCtx((ctx) => {
 	ctx.effect(() => ctx.connection.fetch.register({
 		path: "/api/dsh-health/patients",
 		methods: ["POST"],
 		requestBody: "buffered",
-		async fetch(request) {
-			return Response.json(await patientAction(await parseActionRequest(request)));
-		}
+		fetch: handlePatients
 	}), "health: patient route");
 });
-// src_host/routes/sync.ts
+// src_host/routes/sync/retry.ts
+async function retrySync(repository) {
+	return {
+		ok: true,
+		status: await (await repositorySync(repository)).retry()
+	};
+}
+// src_host/routes/sync/status.ts
+async function getSyncStatus(repository) {
+	return {
+		ok: true,
+		status: (await repositorySync(repository)).status()
+	};
+}
+// src_host/routes/sync/index.ts
+async function handleSync(request) {
+	const payload = await parseActionRequest(request);
+	const result = await withRepositoryLock(async () => {
+		try {
+			const repository = await getBinding();
+			if (!repository || !payload || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
+				ok: false,
+				error: "bindingChanged"
+			};
+			return payload.action === "retry" ? await retrySync(repository) : await getSyncStatus(repository);
+		} catch {
+			return {
+				ok: false,
+				error: "syncStorageFailed"
+			};
+		}
+	});
+	return Response.json(result);
+}
 onInitCtx((ctx) => {
 	ctx.effect(() => ctx.connection.fetch.register({
 		path: "/api/dsh-health/sync",
 		methods: ["POST"],
 		requestBody: "buffered",
-		async fetch(request) {
-			const payload = await parseActionRequest(request);
-			const result = await withRepositoryLock(async () => {
-				try {
-					const repository = await getBinding();
-					if (!repository || !payload || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
-						ok: false,
-						error: "bindingChanged"
-					};
-					const worker = await repositorySync(repository);
-					return {
-						ok: true,
-						status: payload.action === "retry" ? await worker.retry() : worker.status()
-					};
-				} catch {
-					return {
-						ok: false,
-						error: "syncStorageFailed"
-					};
-				}
-			});
-			return Response.json(result);
-		}
+		fetch: handleSync
 	}), "health: sync route");
 });
 // src_host/index.ts
@@ -12395,5 +12510,16 @@ function apply(ctx) {
 			resetGitHubSettings();
 		};
 	}, "health: GitHub settings and repository sync");
+}
+async function resumeBinding() {
+	await withRepositoryLock(async () => {
+		const result = await checkAuthorization();
+		if (!result.ok || !result.user) return;
+		const binding = await getBinding();
+		if (binding) {
+			await repositorySync(binding);
+			await resumePatientWrite(binding);
+		}
+	});
 }
 export { apply, inject };

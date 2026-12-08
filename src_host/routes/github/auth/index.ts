@@ -1,8 +1,11 @@
-import { checkAuthorization, disconnectBinding, matchesBinding, getBinding } from '../../binding'
-import { withRepositoryLock } from '../../operations'
-import { repositorySync } from '../../repository-sync'
-import type { AuthorizationResult } from '../../types'
-import { parseActionRequest } from '../utils'
+import { getBinding } from '../../../binding'
+import { withRepositoryLock } from '../../../operations'
+import { repositorySync } from '../../../repository-sync'
+import type { AuthorizationResult } from '../../../types'
+import { parseActionRequest } from '../../utils'
+import { authorize } from './authorize'
+import { disconnectAuthorization } from './disconnect'
+import { getAuthorizationStatus } from './status'
 
 type AuthorizationPayload = { action?: string; pat?: unknown; bindingId?: unknown }
 
@@ -10,15 +13,14 @@ export async function handleAuthorization(request: Request) {
   const payload = await parseActionRequest<AuthorizationPayload>(request)
   const result = await withRepositoryLock(async (): Promise<AuthorizationResult> => {
     try {
-      if (payload?.action === 'disconnect') {
-        if (!matchesBinding(payload.bindingId)) return { ok: false, error: 'bindingChanged' }
-        const cleanup = await disconnectBinding(true)
-        return { ok: true, login: null, user: null, cleanup }
+      switch (payload?.action) {
+        case 'disconnect':
+          return await disconnectAuthorization(payload.bindingId)
+        case 'authorize':
+          return await authorize(payload.pat)
+        default:
+          return await getAuthorizationStatus()
       }
-      if (payload?.action === 'authorize') {
-        return await checkAuthorization(typeof payload.pat === 'string' ? payload.pat.trim() : '')
-      }
-      return await checkAuthorization()
     } catch {
       return { ok: false, error: 'storageUnavailable' }
     }

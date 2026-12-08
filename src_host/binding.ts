@@ -5,10 +5,8 @@ import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { currentBranch, getConfig } from 'isomorphic-git'
 import { fixedRepositoryName, githubUrl, isFullName, verifyPat } from './api-github'
 import { getCtx } from './global'
-import { withRepositoryLock } from './operations'
-import { resumePatientWrite } from './patients'
 import { getHealthRepositoriesDirectory, isMissing } from './paths'
-import { repositorySync, stopRepositorySync } from './repository-sync'
+import { stopRepositorySync } from './repository-sync'
 import { getGitHubSettings, loadGitHubSettings, saveGitHubSettings } from './store/github'
 import type { CleanupResult, GitHubRepository, GitHubUser } from './types'
 
@@ -149,18 +147,6 @@ export async function retryCleanup(): Promise<CleanupResult> {
   } catch {
     return cleanupResult()
   }
-}
-
-export async function resumeBinding() {
-  await withRepositoryLock(async () => {
-    const result = await checkAuthorization()
-    if (!result.ok || !result.user) return
-    const binding = await getBinding()
-    if (binding) {
-      await repositorySync(binding)
-      await resumePatientWrite(binding)
-    }
-  })
 }
 
 export function resetBinding() {

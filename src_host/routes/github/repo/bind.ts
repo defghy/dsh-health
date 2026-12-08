@@ -4,63 +4,18 @@ import { lstat, mkdir, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { init, setConfig, writeRef } from 'isomorphic-git'
 import {
-  cloneRepository, createRepository, fixedRepositoryName, getRemoteBranch, getRepository, githubUrl, RepositoryFailure, sync,
-} from '../../api-github'
+  cloneRepository, createRepository, getRemoteBranch, getRepository, githubUrl, RepositoryFailure, sync,
+} from '../../../api-github'
 import {
-  cleanupResult, disconnectBinding, getBinding, getVerifiedUser, hasConfiguredRepository, matchesBinding, normalizeManagedDirectory,
-  retryCleanup, validCheckout,
-} from '../../binding'
-import { withRepositoryLock } from '../../operations'
-import { getHealthRepositoriesDirectory, isMissing } from '../../paths'
-import { stopRepositorySync } from '../../repository-sync'
-import { getGitHubSettings, saveGitHubSettings } from '../../store/github'
-import { installHealthParseFiles } from '../../templates'
-import type { GitHubRepository, RepositoryRequest, RepositoryResult } from '../../types'
-import { parseActionRequest } from '../utils'
+  cleanupResult, getBinding, hasConfiguredRepository, normalizeManagedDirectory, retryCleanup, validCheckout,
+} from '../../../binding'
+import { getHealthRepositoriesDirectory, isMissing } from '../../../paths'
+import { stopRepositorySync } from '../../../repository-sync'
+import { getGitHubSettings, saveGitHubSettings } from '../../../store/github'
+import { installHealthParseFiles } from '../../../templates'
+import type { GitHubRepository, RepositoryResult } from '../../../types'
 
-export async function handleRepository(request: Request) {
-  const payload = await parseActionRequest<RepositoryRequest>(request)
-  const result = await withRepositoryLock(async (): Promise<RepositoryResult> => {
-    try {
-      if (payload?.action === 'retryCleanup') return { ok: true, action: 'retryCleanup', cleanup: await retryCleanup() }
-
-      const user = getVerifiedUser()
-      if (!user) return { ok: false, error: 'invalidPat' }
-      const fullName = fixedRepositoryName(user.login)
-      switch (payload?.action) {
-        case 'status': {
-          const repository = await getBinding()
-          return {
-            ok: true, action: 'status', repository, disconnectBindingId: getGitHubSettings().binding?.id ?? null,
-            needsDisconnect: !repository && hasConfiguredRepository(), cleanup: cleanupResult(),
-          }
-        }
-        case 'find':
-          return { ok: true, action: 'find', fullName, available: !!await getRepository(fullName) }
-        case 'disconnect':
-          if (!matchesBinding(payload.bindingId)) return { ok: false, error: 'bindingChanged' }
-          return { ok: true, action: 'disconnect', cleanup: await disconnectBinding(false) }
-        case 'download':
-          if (typeof payload.fullName !== 'string' || payload.fullName.toLowerCase() !== fullName.toLowerCase()) {
-            return { ok: false, error: 'repoInvalid' }
-          }
-          return await bindRepository(fullName, 'download')
-        case 'create':
-          if (payload.fullName !== undefined && (typeof payload.fullName !== 'string' || payload.fullName.toLowerCase() !== fullName.toLowerCase())) {
-            return { ok: false, error: 'repoInvalid' }
-          }
-          return await bindRepository(fullName, 'create')
-        default:
-          return { ok: false, error: 'repoInvalid' }
-      }
-    } catch (error) {
-      return { ok: false, error: error instanceof RepositoryFailure ? error.error : 'repoLocalError' }
-    }
-  })
-  return Response.json(result)
-}
-
-async function bindRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
+export async function bindRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
   const existing = await getBinding()
   if (existing) return { ok: true, action, repository: existing }
   if (hasConfiguredRepository()) return { ok: false, error: 'bindingRequiresDisconnect' }

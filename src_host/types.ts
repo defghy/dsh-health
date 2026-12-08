@@ -77,7 +77,8 @@ export type WorkspaceResult =
 export type PatientRequest =
   | { action: 'list' | 'current' }
   | { action: 'select'; key: string }
-  | { action: 'add' | 'rename'; operationId: string; key: string; name: string }
+  | { action: 'add'; operationId: string; key: string; name: string }
+  | { action: 'rename'; operationId: string; key: string; name: string }
   | { action: 'delete'; operationId: string; key: string }
 
 export type PatientError =
