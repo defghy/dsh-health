@@ -11949,12 +11949,19 @@ function resetBinding() {
 	stopRepositorySync();
 }
 // src_host/routes/utils.ts
-function parseReqQuery(request) {
-	return request.json().catch(() => null);
+async function parseActionRequest(request) {
+	const action = new URL(request.url).searchParams.get("action");
+	if (!action) return null;
+	const body = request.body ? await request.json().catch(() => null) : {};
+	if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+	return {
+		...body,
+		action
+	};
 }
 // src_host/routes/github/auth.ts
 async function handleAuthorization(request) {
-	const payload = await parseReqQuery(request);
+	const payload = await parseActionRequest(request);
 	const result = await withRepositoryLock(async () => {
 		try {
 			if (payload?.action === "disconnect") {
@@ -12031,7 +12038,7 @@ async function installHealthParseFiles(projectPath, schedule) {
 }
 // src_host/routes/github/repo.ts
 async function handleRepository(request) {
-	const payload = await parseReqQuery(request);
+	const payload = await parseActionRequest(request);
 	const result = await withRepositoryLock(async () => {
 		try {
 			if (payload?.action === "retryCleanup") return {
@@ -12327,7 +12334,7 @@ onInitCtx((ctx) => {
 		methods: ["POST"],
 		requestBody: "buffered",
 		async fetch(request) {
-			return Response.json(await workspaceAction(await parseReqQuery(request)));
+			return Response.json(await workspaceAction(await parseActionRequest(request)));
 		}
 	}), "health: workspace route");
 });
@@ -12338,7 +12345,7 @@ onInitCtx((ctx) => {
 		methods: ["POST"],
 		requestBody: "buffered",
 		async fetch(request) {
-			return Response.json(await patientAction(await parseReqQuery(request)));
+			return Response.json(await patientAction(await parseActionRequest(request)));
 		}
 	}), "health: patient route");
 });
@@ -12349,7 +12356,7 @@ onInitCtx((ctx) => {
 		methods: ["POST"],
 		requestBody: "buffered",
 		async fetch(request) {
-			const payload = await parseReqQuery(request);
+			const payload = await parseActionRequest(request);
 			const result = await withRepositoryLock(async () => {
 				try {
 					const repository = await getBinding();

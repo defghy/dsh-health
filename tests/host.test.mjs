@@ -222,8 +222,12 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
     await rm(root, { recursive: true, force: true })
   })
 
-  async function post(path, payload) {
-    const request = new Request(`http://dsh.test/api/dsh-health/${path}`, { method: 'POST', body: JSON.stringify(payload) })
+  async function post(path, { action, ...body }) {
+    const query = new URLSearchParams({ action })
+    const request = new Request(`http://dsh.test/api/dsh-health/${path}?${query}`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
     return (await routes.get(new URL(request.url).pathname)(request)).json()
   }
   async function start(action = 'download') {

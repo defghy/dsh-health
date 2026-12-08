@@ -2,12 +2,12 @@ import { checkAuthorization, disconnectBinding, matchesBinding, getBinding } fro
 import { withRepositoryLock } from '../../operations'
 import { repositorySync } from '../../repository-sync'
 import type { AuthorizationResult } from '../../types'
-import { parseReqQuery } from '../utils'
+import { parseActionRequest } from '../utils'
 
 type AuthorizationPayload = { action?: string; pat?: unknown; bindingId?: unknown }
 
 export async function handleAuthorization(request: Request) {
-  const payload = await parseReqQuery<AuthorizationPayload>(request)
+  const payload = await parseActionRequest<AuthorizationPayload>(request)
   const result = await withRepositoryLock(async (): Promise<AuthorizationResult> => {
     try {
       if (payload?.action === 'disconnect') {

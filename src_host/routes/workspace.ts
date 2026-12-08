@@ -4,7 +4,7 @@ import { getCtx, onInitCtx } from '../global'
 import { withRepositoryLock } from '../operations'
 import { getGitHubSettings, saveGitHubSettings } from '../store/github'
 import type { WorkspaceRequest, WorkspaceResult } from '../types'
-import { parseReqQuery } from './utils'
+import { parseActionRequest } from './utils'
 
 const workspaceTitle = '健康管理'
 
@@ -67,7 +67,7 @@ onInitCtx(ctx => {
     methods: ['POST'],
     requestBody: 'buffered',
     async fetch(request) {
-      return Response.json(await workspaceAction(await parseReqQuery<WorkspaceRequest>(request)))
+      return Response.json(await workspaceAction(await parseActionRequest<WorkspaceRequest>(request)))
     },
   }), 'health: workspace route')
 })

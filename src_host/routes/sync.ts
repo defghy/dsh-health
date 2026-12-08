@@ -3,7 +3,7 @@ import { onInitCtx } from '../global'
 import { withRepositoryLock } from '../operations'
 import { repositorySync } from '../repository-sync'
 import type { SyncResult } from '../types'
-import { parseReqQuery } from './utils'
+import { parseActionRequest } from './utils'
 
 onInitCtx(ctx => {
   ctx.effect(() => ctx.connection.fetch.register({
@@ -11,7 +11,7 @@ onInitCtx(ctx => {
     methods: ['POST'],
     requestBody: 'buffered',
     async fetch(request) {
-      const payload = await parseReqQuery<{ action: 'status' | 'retry'; bindingId?: string }>(request)
+      const payload = await parseActionRequest<{ action: 'status' | 'retry'; bindingId?: string }>(request)
       const result = await withRepositoryLock(async (): Promise<SyncResult> => {
         try {
           const repository = await getBinding()

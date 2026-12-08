@@ -1,7 +1,7 @@
 import { onInitCtx } from '../global'
 import { patientAction } from '../patients'
 import type { PatientRequest } from '../types'
-import { parseReqQuery } from './utils'
+import { parseActionRequest } from './utils'
 
 onInitCtx(ctx => {
   ctx.effect(() => ctx.connection.fetch.register({
@@ -9,7 +9,7 @@ onInitCtx(ctx => {
     methods: ['POST'],
     requestBody: 'buffered',
     async fetch(request) {
-      return Response.json(await patientAction(await parseReqQuery<PatientRequest & { bindingId?: string }>(request)))
+      return Response.json(await patientAction(await parseActionRequest<PatientRequest & { bindingId?: string }>(request)))
     },
   }), 'health: patient route')
 })

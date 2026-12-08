@@ -16,10 +16,10 @@ import { stopRepositorySync } from '../../repository-sync'
 import { getGitHubSettings, saveGitHubSettings } from '../../store/github'
 import { installHealthParseFiles } from '../../templates'
 import type { GitHubRepository, RepositoryRequest, RepositoryResult } from '../../types'
-import { parseReqQuery } from '../utils'
+import { parseActionRequest } from '../utils'
 
 export async function handleRepository(request: Request) {
-  const payload = await parseReqQuery<RepositoryRequest>(request)
+  const payload = await parseActionRequest<RepositoryRequest>(request)
   const result = await withRepositoryLock(async (): Promise<RepositoryResult> => {
     try {
       if (payload?.action === 'retryCleanup') return { ok: true, action: 'retryCleanup', cleanup: await retryCleanup() }
