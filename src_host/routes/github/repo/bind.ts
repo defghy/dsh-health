@@ -9,8 +9,8 @@ import {
 import {
   cleanupResult, getBinding, hasConfiguredRepository, normalizeManagedDirectory, retryCleanup, validCheckout,
 } from '../../../binding'
-import { getHealthRepositoriesDirectory, isMissing } from '../../../paths'
-import { stopRepositorySync } from '../../../repository-sync'
+import { getHealthRepositoriesDirectory, isMissing } from '../../../utils/paths'
+import { stopRepositorySync } from '../../../utils/repository-sync'
 import { getGitHubSettings, saveGitHubSettings } from '../../../store/github'
 import { installHealthParseFiles } from '../../../templates'
 import type { GitHubRepository, RepositoryResult } from '../../../types'

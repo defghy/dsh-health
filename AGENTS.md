@@ -8,6 +8,7 @@ src_host/
 |-- api-github.ts             # 对外提供 github 的基础功能：push；pull；commit；...
 |-- routes/                   # 供 client 调用的功能接口：github；工作区；
 |-- store/                    # 管理 GitHub 凭据和仓库设置的读取、保存与缓存
+|-- utils/                    # Host 各模块共用的工具方法
 `-- templates/                # 健康管理git项目初始化模板，包含必要的skill
 ```
 

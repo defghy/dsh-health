@@ -1,11 +1,11 @@
 import fs from 'node:fs'
 import { currentBranch, deleteRef, readCommit, readTree, remove, resetIndex, writeCommit, writeRef } from 'isomorphic-git'
-import { getRemoteBranch, pushRepository, remoteContains } from './api-github'
-import { withRepositoryLock } from './operations'
+import { getRemoteBranch, pushRepository, remoteContains } from '../api-github'
+import { withRepositoryLock } from './repository-lock'
 import { compareIndex, editTree, readBranch, readWorkingFile, SyncConflict } from './repository-tree'
 import type { Edits } from './repository-tree'
-import { readLocalState, repositoryStatePath, writeAtomic } from './store/repository'
-import type { GitHubRepository, SyncStatus } from './types'
+import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
+import type { GitHubRepository, SyncStatus } from '../types'
 
 const interval = 20_000
 const candidateRef = 'refs/dsh-health/sync'

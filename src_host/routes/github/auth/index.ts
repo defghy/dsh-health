@@ -1,6 +1,6 @@
 import { getBinding } from '../../../binding'
-import { withRepositoryLock } from '../../../operations'
-import { repositorySync } from '../../../repository-sync'
+import { withRepositoryLock } from '../../../utils/repository-lock'
+import { repositorySync } from '../../../utils/repository-sync'
 import type { AuthorizationResult } from '../../../types'
 import { parseActionRequest } from '../../utils'
 import { authorize } from './authorize'

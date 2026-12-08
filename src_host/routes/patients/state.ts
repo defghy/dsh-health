@@ -1,7 +1,7 @@
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Patient } from '../../../types/health'
-import { isMissing } from '../../paths'
+import { isMissing } from '../../utils/paths'
 import type { GitHubRepository, PatientError } from '../../types'
 import type { resumePatientWrite } from './journal'
 import { validKey } from './utils'

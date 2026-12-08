@@ -1,6 +1,6 @@
 import { fixedRepositoryName, RepositoryFailure } from '../../../api-github'
 import { getVerifiedUser } from '../../../binding'
-import { withRepositoryLock } from '../../../operations'
+import { withRepositoryLock } from '../../../utils/repository-lock'
 import type { RepositoryRequest, RepositoryResult } from '../../../types'
 import { parseActionRequest } from '../../utils'
 import { createRepository } from './create'

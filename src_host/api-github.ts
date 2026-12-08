@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { clone as gitClone, listServerRefs, push as gitPush } from 'isomorphic-git'
 import gitHttp from 'isomorphic-git/http/node'
 import { getGitHubSettings } from './store/github'
-import { SyncConflict } from './repository-tree'
+import { SyncConflict } from './utils/repository-tree'
 import type { AuthorizationError, GitHubUser, RepositoryError } from './types'
 
 type GitHubFailure = { ok: false; error: AuthorizationError }
@@ -200,4 +200,4 @@ export async function pushRepository(fullName: string, localProjectPath: string,
   if (!result.ok || !result.refs?.[branchRef]?.ok) throw new Error('Git push failed')
 }
 
-export { sync } from './repository-sync'
+export { sync } from './utils/repository-sync'

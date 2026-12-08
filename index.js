@@ -10977,7 +10977,7 @@ async function saveGitHubSettings(changes) {
 function resetGitHubSettings() {
 	githubSettings = readSettings(void 0);
 }
-// src_host/paths.ts
+// src_host/utils/paths.ts
 function getDataDirectory() {
 	const home = process.env.DSH_HOME;
 	if (!home?.trim()) return join(homedir(), ".dsh");
@@ -10991,7 +10991,7 @@ function getHealthRepositoriesDirectory() {
 function isMissing(error) {
 	return error?.code === "ENOENT";
 }
-// src_host/repository-tree.ts
+// src_host/utils/repository-tree.ts
 var SyncConflict = class extends Error {};
 async function readBranch(dir, branch) {
 	try {
@@ -11110,7 +11110,7 @@ async function compareIndex(dir, base, paths, candidate) {
 		}
 	});
 }
-// src_host/operations.ts
+// src_host/utils/repository-lock.ts
 var tail = Promise.resolve();
 function withRepositoryLock(operation) {
 	const result = tail.then(operation);
@@ -11151,7 +11151,7 @@ async function repositoryStatePath(dir, file) {
 	if (!(await lstat(state)).isDirectory()) throw new Error("Invalid Health state directory");
 	return join(state, file);
 }
-// src_host/repository-sync.ts
+// src_host/utils/repository-sync.ts
 var interval = 2e4;
 var candidateRef = "refs/dsh-health/sync";
 var worker;

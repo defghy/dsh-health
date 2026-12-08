@@ -1,4 +1,4 @@
-import { repositorySync } from '../../repository-sync'
+import { repositorySync } from '../../utils/repository-sync'
 import type { GitHubRepository, SyncResult } from '../../types'
 
 export async function retrySync(repository: GitHubRepository): Promise<SyncResult> {

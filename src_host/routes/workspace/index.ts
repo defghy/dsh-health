@@ -1,5 +1,5 @@
 import { onInitCtx } from '../../global'
-import { withRepositoryLock } from '../../operations'
+import { withRepositoryLock } from '../../utils/repository-lock'
 import type { WorkspaceRequest, WorkspaceResult } from '../../types'
 import { parseActionRequest } from '../utils'
 import { createWorkspace } from './create'

@@ -1,6 +1,6 @@
 import { getBinding } from '../../binding'
 import { onInitCtx } from '../../global'
-import { withRepositoryLock } from '../../operations'
+import { withRepositoryLock } from '../../utils/repository-lock'
 import type { SyncResult } from '../../types'
 import { parseActionRequest } from '../utils'
 import { retrySync } from './retry'
