@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   root: fileURLToPath(new URL('../', import.meta.url)),
+  resolve: { tsconfigPaths: true },
   ssr: { noExternal: true },
   build: {
     ssr: fileURLToPath(new URL('../src_host/index.ts', import.meta.url)),

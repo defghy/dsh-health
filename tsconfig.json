@@ -3,6 +3,12 @@
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
+    "paths": {
+      "@client": ["./src_client/index.ts"],
+      "@client/*": ["./src_client/*"],
+      "@host": ["./src_host/index.ts"],
+      "@host/*": ["./src_host/*"]
+    },
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "strict": true,

@@ -9,6 +9,7 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 
 export default defineConfig({
   root,
+  resolve: { tsconfigPaths: true },
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
