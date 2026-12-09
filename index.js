@@ -3,9 +3,10 @@ import { createRequire } from "node:module";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import { link, lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, resolve } from "node:path";
 import { PassThrough } from "stream";
 import { homedir } from "node:os";
+import { setTimeout as setTimeout$1 } from "node:timers/promises";
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -11110,6 +11111,63 @@ async function compareIndex(dir, base, paths, candidate) {
 		}
 	});
 }
+async function snapshotUsers(dir, base, outstanding) {
+	const logical = Object.create(null);
+	if (base) await (0, import_isomorphic_git.walk)({
+		fs,
+		dir,
+		trees: [(0, import_isomorphic_git.TREE)({ ref: base })],
+		map: async (path, [entry]) => {
+			if (path === ".") return;
+			if (path !== "users" && !path.startsWith("users/")) return null;
+			if (await entry.type() === "tree") return;
+			logical[path] = {
+				type: await entry.type(),
+				oid: await entry.oid(),
+				mode: (await entry.mode()).toString(8).padStart(6, "0")
+			};
+		}
+	});
+	for (const batch of outstanding) for (const [path, edit] of Object.entries(batch ?? {})) {
+		if (path !== "users" && !path.startsWith("users/")) continue;
+		if (edit) logical[path] = edit;
+		else {
+			delete logical[path];
+			for (const child of Object.keys(logical)) if (child.startsWith(`${path}/`)) delete logical[child];
+		}
+	}
+	const edits = Object.create(null);
+	const files = await usersFiles(dir);
+	for (const path of /* @__PURE__ */ new Set([...Object.keys(logical), ...files])) {
+		const current = files.has(path) ? await readWorkingFile(dir, path) : null;
+		const saved = logical[path] ?? null;
+		if (current?.oid !== saved?.oid || current?.mode !== saved?.mode) edits[path] = current;
+	}
+	return edits;
+}
+async function usersFiles(dir) {
+	const files = /* @__PURE__ */ new Set();
+	const root = join(dir, "users");
+	try {
+		if (!(await lstat(root)).isDirectory()) throw new SyncConflict("Expected a users directory");
+	} catch (error) {
+		if (isMissing(error)) return files;
+		throw error;
+	}
+	async function visit(path) {
+		for (const name of await readdir(join(dir, path))) {
+			const child = `${path}/${name}`;
+			const entry = await lstat(join(dir, child));
+			if (entry.isDirectory()) {
+				if (name.toLowerCase() === ".git") throw new SyncConflict("Unexpected Git directory in users");
+				await visit(child);
+			} else if (entry.isFile()) files.add(child);
+			else throw new SyncConflict("Expected a regular file in users");
+		}
+	}
+	await visit("users");
+	return files;
+}
 // src_host/utils/repository-lock.ts
 var tail = Promise.resolve();
 function withRepositoryLock(operation) {
@@ -11154,7 +11212,7 @@ async function repositoryStatePath(dir, file) {
 // src_host/utils/repository-sync.ts
 var interval = 2e4;
 var candidateRef = "refs/dsh-health/sync";
-var worker;
+var worker$1;
 async function sync(repository, paths) {
 	if (!Object.keys(paths).length) return;
 	const target = await repositorySync(repository);
@@ -11162,21 +11220,24 @@ async function sync(repository, paths) {
 	for (const [path, kind] of Object.entries(paths)) edits[path] = kind === "delete" ? null : await readWorkingFile(repository.localProjectPath, path);
 	await target.enqueue(edits);
 }
+async function syncMedicalUsers(repository, batchId) {
+	await (await repositorySync(repository)).enqueueMedicalUsers(batchId);
+}
 async function repositorySync(repository) {
-	if (worker?.repository.id === repository.id) return worker;
-	if (worker) await stopRepositorySync();
+	if (worker$1?.repository.id === repository.id) return worker$1;
+	if (worker$1) await stopRepositorySync();
 	const path = await repositoryStatePath(repository.localProjectPath, "sync.json");
 	const saved = await readLocalState(path);
-	worker = new RepositorySync(repository, path, saved?.bindingId === repository.id ? saved : {
+	worker$1 = new RepositorySync(repository, path, saved?.bindingId === repository.id ? saved : {
 		bindingId: repository.id,
 		lastStart: 0
 	});
-	worker.schedule();
-	return worker;
+	worker$1.schedule();
+	return worker$1;
 }
 async function stopRepositorySync() {
-	const current = worker;
-	worker = void 0;
+	const current = worker$1;
+	worker$1 = void 0;
 	await current?.stop();
 }
 var RepositorySync = class {
@@ -11195,19 +11256,37 @@ var RepositorySync = class {
 		if (this.running) return { state: "running" };
 		return { state: this.state.active || this.state.pending ? "pending" : "idle" };
 	}
-	async enqueue(edits) {
+	async enqueue(edits, medicalBatchId = this.state.medicalBatchId) {
 		const previous = this.state.pending;
+		if (!Object.keys(edits).length) {
+			await this.save({
+				...this.state,
+				medicalBatchId
+			});
+			return;
+		}
+		const merged = { ...previous?.edits };
+		for (const [path, edit] of Object.entries(edits)) {
+			if (edit === null) {
+				for (const child of Object.keys(merged)) if (child.startsWith(`${path}/`)) delete merged[child];
+			}
+			merged[path] = edit;
+		}
 		await this.save({
 			...this.state,
+			medicalBatchId,
 			pending: {
 				due: previous?.due ?? Date.now() + interval,
-				edits: {
-					...previous?.edits,
-					...edits
-				}
+				edits: merged
 			}
 		});
 		this.schedule();
+	}
+	async enqueueMedicalUsers(batchId) {
+		if (this.state.medicalBatchId === batchId) return;
+		const { localProjectPath: dir, branch } = this.repository;
+		const edits = await snapshotUsers(dir, await readBranch(dir, branch), [this.state.active?.edits, this.state.pending?.edits]);
+		await this.enqueue(edits, batchId);
 	}
 	async retry() {
 		if (this.state.error) {
@@ -11590,6 +11669,517 @@ async function pushRepository(fullName, localProjectPath, branch, ref, signal, e
 	});
 	if (!result.ok || !result.refs?.[branchRef]?.ok) throw new Error("Git push failed");
 }
+// src_host/routes/patients/utils.ts
+var patientKeyPattern = /^[a-z][a-z0-9_-]*$/;
+function validKey(key) {
+	return typeof key === "string" && patientKeyPattern.test(key);
+}
+function selectedPatient(repository, patients) {
+	const { selection } = getGitHubSettings();
+	if (selection?.bindingId !== repository.id) return null;
+	return patients.find((patient) => patient.key === selection.key) ?? null;
+}
+function patientResult(repository, patients) {
+	return {
+		ok: true,
+		bindingId: repository.id,
+		patients,
+		current: selectedPatient(repository, patients)
+	};
+}
+// src_host/routes/patients/state.ts
+var patientFile = "user.json";
+var PatientFailure = class extends Error {
+	constructor(code) {
+		super(code);
+		this.code = code;
+	}
+};
+async function readPatientFile(repository) {
+	const path = join(repository.localProjectPath, patientFile);
+	try {
+		if (!(await lstat(path)).isFile()) throw new PatientFailure("patientFileInvalid");
+		return await readFile(path, "utf8");
+	} catch (error) {
+		if (isMissing(error)) return null;
+		if (error instanceof PatientFailure) throw error;
+		throw new PatientFailure("patientReadFailed");
+	}
+}
+function parsePatients(raw) {
+	if (raw === null) return [];
+	try {
+		const records = JSON.parse(raw);
+		if (!Array.isArray(records)) throw new Error("Expected an array");
+		const keys = /* @__PURE__ */ new Set();
+		return records.map((record) => {
+			if (typeof record?.name !== "string" || !record.name.trim() || !validKey(record.key) || keys.has(record.key)) throw new Error("Invalid patient");
+			keys.add(record.key);
+			return record;
+		});
+	} catch {
+		throw new PatientFailure("patientFileInvalid");
+	}
+}
+// src_host/medical/queue.ts
+var MedicalFailure = class extends Error {
+	constructor(code) {
+		super(code);
+		this.code = code;
+	}
+};
+function safeName(name) {
+	return typeof name === "string" && !!name && !/[<>:"/\\|?*\x00-\x1f]|[. ]$/.test(name) && !/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(name) && Buffer.byteLength(name) <= 255;
+}
+function medicalFileName(file, contents) {
+	if (!safeName(file.name)) throw new MedicalFailure("medicalFileInvalid");
+	const extension = extname(file.name);
+	const md5 = createHash("md5").update(contents).digest("hex");
+	const savedName = `${extension ? file.name.slice(0, -extension.length) : file.name}_${md5}${extension}`;
+	if (!safeName(savedName)) throw new MedicalFailure("medicalFileInvalid");
+	return savedName;
+}
+async function readMedicalQueue(repository) {
+	const queue = await readLocalState(join(repository.localProjectPath, "parse.json"));
+	if (queue === void 0) return {
+		version: 1,
+		files: [],
+		batches: []
+	};
+	if (queue?.version !== 1 || !Array.isArray(queue.files) || !Array.isArray(queue.batches)) throw new Error("Invalid Health parse queue");
+	const names = /* @__PURE__ */ new Set();
+	const fileStates = [
+		"queued",
+		"parsing",
+		"succeeded",
+		"failed"
+	];
+	const batchStates = [
+		"starting",
+		"running",
+		"completed",
+		"interrupted"
+	];
+	for (const [index, file] of queue.files.entries()) {
+		if (!safeName(file?.originalName) || !safeName(file.savedName) || file.sequence !== index + 1 || names.has(file.savedName) || !fileStates.includes(file.state)) throw new Error("Invalid Health parse file");
+		names.add(file.savedName);
+	}
+	const ids = /* @__PURE__ */ new Set();
+	for (const batch of queue.batches) {
+		if (typeof batch?.id !== "string" || ids.has(batch.id) || typeof batch.bindingId !== "string" || !validKey(batch.patient?.key) || typeof batch.patient.name !== "string" || typeof batch.sessionId !== "string" || typeof batch.requestId !== "string" || !Array.isArray(batch.files) || !batch.files.length || batch.files.some((name) => !names.has(name)) || !batchStates.includes(batch.state) || batch.terminal !== void 0 && !["completed", "interrupted"].includes(batch.terminal)) throw new Error("Invalid Health parse batch");
+		ids.add(batch.id);
+	}
+	return queue;
+}
+async function saveMedicalQueue(repository, queue) {
+	const statePath = await repositoryStatePath(repository.localProjectPath, "parse");
+	await writeAtomic(join(repository.localProjectPath, "parse.json"), JSON.stringify(queue, null, 2), { temporaryDirectory: dirname(statePath) });
+}
+async function rawDirectory(repository, create = false) {
+	const path = join(repository.localProjectPath, "raw");
+	if (create) await mkdir(path, { recursive: true });
+	try {
+		if (!(await lstat(path)).isDirectory()) throw new Error("Invalid Health raw directory");
+		return path;
+	} catch (error) {
+		if (!isMissing(error) || create) throw error;
+		return;
+	}
+}
+async function saveMedicalFile(repository, file, savedName, contents) {
+	const queue = await readMedicalQueue(repository);
+	const existing = queue.files.find((record) => record.savedName === savedName);
+	if (existing) return {
+		duplicate: true,
+		state: existing.state
+	};
+	const raw = await rawDirectory(repository, true);
+	const target = join(raw, savedName);
+	const temporary = await repositoryStatePath(repository.localProjectPath, `upload-${randomUUID()}.tmp`);
+	try {
+		await writeFile(temporary, contents, {
+			flag: "wx",
+			mode: 384
+		});
+		try {
+			await link(temporary, target);
+		} catch (error) {
+			if (error.code !== "EEXIST") throw error;
+			if (!(await lstat(target)).isFile() || !(await readdir(raw)).includes(savedName) || !(await readFile(target)).equals(contents)) throw new MedicalFailure("medicalFileConflict");
+		}
+	} finally {
+		await rm(temporary, { force: true });
+	}
+	queue.files.push({
+		originalName: file.name,
+		savedName,
+		sequence: queue.files.length + 1,
+		state: "queued"
+	});
+	await saveMedicalQueue(repository, queue);
+	return {
+		duplicate: false,
+		state: "queued"
+	};
+}
+// \0@oxc-project+runtime@0.160.0/helpers/esm/usingCtx.js
+function _usingCtx() {
+	var r = "function" == typeof SuppressedError ? SuppressedError : function(r, e) {
+		var n = Error();
+		return n.name = "SuppressedError", n.error = r, n.suppressed = e, n;
+	}, e = {}, n = [];
+	function using(r, e) {
+		if (null != e) {
+			if (Object(e) !== e) throw new TypeError("using declarations can only be used with objects, functions, null, or undefined.");
+			if (r) var o = e[Symbol.asyncDispose || Symbol["for"]("Symbol.asyncDispose")];
+			if (void 0 === o && (o = e[Symbol.dispose || Symbol["for"]("Symbol.dispose")], r)) var t = o;
+			if ("function" != typeof o) throw new TypeError("Object is not disposable.");
+			t && (o = function o() {
+				try {
+					t.call(e);
+				} catch (r) {
+					return Promise.reject(r);
+				}
+			}), n.push({
+				v: e,
+				d: o,
+				a: r
+			});
+		} else r && n.push({
+			d: e,
+			a: r
+		});
+		return e;
+	}
+	return {
+		e,
+		u: using.bind(null, !1),
+		a: using.bind(null, !0),
+		d: function d() {
+			var o, t = this.e, s = 0;
+			function next() {
+				for (; o = n.pop();) try {
+					if (!o.a && 1 === s) return s = 0, n.push(o), Promise.resolve().then(next);
+					if (o.d) {
+						var r = o.d.call(o.v);
+						if (o.a) return s |= 2, Promise.resolve(r).then(next, err);
+					} else s |= 1;
+				} catch (r) {
+					return err(r);
+				}
+				if (1 === s) return t !== e ? Promise.reject(t) : Promise.resolve();
+				if (t !== e) throw t;
+			}
+			function err(n) {
+				return t = t !== e ? new r(n, t) : n, next();
+			}
+			return next();
+		}
+	};
+}
+// src_host/medical/session.ts
+async function observeMedicalSession(ctx, batch, signal) {
+	try {
+		try {
+			var _usingCtx$1 = _usingCtx();
+			const observation = _usingCtx$1.u(await ctx.sessionQuery.observeSession(batch.sessionId, {
+				signal,
+				projectionMode: "none"
+			}));
+			let accepted = false;
+			let turn;
+			let requestTurn;
+			for (const event of observation.events) switch (event.type) {
+				case "agent/inbox/spliced":
+					if (event.data.inserted.some((message) => matchesRequest(message.source, batch.requestId))) accepted = true;
+					break;
+				case "user/message":
+					if (matchesRequest(event.data.source, batch.requestId)) {
+						accepted = true;
+						requestTurn = turn;
+					}
+					break;
+				case "turn/start":
+					turn = event.data.turn;
+					break;
+				case "turn/end":
+					if (requestTurn === event.data.turn) return {
+						accepted,
+						outcome: event.data.reason.kind === "completed" ? "completed" : "interrupted"
+					};
+					turn = void 0;
+			}
+			return { accepted };
+		} catch (_) {
+			_usingCtx$1.e = _;
+		} finally {
+			_usingCtx$1.d();
+		}
+	} catch (error) {
+		if (error?.code === "SESSION_QUERY_SESSION_NOT_FOUND") return { accepted: false };
+		throw error;
+	}
+}
+function matchesRequest(source, requestId) {
+	return source.kind === "user" && "rpcId" in source && source.rpcId === requestId;
+}
+function createMedicalSession(ctx, cwd, batch) {
+	return ctx.sessionController.create({
+		cwd,
+		sessionId: batch.sessionId
+	});
+}
+function submitMedicalPrompt(ctx, batch, signal) {
+	const data = {
+		files: batch.files,
+		currPatientKey: batch.patient.key,
+		currPatientName: batch.patient.name
+	};
+	return ctx.sessionController.prompt({
+		sessionId: batch.sessionId,
+		requestId: batch.requestId,
+		mode: "queue",
+		content: [{
+			type: "text",
+			text: `/health-parse-files ${JSON.stringify(data)}`
+		}]
+	}, signal);
+}
+function medicalAgent(ctx, batch) {
+	return ctx.agents.get(batch.sessionId);
+}
+// src_host/medical/worker.ts
+var worker;
+var retiring;
+function wakeMedicalQueue(repository) {
+	ensureMedicalWorker(repository)?.wake();
+}
+function ensureMedicalWorker(repository) {
+	if (worker?.repository.id === repository.id) return worker;
+	const ctx = getCtx();
+	if (!ctx.sessionController || !ctx.agents || !ctx.sessionQuery || !ctx.sessions) return;
+	stopMedicalQueue();
+	worker = new MedicalWorker(repository, ctx, retiring);
+	return worker;
+}
+function stopMedicalQueue(bindingId) {
+	if (bindingId && worker?.repository.id !== bindingId) return;
+	if (worker) retiring = worker.dispose();
+	worker = void 0;
+}
+async function withMedicalQueuePaused(prepare) {
+	const { bindingId, run, current, release } = await withRepositoryLock(async () => {
+		const operation = await prepare();
+		const binding = getGitHubSettings().binding;
+		let current;
+		if (operation.pause !== false && binding) {
+			if (worker?.repository.id === binding.id) current = worker;
+			else if ((await lstat(binding.localProjectPath).catch((error) => {
+				if (!isMissing(error)) throw error;
+			}))?.isDirectory()) {
+				await normalizeManagedDirectory(binding.localProjectPath);
+				current = ensureMedicalWorker(binding);
+			}
+		}
+		return {
+			bindingId: binding?.id ?? null,
+			run: operation.run,
+			current,
+			release: current?.pause()
+		};
+	});
+	try {
+		await current?.wait();
+		return await withRepositoryLock(() => run(bindingId));
+	} finally {
+		release?.();
+	}
+}
+var MedicalWorker = class {
+	constructor(repository, ctx, predecessor) {
+		this.repository = repository;
+		this.ctx = ctx;
+		this.predecessor = predecessor;
+		this.lifetime = new AbortController();
+		this.pauseSignal = new AbortController();
+		this.pauses = 0;
+		this.requested = false;
+	}
+	dispose() {
+		this.lifetime.abort();
+		return this.work ?? this.predecessor;
+	}
+	pause() {
+		this.pauses++;
+		this.pauseSignal.abort();
+		this.wake();
+		return () => {
+			this.pauses--;
+			if (!this.pauses) {
+				this.pauseSignal = new AbortController();
+				this.wake();
+			}
+		};
+	}
+	async wait() {
+		while (this.work) await this.work;
+	}
+	wake() {
+		this.requested = true;
+		if (this.work || this.lifetime.signal.aborted) return;
+		this.work = this.drain().finally(() => {
+			this.work = void 0;
+			if (this.requested && !this.lifetime.signal.aborted) this.wake();
+		});
+	}
+	async drain() {
+		await this.predecessor;
+		while (this.requested && !this.lifetime.signal.aborted) {
+			this.requested = false;
+			try {
+				if (await this.advance()) this.requested = true;
+			} catch {
+				if (this.lifetime.signal.aborted) return;
+				await setTimeout$1(1e3, void 0, {
+					signal: this.lifetime.signal,
+					ref: false
+				}).catch(() => void 0);
+				this.requested = true;
+			}
+		}
+	}
+	validBinding() {
+		return !this.lifetime.signal.aborted && getGitHubSettings().binding?.id === this.repository.id;
+	}
+	async advance() {
+		const batch = await withRepositoryLock(async () => {
+			if (!this.validBinding()) return;
+			const queue = await readMedicalQueue(this.repository);
+			const handoff = queue.batches.find((batch) => batch.bindingId === this.repository.id && batch.syncPending);
+			if (handoff && !this.pauses) {
+				await syncMedicalUsers(this.repository, handoff.id);
+				delete handoff.syncPending;
+				await saveMedicalQueue(this.repository, queue);
+			}
+			const active = queue.batches.find((batch) => batch.bindingId === this.repository.id && (batch.state === "starting" || batch.state === "running"));
+			if (active || this.pauses) return active;
+			const pending = queue.files.filter((file) => file.state === "queued").slice(0, 50);
+			if (!pending.length || (await getBinding())?.id !== this.repository.id) return;
+			const patient = selectedPatient(this.repository, parsePatients(await readPatientFile(this.repository)));
+			if (!patient) return;
+			const next = {
+				id: randomUUID(),
+				bindingId: this.repository.id,
+				files: pending.map((file) => file.savedName),
+				patient,
+				sessionId: randomUUID(),
+				requestId: randomUUID(),
+				state: "starting"
+			};
+			for (const file of pending) {
+				file.state = "parsing";
+				file.batchId = next.id;
+			}
+			queue.batches.push(next);
+			await saveMedicalQueue(this.repository, queue);
+			return next;
+		});
+		if (!batch || !this.validBinding()) return false;
+		const outcome = batch.terminal ?? await this.runSession(batch);
+		if (outcome) {
+			if (!batch.terminal) await this.updateBatch(batch, (record) => {
+				record.terminal = outcome;
+			});
+			await this.settle(batch, outcome);
+		}
+		return true;
+	}
+	async updateBatch(batch, update) {
+		await withRepositoryLock(async () => {
+			if (!this.validBinding()) return;
+			const queue = await readMedicalQueue(this.repository);
+			const current = queue.batches.find((record) => record.id === batch.id);
+			if (!current) throw new Error("Missing Health parse batch");
+			update(current);
+			await saveMedicalQueue(this.repository, queue);
+		});
+	}
+	async runSession(batch) {
+		const signal = this.lifetime.signal;
+		const agent = medicalAgent(this.ctx, batch);
+		if (agent?.status === "running") {
+			if (batch.state === "starting" && !this.pauses) {
+				if ((await observeMedicalSession(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, (record) => {
+					record.state = "running";
+				});
+			}
+			if (this.pauses) agent.cancel({ kind: "user" });
+			const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal]);
+			await waitForIdle(agent.whenIdle(), waitSignal);
+			if (waitSignal.aborted) return;
+		}
+		if (agent && medicalAgent(this.ctx, batch) === agent) await this.ctx.sessions.flush(agent.session);
+		const observed = await observeMedicalSession(this.ctx, batch, signal);
+		if (observed.outcome) return observed.outcome;
+		if (medicalAgent(this.ctx, batch)?.status === "running") return;
+		if (observed.accepted || batch.state === "running" || this.pauses) return "interrupted";
+		try {
+			if (!this.validBinding()) return;
+			const { sessionId } = await createMedicalSession(this.ctx, this.repository.localProjectPath, batch);
+			if (sessionId !== batch.sessionId) {
+				await this.updateBatch(batch, (record) => {
+					record.sessionId = sessionId;
+				});
+				batch.sessionId = sessionId;
+			}
+			if (!this.validBinding()) return;
+			if (this.pauses) return "interrupted";
+			await submitMedicalPrompt(this.ctx, batch, signal);
+		} catch (error) {
+			if (signal.aborted) return;
+			const latest = await observeMedicalSession(this.ctx, batch, signal);
+			if (latest.outcome) return latest.outcome;
+			if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== "running") return "interrupted";
+			if (!latest.accepted) throw error;
+		}
+		await this.updateBatch(batch, (record) => {
+			record.state = "running";
+		});
+	}
+	async settle(batch, outcome) {
+		await withRepositoryLock(async () => {
+			if (!this.validBinding()) return;
+			const queue = await readMedicalQueue(this.repository);
+			const current = queue.batches.find((record) => record.id === batch.id);
+			const raw = await rawDirectory(this.repository);
+			for (const file of queue.files) {
+				if (file.batchId !== batch.id) continue;
+				try {
+					if (!raw) file.state = "succeeded";
+					else {
+						await lstat(join(raw, file.savedName));
+						file.state = "failed";
+					}
+				} catch (error) {
+					if (!isMissing(error)) throw error;
+					file.state = "succeeded";
+				}
+			}
+			current.state = outcome;
+			if (outcome === "completed") current.syncPending = true;
+			delete current.terminal;
+			await saveMedicalQueue(this.repository, queue);
+		});
+	}
+};
+function waitForIdle(idle, signal) {
+	if (signal.aborted) return Promise.resolve();
+	return new Promise((resolve, reject) => {
+		const stop = () => resolve();
+		signal.addEventListener("abort", stop, { once: true });
+		idle.then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
+	});
+}
 // src_host/binding.ts
 var user = null;
 var getVerifiedUser = () => user;
@@ -11706,6 +12296,7 @@ async function disconnectBinding(removePat) {
 			state: owned ? "workspaceFailed" : "directoryFailed"
 		} : null)
 	});
+	if (binding) stopMedicalQueue(binding.id);
 	if (removePat) user = null;
 	await stopRepositorySync();
 	return retryCleanup();
@@ -11747,60 +12338,8 @@ function resetBinding() {
 	user = null;
 	stopRepositorySync();
 }
-// src_host/routes/patients/utils.ts
-var patientKeyPattern = /^[a-z][a-z0-9_-]*$/;
-function validKey(key) {
-	return typeof key === "string" && patientKeyPattern.test(key);
-}
-function selectedPatient(repository, patients) {
-	const { selection } = getGitHubSettings();
-	if (selection?.bindingId !== repository.id) return null;
-	return patients.find((patient) => patient.key === selection.key) ?? null;
-}
-function patientResult(repository, patients) {
-	return {
-		ok: true,
-		bindingId: repository.id,
-		patients,
-		current: selectedPatient(repository, patients)
-	};
-}
-// src_host/routes/patients/state.ts
-var patientFile = "user.json";
-var PatientFailure = class extends Error {
-	constructor(code) {
-		super(code);
-		this.code = code;
-	}
-};
-async function readPatientFile(repository) {
-	const path = join(repository.localProjectPath, patientFile);
-	try {
-		if (!(await lstat(path)).isFile()) throw new PatientFailure("patientFileInvalid");
-		return await readFile(path, "utf8");
-	} catch (error) {
-		if (isMissing(error)) return null;
-		if (error instanceof PatientFailure) throw error;
-		throw new PatientFailure("patientReadFailed");
-	}
-}
-function parsePatients(raw) {
-	if (raw === null) return [];
-	try {
-		const records = JSON.parse(raw);
-		if (!Array.isArray(records)) throw new Error("Expected an array");
-		const keys = /* @__PURE__ */ new Set();
-		return records.map((record) => {
-			if (typeof record?.name !== "string" || !record.name.trim() || !validKey(record.key) || keys.has(record.key)) throw new Error("Invalid patient");
-			keys.add(record.key);
-			return record;
-		});
-	} catch {
-		throw new PatientFailure("patientFileInvalid");
-	}
-}
 // src_host/routes/patients/journal.ts
-async function writePatients({ repository, journal, raw: before, patients }, operation, update) {
+function patientMutation(journal, operation) {
 	const { action, operationId, key } = operation;
 	if (typeof operationId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(operationId)) throw new PatientFailure("operationInvalid");
 	if (!validKey(key)) throw new PatientFailure("patientKeyInvalid");
@@ -11812,12 +12351,21 @@ async function writePatients({ repository, journal, raw: before, patients }, ope
 		key,
 		name
 	]);
-	if (Object.hasOwn(journal.state.receipts, id)) {
-		if (journal.state.receipts[id] !== fingerprint) throw new PatientFailure("operationInvalid");
-		return patients;
-	}
+	const completed = Object.hasOwn(journal.state.receipts, id);
+	if (completed && journal.state.receipts[id] !== fingerprint) throw new PatientFailure("operationInvalid");
+	return {
+		key,
+		name,
+		id,
+		fingerprint,
+		completed
+	};
+}
+async function writePatients({ repository, journal, raw: before, patients }, operation, update) {
+	const { key, name, id, fingerprint, completed } = patientMutation(journal, operation);
+	if (completed) return patients;
 	const updated = update(patients, key, name);
-	const deletedKey = action === "delete" ? key : void 0;
+	const deletedKey = operation.action === "delete" ? key : void 0;
 	const scope = deletedKey ? [patientFile, `users/${key}`] : [patientFile];
 	const dir = repository.localProjectPath;
 	if ((await compareIndex(dir, await readBranch(dir, repository.branch), scope)).some((entry) => !entry.unchanged)) throw new PatientFailure("patientConflict");
@@ -11911,17 +12459,25 @@ function authorize(pat) {
 	return checkAuthorization(typeof pat === "string" ? pat.trim() : "");
 }
 // src_host/routes/github/auth/disconnect.ts
-async function disconnectAuthorization(bindingId) {
-	if (!matchesBinding(bindingId)) return {
-		ok: false,
-		error: "bindingChanged"
-	};
-	return {
-		ok: true,
-		login: null,
-		user: null,
-		cleanup: await disconnectBinding(true)
-	};
+function disconnectAuthorization(bindingId) {
+	return withMedicalQueuePaused(async () => {
+		const valid = matchesBinding(bindingId);
+		return {
+			pause: valid,
+			async run(scope) {
+				if (!valid || !matchesBinding(scope)) return {
+					ok: false,
+					error: "bindingChanged"
+				};
+				return {
+					ok: true,
+					login: null,
+					user: null,
+					cleanup: await disconnectBinding(true)
+				};
+			}
+		};
+	});
 }
 // src_host/routes/github/auth/status.ts
 function getAuthorizationStatus() {
@@ -11930,57 +12486,55 @@ function getAuthorizationStatus() {
 // src_host/routes/github/auth/index.ts
 async function handleAuthorization(request) {
 	const payload = await parseActionRequest(request);
-	const result = await withRepositoryLock(async () => {
-		try {
-			switch (payload?.action) {
-				case "disconnect": return await disconnectAuthorization(payload.bindingId);
-				case "authorize": return await authorize(payload.pat);
-				default: return await getAuthorizationStatus();
-			}
-		} catch {
-			return {
-				ok: false,
-				error: "storageUnavailable"
-			};
-		}
-	}).catch(() => ({
+	const result = await (payload?.action === "disconnect" ? disconnectAuthorization(payload.bindingId) : withRepositoryLock(() => payload?.action === "authorize" ? authorize(payload.pat) : getAuthorizationStatus())).catch(() => ({
 		ok: false,
 		error: "storageUnavailable"
 	}));
 	if (result.ok && result.user) withRepositoryLock(async () => {
 		const repository = await getBinding();
-		if (repository) await repositorySync(repository);
+		if (repository) {
+			await repositorySync(repository);
+			wakeMedicalQueue(repository);
+		}
 	}).catch(() => void 0);
 	return Response.json(result);
 }
 // src_host/templates/install.ts
 var templateDirectory = ".agents/skills/health-parse-files";
 var templatePath = `${templateDirectory}/SKILL.md`;
+var sourceDirectory = "./src_host/templates/health-parse-files";
+async function exists(path) {
+	try {
+		return await lstat(path);
+	} catch (error) {
+		if (!isMissing(error)) throw error;
+	}
+}
 async function installSkills(projectPath, schedule) {
-	let destination = projectPath;
-	for (const name of templateDirectory.split("/")) {
-		destination = join(destination, name);
+	if (!await exists(await repositoryStatePath(projectPath, "skill-install")) && await exists(join(projectPath, templatePath))) return;
+	await installFile(projectPath, "scripts/update_health.mjs", `${sourceDirectory}/scripts/update_health.mjs`, "skill-install-script", schedule);
+	await installFile(projectPath, "references/health.ts", "./types/health.ts", "skill-install-schema", schedule);
+	await installFile(projectPath, "SKILL.md", `${sourceDirectory}/SKILL.md`, "skill-install", schedule);
+}
+async function installFile(projectPath, file, source, receipt, schedule) {
+	const relative = `${templateDirectory}/${file}`;
+	let parent = projectPath;
+	for (const name of relative.split("/").slice(0, -1)) {
+		parent = join(parent, name);
 		try {
-			await mkdir(destination);
+			await mkdir(parent);
 		} catch (error) {
 			if (error.code !== "EEXIST") throw error;
 		}
-		if (!(await lstat(destination)).isDirectory()) throw new Error("Invalid skill directory");
+		if (!(await lstat(parent)).isDirectory()) throw new Error("Invalid skill directory");
 	}
-	const target = join(projectPath, templatePath);
-	const staged = await repositoryStatePath(projectPath, "skill-install");
-	try {
-		if (!(await lstat(staged)).isFile()) throw new Error("Invalid template state");
-	} catch (error) {
-		if (!isMissing(error)) throw error;
-		try {
-			await lstat(target);
-			return;
-		} catch (error) {
-			if (!isMissing(error)) throw error;
-		}
-		const source = new URL("./src_host/templates/health-parse-files/SKILL.md", import.meta.url);
-		await writeAtomic(staged, await readFile(source, "utf8"), { mode: 420 });
+	const target = join(projectPath, relative);
+	const staged = await repositoryStatePath(projectPath, receipt);
+	const previous = await exists(staged);
+	if (previous && !previous.isFile()) throw new Error("Invalid template state");
+	if (!previous) {
+		if (await exists(target)) return;
+		await writeAtomic(staged, await readFile(new URL(source, import.meta.url), "utf8"), { mode: 420 });
 	}
 	try {
 		await link(staged, target);
@@ -11992,7 +12546,7 @@ async function installSkills(projectPath, schedule) {
 			return;
 		}
 	}
-	await schedule(templatePath);
+	await schedule(relative);
 	await rm(staged);
 }
 // src_host/routes/github/repo/bind.ts
@@ -12049,6 +12603,7 @@ async function bindRepository(fullName, action) {
 		await stopRepositorySync();
 		throw error;
 	});
+	wakeMedicalQueue(repository);
 	return {
 		ok: true,
 		action,
@@ -12141,16 +12696,28 @@ async function createRepository(fullName, requestedName) {
 	return bindRepository(fullName, "create");
 }
 // src_host/routes/github/repo/disconnect.ts
-async function disconnectRepository(bindingId) {
-	if (!matchesBinding(bindingId)) return {
-		ok: false,
-		error: "bindingChanged"
-	};
-	return {
-		ok: true,
-		action: "disconnect",
-		cleanup: await disconnectBinding(false)
-	};
+function disconnectRepository(bindingId) {
+	return withMedicalQueuePaused(async () => {
+		const valid = matchesBinding(bindingId);
+		return {
+			pause: valid && !!getVerifiedUser(),
+			async run(scope) {
+				if (!valid || !matchesBinding(scope)) return {
+					ok: false,
+					error: "bindingChanged"
+				};
+				if (!getVerifiedUser()) return {
+					ok: false,
+					error: "invalidPat"
+				};
+				return {
+					ok: true,
+					action: "disconnect",
+					cleanup: await disconnectBinding(false)
+				};
+			}
+		};
+	});
 }
 // src_host/routes/github/repo/download.ts
 async function downloadRepository(fullName, requestedName) {
@@ -12192,6 +12759,13 @@ async function getRepositoryStatus() {
 // src_host/routes/github/repo/index.ts
 async function handleRepository(request) {
 	const payload = await parseActionRequest(request);
+	if (payload?.action === "disconnect") {
+		const result = await disconnectRepository(payload.bindingId).catch(() => ({
+			ok: false,
+			error: "repoLocalError"
+		}));
+		return Response.json(result);
+	}
 	const result = await withRepositoryLock(async () => {
 		try {
 			if (payload?.action === "retryCleanup") return await retryRepositoryCleanup();
@@ -12204,7 +12778,6 @@ async function handleRepository(request) {
 			switch (payload?.action) {
 				case "status": return await getRepositoryStatus();
 				case "find": return await findRepository(fullName);
-				case "disconnect": return await disconnectRepository(payload.bindingId);
 				case "download": return await downloadRepository(fullName, payload.fullName);
 				case "create": return await createRepository(fullName, payload.fullName);
 				default: return {
@@ -12404,46 +12977,64 @@ async function selectPatient({ repository, patients }, key) {
 		bindingId: repository.id,
 		key
 	} });
+	wakeMedicalQueue(repository);
 	return patientResult(repository, patients);
 }
 // src_host/routes/patients/index.ts
+async function loadPatientState(bindingId) {
+	const repository = await getBinding();
+	if (!repository || bindingId !== void 0 && bindingId !== repository.id) throw new PatientFailure("bindingChanged");
+	const journal = await resumePatientWrite(repository);
+	const raw = await readPatientFile(repository);
+	return {
+		repository,
+		journal,
+		raw,
+		patients: parsePatients(raw)
+	};
+}
 async function handlePatients(request) {
 	const payload = await parseActionRequest(request);
-	const result = await withRepositoryLock(async () => {
-		try {
-			const repository = await getBinding();
-			if (!repository || !payload || payload.bindingId !== void 0 && payload.bindingId !== repository.id) return {
-				ok: false,
-				error: "bindingChanged"
-			};
-			const journal = await resumePatientWrite(repository);
-			const raw = await readPatientFile(repository);
-			const state = {
-				repository,
-				journal,
-				raw,
-				patients: parsePatients(raw)
-			};
+	try {
+		if (!payload) throw new PatientFailure("bindingChanged");
+		if (payload.action === "delete") {
+			const result = await withMedicalQueuePaused(async () => {
+				const state = await loadPatientState(payload.bindingId);
+				const { completed } = patientMutation(state.journal, payload);
+				if (!completed) {
+					if (!state.patients.some((patient) => patient.key === payload.key)) throw new PatientFailure("patientMissing");
+					await inspectPatientDirectory(state.repository, payload.key);
+				}
+				return {
+					pause: !completed,
+					async run() {
+						return deletePatient(await loadPatientState(state.repository.id), payload);
+					}
+				};
+			});
+			return Response.json(result);
+		}
+		const result = await withRepositoryLock(async () => {
+			const state = await loadPatientState(payload.bindingId);
 			switch (payload.action) {
 				case "list": return listPatients(state);
 				case "current": return currentPatient(state);
-				case "select": return await selectPatient(state, payload.key);
-				case "add": return await addPatient(state, payload);
-				case "rename": return await renamePatient(state, payload);
-				case "delete": return await deletePatient(state, payload);
+				case "select": return selectPatient(state, payload.key);
+				case "add": return addPatient(state, payload);
+				case "rename": return renamePatient(state, payload);
 				default: return {
 					ok: false,
 					error: "operationInvalid"
 				};
 			}
-		} catch (error) {
-			return {
-				ok: false,
-				error: error instanceof PatientFailure ? error.code : "patientWriteFailed"
-			};
-		}
-	});
-	return Response.json(result);
+		});
+		return Response.json(result);
+	} catch (error) {
+		return Response.json({
+			ok: false,
+			error: error instanceof PatientFailure ? error.code : "patientWriteFailed"
+		});
+	}
 }
 onInitCtx((ctx) => {
 	ctx.effect(() => ctx.connection.fetch.register({
@@ -12495,17 +13086,107 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
+// src_host/routes/medical/index.ts
+async function handleMedical(request) {
+	const action = new URL(request.url).searchParams.get("action");
+	if (action === "status") {
+		const payload = await parseActionRequest(request);
+		return Response.json(await withRepositoryLock(async () => {
+			try {
+				const repository = await getBinding();
+				if (!repository || repository.id !== payload?.bindingId) return {
+					ok: false,
+					error: "bindingChanged"
+				};
+				const current = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+				const { files, batches } = await readMedicalQueue(repository);
+				return {
+					ok: true,
+					bindingId: repository.id,
+					current,
+					files: files.map(({ originalName, sequence, state, batchId }) => ({
+						originalName,
+						sequence,
+						state,
+						batchId
+					})),
+					batches: batches.filter((batch) => batch.bindingId === repository.id).map(({ id, state, files }) => ({
+						id,
+						state,
+						count: files.length
+					}))
+				};
+			} catch (error) {
+				return {
+					ok: false,
+					error: error instanceof PatientFailure ? error.code : "medicalStatusFailed"
+				};
+			}
+		}));
+	}
+	const form = action === "upload" ? await request.formData().catch(() => null) : null;
+	const file = form?.get("file");
+	const bindingId = form?.get("bindingId");
+	if (!form || [...form].length !== 2 || typeof bindingId !== "string" || !file || typeof file === "string") return Response.json({
+		ok: false,
+		error: "medicalFileInvalid"
+	});
+	if (!file.size || !(file.type.startsWith("image/") || file.type === "application/pdf")) return Response.json({
+		ok: false,
+		error: "medicalFileInvalid"
+	});
+	try {
+		const contents = Buffer.from(await file.arrayBuffer());
+		const savedName = medicalFileName(file, contents);
+		const result = await withRepositoryLock(async () => {
+			const repository = await getBinding();
+			if (!repository || bindingId !== repository.id) return {
+				ok: false,
+				error: "bindingChanged"
+			};
+			if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) return {
+				ok: false,
+				error: "medicalPatientRequired"
+			};
+			const upload = await saveMedicalFile(repository, file, savedName, contents);
+			wakeMedicalQueue(repository);
+			return {
+				ok: true,
+				...upload
+			};
+		});
+		return Response.json(result);
+	} catch (error) {
+		return Response.json({
+			ok: false,
+			error: error instanceof MedicalFailure || error instanceof PatientFailure ? error.code : "medicalUploadFailed"
+		});
+	}
+}
+onInitCtx((ctx) => {
+	ctx.effect(() => ctx.connection.fetch.register({
+		path: "/api/dsh-health/medical",
+		methods: ["POST"],
+		requestBody: "buffered",
+		fetch: handleMedical
+	}), "health: medical upload route");
+});
 // src_host/index.ts
 var inject = [
 	"connection",
 	"credentials",
-	"workspaceRegistry"
+	"workspaceRegistry",
+	"sessionController",
+	"agents",
+	"sessionQuery",
+	"sessions"
 ];
 function apply(ctx) {
 	ctx.effect(() => initCtx(ctx), "health: Host context");
 	ctx.effect(() => {
 		resumeBinding().catch(() => void 0);
 		return () => {
+			stopMedicalQueue();
 			resetBinding();
 			resetGitHubSettings();
 		};
@@ -12519,6 +13200,7 @@ async function resumeBinding() {
 		if (binding) {
 			await repositorySync(binding);
 			await resumePatientWrite(binding);
+			wakeMedicalQueue(binding);
 		}
 	});
 }

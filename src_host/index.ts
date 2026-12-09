@@ -5,15 +5,17 @@ import { initCtx } from './global'
 import { withRepositoryLock } from './utils/repository-lock'
 import { repositorySync } from './utils/repository-sync'
 import { resumePatientWrite } from './routes/patients/journal'
+import { stopMedicalQueue, wakeMedicalQueue } from './medical/worker'
 import './routes'
 
-export const inject = ['connection', 'credentials', 'workspaceRegistry']
+export const inject = ['connection', 'credentials', 'workspaceRegistry', 'sessionController', 'agents', 'sessionQuery', 'sessions']
 
 export function apply(ctx: Context) {
   ctx.effect(() => initCtx(ctx), 'health: Host context')
   ctx.effect(() => {
     void resumeBinding().catch(() => undefined)
     return () => {
+      stopMedicalQueue()
       resetBinding()
       resetGitHubSettings()
     }
@@ -28,6 +30,7 @@ async function resumeBinding() {
     if (binding) {
       await repositorySync(binding)
       await resumePatientWrite(binding)
+      wakeMedicalQueue(binding)
     }
   })
 }

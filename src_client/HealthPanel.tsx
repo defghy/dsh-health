@@ -63,7 +63,7 @@ function HealthApp({ t }: { t: Translate }) {
         <Route element={repository ? <BoundPanel key={repository.id} repository={repository} t={t} />
           : <Navigate replace to="/" />}>
           <Route path="/records" element={<TabMedInfo t={t} />} />
-          <Route path="/upload" element={<TabUploadMed t={t} />} />
+          <Route path="/upload" element={<TabUploadMed bindingId={repository?.id} t={t} />} />
           <Route path="/me" element={<TabMe t={t} />} />
           <Route path="/me/patients" element={<Patients t={t} />} />
         </Route>

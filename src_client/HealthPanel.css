@@ -141,6 +141,22 @@
   .health-menu-action { padding-inline: 16px 44px; text-align: start; }
 
   .health-list { padding: 0; list-style: none; }
+  .health-upload-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  .health-upload-row + .health-upload-row { border-top: 1px solid var(--adm-color-border); }
+  .health-upload-state { flex: 0 0 auto; color: var(--adm-color-text-secondary); }
+  .health-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
   .health-patient {
     display: flex;
     flex-wrap: wrap;

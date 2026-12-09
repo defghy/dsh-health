@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, readFile, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
+import { link, lstat, mkdir, readFile, readdir, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
@@ -19,39 +19,96 @@ async function ensureDirectory(path) {
   if (!(await lstat(path)).isDirectory()) throw new Error(`不是目录：${path}`)
 }
 
-async function lockDirectory(path) {
-  const deadline = Date.now() + 10_000
-  for (;;) {
-    try {
-      await mkdir(path)
-      return
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error
-      if (Date.now() >= deadline) throw new Error(`等待归档锁超时：${path}`)
-      await setTimeout(25)
-    }
+function processExists(pid) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    if (error.code === 'ESRCH') return false
+    if (error.code === 'EPERM') return true
+    throw error
   }
 }
 
-function groupReports(file, reportsJson) {
+async function lockDirectory(directory) {
+  await ensureDirectory(directory)
+  const name = `${process.pid}-${randomUUID()}`
+  const claim = join(directory, name)
+  await mkdir(claim)
+  async function contenders() {
+    const entries = []
+    for (const other of await readdir(directory)) {
+      const match = /^(\d+)-[a-f0-9-]{36}$/.exec(other)
+      if (!match || other === name) continue
+      const path = join(directory, other)
+      if (!processExists(Number(match[1]))) {
+        await rm(path, { recursive: true, force: true })
+        continue
+      }
+      const ticket = await readFile(join(path, 'ticket'), 'utf8').catch(error => {
+        if (error.code === 'ENOENT') return ''
+        throw error
+      })
+      if (ticket || await statIfExists(path)) entries.push({ name: other, ticket: Number(ticket) })
+    }
+    return entries
+  }
+
+  try {
+    // Publish the choosing marker first. Other processes wait for it to receive a ticket,
+    // and each process removes only its own claim or one owned by a dead process.
+    const ticket = Math.max(0, ...(await contenders()).map(entry => entry.ticket)) + 1
+    const temporary = join(claim, 'choosing')
+    await writeFile(temporary, String(ticket), { flag: 'wx' })
+    await rename(temporary, join(claim, 'ticket'))
+    const deadline = Date.now() + 10_000
+    while ((await contenders()).some(entry => !entry.ticket || entry.ticket < ticket
+      || (entry.ticket === ticket && entry.name < name))) {
+      if (Date.now() >= deadline) throw new Error('等待归档锁超时')
+      await setTimeout(25)
+    }
+  } catch (error) {
+    await rm(claim, { recursive: true, force: true })
+    throw error
+  }
+  return { claim, unlock: () => rm(claim, { recursive: true, force: true }) }
+}
+
+async function resolvePatient(reports, fallbackKey, fallbackName) {
+  const patients = JSON.parse(await readFile('user.json', 'utf8'))
+  if (!Array.isArray(patients)) throw new Error('user.json 必须包含患者数组')
+  const resolved = new Map()
+  for (const report of reports) {
+    const key = report?.patientKey
+    const name = typeof report?.patientName === 'string' ? report.patientName.trim() : ''
+    if (!key && !name) continue
+    const matches = patients.filter(patient => (!key || patient.key === key) && (!name || patient.name.trim() === name))
+    if (matches.length !== 1) throw new Error('无法将报告患者唯一匹配到 user.json')
+    resolved.set(matches[0].key, matches[0].name)
+  }
+  if (resolved.size > 1) throw new Error('同一份原件含有不同患者的报告')
+  if (resolved.size) return resolved.entries().next().value
+  const fallback = patients.find(patient => patient.key === fallbackKey)
+  if (!fallback || !fallbackName?.trim()) throw new Error('找不到当前患者')
+  return [fallback.key, fallbackName]
+}
+
+async function groupReports(file, reportsJson, fallbackKey, fallbackName) {
   const reports = JSON.parse(reportsJson)
   if (!Array.isArray(reports) || !reports.length) throw new Error('--reports 必须是非空 JSON 数组')
 
-  const { patientKey, patientName } = reports[0] ?? {}
-  if (typeof patientKey !== 'string' || !pathSegment.test(patientKey)) {
-    throw new Error('第 1 条报告的 patientKey 无效')
-  }
-  const patient = patientName === undefined ? { patientKey } : { patientKey, patientName }
+  const [patientKey, patientName] = await resolvePatient(reports, fallbackKey, fallbackName)
+  if (typeof patientKey !== 'string' || !pathSegment.test(patientKey)) throw new Error('patientKey 无效')
 
   const reportsByType = new Map()
   for (const [index, report] of reports.entries()) {
     const { type } = report ?? {}
-    if (typeof type !== 'string' || !pathSegment.test(type)) {
+    if (type !== 'lab' && type !== 'exam') {
       throw new Error(`第 ${index + 1} 条报告的 type 无效`)
     }
 
     if (!reportsByType.has(type)) reportsByType.set(type, [])
-    reportsByType.get(type).push({ ...report, ...patient, rawFile: file })
+    reportsByType.get(type).push({ ...report, patientKey, patientName, rawFile: basename(file) })
   }
   return { patientKey, reportsByType }
 }
@@ -61,7 +118,9 @@ function resolveRawFile(file, rawDirectory) {
 }
 
 async function prepareArchive(source, original, file, patientKey, reportsByType) {
-  const patientDirectory = resolve(patientKey)
+  const users = resolve('users')
+  await ensureDirectory(users)
+  const patientDirectory = join(users, patientKey)
   const archiveDirectory = join(patientDirectory, 'raw')
   await ensureDirectory(patientDirectory)
   await ensureDirectory(archiveDirectory)
@@ -100,8 +159,8 @@ async function prepareArchive(source, original, file, patientKey, reportsByType)
   return { destination, archived, updates }
 }
 
-async function writeReports({ reportPath, reports }) {
-  const temporaryPath = join(dirname(reportPath), `.update-health-${randomUUID()}.tmp`)
+async function writeReports({ reportPath, reports }, scratch) {
+  const temporaryPath = join(scratch, `.update-health-${randomUUID()}.tmp`)
   try {
     await writeFile(temporaryPath, `${JSON.stringify(reports, null, 2)}\n`, { flag: 'wx' })
     await rename(temporaryPath, reportPath)
@@ -111,42 +170,35 @@ async function writeReports({ reportPath, reports }) {
 }
 
 async function updateHealth() {
-  const { values: { raw: file, reports: reportsJson } } = parseArgs({
-    options: { raw: { type: 'string' }, reports: { type: 'string' } },
+  const { values: { raw: file, reports: reportsJson, 'patient-key': fallbackKey, 'patient-name': fallbackName } } = parseArgs({
+    options: { raw: { type: 'string' }, reports: { type: 'string' },
+      'patient-key': { type: 'string' }, 'patient-name': { type: 'string' } },
   })
   if (!file || !reportsJson) {
-    throw new Error('用法：node update_health.mjs --raw <file> --reports \'<HealthReport[]>\'')
+    throw new Error('用法：node update_health.mjs --raw <file> --reports <HealthReport[]> --patient-key <key> --patient-name <name>')
   }
-  const { patientKey, reportsByType } = groupReports(file, reportsJson)
+  const { patientKey, reportsByType } = await groupReports(file, reportsJson, fallbackKey, fallbackName)
 
   const rawDirectory = resolve('raw')
   const source = resolveRawFile(file, rawDirectory)
   if (dirname(source) !== rawDirectory) throw new Error('原始文件必须位于工作目录的 raw 目录中')
   if (!(await lstat(rawDirectory)).isDirectory()) throw new Error(`不是目录：${rawDirectory}`)
 
-  const lock = join(rawDirectory, '.update-health.lock')
-  await lockDirectory(lock)
+  const scratch = join(rawDirectory, '.update-health-locks')
+  const { claim, unlock } = await lockDirectory(scratch)
   try {
     const original = await statIfExists(source)
     if (original && !original.isFile()) throw new Error(`找不到原始文件：${source}`)
     const { destination, archived, updates } = await prepareArchive(source, original, file, patientKey, reportsByType)
     if (!original) return
 
-    // Keep the source available until the archive and all reports have been written.
+    // Keep the original available until every report is saved. A resumed invocation
+    // recognizes the existing archive link and writes only missing report entries.
     if (!archived) await link(source, destination)
-    let written = false
-    try {
-      for (const update of updates) {
-        await writeReports(update)
-        written = true
-      }
-    } catch (error) {
-      if (!archived && !written) await unlink(destination)
-      throw error
-    }
+    for (const update of updates) await writeReports(update, claim)
     await unlink(source)
   } finally {
-    await rmdir(lock)
+    await unlock()
   }
 }
 

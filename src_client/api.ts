@@ -1,5 +1,5 @@
 import type {
-  AuthorizationResult, PatientResult, RepositoryResult, SyncResult, WorkspaceResult,
+  AuthorizationResult, MedicalStatusResult, MedicalUploadResult, PatientResult, RepositoryResult, SyncResult, WorkspaceResult,
 } from '../src_host/types'
 
 async function postJson<TResult>(path: string, body: Record<string, unknown> = {}): Promise<TResult> {
@@ -18,8 +18,8 @@ export function reqAuthStatus() {
 }
 
 /** 解除 GitHub 授权。 */
-export function reqDisconnectAuth() {
-  return postJson<AuthorizationResult>('github/auth?action=disconnect')
+export function reqDisconnectAuth(bindingId?: string | null) {
+  return postJson<AuthorizationResult>('github/auth?action=disconnect', { bindingId })
 }
 
 /** 使用 PAT 授权 GitHub。 */
@@ -43,8 +43,8 @@ export function reqRetryRepoCleanup() {
 }
 
 /** 解除仓库绑定。 */
-export function reqDisconnectRepo() {
-  return postJson<RepositoryResult>('github/repo?action=disconnect')
+export function reqDisconnectRepo(bindingId?: string | null) {
+  return postJson<RepositoryResult>('github/repo?action=disconnect', { bindingId })
 }
 
 /** 下载仓库。 */
@@ -98,8 +98,8 @@ export function reqRenamePatient(key: string, name: string, operationId: string)
 }
 
 /** 删除患者。 */
-export function reqDeletePatient(key: string, operationId: string) {
-  return postJson<PatientResult>('patients?action=delete', { key, operationId })
+export function reqDeletePatient(key: string, operationId: string, bindingId: string) {
+  return postJson<PatientResult>('patients?action=delete', { key, operationId, bindingId })
 }
 
 /** 查询 Git 同步状态。 */
@@ -110,4 +110,17 @@ export function reqSyncStatus() {
 /** 重试 Git 同步。 */
 export function reqRetrySync() {
   return postJson<SyncResult>('sync?action=retry')
+}
+
+export function reqMedicalStatus(bindingId: string) {
+  return postJson<MedicalStatusResult>('medical?action=status', { bindingId })
+}
+
+export async function reqUploadMedicalFile(bindingId: string, file: File): Promise<MedicalUploadResult> {
+  const body = new FormData()
+  body.set('bindingId', bindingId)
+  body.set('file', file)
+  const response = await fetch('api/dsh-health/medical?action=upload', { method: 'POST', body })
+  if (!response.ok) throw new Error(`Health request failed (${response.status})`)
+  return response.json()
 }

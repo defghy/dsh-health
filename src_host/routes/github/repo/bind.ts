@@ -12,6 +12,7 @@ import {
 import { getHealthRepositoriesDirectory, isMissing } from '../../../utils/paths'
 import { stopRepositorySync } from '../../../utils/repository-sync'
 import { getGitHubSettings, saveGitHubSettings } from '../../../store/github'
+import { wakeMedicalQueue } from '../../../medical/worker'
 import { installSkills } from '../../../templates/install'
 import type { GitHubRepository, RepositoryResult } from '../../../types'
 
@@ -51,6 +52,7 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
     await stopRepositorySync()
     throw error
   })
+  wakeMedicalQueue(repository)
   return { ok: true, action, repository }
 }
 

@@ -27,11 +27,7 @@ interface PatientOperations {
   pending?: PendingOperation
 }
 
-export async function writePatients(
-  { repository, journal, raw: before, patients }: PatientState,
-  operation: Mutation,
-  update: (patients: Patient[], key: string, name: string) => Patient[],
-) {
+export function patientMutation(journal: PatientState['journal'], operation: Mutation) {
   const { action, operationId, key } = operation
   if (typeof operationId !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(operationId)) {
     throw new PatientFailure('operationInvalid')
@@ -42,14 +38,22 @@ export async function writePatients(
 
   const id = createHash('sha256').update(operationId).digest('hex')
   const fingerprint = JSON.stringify([action, key, name])
-  if (Object.hasOwn(journal.state.receipts, id)) {
-    if (journal.state.receipts[id] !== fingerprint) throw new PatientFailure('operationInvalid')
-    return patients
-  }
+  const completed = Object.hasOwn(journal.state.receipts, id)
+  if (completed && journal.state.receipts[id] !== fingerprint) throw new PatientFailure('operationInvalid')
+  return { key, name, id, fingerprint, completed }
+}
+
+export async function writePatients(
+  { repository, journal, raw: before, patients }: PatientState,
+  operation: Mutation,
+  update: (patients: Patient[], key: string, name: string) => Patient[],
+) {
+  const { key, name, id, fingerprint, completed } = patientMutation(journal, operation)
+  if (completed) return patients
 
   const updated = update(patients, key, name)
 
-  const deletedKey = action === 'delete' ? key : undefined
+  const deletedKey = operation.action === 'delete' ? key : undefined
   const scope = deletedKey ? [patientFile, `users/${key}`] : [patientFile]
   const dir = repository.localProjectPath
   const base = await readBranch(dir, repository.branch)
@@ -68,7 +72,7 @@ export async function resumePatientWrite(repository: GitHubRepository) {
   return { path, state }
 }
 
-async function inspectPatientDirectory(repository: GitHubRepository, key: string) {
+export async function inspectPatientDirectory(repository: GitHubRepository, key: string) {
   if (!validKey(key)) throw new PatientFailure('patientKeyInvalid')
   await normalizeManagedDirectory(repository.localProjectPath)
   const users = join(repository.localProjectPath, 'users')

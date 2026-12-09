@@ -12,6 +12,11 @@ import { getRepositoryStatus } from './status'
 
 export async function handleRepository(request: Request) {
   const payload = await parseActionRequest<RepositoryRequest>(request)
+  if (payload?.action === 'disconnect') {
+    const result = await disconnectRepository(payload.bindingId)
+      .catch((): RepositoryResult => ({ ok: false, error: 'repoLocalError' }))
+    return Response.json(result)
+  }
   const result = await withRepositoryLock(async (): Promise<RepositoryResult> => {
     try {
       if (payload?.action === 'retryCleanup') return await retryRepositoryCleanup()
@@ -24,8 +29,6 @@ export async function handleRepository(request: Request) {
           return await getRepositoryStatus()
         case 'find':
           return await findRepository(fullName)
-        case 'disconnect':
-          return await disconnectRepository(payload.bindingId)
         case 'download':
           return await downloadRepository(fullName, payload.fullName)
         case 'create':

@@ -105,3 +105,26 @@ export type SyncStatus =
 export type SyncResult =
   | { ok: true; status: SyncStatus }
   | { ok: false; error: 'bindingChanged' | 'syncStorageFailed' }
+
+export type MedicalFileState = 'queued' | 'parsing' | 'succeeded' | 'failed'
+export type MedicalBatchState = 'starting' | 'running' | 'completed' | 'interrupted'
+
+export type MedicalError =
+  | PatientError
+  | 'medicalPatientRequired'
+  | 'medicalFileInvalid'
+  | 'medicalFileConflict'
+  | 'medicalStatusFailed'
+  | 'medicalUploadFailed'
+
+type MedicalFailureResult = { ok: false; error: MedicalError }
+
+export type MedicalStatusResult = MedicalFailureResult | {
+  ok: true
+  bindingId: string
+  current: Patient | null
+  files: { originalName: string; sequence: number; state: MedicalFileState; batchId?: string }[]
+  batches: { id: string; state: MedicalBatchState; count: number }[]
+}
+
+export type MedicalUploadResult = MedicalFailureResult | { ok: true; duplicate: boolean; state: MedicalFileState }

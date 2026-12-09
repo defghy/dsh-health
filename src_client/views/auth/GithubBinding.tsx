@@ -6,7 +6,7 @@ import { usePatients } from '../../store/patients'
 import { GithubAuth } from './GithubAuth'
 import { WorkspaceStep } from './WorkspaceStep'
 
-type Confirmation = 'pat' | 'repository' | 'create'
+type Confirmation = { target: 'pat' | 'repository'; bindingId?: string | null } | { target: 'create' }
 
 export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   t: Translate
@@ -106,9 +106,9 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
     })
   }
 
-  function disconnect(target: 'pat' | 'repository') {
+  function disconnect({ target, bindingId }: Exclude<Confirmation, { target: 'create' }>) {
     return run('disconnecting', async () => {
-      await (target === 'pat' ? disconnectPat() : disconnectRepository())
+      await (target === 'pat' ? disconnectPat(bindingId) : disconnectRepository(bindingId))
       setRequiresDisconnect(false)
       // Freeing the conflicting repository reopens step 2 discovery with fresh state.
       if (target === 'repository') await lookupRepository(true)
@@ -133,7 +133,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
             <>
               <p>{t('authorized')} <strong>@{user.login}</strong></p>
               <div className="health-actions">
-                <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation('pat')}>
+                <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation({ target: 'pat', bindingId: binding.disconnectBindingId })}>
                   {t('disconnectPat')}
                 </AntButton>
                 <AntButton color="primary" disabled={!!busy} onClick={() => enterStep(2)}>{t('continueBinding')}</AntButton>
@@ -149,7 +149,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                 {repository ? <p className="health-path">{repository.localProjectPath}</p>
                   : !error && <RequestError message="bindingRequiresDisconnect" t={t} />}
                 <div className="health-actions">
-                  <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation('repository')}>
+                  <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation({ target: 'repository', bindingId: binding.disconnectBindingId })}>
                     {t('disconnectRepository')}
                   </AntButton>
                   {repository && <AntButton color="primary" disabled={!!busy}
@@ -165,7 +165,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                 <p className="health-muted">{t(discovery.available ? 'repoAvailable' : 'repoMissing')}</p>
                 <div className="health-actions">
                   <AntButton color="primary" disabled={!!busy || !!cleanup}
-                    onClick={() => discovery.available ? void bind('download') : setConfirmation('create')}>
+                    onClick={() => discovery.available ? void bind('download') : setConfirmation({ target: 'create' })}>
                     {t(discovery.available ? 'repoDownload' : 'repoCreate')}
                   </AntButton>
                 </div>
@@ -195,13 +195,13 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
 
       {confirmation && (
         <ConfirmAction
-          title={t(confirmation === 'create' ? 'repoCreate' : confirmation === 'pat' ? 'disconnectPat' : 'disconnectRepository')}
-          confirm={t(confirmation === 'create' ? 'repoCreate' : 'confirmDisconnect')}
+          title={t(confirmation.target === 'create' ? 'repoCreate' : confirmation.target === 'pat' ? 'disconnectPat' : 'disconnectRepository')}
+          confirm={t(confirmation.target === 'create' ? 'repoCreate' : 'confirmDisconnect')}
           onCancel={() => setConfirmation(undefined)}
-          onConfirm={() => confirmation === 'create' ? void bind('create') : void disconnect(confirmation)}
-          danger={confirmation !== 'create'}
+          onConfirm={() => confirmation.target === 'create' ? void bind('create') : void disconnect(confirmation)}
+          danger={confirmation.target !== 'create'}
           t={t}
-        >{t(confirmation === 'create' ? 'repoConfirmPrivate' : 'disconnectNotice')}</ConfirmAction>
+        >{t(confirmation.target === 'create' ? 'repoConfirmPrivate' : 'disconnectNotice')}</ConfirmAction>
       )}
     </div>
   )

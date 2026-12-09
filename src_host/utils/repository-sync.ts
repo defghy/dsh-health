@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { currentBranch, deleteRef, readCommit, readTree, remove, resetIndex, writeCommit, writeRef } from 'isomorphic-git'
 import { getRemoteBranch, pushRepository, remoteContains } from '../api-github'
 import { withRepositoryLock } from './repository-lock'
-import { compareIndex, editTree, readBranch, readWorkingFile, SyncConflict } from './repository-tree'
+import { compareIndex, editTree, readBranch, readWorkingFile, snapshotUsers, SyncConflict } from './repository-tree'
 import type { Edits } from './repository-tree'
 import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
 import type { GitHubRepository, SyncStatus } from '../types'
@@ -15,6 +15,7 @@ type Candidate = { base: string | null; oid: string }
 interface State {
   bindingId: string
   lastStart: number
+  medicalBatchId?: string
   pending?: Batch
   active?: Batch & { candidate?: Candidate }
   error?: SyncError
@@ -32,6 +33,12 @@ export async function sync(repository: GitHubRepository, paths: Record<string, '
     edits[path] = kind === 'delete' ? null : await readWorkingFile(repository.localProjectPath, path)
   }
   await target.enqueue(edits)
+}
+
+// The receipt is written together with the snapshot so a Host restart can safely repeat a handoff.
+export async function syncMedicalUsers(repository: GitHubRepository, batchId: string) {
+  const target = await repositorySync(repository)
+  await target.enqueueMedicalUsers(batchId)
 }
 
 export async function repositorySync(repository: GitHubRepository) {
@@ -66,13 +73,34 @@ class RepositorySync {
     return { state: this.state.active || this.state.pending ? 'pending' : 'idle' }
   }
 
-  async enqueue(edits: Edits) {
+  async enqueue(edits: Edits, medicalBatchId = this.state.medicalBatchId) {
     const previous = this.state.pending
+    if (!Object.keys(edits).length) {
+      await this.save({ ...this.state, medicalBatchId })
+      return
+    }
+    const merged = { ...previous?.edits }
+    for (const [path, edit] of Object.entries(edits)) {
+      if (edit === null) {
+        for (const child of Object.keys(merged)) {
+          if (child.startsWith(`${path}/`)) delete merged[child]
+        }
+      }
+      merged[path] = edit
+    }
     await this.save({
-      ...this.state,
-      pending: { due: previous?.due ?? Date.now() + interval, edits: { ...previous?.edits, ...edits } },
+      ...this.state, medicalBatchId,
+      pending: { due: previous?.due ?? Date.now() + interval, edits: merged },
     })
     this.schedule()
+  }
+
+  async enqueueMedicalUsers(batchId: string) {
+    if (this.state.medicalBatchId === batchId) return
+    const { localProjectPath: dir, branch } = this.repository
+    const base = await readBranch(dir, branch)
+    const edits = await snapshotUsers(dir, base, [this.state.active?.edits, this.state.pending?.edits])
+    await this.enqueue(edits, batchId)
   }
 
   async retry() {

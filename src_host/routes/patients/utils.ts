@@ -8,7 +8,7 @@ export function validKey(key: unknown): key is string {
   return typeof key === 'string' && patientKeyPattern.test(key)
 }
 
-function selectedPatient(repository: GitHubRepository, patients: Patient[]) {
+export function selectedPatient(repository: GitHubRepository, patients: Patient[]) {
   const { selection } = getGitHubSettings()
   if (selection?.bindingId !== repository.id) return null
   return patients.find(patient => patient.key === selection.key) ?? null

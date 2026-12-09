@@ -1,3 +1,4 @@
+import { wakeMedicalQueue } from '../../../medical/worker'
 import { getBinding } from '../../../binding'
 import { withRepositoryLock } from '../../../utils/repository-lock'
 import { repositorySync } from '../../../utils/repository-sync'
@@ -11,27 +12,20 @@ type AuthorizationPayload = { action?: string; pat?: unknown; bindingId?: unknow
 
 export async function handleAuthorization(request: Request) {
   const payload = await parseActionRequest<AuthorizationPayload>(request)
-  const result = await withRepositoryLock(async (): Promise<AuthorizationResult> => {
-    try {
-      switch (payload?.action) {
-        case 'disconnect':
-          return await disconnectAuthorization(payload.bindingId)
-        case 'authorize':
-          return await authorize(payload.pat)
-        default:
-          return await getAuthorizationStatus()
-      }
-    } catch {
-      return { ok: false, error: 'storageUnavailable' }
-    }
-  }).catch((): AuthorizationResult => ({ ok: false, error: 'storageUnavailable' }))
+  const result = await (payload?.action === 'disconnect'
+    ? disconnectAuthorization(payload.bindingId)
+    : withRepositoryLock(() => payload?.action === 'authorize' ? authorize(payload.pat) : getAuthorizationStatus())
+  ).catch((): AuthorizationResult => ({ ok: false, error: 'storageUnavailable' }))
 
   // Resume persisted jobs after authorization, while letting the repository route
   // independently report local checkout errors.
   if (result.ok && result.user) {
     void withRepositoryLock(async () => {
       const repository = await getBinding()
-      if (repository) await repositorySync(repository)
+      if (repository) {
+        await repositorySync(repository)
+        wakeMedicalQueue(repository)
+      }
     }).catch(() => undefined)
   }
   return Response.json(result)

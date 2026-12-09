@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { lstat, readFile } from 'node:fs/promises'
+import { lstat, readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { readTree, resolveRef, walk, STAGE, TREE, writeBlob, writeTree } from 'isomorphic-git'
 import type { TreeEntry } from 'isomorphic-git'
@@ -87,4 +87,67 @@ export async function compareIndex(dir: string, base: string | null, paths: stri
       return { path, unchanged: staged === original, alreadyUpdated: staged === updated }
     },
   }) as { path: string; unchanged: boolean; alreadyUpdated: boolean }[]
+}
+
+export async function snapshotUsers(dir: string, base: string | null, outstanding: (Edits | undefined)[]) {
+  const logical: Edits = Object.create(null)
+  if (base) {
+    await walk({
+      fs, dir, trees: [TREE({ ref: base })],
+      map: async (path, [entry]) => {
+        if (path === '.') return
+        if (path !== 'users' && !path.startsWith('users/')) return null
+        if (await entry.type() === 'tree') return
+        logical[path] = { type: await entry.type() as TreeEntry['type'], oid: await entry.oid(),
+          mode: (await entry.mode()).toString(8).padStart(6, '0') }
+      },
+    })
+  }
+
+  for (const batch of outstanding) {
+    for (const [path, edit] of Object.entries(batch ?? {})) {
+      if (path !== 'users' && !path.startsWith('users/')) continue
+      if (edit) logical[path] = edit
+      else {
+        delete logical[path]
+        for (const child of Object.keys(logical)) {
+          if (child.startsWith(`${path}/`)) delete logical[child]
+        }
+      }
+    }
+  }
+
+  const edits: Edits = Object.create(null)
+  const files = await usersFiles(dir)
+  for (const path of new Set([...Object.keys(logical), ...files])) {
+    const current = files.has(path) ? await readWorkingFile(dir, path) : null
+    const saved = logical[path] ?? null
+    if (current?.oid !== saved?.oid || current?.mode !== saved?.mode) edits[path] = current
+  }
+  return edits
+}
+
+async function usersFiles(dir: string) {
+  const files = new Set<string>()
+  const root = join(dir, 'users')
+  try {
+    if (!(await lstat(root)).isDirectory()) throw new SyncConflict('Expected a users directory')
+  } catch (error) {
+    if (isMissing(error)) return files
+    throw error
+  }
+
+  async function visit(path: string) {
+    for (const name of await readdir(join(dir, path))) {
+      const child = `${path}/${name}`
+      const entry = await lstat(join(dir, child))
+      if (entry.isDirectory()) {
+        if (name.toLowerCase() === '.git') throw new SyncConflict('Unexpected Git directory in users')
+        await visit(child)
+      } else if (entry.isFile()) files.add(child)
+      else throw new SyncConflict('Expected a regular file in users')
+    }
+  }
+  await visit('users')
+  return files
 }

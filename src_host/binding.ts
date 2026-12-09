@@ -4,6 +4,7 @@ import { lstat, realpath, rm } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { currentBranch, getConfig } from 'isomorphic-git'
 import { fixedRepositoryName, githubUrl, isFullName, verifyPat } from './api-github'
+import { stopMedicalQueue } from './medical/worker'
 import { getCtx } from './global'
 import { getHealthRepositoriesDirectory, isMissing } from './utils/paths'
 import { stopRepositorySync } from './utils/repository-sync'
@@ -114,6 +115,7 @@ export async function disconnectBinding(removePat: boolean) {
       path, workspace: owned, state: owned ? 'workspaceFailed' : 'directoryFailed',
     } : null),
   })
+  if (binding) stopMedicalQueue(binding.id)
   if (removePat) user = null
   await stopRepositorySync()
   return retryCleanup()
