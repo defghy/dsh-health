@@ -56,26 +56,6 @@ html[data-prefers-color-scheme='dark'] .health-panel {
   --adm-border-color: var(--adm-color-border);
 }
 
-.health-panel {
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-  background-color: var(--adm-color-background-body);
-  color: var(--adm-color-text);
-  font-size: var(--adm-font-size-main);
-  font-family: var(--adm-font-family);
-
-  a,
-  button {
-    cursor: pointer;
-  }
-  a {
-    color: var(--adm-color-primary);
-    transition: opacity ease-in-out 0.2s;
-  }
-  a:active {
-    opacity: 0.8;
-  }
-}
-
 .adm-plain-anchor {
   color: unset;
   transition: none;
