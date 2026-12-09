@@ -12,7 +12,7 @@ import {
 import { getHealthRepositoriesDirectory, isMissing } from '../../../utils/paths'
 import { stopRepositorySync } from '../../../utils/repository-sync'
 import { getGitHubSettings, saveGitHubSettings } from '../../../store/github'
-import { installHealthParseFiles } from '../../../templates'
+import { installSkills } from '../../../templates/install'
 import type { GitHubRepository, RepositoryResult } from '../../../types'
 
 export async function bindRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
@@ -38,7 +38,7 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
 
   await initializeCheckout(repository)
   try {
-    await installHealthParseFiles(repository.localProjectPath, path => sync(repository, { [path]: 'file' }))
+    await installSkills(repository.localProjectPath, path => sync(repository, { [path]: 'file' }))
   } catch {
     throw new RepositoryFailure('repoSkillFailed')
   }

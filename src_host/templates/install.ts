@@ -6,7 +6,7 @@ import { repositoryStatePath, writeAtomic } from '../store/repository'
 const templateDirectory = '.agents/skills/health-parse-files'
 const templatePath = `${templateDirectory}/SKILL.md`
 
-export async function installHealthParseFiles(projectPath: string, schedule: (path: string) => Promise<void>) {
+export async function installSkills(projectPath: string, schedule: (path: string) => Promise<void>) {
   let destination = projectPath
   for (const name of templateDirectory.split('/')) {
     destination = join(destination, name)
