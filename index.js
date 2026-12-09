@@ -11953,10 +11953,10 @@ async function handleAuthorization(request) {
 	}).catch(() => void 0);
 	return Response.json(result);
 }
-// src_host/templates/index.ts
+// src_host/templates/install.ts
 var templateDirectory = ".agents/skills/health-parse-files";
 var templatePath = `${templateDirectory}/SKILL.md`;
-async function installHealthParseFiles(projectPath, schedule) {
+async function installSkills(projectPath, schedule) {
 	let destination = projectPath;
 	for (const name of templateDirectory.split("/")) {
 		destination = join(destination, name);
@@ -12036,7 +12036,7 @@ async function bindRepository(fullName, action) {
 	}
 	await initializeCheckout(repository);
 	try {
-		await installHealthParseFiles(repository.localProjectPath, (path) => sync(repository, { [path]: "file" }));
+		await installSkills(repository.localProjectPath, (path) => sync(repository, { [path]: "file" }));
 	} catch {
 		throw new RepositoryFailure("repoSkillFailed");
 	}
