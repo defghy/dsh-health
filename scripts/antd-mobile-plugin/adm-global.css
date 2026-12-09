@@ -1,4 +1,4 @@
-.health-panel {
+html {
   --adm-radius-s: 4px;
   --adm-radius-m: 8px;
   --adm-radius-l: 12px;
@@ -37,7 +37,7 @@
     'Hiragino Sans GB', 'Microsoft Yahei', sans-serif;
   --adm-border-color: var(--adm-color-border);
 }
-html[data-prefers-color-scheme='dark'] .health-panel {
+html[data-prefers-color-scheme='dark'] {
   --adm-color-primary: var(--dsw-alias-brand-primary, #3086ff);
   --adm-color-success: #34b368;
   --adm-color-warning: #ffa930;
