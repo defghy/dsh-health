@@ -1,7 +1,6 @@
 import React, { useState, useSyncExternalStore } from 'react'
 import type { MedicalBatchState, MedicalStatusResult } from '../../../src_host/types'
 import type { Translate } from '../../components/Controls'
-import css from './AiSessions.css?inline'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
 
@@ -67,7 +66,6 @@ export function AiSessions({ batches = [], navigation, t }: {
       </div>
       {latest && (
         <AntCard className="health-card health-ai-sessions" bodyClassName="health-stack">
-          <style>{css}</style>
           <h2>{title}</h2>
           <ul className="health-list">
             {recent.map(batch => (
@@ -101,6 +99,36 @@ export function AiSessions({ batches = [], navigation, t }: {
           ]]}
         />
       )}
+      <style>{styles}</style>
     </>
   )
 }
+
+const styles = `
+.health-panel {
+  .health-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+
+.health-ai-sessions .health-list > li + li {
+  border-top: 1px solid var(--adm-color-border);
+}
+
+.health-ai-sessions .health-session-action {
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: inherit;
+  text-align: start;
+}
+
+.health-ai-sessions .health-session-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+`

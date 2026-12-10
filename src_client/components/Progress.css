@@ -1,0 +1,38 @@
+.health-panel {
+  .adm-progress-circle.health-progress {
+    --adm-progress-circle-size: 16px;
+    --adm-progress-circle-track-width: 2px;
+    display: block;
+    width: auto;
+    height: auto;
+    color: var(--adm-color-text-secondary);
+
+    .adm-progress-circle-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .adm-progress-circle-info {
+      order: -1;
+      position: static;
+      width: auto;
+      text-align: start;
+      transform: none;
+    }
+
+    .adm-progress-circle-svg {
+      flex: none;
+      width: var(--adm-progress-circle-size);
+      height: var(--adm-progress-circle-size);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: health-progress-spin 1s linear infinite;
+      }
+    }
+  }
+}
+
+@keyframes health-progress-spin {
+  to { transform: rotate(1turn); }
+}

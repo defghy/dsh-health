@@ -141,6 +141,20 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
           ) : <p className="health-muted">{t('medicalEmpty')}</p>}
         </AntCard>
       )}
+      <style>{styles}</style>
     </div>
   )
 }
+
+const styles = `
+.health-panel {
+  .health-upload-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  .health-upload-row + .health-upload-row { border-top: 1px solid var(--adm-color-border); }
+}
+`

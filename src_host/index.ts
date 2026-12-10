@@ -6,6 +6,7 @@ import { withRepositoryLock } from './utils/repository-lock'
 import { repositorySync } from './utils/repository-sync'
 import { resumePatientWrite } from './routes/patients/journal'
 import { stopMedicalQueue, wakeMedicalQueue } from './medical/worker'
+import { installSkills } from './templates/install'
 import './routes'
 
 export const inject = ['connection', 'credentials', 'workspaceRegistry', 'sessionController', 'agents', 'sessionQuery', 'sessions']
@@ -29,6 +30,7 @@ async function resumeBinding() {
     const binding = await getBinding()
     if (binding) {
       await repositorySync(binding)
+      await installSkills(binding).catch(error => console.warn('[dsh-health] Skill update failed', error))
       await resumePatientWrite(binding)
       wakeMedicalQueue(binding)
     }

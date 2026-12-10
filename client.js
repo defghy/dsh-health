@@ -342,7 +342,7 @@ window.__ModuleLoader__.load({
 			}, []);
 		};
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/ahooks/es/utils/isBrowser.js
-		var isBrowser$1 = !!(typeof window !== "undefined" && window.document && window.document.createElement);
+		var isBrowser$2 = !!(typeof window !== "undefined" && window.document && window.document.createElement);
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/ahooks/es/useUpdate/index.js
 		var useUpdate = () => {
 			const [, setState] = (0, react.useState)({});
@@ -350,7 +350,7 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/ahooks/es/utils/domTarget.js
 		function getTargetElement(target, defaultElement) {
-			if (!isBrowser$1) return;
+			if (!isBrowser$2) return;
 			if (!target) return defaultElement;
 			let targetElement;
 			if (isFunction(target)) targetElement = target();
@@ -480,9 +480,9 @@ window.__ModuleLoader__.load({
 			return [state, ratio];
 		}
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/ahooks/es/utils/noop.js
-		var noop$1 = () => {};
+		var noop$2 = () => {};
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/ahooks/es/useIsomorphicLayoutEffect/index.js
-		var useIsomorphicLayoutEffect$2 = isBrowser$1 ? react.useLayoutEffect : noop$1;
+		var useIsomorphicLayoutEffect$2 = isBrowser$2 ? react.useLayoutEffect : noop$2;
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/ahooks/es/useUnmountedRef/index.js
 		var useUnmountedRef = () => {
 			const unmountedRef = (0, react.useRef)(false);
@@ -782,7 +782,7 @@ window.__ModuleLoader__.load({
 			});
 		}
 		// node_modules/.pnpm/@react-spring+shared@9.6.1_react@18.3.1/node_modules/@react-spring/shared/dist/react-spring-shared.esm.js
-		function noop() {}
+		function noop$1() {}
 		var defineHidden = (obj, key, value) => Object.defineProperty(obj, key, {
 			value,
 			writable: true,
@@ -823,12 +823,12 @@ window.__ModuleLoader__.load({
 		var flushCalls = (queue, ...args) => flush(queue, (fn) => fn(...args));
 		var isSSR = () => typeof window === "undefined" || !window.navigator || /ServerSideRendering|^Deno\//.test(window.navigator.userAgent);
 		var createStringInterpolator$1;
-		var to;
+		var to$1;
 		var colors$1 = null;
 		var skipAnimation = false;
-		var willAdvance = noop;
+		var willAdvance = noop$1;
 		var assign = (globals) => {
-			if (globals.to) to = globals.to;
+			if (globals.to) to$1 = globals.to;
 			if (globals.now) raf.now = globals.now;
 			if (globals.colors !== void 0) colors$1 = globals.colors;
 			if (globals.skipAnimation != null) skipAnimation = globals.skipAnimation;
@@ -844,7 +844,7 @@ window.__ModuleLoader__.load({
 				return createStringInterpolator$1;
 			},
 			get to() {
-				return to;
+				return to$1;
 			},
 			get colors() {
 				return colors$1;
@@ -922,7 +922,7 @@ window.__ModuleLoader__.load({
 			const index = arr.findIndex(test);
 			return index < 0 ? arr.length : index;
 		}
-		var clamp$1 = (min, max, v) => Math.min(Math.max(v, min), max);
+		var clamp$2 = (min, max, v) => Math.min(Math.max(v, min), max);
 		var colors = {
 			transparent: 0,
 			aliceblue: 0xf0f8ffff,
@@ -1077,13 +1077,13 @@ window.__ModuleLoader__.load({
 		};
 		var NUMBER = "[-+]?\\d*\\.?\\d+";
 		var PERCENTAGE = NUMBER + "%";
-		function call$1(...parts) {
+		function call$2(...parts) {
 			return "\\(\\s*(" + parts.join(")\\s*,\\s*(") + ")\\s*\\)";
 		}
-		var rgb = new RegExp("rgb" + call$1(NUMBER, NUMBER, NUMBER));
-		var rgba = new RegExp("rgba" + call$1(NUMBER, NUMBER, NUMBER, NUMBER));
-		var hsl = new RegExp("hsl" + call$1(NUMBER, PERCENTAGE, PERCENTAGE));
-		var hsla = new RegExp("hsla" + call$1(NUMBER, PERCENTAGE, PERCENTAGE, NUMBER));
+		var rgb = new RegExp("rgb" + call$2(NUMBER, NUMBER, NUMBER));
+		var rgba = new RegExp("rgba" + call$2(NUMBER, NUMBER, NUMBER, NUMBER));
+		var hsl = new RegExp("hsl" + call$2(NUMBER, PERCENTAGE, PERCENTAGE));
+		var hsla = new RegExp("hsla" + call$2(NUMBER, PERCENTAGE, PERCENTAGE, NUMBER));
 		var hex3 = /^#([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})$/;
 		var hex4 = /^#([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})([0-9a-fA-F]{1})$/;
 		var hex6 = /^#([0-9a-fA-F]{6})$/;
@@ -1192,7 +1192,7 @@ window.__ModuleLoader__.load({
 		var steps = (steps, direction = "end") => (progress) => {
 			progress = direction === "end" ? Math.min(progress, .999) : Math.max(progress, .001);
 			const expanded = progress * steps;
-			return clamp$1(0, 1, (direction === "end" ? Math.floor(expanded) : Math.ceil(expanded)) / steps);
+			return clamp$2(0, 1, (direction === "end" ? Math.floor(expanded) : Math.ceil(expanded)) / steps);
 		};
 		var c1 = 1.70158;
 		var c2 = c1 * 1.525;
@@ -2577,7 +2577,7 @@ window.__ModuleLoader__.load({
 			"onRest"
 		];
 		var nextId = 1;
-		var Controller = class {
+		var Controller$1 = class {
 			constructor(props, flush) {
 				this.id = nextId++;
 				this.springs = {};
@@ -2746,8 +2746,8 @@ window.__ModuleLoader__.load({
 				props,
 				state,
 				actions: {
-					pause: noop,
-					resume: noop,
+					pause: noop$1,
+					resume: noop$1,
 					start(props, resolve) {
 						if (cancel) {
 							stopAsync(state, ctrl["_lastAsyncId"]);
@@ -2811,7 +2811,7 @@ window.__ModuleLoader__.load({
 				});
 			});
 		}
-		function _objectWithoutPropertiesLoose$2(source, excluded) {
+		function _objectWithoutPropertiesLoose$3(source, excluded) {
 			if (source == null) return {};
 			var target = {};
 			var sourceKeys = Object.keys(source);
@@ -2825,7 +2825,7 @@ window.__ModuleLoader__.load({
 		}
 		var _excluded$6 = ["children"];
 		var SpringContext = (_ref) => {
-			let { children } = _ref, props = _objectWithoutPropertiesLoose$2(_ref, _excluded$6);
+			let { children } = _ref, props = _objectWithoutPropertiesLoose$3(_ref, _excluded$6);
 			const inherited = (0, react.useContext)(ctx);
 			const pause = props.pause || !!inherited.pause, immediate = props.immediate || !!inherited.immediate;
 			props = useMemoOne(() => ({
@@ -2938,7 +2938,7 @@ window.__ModuleLoader__.load({
 			}, deps);
 			function declareUpdates(startIndex, endIndex) {
 				for (let i = startIndex; i < endIndex; i++) {
-					const ctrl = ctrls.current[i] || (ctrls.current[i] = new Controller(null, state.flush));
+					const ctrl = ctrls.current[i] || (ctrls.current[i] = new Controller$1(null, state.flush));
 					const update = propsFn ? propsFn(i, ctrl) : props[i];
 					if (update) updates[i] = declareUpdate(update);
 				}
@@ -3068,6 +3068,7 @@ window.__ModuleLoader__.load({
 				});
 			}
 		}
+		var to = (source, ...args) => new Interpolation(source, args);
 		globals.assign({
 			createStringInterpolator,
 			to: (source, args) => new Interpolation(source, args)
@@ -10199,7 +10200,7 @@ window.__ModuleLoader__.load({
 		}));
 		// node_modules/.pnpm/@react-spring+web@9.6.1_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/@react-spring/web/dist/react-spring-web.esm.js
 		var import_react_dom = /* @__PURE__ */ __toESM(require_react_dom());
-		function _objectWithoutPropertiesLoose$1(source, excluded) {
+		function _objectWithoutPropertiesLoose$2(source, excluded) {
 			if (source == null) return {};
 			var target = {};
 			var sourceKeys = Object.keys(source);
@@ -10228,7 +10229,7 @@ window.__ModuleLoader__.load({
 		function applyAnimatedValues(instance, props) {
 			if (!instance.nodeType || !instance.setAttribute) return false;
 			const isFilterElement = instance.nodeName === "filter" || instance.parentNode && instance.parentNode.nodeName === "filter";
-			const _ref = props, { style, children, scrollTop, scrollLeft, viewBox } = _ref, attributes = _objectWithoutPropertiesLoose$1(_ref, _excluded$2$1);
+			const _ref = props, { style, children, scrollTop, scrollLeft, viewBox } = _ref, attributes = _objectWithoutPropertiesLoose$2(_ref, _excluded$2$1);
 			const values = Object.values(attributes);
 			const names = Object.keys(attributes).map((name) => isFilterElement || instance.hasAttribute(name) ? name : attributeCache[name] || (attributeCache[name] = name.replace(/([A-Z])/g, (n) => "-" + n.toLowerCase())));
 			if (children !== void 0) instance.textContent = children;
@@ -10310,7 +10311,7 @@ window.__ModuleLoader__.load({
 		var isValueIdentity = (value, id) => is.arr(value) ? value.every((v) => isValueIdentity(v, id)) : is.num(value) ? value === id : parseFloat(value) === id;
 		var AnimatedStyle = class extends AnimatedObject {
 			constructor(_ref) {
-				let { x, y, z } = _ref, style = _objectWithoutPropertiesLoose$1(_ref, _excluded$1$1);
+				let { x, y, z } = _ref, style = _objectWithoutPropertiesLoose$2(_ref, _excluded$1$1);
 				const inputs = [];
 				const transforms = [];
 				if (x || y || z) {
@@ -10504,7 +10505,7 @@ window.__ModuleLoader__.load({
 			"text",
 			"tspan"
 		];
-		var _excluded$3 = ["scrollTop", "scrollLeft"];
+		var _excluded$4 = ["scrollTop", "scrollLeft"];
 		globals.assign({
 			batchedUpdates: import_react_dom.unstable_batchedUpdates,
 			createStringInterpolator,
@@ -10514,7 +10515,7 @@ window.__ModuleLoader__.load({
 			applyAnimatedValues,
 			createAnimatedStyle: (style) => new AnimatedStyle(style),
 			getComponentProps: (_ref) => {
-				return _objectWithoutPropertiesLoose$1(_ref, _excluded$3);
+				return _objectWithoutPropertiesLoose$2(_ref, _excluded$4);
 			}
 		}).animated;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/get-container.js
@@ -10565,7 +10566,7 @@ window.__ModuleLoader__.load({
 			return react.default.cloneElement(element, props);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/mask/mask.js
-		var classPrefix$17 = `adm-mask`;
+		var classPrefix$18 = `adm-mask`;
 		var opacityRecord = {
 			default: .55,
 			thin: .35,
@@ -10575,7 +10576,7 @@ window.__ModuleLoader__.load({
 			black: "0, 0, 0",
 			white: "255, 255, 255"
 		};
-		var defaultProps$11 = {
+		var defaultProps$12 = {
 			visible: true,
 			destroyOnClose: false,
 			forceRender: false,
@@ -10586,7 +10587,7 @@ window.__ModuleLoader__.load({
 			stopPropagation: ["click"]
 		};
 		var Mask = (p) => {
-			const props = mergeProps(defaultProps$11, p);
+			const props = mergeProps(defaultProps$12, p);
 			const { locale } = useConfig();
 			const ref = (0, react.useRef)(null);
 			useLockScroll(ref, props.visible && props.disableBodyScroll);
@@ -10619,7 +10620,7 @@ window.__ModuleLoader__.load({
 				}
 			});
 			const node = withStopPropagation(props.stopPropagation, withNativeProps(props, react.default.createElement(animated.div, {
-				className: classPrefix$17,
+				className: classPrefix$18,
 				ref,
 				"aria-hidden": true,
 				style: Object.assign(Object.assign({}, props.style), {
@@ -10632,11 +10633,11 @@ window.__ModuleLoader__.load({
 					if (e.target === e.currentTarget) (_a = props.onMaskClick) === null || _a === void 0 || _a.call(props, e);
 				}
 			}, props.onMaskClick && react.default.createElement("div", {
-				className: `${classPrefix$17}-aria-button`,
+				className: `${classPrefix$18}-aria-button`,
 				role: "button",
 				"aria-label": locale.Mask.name,
 				onClick: props.onMaskClick
-			}), react.default.createElement("div", { className: `${classPrefix$17}-content` }, props.children))));
+			}), react.default.createElement("div", { className: `${classPrefix$18}-content` }, props.children))));
 			return react.default.createElement(ShouldRender, {
 				active,
 				forceRender: props.forceRender,
@@ -10794,10 +10795,1095 @@ window.__ModuleLoader__.load({
 			}, [outerVisible]);
 			return innerVisible;
 		}
+		// node_modules/.pnpm/@use-gesture+core@10.3.0/node_modules/@use-gesture/core/dist/maths-0ab39ae9.esm.js
+		function clamp$1(v, min, max) {
+			return Math.max(min, Math.min(v, max));
+		}
+		var V = {
+			toVector(v, fallback) {
+				if (v === void 0) v = fallback;
+				return Array.isArray(v) ? v : [v, v];
+			},
+			add(v1, v2) {
+				return [v1[0] + v2[0], v1[1] + v2[1]];
+			},
+			sub(v1, v2) {
+				return [v1[0] - v2[0], v1[1] - v2[1]];
+			},
+			addTo(v1, v2) {
+				v1[0] += v2[0];
+				v1[1] += v2[1];
+			},
+			subTo(v1, v2) {
+				v1[0] -= v2[0];
+				v1[1] -= v2[1];
+			}
+		};
+		function rubberband(distance, dimension, constant) {
+			if (dimension === 0 || Math.abs(dimension) === 1e400) return Math.pow(distance, constant * 5);
+			return distance * dimension * constant / (dimension + constant * distance);
+		}
+		function rubberbandIfOutOfBounds(position, min, max, constant = .15) {
+			if (constant === 0) return clamp$1(position, min, max);
+			if (position < min) return -rubberband(min - position, max - min, constant) + min;
+			if (position > max) return +rubberband(position - max, max - min, constant) + max;
+			return position;
+		}
+		function computeRubberband(bounds, [Vx, Vy], [Rx, Ry]) {
+			const [[X0, X1], [Y0, Y1]] = bounds;
+			return [rubberbandIfOutOfBounds(Vx, X0, X1, Rx), rubberbandIfOutOfBounds(Vy, Y0, Y1, Ry)];
+		}
+		// node_modules/.pnpm/@use-gesture+core@10.3.0/node_modules/@use-gesture/core/dist/actions-fe213e88.esm.js
+		function _toPrimitive(input, hint) {
+			if (typeof input !== "object" || input === null) return input;
+			var prim = input[Symbol.toPrimitive];
+			if (prim !== void 0) {
+				var res = prim.call(input, hint || "default");
+				if (typeof res !== "object") return res;
+				throw new TypeError("@@toPrimitive must return a primitive value.");
+			}
+			return (hint === "string" ? String : Number)(input);
+		}
+		function _toPropertyKey(arg) {
+			var key = _toPrimitive(arg, "string");
+			return typeof key === "symbol" ? key : String(key);
+		}
+		function _defineProperty$1(obj, key, value) {
+			key = _toPropertyKey(key);
+			if (key in obj) Object.defineProperty(obj, key, {
+				value,
+				enumerable: true,
+				configurable: true,
+				writable: true
+			});
+			else obj[key] = value;
+			return obj;
+		}
+		function ownKeys$1(e, r) {
+			var t = Object.keys(e);
+			if (Object.getOwnPropertySymbols) {
+				var o = Object.getOwnPropertySymbols(e);
+				r && (o = o.filter(function(r) {
+					return Object.getOwnPropertyDescriptor(e, r).enumerable;
+				})), t.push.apply(t, o);
+			}
+			return t;
+		}
+		function _objectSpread2$1(e) {
+			for (var r = 1; r < arguments.length; r++) {
+				var t = null != arguments[r] ? arguments[r] : {};
+				r % 2 ? ownKeys$1(Object(t), !0).forEach(function(r) {
+					_defineProperty$1(e, r, t[r]);
+				}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys$1(Object(t)).forEach(function(r) {
+					Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r));
+				});
+			}
+			return e;
+		}
+		var EVENT_TYPE_MAP = {
+			pointer: {
+				start: "down",
+				change: "move",
+				end: "up"
+			},
+			mouse: {
+				start: "down",
+				change: "move",
+				end: "up"
+			},
+			touch: {
+				start: "start",
+				change: "move",
+				end: "end"
+			},
+			gesture: {
+				start: "start",
+				change: "change",
+				end: "end"
+			}
+		};
+		function capitalize(string) {
+			if (!string) return "";
+			return string[0].toUpperCase() + string.slice(1);
+		}
+		var actionsWithoutCaptureSupported = ["enter", "leave"];
+		function hasCapture(capture = false, actionKey) {
+			return capture && !actionsWithoutCaptureSupported.includes(actionKey);
+		}
+		function toHandlerProp(device, action = "", capture = false) {
+			const deviceProps = EVENT_TYPE_MAP[device];
+			const actionKey = deviceProps ? deviceProps[action] || action : action;
+			return "on" + capitalize(device) + capitalize(actionKey) + (hasCapture(capture, actionKey) ? "Capture" : "");
+		}
+		var pointerCaptureEvents = ["gotpointercapture", "lostpointercapture"];
+		function parseProp(prop) {
+			let eventKey = prop.substring(2).toLowerCase();
+			const passive = !!~eventKey.indexOf("passive");
+			if (passive) eventKey = eventKey.replace("passive", "");
+			const captureKey = pointerCaptureEvents.includes(eventKey) ? "capturecapture" : "capture";
+			const capture = !!~eventKey.indexOf(captureKey);
+			if (capture) eventKey = eventKey.replace("capture", "");
+			return {
+				device: eventKey,
+				capture,
+				passive
+			};
+		}
+		function toDomEventType(device, action = "") {
+			const deviceProps = EVENT_TYPE_MAP[device];
+			return device + (deviceProps ? deviceProps[action] || action : action);
+		}
+		function isTouch(event) {
+			return "touches" in event;
+		}
+		function getPointerType(event) {
+			if (isTouch(event)) return "touch";
+			if ("pointerType" in event) return event.pointerType;
+			return "mouse";
+		}
+		function getCurrentTargetTouchList(event) {
+			return Array.from(event.touches).filter((e) => {
+				var _event$currentTarget, _event$currentTarget$;
+				return e.target === event.currentTarget || ((_event$currentTarget = event.currentTarget) === null || _event$currentTarget === void 0 || (_event$currentTarget$ = _event$currentTarget.contains) === null || _event$currentTarget$ === void 0 ? void 0 : _event$currentTarget$.call(_event$currentTarget, e.target));
+			});
+		}
+		function getTouchList(event) {
+			return event.type === "touchend" || event.type === "touchcancel" ? event.changedTouches : event.targetTouches;
+		}
+		function getValueEvent(event) {
+			return isTouch(event) ? getTouchList(event)[0] : event;
+		}
+		function touchIds(event) {
+			return getCurrentTargetTouchList(event).map((touch) => touch.identifier);
+		}
+		function pointerId(event) {
+			const valueEvent = getValueEvent(event);
+			return isTouch(event) ? valueEvent.identifier : valueEvent.pointerId;
+		}
+		function pointerValues(event) {
+			const valueEvent = getValueEvent(event);
+			return [valueEvent.clientX, valueEvent.clientY];
+		}
+		function getEventDetails(event) {
+			const payload = {};
+			if ("buttons" in event) payload.buttons = event.buttons;
+			if ("shiftKey" in event) {
+				const { shiftKey, altKey, metaKey, ctrlKey } = event;
+				Object.assign(payload, {
+					shiftKey,
+					altKey,
+					metaKey,
+					ctrlKey
+				});
+			}
+			return payload;
+		}
+		function call$1(v, ...args) {
+			if (typeof v === "function") return v(...args);
+			else return v;
+		}
+		function noop() {}
+		function chain(...fns) {
+			if (fns.length === 0) return noop;
+			if (fns.length === 1) return fns[0];
+			return function() {
+				let result;
+				for (const fn of fns) result = fn.apply(this, arguments) || result;
+				return result;
+			};
+		}
+		function assignDefault(value, fallback) {
+			return Object.assign({}, fallback, value || {});
+		}
+		var BEFORE_LAST_KINEMATICS_DELAY = 32;
+		var Engine = class {
+			constructor(ctrl, args, key) {
+				this.ctrl = ctrl;
+				this.args = args;
+				this.key = key;
+				if (!this.state) {
+					this.state = {};
+					this.computeValues([0, 0]);
+					this.computeInitial();
+					if (this.init) this.init();
+					this.reset();
+				}
+			}
+			get state() {
+				return this.ctrl.state[this.key];
+			}
+			set state(state) {
+				this.ctrl.state[this.key] = state;
+			}
+			get shared() {
+				return this.ctrl.state.shared;
+			}
+			get eventStore() {
+				return this.ctrl.gestureEventStores[this.key];
+			}
+			get timeoutStore() {
+				return this.ctrl.gestureTimeoutStores[this.key];
+			}
+			get config() {
+				return this.ctrl.config[this.key];
+			}
+			get sharedConfig() {
+				return this.ctrl.config.shared;
+			}
+			get handler() {
+				return this.ctrl.handlers[this.key];
+			}
+			reset() {
+				const { state, shared, ingKey, args } = this;
+				shared[ingKey] = state._active = state.active = state._blocked = state._force = false;
+				state._step = [false, false];
+				state.intentional = false;
+				state._movement = [0, 0];
+				state._distance = [0, 0];
+				state._direction = [0, 0];
+				state._delta = [0, 0];
+				state._bounds = [[-1e400, 1e400], [-1e400, 1e400]];
+				state.args = args;
+				state.axis = void 0;
+				state.memo = void 0;
+				state.elapsedTime = state.timeDelta = 0;
+				state.direction = [0, 0];
+				state.distance = [0, 0];
+				state.overflow = [0, 0];
+				state._movementBound = [false, false];
+				state.velocity = [0, 0];
+				state.movement = [0, 0];
+				state.delta = [0, 0];
+				state.timeStamp = 0;
+			}
+			start(event) {
+				const state = this.state;
+				const config = this.config;
+				if (!state._active) {
+					this.reset();
+					this.computeInitial();
+					state._active = true;
+					state.target = event.target;
+					state.currentTarget = event.currentTarget;
+					state.lastOffset = config.from ? call$1(config.from, state) : state.offset;
+					state.offset = state.lastOffset;
+					state.startTime = state.timeStamp = event.timeStamp;
+				}
+			}
+			computeValues(values) {
+				const state = this.state;
+				state._values = values;
+				state.values = this.config.transform(values);
+			}
+			computeInitial() {
+				const state = this.state;
+				state._initial = state._values;
+				state.initial = state.values;
+			}
+			compute(event) {
+				const { state, config, shared } = this;
+				state.args = this.args;
+				let dt = 0;
+				if (event) {
+					state.event = event;
+					if (config.preventDefault && event.cancelable) state.event.preventDefault();
+					state.type = event.type;
+					shared.touches = this.ctrl.pointerIds.size || this.ctrl.touchIds.size;
+					shared.locked = !!document.pointerLockElement;
+					Object.assign(shared, getEventDetails(event));
+					shared.down = shared.pressed = shared.buttons % 2 === 1 || shared.touches > 0;
+					dt = event.timeStamp - state.timeStamp;
+					state.timeStamp = event.timeStamp;
+					state.elapsedTime = state.timeStamp - state.startTime;
+				}
+				if (state._active) {
+					const _absoluteDelta = state._delta.map(Math.abs);
+					V.addTo(state._distance, _absoluteDelta);
+				}
+				if (this.axisIntent) this.axisIntent(event);
+				const [_m0, _m1] = state._movement;
+				const [t0, t1] = config.threshold;
+				const { _step, values } = state;
+				if (config.hasCustomTransform) {
+					if (_step[0] === false) _step[0] = Math.abs(_m0) >= t0 && values[0];
+					if (_step[1] === false) _step[1] = Math.abs(_m1) >= t1 && values[1];
+				} else {
+					if (_step[0] === false) _step[0] = Math.abs(_m0) >= t0 && Math.sign(_m0) * t0;
+					if (_step[1] === false) _step[1] = Math.abs(_m1) >= t1 && Math.sign(_m1) * t1;
+				}
+				state.intentional = _step[0] !== false || _step[1] !== false;
+				if (!state.intentional) return;
+				const movement = [0, 0];
+				if (config.hasCustomTransform) {
+					const [v0, v1] = values;
+					movement[0] = _step[0] !== false ? v0 - _step[0] : 0;
+					movement[1] = _step[1] !== false ? v1 - _step[1] : 0;
+				} else {
+					movement[0] = _step[0] !== false ? _m0 - _step[0] : 0;
+					movement[1] = _step[1] !== false ? _m1 - _step[1] : 0;
+				}
+				if (this.restrictToAxis && !state._blocked) this.restrictToAxis(movement);
+				const previousOffset = state.offset;
+				const gestureIsActive = state._active && !state._blocked || state.active;
+				if (gestureIsActive) {
+					state.first = state._active && !state.active;
+					state.last = !state._active && state.active;
+					state.active = shared[this.ingKey] = state._active;
+					if (event) {
+						if (state.first) {
+							if ("bounds" in config) state._bounds = call$1(config.bounds, state);
+							if (this.setup) this.setup();
+						}
+						state.movement = movement;
+						this.computeOffset();
+					}
+				}
+				const [ox, oy] = state.offset;
+				const [[x0, x1], [y0, y1]] = state._bounds;
+				state.overflow = [ox < x0 ? -1 : ox > x1 ? 1 : 0, oy < y0 ? -1 : oy > y1 ? 1 : 0];
+				state._movementBound[0] = state.overflow[0] ? state._movementBound[0] === false ? state._movement[0] : state._movementBound[0] : false;
+				state._movementBound[1] = state.overflow[1] ? state._movementBound[1] === false ? state._movement[1] : state._movementBound[1] : false;
+				const rubberband = state._active ? config.rubberband || [0, 0] : [0, 0];
+				state.offset = computeRubberband(state._bounds, state.offset, rubberband);
+				state.delta = V.sub(state.offset, previousOffset);
+				this.computeMovement();
+				if (gestureIsActive && (!state.last || dt > BEFORE_LAST_KINEMATICS_DELAY)) {
+					state.delta = V.sub(state.offset, previousOffset);
+					const absoluteDelta = state.delta.map(Math.abs);
+					V.addTo(state.distance, absoluteDelta);
+					state.direction = state.delta.map(Math.sign);
+					state._direction = state._delta.map(Math.sign);
+					if (!state.first && dt > 0) {
+						state.velocity = [absoluteDelta[0] / dt, absoluteDelta[1] / dt];
+						state.timeDelta = dt;
+					}
+				}
+			}
+			emit() {
+				const state = this.state;
+				const shared = this.shared;
+				const config = this.config;
+				if (!state._active) this.clean();
+				if ((state._blocked || !state.intentional) && !state._force && !config.triggerAllEvents) return;
+				const memo = this.handler(_objectSpread2$1(_objectSpread2$1(_objectSpread2$1({}, shared), state), {}, { [this.aliasKey]: state.values }));
+				if (memo !== void 0) state.memo = memo;
+			}
+			clean() {
+				this.eventStore.clean();
+				this.timeoutStore.clean();
+			}
+		};
+		function selectAxis([dx, dy], threshold) {
+			const absDx = Math.abs(dx);
+			const absDy = Math.abs(dy);
+			if (absDx > absDy && absDx > threshold) return "x";
+			if (absDy > absDx && absDy > threshold) return "y";
+		}
+		var CoordinatesEngine = class extends Engine {
+			constructor(...args) {
+				super(...args);
+				_defineProperty$1(this, "aliasKey", "xy");
+			}
+			reset() {
+				super.reset();
+				this.state.axis = void 0;
+			}
+			init() {
+				this.state.offset = [0, 0];
+				this.state.lastOffset = [0, 0];
+			}
+			computeOffset() {
+				this.state.offset = V.add(this.state.lastOffset, this.state.movement);
+			}
+			computeMovement() {
+				this.state.movement = V.sub(this.state.offset, this.state.lastOffset);
+			}
+			axisIntent(event) {
+				const state = this.state;
+				const config = this.config;
+				if (!state.axis && event) {
+					const threshold = typeof config.axisThreshold === "object" ? config.axisThreshold[getPointerType(event)] : config.axisThreshold;
+					state.axis = selectAxis(state._movement, threshold);
+				}
+				state._blocked = (config.lockDirection || !!config.axis) && !state.axis || !!config.axis && config.axis !== state.axis;
+			}
+			restrictToAxis(v) {
+				if (this.config.axis || this.config.lockDirection) switch (this.state.axis) {
+					case "x":
+						v[1] = 0;
+						break;
+					case "y": v[0] = 0;
+				}
+			}
+		};
+		var identity$1 = (v) => v;
+		var DEFAULT_RUBBERBAND = .15;
+		var commonConfigResolver = {
+			enabled(value = true) {
+				return value;
+			},
+			eventOptions(value, _k, config) {
+				return _objectSpread2$1(_objectSpread2$1({}, config.shared.eventOptions), value);
+			},
+			preventDefault(value = false) {
+				return value;
+			},
+			triggerAllEvents(value = false) {
+				return value;
+			},
+			rubberband(value = 0) {
+				switch (value) {
+					case true: return [DEFAULT_RUBBERBAND, DEFAULT_RUBBERBAND];
+					case false: return [0, 0];
+					default: return V.toVector(value);
+				}
+			},
+			from(value) {
+				if (typeof value === "function") return value;
+				if (value != null) return V.toVector(value);
+			},
+			transform(value, _k, config) {
+				const transform = value || config.shared.transform;
+				this.hasCustomTransform = !!transform;
+				return transform || identity$1;
+			},
+			threshold(value) {
+				return V.toVector(value, 0);
+			}
+		};
+		var DEFAULT_AXIS_THRESHOLD = 0;
+		var coordinatesConfigResolver = _objectSpread2$1(_objectSpread2$1({}, commonConfigResolver), {}, {
+			axis(_v, _k, { axis }) {
+				this.lockDirection = axis === "lock";
+				if (!this.lockDirection) return axis;
+			},
+			axisThreshold(value = DEFAULT_AXIS_THRESHOLD) {
+				return value;
+			},
+			bounds(value = {}) {
+				if (typeof value === "function") return (state) => coordinatesConfigResolver.bounds(value(state));
+				if ("current" in value) return () => value.current;
+				if (typeof HTMLElement === "function" && value instanceof HTMLElement) return value;
+				const { left = -1e400, right = 1e400, top = -1e400, bottom = 1e400 } = value;
+				return [[left, right], [top, bottom]];
+			}
+		});
+		var KEYS_DELTA_MAP = {
+			ArrowRight: (displacement, factor = 1) => [displacement * factor, 0],
+			ArrowLeft: (displacement, factor = 1) => [-1 * displacement * factor, 0],
+			ArrowUp: (displacement, factor = 1) => [0, -1 * displacement * factor],
+			ArrowDown: (displacement, factor = 1) => [0, displacement * factor]
+		};
+		var DragEngine = class extends CoordinatesEngine {
+			constructor(...args) {
+				super(...args);
+				_defineProperty$1(this, "ingKey", "dragging");
+			}
+			reset() {
+				super.reset();
+				const state = this.state;
+				state._pointerId = void 0;
+				state._pointerActive = false;
+				state._keyboardActive = false;
+				state._preventScroll = false;
+				state._delayed = false;
+				state.swipe = [0, 0];
+				state.tap = false;
+				state.canceled = false;
+				state.cancel = this.cancel.bind(this);
+			}
+			setup() {
+				const state = this.state;
+				if (state._bounds instanceof HTMLElement) {
+					const boundRect = state._bounds.getBoundingClientRect();
+					const targetRect = state.currentTarget.getBoundingClientRect();
+					const _bounds = {
+						left: boundRect.left - targetRect.left + state.offset[0],
+						right: boundRect.right - targetRect.right + state.offset[0],
+						top: boundRect.top - targetRect.top + state.offset[1],
+						bottom: boundRect.bottom - targetRect.bottom + state.offset[1]
+					};
+					state._bounds = coordinatesConfigResolver.bounds(_bounds);
+				}
+			}
+			cancel() {
+				const state = this.state;
+				if (state.canceled) return;
+				state.canceled = true;
+				state._active = false;
+				setTimeout(() => {
+					this.compute();
+					this.emit();
+				}, 0);
+			}
+			setActive() {
+				this.state._active = this.state._pointerActive || this.state._keyboardActive;
+			}
+			clean() {
+				this.pointerClean();
+				this.state._pointerActive = false;
+				this.state._keyboardActive = false;
+				super.clean();
+			}
+			pointerDown(event) {
+				const config = this.config;
+				const state = this.state;
+				if (event.buttons != null && (Array.isArray(config.pointerButtons) ? !config.pointerButtons.includes(event.buttons) : config.pointerButtons !== -1 && config.pointerButtons !== event.buttons)) return;
+				const ctrlIds = this.ctrl.setEventIds(event);
+				if (config.pointerCapture) event.target.setPointerCapture(event.pointerId);
+				if (ctrlIds && ctrlIds.size > 1 && state._pointerActive) return;
+				this.start(event);
+				this.setupPointer(event);
+				state._pointerId = pointerId(event);
+				state._pointerActive = true;
+				this.computeValues(pointerValues(event));
+				this.computeInitial();
+				if (config.preventScrollAxis && getPointerType(event) !== "mouse") {
+					state._active = false;
+					this.setupScrollPrevention(event);
+				} else if (config.delay > 0) {
+					this.setupDelayTrigger(event);
+					if (config.triggerAllEvents) {
+						this.compute(event);
+						this.emit();
+					}
+				} else this.startPointerDrag(event);
+			}
+			startPointerDrag(event) {
+				const state = this.state;
+				state._active = true;
+				state._preventScroll = true;
+				state._delayed = false;
+				this.compute(event);
+				this.emit();
+			}
+			pointerMove(event) {
+				const state = this.state;
+				const config = this.config;
+				if (!state._pointerActive) return;
+				const id = pointerId(event);
+				if (state._pointerId !== void 0 && id !== state._pointerId) return;
+				const _values = pointerValues(event);
+				if (document.pointerLockElement === event.target) state._delta = [event.movementX, event.movementY];
+				else {
+					state._delta = V.sub(_values, state._values);
+					this.computeValues(_values);
+				}
+				V.addTo(state._movement, state._delta);
+				this.compute(event);
+				if (state._delayed && state.intentional) {
+					this.timeoutStore.remove("dragDelay");
+					state.active = false;
+					this.startPointerDrag(event);
+					return;
+				}
+				if (config.preventScrollAxis && !state._preventScroll) {
+					if (state.axis) {
+						if (state.axis === config.preventScrollAxis || config.preventScrollAxis === "xy") {
+							state._active = false;
+							this.clean();
+							return;
+						} else {
+							this.timeoutStore.remove("startPointerDrag");
+							this.startPointerDrag(event);
+							return;
+						}
+					} else return;
+				}
+				this.emit();
+			}
+			pointerUp(event) {
+				this.ctrl.setEventIds(event);
+				try {
+					if (this.config.pointerCapture && event.target.hasPointerCapture(event.pointerId)) event.target.releasePointerCapture(event.pointerId);
+				} catch (_unused) {}
+				const state = this.state;
+				const config = this.config;
+				if (!state._active || !state._pointerActive) return;
+				const id = pointerId(event);
+				if (state._pointerId !== void 0 && id !== state._pointerId) return;
+				this.state._pointerActive = false;
+				this.setActive();
+				this.compute(event);
+				const [dx, dy] = state._distance;
+				state.tap = dx <= config.tapsThreshold && dy <= config.tapsThreshold;
+				if (state.tap && config.filterTaps) state._force = true;
+				else {
+					const [_dx, _dy] = state._delta;
+					const [_mx, _my] = state._movement;
+					const [svx, svy] = config.swipe.velocity;
+					const [sx, sy] = config.swipe.distance;
+					const sdt = config.swipe.duration;
+					if (state.elapsedTime < sdt) {
+						const _vx = Math.abs(_dx / state.timeDelta);
+						const _vy = Math.abs(_dy / state.timeDelta);
+						if (_vx > svx && Math.abs(_mx) > sx) state.swipe[0] = Math.sign(_dx);
+						if (_vy > svy && Math.abs(_my) > sy) state.swipe[1] = Math.sign(_dy);
+					}
+				}
+				this.emit();
+			}
+			pointerClick(event) {
+				if (!this.state.tap && event.detail > 0) {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+			}
+			setupPointer(event) {
+				const config = this.config;
+				const device = config.device;
+				if (config.pointerLock) event.currentTarget.requestPointerLock();
+				if (!config.pointerCapture) {
+					this.eventStore.add(this.sharedConfig.window, device, "change", this.pointerMove.bind(this));
+					this.eventStore.add(this.sharedConfig.window, device, "end", this.pointerUp.bind(this));
+					this.eventStore.add(this.sharedConfig.window, device, "cancel", this.pointerUp.bind(this));
+				}
+			}
+			pointerClean() {
+				if (this.config.pointerLock && document.pointerLockElement === this.state.currentTarget) document.exitPointerLock();
+			}
+			preventScroll(event) {
+				if (this.state._preventScroll && event.cancelable) event.preventDefault();
+			}
+			setupScrollPrevention(event) {
+				this.state._preventScroll = false;
+				persistEvent(event);
+				const remove = this.eventStore.add(this.sharedConfig.window, "touch", "change", this.preventScroll.bind(this), { passive: false });
+				this.eventStore.add(this.sharedConfig.window, "touch", "end", remove);
+				this.eventStore.add(this.sharedConfig.window, "touch", "cancel", remove);
+				this.timeoutStore.add("startPointerDrag", this.startPointerDrag.bind(this), this.config.preventScrollDelay, event);
+			}
+			setupDelayTrigger(event) {
+				this.state._delayed = true;
+				this.timeoutStore.add("dragDelay", () => {
+					this.state._step = [0, 0];
+					this.startPointerDrag(event);
+				}, this.config.delay);
+			}
+			keyDown(event) {
+				const deltaFn = KEYS_DELTA_MAP[event.key];
+				if (deltaFn) {
+					const state = this.state;
+					const factor = event.shiftKey ? 10 : event.altKey ? .1 : 1;
+					this.start(event);
+					state._delta = deltaFn(this.config.keyboardDisplacement, factor);
+					state._keyboardActive = true;
+					V.addTo(state._movement, state._delta);
+					this.compute(event);
+					this.emit();
+				}
+			}
+			keyUp(event) {
+				if (!(event.key in KEYS_DELTA_MAP)) return;
+				this.state._keyboardActive = false;
+				this.setActive();
+				this.compute(event);
+				this.emit();
+			}
+			bind(bindFunction) {
+				const device = this.config.device;
+				bindFunction(device, "start", this.pointerDown.bind(this));
+				if (this.config.pointerCapture) {
+					bindFunction(device, "change", this.pointerMove.bind(this));
+					bindFunction(device, "end", this.pointerUp.bind(this));
+					bindFunction(device, "cancel", this.pointerUp.bind(this));
+					bindFunction("lostPointerCapture", "", this.pointerUp.bind(this));
+				}
+				if (this.config.keys) {
+					bindFunction("key", "down", this.keyDown.bind(this));
+					bindFunction("key", "up", this.keyUp.bind(this));
+				}
+				if (this.config.filterTaps) bindFunction("click", "", this.pointerClick.bind(this), {
+					capture: true,
+					passive: false
+				});
+			}
+		};
+		function persistEvent(event) {
+			"persist" in event && typeof event.persist === "function" && event.persist();
+		}
+		var isBrowser$1 = typeof window !== "undefined" && window.document && window.document.createElement;
+		function supportsTouchEvents() {
+			return isBrowser$1 && "ontouchstart" in window;
+		}
+		function isTouchScreen() {
+			return supportsTouchEvents() || isBrowser$1 && window.navigator.maxTouchPoints > 1;
+		}
+		function supportsPointerEvents() {
+			return isBrowser$1 && "onpointerdown" in window;
+		}
+		function supportsPointerLock() {
+			return isBrowser$1 && "exitPointerLock" in window.document;
+		}
+		function supportsGestureEvents() {
+			try {
+				return "constructor" in GestureEvent;
+			} catch (e) {
+				return false;
+			}
+		}
+		var SUPPORT = {
+			isBrowser: isBrowser$1,
+			gesture: supportsGestureEvents(),
+			touch: supportsTouchEvents(),
+			touchscreen: isTouchScreen(),
+			pointer: supportsPointerEvents(),
+			pointerLock: supportsPointerLock()
+		};
+		var DEFAULT_PREVENT_SCROLL_DELAY = 250;
+		var DEFAULT_DRAG_DELAY = 180;
+		var DEFAULT_SWIPE_VELOCITY = .5;
+		var DEFAULT_SWIPE_DISTANCE = 50;
+		var DEFAULT_SWIPE_DURATION = 250;
+		var DEFAULT_KEYBOARD_DISPLACEMENT = 10;
+		var DEFAULT_DRAG_AXIS_THRESHOLD = {
+			mouse: 0,
+			touch: 0,
+			pen: 8
+		};
+		var dragConfigResolver = _objectSpread2$1(_objectSpread2$1({}, coordinatesConfigResolver), {}, {
+			device(_v, _k, { pointer: { touch = false, lock = false, mouse = false } = {} }) {
+				this.pointerLock = lock && SUPPORT.pointerLock;
+				if (SUPPORT.touch && touch) return "touch";
+				if (this.pointerLock) return "mouse";
+				if (SUPPORT.pointer && !mouse) return "pointer";
+				if (SUPPORT.touch) return "touch";
+				return "mouse";
+			},
+			preventScrollAxis(value, _k, { preventScroll }) {
+				this.preventScrollDelay = typeof preventScroll === "number" ? preventScroll : preventScroll || preventScroll === void 0 && value ? DEFAULT_PREVENT_SCROLL_DELAY : void 0;
+				if (!SUPPORT.touchscreen || preventScroll === false) return void 0;
+				return value ? value : preventScroll !== void 0 ? "y" : void 0;
+			},
+			pointerCapture(_v, _k, { pointer: { capture = true, buttons = 1, keys = true } = {} }) {
+				this.pointerButtons = buttons;
+				this.keys = keys;
+				return !this.pointerLock && this.device === "pointer" && capture;
+			},
+			threshold(value, _k, { filterTaps = false, tapsThreshold = 3, axis = void 0 }) {
+				const threshold = V.toVector(value, filterTaps ? tapsThreshold : axis ? 1 : 0);
+				this.filterTaps = filterTaps;
+				this.tapsThreshold = tapsThreshold;
+				return threshold;
+			},
+			swipe({ velocity = DEFAULT_SWIPE_VELOCITY, distance = DEFAULT_SWIPE_DISTANCE, duration = DEFAULT_SWIPE_DURATION } = {}) {
+				return {
+					velocity: this.transform(V.toVector(velocity)),
+					distance: this.transform(V.toVector(distance)),
+					duration
+				};
+			},
+			delay(value = 0) {
+				switch (value) {
+					case true: return DEFAULT_DRAG_DELAY;
+					case false: return 0;
+					default: return value;
+				}
+			},
+			axisThreshold(value) {
+				if (!value) return DEFAULT_DRAG_AXIS_THRESHOLD;
+				return _objectSpread2$1(_objectSpread2$1({}, DEFAULT_DRAG_AXIS_THRESHOLD), value);
+			},
+			keyboardDisplacement(value = DEFAULT_KEYBOARD_DISPLACEMENT) {
+				return value;
+			}
+		});
+		_objectSpread2$1(_objectSpread2$1({}, commonConfigResolver), {}, {
+			device(_v, _k, { shared, pointer: { touch = false } = {} }) {
+				if (shared.target && !SUPPORT.touch && SUPPORT.gesture) return "gesture";
+				if (SUPPORT.touch && touch) return "touch";
+				if (SUPPORT.touchscreen) {
+					if (SUPPORT.pointer) return "pointer";
+					if (SUPPORT.touch) return "touch";
+				}
+			},
+			bounds(_v, _k, { scaleBounds = {}, angleBounds = {} }) {
+				const _scaleBounds = (state) => {
+					const D = assignDefault(call$1(scaleBounds, state), {
+						min: -1e400,
+						max: 1e400
+					});
+					return [D.min, D.max];
+				};
+				const _angleBounds = (state) => {
+					const A = assignDefault(call$1(angleBounds, state), {
+						min: -1e400,
+						max: 1e400
+					});
+					return [A.min, A.max];
+				};
+				if (typeof scaleBounds !== "function" && typeof angleBounds !== "function") return [_scaleBounds(), _angleBounds()];
+				return (state) => [_scaleBounds(state), _angleBounds(state)];
+			},
+			threshold(value, _k, config) {
+				this.lockDirection = config.axis === "lock";
+				return V.toVector(value, this.lockDirection ? [.1, 3] : 0);
+			},
+			modifierKey(value) {
+				if (value === void 0) return "ctrlKey";
+				return value;
+			},
+			pinchOnWheel(value = true) {
+				return value;
+			}
+		});
+		_objectSpread2$1(_objectSpread2$1({}, coordinatesConfigResolver), {}, { mouseOnly: (value = true) => value });
+		_objectSpread2$1(_objectSpread2$1({}, coordinatesConfigResolver), {}, { mouseOnly: (value = true) => value });
+		var EngineMap = /* @__PURE__ */ new Map();
+		var ConfigResolverMap = /* @__PURE__ */ new Map();
+		function registerAction(action) {
+			EngineMap.set(action.key, action.engine);
+			ConfigResolverMap.set(action.key, action.resolver);
+		}
+		var dragAction = {
+			key: "drag",
+			engine: DragEngine,
+			resolver: dragConfigResolver
+		};
+		// node_modules/.pnpm/@use-gesture+core@10.3.0/node_modules/@use-gesture/core/dist/use-gesture-core.esm.js
+		function _objectWithoutPropertiesLoose$1(source, excluded) {
+			if (source == null) return {};
+			var target = {};
+			var sourceKeys = Object.keys(source);
+			var key, i = 0;
+			for (; i < sourceKeys.length; i++) {
+				key = sourceKeys[i];
+				if (excluded.indexOf(key) >= 0) continue;
+				target[key] = source[key];
+			}
+			return target;
+		}
+		function _objectWithoutProperties$1(source, excluded) {
+			if (source == null) return {};
+			var target = _objectWithoutPropertiesLoose$1(source, excluded);
+			var key, i;
+			if (Object.getOwnPropertySymbols) {
+				var sourceSymbolKeys = Object.getOwnPropertySymbols(source);
+				for (i = 0; i < sourceSymbolKeys.length; i++) {
+					key = sourceSymbolKeys[i];
+					if (excluded.indexOf(key) >= 0) continue;
+					if (!Object.prototype.propertyIsEnumerable.call(source, key)) continue;
+					target[key] = source[key];
+				}
+			}
+			return target;
+		}
+		var sharedConfigResolver = {
+			target(value) {
+				if (value) return () => "current" in value ? value.current : value;
+			},
+			enabled(value = true) {
+				return value;
+			},
+			window(value = SUPPORT.isBrowser ? window : void 0) {
+				return value;
+			},
+			eventOptions({ passive = true, capture = false } = {}) {
+				return {
+					passive,
+					capture
+				};
+			},
+			transform(value) {
+				return value;
+			}
+		};
+		var _excluded$3 = [
+			"target",
+			"eventOptions",
+			"window",
+			"enabled",
+			"transform"
+		];
+		function resolveWith(config = {}, resolvers) {
+			const result = {};
+			for (const [key, resolver] of Object.entries(resolvers)) switch (typeof resolver) {
+				case "function":
+					result[key] = resolver.call(result, config[key], key, config);
+					break;
+				case "object":
+					result[key] = resolveWith(config[key], resolver);
+					break;
+				case "boolean": if (resolver) result[key] = config[key];
+			}
+			return result;
+		}
+		function parse(newConfig, gestureKey, _config = {}) {
+			const _ref = newConfig, { target, eventOptions, window, enabled, transform } = _ref, rest = _objectWithoutProperties$1(_ref, _excluded$3);
+			_config.shared = resolveWith({
+				target,
+				eventOptions,
+				window,
+				enabled,
+				transform
+			}, sharedConfigResolver);
+			if (gestureKey) {
+				const resolver = ConfigResolverMap.get(gestureKey);
+				_config[gestureKey] = resolveWith(_objectSpread2$1({ shared: _config.shared }, rest), resolver);
+			} else for (const key in rest) {
+				const resolver = ConfigResolverMap.get(key);
+				if (resolver) _config[key] = resolveWith(_objectSpread2$1({ shared: _config.shared }, rest[key]), resolver);
+			}
+			return _config;
+		}
+		var EventStore = class {
+			constructor(ctrl, gestureKey) {
+				_defineProperty$1(this, "_listeners", /* @__PURE__ */ new Set());
+				this._ctrl = ctrl;
+				this._gestureKey = gestureKey;
+			}
+			add(element, device, action, handler, options) {
+				const listeners = this._listeners;
+				const type = toDomEventType(device, action);
+				const eventOptions = _objectSpread2$1(_objectSpread2$1({}, this._gestureKey ? this._ctrl.config[this._gestureKey].eventOptions : {}), options);
+				element.addEventListener(type, handler, eventOptions);
+				const remove = () => {
+					element.removeEventListener(type, handler, eventOptions);
+					listeners.delete(remove);
+				};
+				listeners.add(remove);
+				return remove;
+			}
+			clean() {
+				this._listeners.forEach((remove) => remove());
+				this._listeners.clear();
+			}
+		};
+		var TimeoutStore = class {
+			constructor() {
+				_defineProperty$1(this, "_timeouts", /* @__PURE__ */ new Map());
+			}
+			add(key, callback, ms = 140, ...args) {
+				this.remove(key);
+				this._timeouts.set(key, window.setTimeout(callback, ms, ...args));
+			}
+			remove(key) {
+				const timeout = this._timeouts.get(key);
+				if (timeout) window.clearTimeout(timeout);
+			}
+			clean() {
+				this._timeouts.forEach((timeout) => void window.clearTimeout(timeout));
+				this._timeouts.clear();
+			}
+		};
+		var Controller = class {
+			constructor(handlers) {
+				_defineProperty$1(this, "gestures", /* @__PURE__ */ new Set());
+				_defineProperty$1(this, "_targetEventStore", new EventStore(this));
+				_defineProperty$1(this, "gestureEventStores", {});
+				_defineProperty$1(this, "gestureTimeoutStores", {});
+				_defineProperty$1(this, "handlers", {});
+				_defineProperty$1(this, "config", {});
+				_defineProperty$1(this, "pointerIds", /* @__PURE__ */ new Set());
+				_defineProperty$1(this, "touchIds", /* @__PURE__ */ new Set());
+				_defineProperty$1(this, "state", { shared: {
+					shiftKey: false,
+					metaKey: false,
+					ctrlKey: false,
+					altKey: false
+				} });
+				resolveGestures(this, handlers);
+			}
+			setEventIds(event) {
+				if (isTouch(event)) {
+					this.touchIds = new Set(touchIds(event));
+					return this.touchIds;
+				} else if ("pointerId" in event) {
+					if (event.type === "pointerup" || event.type === "pointercancel") this.pointerIds.delete(event.pointerId);
+					else if (event.type === "pointerdown") this.pointerIds.add(event.pointerId);
+					return this.pointerIds;
+				}
+			}
+			applyHandlers(handlers, nativeHandlers) {
+				this.handlers = handlers;
+				this.nativeHandlers = nativeHandlers;
+			}
+			applyConfig(config, gestureKey) {
+				this.config = parse(config, gestureKey, this.config);
+			}
+			clean() {
+				this._targetEventStore.clean();
+				for (const key of this.gestures) {
+					this.gestureEventStores[key].clean();
+					this.gestureTimeoutStores[key].clean();
+				}
+			}
+			effect() {
+				if (this.config.shared.target) this.bind();
+				return () => this._targetEventStore.clean();
+			}
+			bind(...args) {
+				const sharedConfig = this.config.shared;
+				const props = {};
+				let target;
+				if (sharedConfig.target) {
+					target = sharedConfig.target();
+					if (!target) return;
+				}
+				if (sharedConfig.enabled) {
+					for (const gestureKey of this.gestures) {
+						const gestureConfig = this.config[gestureKey];
+						const bindFunction = bindToProps(props, gestureConfig.eventOptions, !!target);
+						if (gestureConfig.enabled) new (EngineMap.get(gestureKey))(this, args, gestureKey).bind(bindFunction);
+					}
+					const nativeBindFunction = bindToProps(props, sharedConfig.eventOptions, !!target);
+					for (const eventKey in this.nativeHandlers) nativeBindFunction(eventKey, "", (event) => this.nativeHandlers[eventKey](_objectSpread2$1(_objectSpread2$1({}, this.state.shared), {}, {
+						event,
+						args
+					})), void 0, true);
+				}
+				for (const handlerProp in props) props[handlerProp] = chain(...props[handlerProp]);
+				if (!target) return props;
+				for (const handlerProp in props) {
+					const { device, capture, passive } = parseProp(handlerProp);
+					this._targetEventStore.add(target, device, "", props[handlerProp], {
+						capture,
+						passive
+					});
+				}
+			}
+		};
+		function setupGesture(ctrl, gestureKey) {
+			ctrl.gestures.add(gestureKey);
+			ctrl.gestureEventStores[gestureKey] = new EventStore(ctrl, gestureKey);
+			ctrl.gestureTimeoutStores[gestureKey] = new TimeoutStore();
+		}
+		function resolveGestures(ctrl, internalHandlers) {
+			if (internalHandlers.drag) setupGesture(ctrl, "drag");
+			if (internalHandlers.wheel) setupGesture(ctrl, "wheel");
+			if (internalHandlers.scroll) setupGesture(ctrl, "scroll");
+			if (internalHandlers.move) setupGesture(ctrl, "move");
+			if (internalHandlers.pinch) setupGesture(ctrl, "pinch");
+			if (internalHandlers.hover) setupGesture(ctrl, "hover");
+		}
+		var bindToProps = (props, eventOptions, withPassiveOption) => (device, action, handler, options = {}, isNative = false) => {
+			var _options$capture, _options$passive;
+			const capture = (_options$capture = options.capture) !== null && _options$capture !== void 0 ? _options$capture : eventOptions.capture;
+			const passive = (_options$passive = options.passive) !== null && _options$passive !== void 0 ? _options$passive : eventOptions.passive;
+			let handlerProp = isNative ? device : toHandlerProp(device, action, capture);
+			if (withPassiveOption && passive) handlerProp += "Passive";
+			props[handlerProp] = props[handlerProp] || [];
+			props[handlerProp].push(handler);
+		};
+		// node_modules/.pnpm/@use-gesture+react@10.3.0_react@18.3.1/node_modules/@use-gesture/react/dist/use-gesture-react.esm.js
+		function useRecognizers(handlers, config = {}, gestureKey, nativeHandlers) {
+			const ctrl = react.default.useMemo(() => new Controller(handlers), []);
+			ctrl.applyHandlers(handlers, nativeHandlers);
+			ctrl.applyConfig(config, gestureKey);
+			react.default.useEffect(ctrl.effect.bind(ctrl));
+			react.default.useEffect(() => {
+				return ctrl.clean.bind(ctrl);
+			}, []);
+			if (config.target === void 0) return ctrl.bind.bind(ctrl);
+		}
+		function useDrag(handler, config) {
+			registerAction(dragAction);
+			return useRecognizers({ drag: handler }, config || {}, "drag");
+		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/safe-area/safe-area.js
-		var classPrefix$16 = "adm-safe-area";
+		var classPrefix$17 = "adm-safe-area";
 		var SafeArea = (props) => {
-			return withNativeProps(props, react.default.createElement("div", { className: (0, import_classnames.default)(classPrefix$16, `${classPrefix$16}-position-${props.position}`) }));
+			return withNativeProps(props, react.default.createElement("div", { className: (0, import_classnames.default)(classPrefix$17, `${classPrefix$17}-position-${props.position}`) }));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/safe-area/index.js
 		var safe_area_default = SafeArea;
@@ -11432,8 +12518,8 @@ window.__ModuleLoader__.load({
 			};
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/auto-center/auto-center.js
-		var classPrefix$15 = "adm-auto-center";
-		var AutoCenter = (props) => withNativeProps(props, react.default.createElement("div", { className: classPrefix$15 }, react.default.createElement("div", { className: `${classPrefix$15}-content` }, props.children)));
+		var classPrefix$16 = "adm-auto-center";
+		var AutoCenter = (props) => withNativeProps(props, react.default.createElement("div", { className: classPrefix$16 }, react.default.createElement("div", { className: `${classPrefix$16}-content` }, props.children)));
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/auto-center/index.js
 		var auto_center_default = AutoCenter;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/to-css-length.js
@@ -11491,17 +12577,17 @@ window.__ModuleLoader__.load({
 			return react.default.createElement("div", { ref });
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/image/image.js
-		var classPrefix$14 = `adm-image`;
-		var defaultProps$10 = {
+		var classPrefix$15 = `adm-image`;
+		var defaultProps$11 = {
 			fit: "fill",
-			placeholder: react.default.createElement("div", { className: `${classPrefix$14}-tip` }, react.default.createElement(ImageIcon, null)),
-			fallback: react.default.createElement("div", { className: `${classPrefix$14}-tip` }, react.default.createElement(BrokenImageIcon, null)),
+			placeholder: react.default.createElement("div", { className: `${classPrefix$15}-tip` }, react.default.createElement(ImageIcon, null)),
+			fallback: react.default.createElement("div", { className: `${classPrefix$15}-tip` }, react.default.createElement(BrokenImageIcon, null)),
 			lazy: false,
 			draggable: false
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/image/index.js
 		var image_default = (0, import_staged_components.staged)((p) => {
-			const props = mergeProps(defaultProps$10, p);
+			const props = mergeProps(defaultProps$11, p);
 			const [loaded, setLoaded] = (0, react.useState)(false);
 			const [failed, setFailed] = (0, react.useState)(false);
 			const ref = (0, react.useRef)(null);
@@ -11524,7 +12610,7 @@ window.__ModuleLoader__.load({
 				const img = react.default.createElement("img", {
 					ref: imgRef,
 					id: props.id,
-					className: `${classPrefix$14}-img`,
+					className: `${classPrefix$15}-img`,
 					src,
 					alt: props.alt,
 					onClick: props.onClick,
@@ -11564,7 +12650,7 @@ window.__ModuleLoader__.load({
 			}
 			return withNativeProps(props, react.default.createElement("div", {
 				ref,
-				className: classPrefix$14,
+				className: classPrefix$15,
 				style,
 				onClick: props.onContainerClick
 			}, props.lazy && !initialized && react.default.createElement(LazyDetector, { onActive: () => {
@@ -11572,42 +12658,42 @@ window.__ModuleLoader__.load({
 			} }), renderInner()));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/badge/badge.js
-		var classPrefix$13 = `adm-badge`;
+		var classPrefix$14 = `adm-badge`;
 		var dot = react.default.createElement(react.default.Fragment, null);
 		var Badge = (props) => {
 			const { content, color, children } = props;
 			const isDot = content === dot;
-			const badgeClass = (0, import_classnames.default)(classPrefix$13, {
-				[`${classPrefix$13}-fixed`]: !!children,
-				[`${classPrefix$13}-dot`]: isDot,
-				[`${classPrefix$13}-bordered`]: props.bordered
+			const badgeClass = (0, import_classnames.default)(classPrefix$14, {
+				[`${classPrefix$14}-fixed`]: !!children,
+				[`${classPrefix$14}-dot`]: isDot,
+				[`${classPrefix$14}-bordered`]: props.bordered
 			});
 			const element = content || content === 0 ? withNativeProps(props, react.default.createElement("div", {
 				className: badgeClass,
 				style: { "--color": color }
-			}, !isDot && react.default.createElement("div", { className: `${classPrefix$13}-content` }, content))) : null;
+			}, !isDot && react.default.createElement("div", { className: `${classPrefix$14}-content` }, content))) : null;
 			return children ? react.default.createElement("div", {
-				className: (0, import_classnames.default)(`${classPrefix$13}-wrapper`, props.wrapperClassName),
+				className: (0, import_classnames.default)(`${classPrefix$14}-wrapper`, props.wrapperClassName),
 				style: props.wrapperStyle
 			}, children, element) : element;
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/badge/index.js
 		var badge_default = attachPropertiesToComponent(Badge, { dot });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dot-loading/dot-loading.js
-		var classPrefix$12 = `adm-dot-loading`;
+		var classPrefix$13 = `adm-dot-loading`;
 		var colorRecord = {
 			default: "var(--adm-color-weak)",
 			primary: "var(--adm-color-primary)",
 			white: "var(--adm-color-white)"
 		};
-		var defaultProps$9 = { color: "default" };
+		var defaultProps$10 = { color: "default" };
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dot-loading/index.js
 		var dot_loading_default = (0, react.memo)((p) => {
 			var _a;
-			const props = mergeProps(defaultProps$9, p);
+			const props = mergeProps(defaultProps$10, p);
 			return withNativeProps(props, react.default.createElement("div", {
 				style: { color: (_a = colorRecord[props.color]) !== null && _a !== void 0 ? _a : props.color },
-				className: (0, import_classnames.default)("adm-loading", classPrefix$12)
+				className: (0, import_classnames.default)("adm-loading", classPrefix$13)
 			}, react.default.createElement("svg", {
 				height: "1em",
 				viewBox: "0 0 100 40",
@@ -11648,8 +12734,8 @@ window.__ModuleLoader__.load({
 			return canUseDom ? /ios|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) : false;
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/button/button.js
-		var classPrefix$11 = `adm-button`;
-		var defaultProps$8 = {
+		var classPrefix$12 = `adm-button`;
+		var defaultProps$9 = {
 			color: "default",
 			fill: "solid",
 			block: false,
@@ -11661,7 +12747,7 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/button/index.js
 		var button_default = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$8, p);
+			const props = mergeProps(defaultProps$9, p);
 			const [innerLoading, setInnerLoading] = (0, react.useState)(false);
 			const nativeButtonRef = (0, react.useRef)(null);
 			const loading = props.loading === "auto" ? innerLoading : props.loading;
@@ -11686,23 +12772,23 @@ window.__ModuleLoader__.load({
 				type: props.type,
 				form: props.form,
 				onClick: handleClick,
-				className: (0, import_classnames.default)(classPrefix$11, {
-					[`${classPrefix$11}-${props.color}`]: props.color,
-					[`${classPrefix$11}-block`]: props.block,
-					[`${classPrefix$11}-disabled`]: disabled,
-					[`${classPrefix$11}-fill-outline`]: props.fill === "outline",
-					[`${classPrefix$11}-fill-none`]: props.fill === "none",
-					[`${classPrefix$11}-mini`]: props.size === "mini",
-					[`${classPrefix$11}-small`]: props.size === "small",
-					[`${classPrefix$11}-large`]: props.size === "large",
-					[`${classPrefix$11}-loading`]: loading
-				}, `${classPrefix$11}-shape-${props.shape}`),
+				className: (0, import_classnames.default)(classPrefix$12, {
+					[`${classPrefix$12}-${props.color}`]: props.color,
+					[`${classPrefix$12}-block`]: props.block,
+					[`${classPrefix$12}-disabled`]: disabled,
+					[`${classPrefix$12}-fill-outline`]: props.fill === "outline",
+					[`${classPrefix$12}-fill-none`]: props.fill === "none",
+					[`${classPrefix$12}-mini`]: props.size === "mini",
+					[`${classPrefix$12}-small`]: props.size === "small",
+					[`${classPrefix$12}-large`]: props.size === "large",
+					[`${classPrefix$12}-loading`]: loading
+				}, `${classPrefix$12}-shape-${props.shape}`),
 				disabled,
 				onMouseDown: props.onMouseDown,
 				onMouseUp: props.onMouseUp,
 				onTouchStart: props.onTouchStart,
 				onTouchEnd: props.onTouchEnd
-			}, loading ? react.default.createElement("div", { className: `${classPrefix$11}-loading-wrapper` }, props.loadingIcon, props.loadingText) : react.default.createElement("span", null, props.children)));
+			}, loading ? react.default.createElement("div", { className: `${classPrefix$12}-loading-wrapper` }, props.loadingIcon, props.loadingText) : react.default.createElement("span", null, props.children)));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/use-props-value.js
 		function usePropsValue(options) {
@@ -12091,44 +13177,44 @@ window.__ModuleLoader__.load({
 			handle(children);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/card/card.js
-		var classPrefix$10 = `adm-card`;
+		var classPrefix$11 = `adm-card`;
 		var Card = (props) => {
 			const renderHeader = () => {
 				if (!(props.title || props.extra)) return null;
 				return react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$10}-header`, props.headerClassName),
+					className: (0, import_classnames.default)(`${classPrefix$11}-header`, props.headerClassName),
 					style: props.headerStyle,
 					onClick: props.onHeaderClick
-				}, props.icon && react.default.createElement("div", { className: `${classPrefix$10}-header-icon` }, props.icon), react.default.createElement("div", { className: `${classPrefix$10}-header-title` }, props.title), props.extra && react.default.createElement("div", { className: `${classPrefix$10}-header-extra` }, props.extra));
+				}, props.icon && react.default.createElement("div", { className: `${classPrefix$11}-header-icon` }, props.icon), react.default.createElement("div", { className: `${classPrefix$11}-header-title` }, props.title), props.extra && react.default.createElement("div", { className: `${classPrefix$11}-header-extra` }, props.extra));
 			};
 			const renderBody = () => {
 				if (!props.children) return null;
 				return react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$10}-body`, props.bodyClassName),
+					className: (0, import_classnames.default)(`${classPrefix$11}-body`, props.bodyClassName),
 					style: props.bodyStyle,
 					onClick: props.onBodyClick
 				}, props.children);
 			};
 			return withNativeProps(props, react.default.createElement("div", {
-				className: classPrefix$10,
+				className: classPrefix$11,
 				onClick: props.onClick
 			}, renderHeader(), renderBody()));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/card/index.js
 		var card_default = Card;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/list/list.js
-		var classPrefix$9 = `adm-list`;
-		var defaultProps$7 = { mode: "default" };
+		var classPrefix$10 = `adm-list`;
+		var defaultProps$8 = { mode: "default" };
 		var List$1 = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$7, p);
+			const props = mergeProps(defaultProps$8, p);
 			const nativeElementRef = (0, react.useRef)(null);
 			(0, react.useImperativeHandle)(ref, () => ({ get nativeElement() {
 				return nativeElementRef.current;
 			} }));
 			return withNativeProps(props, react.default.createElement("div", {
-				className: (0, import_classnames.default)(classPrefix$9, `${classPrefix$9}-${props.mode}`),
+				className: (0, import_classnames.default)(classPrefix$10, `${classPrefix$10}-${props.mode}`),
 				ref: nativeElementRef
-			}, props.header && react.default.createElement("div", { className: `${classPrefix$9}-header` }, props.header), react.default.createElement("div", { className: `${classPrefix$9}-body` }, react.default.createElement("div", { className: `${classPrefix$9}-body-inner` }, props.children))));
+			}, props.header && react.default.createElement("div", { className: `${classPrefix$10}-header` }, props.header), react.default.createElement("div", { className: `${classPrefix$10}-body` }, react.default.createElement("div", { className: `${classPrefix$10}-body-inner` }, props.children))));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/is-node-with-content.js
 		/**
@@ -12138,7 +13224,7 @@ window.__ModuleLoader__.load({
 			return node !== void 0 && node !== null && node !== false;
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/list/list-item.js
-		var classPrefix$8 = `adm-list-item`;
+		var classPrefix$9 = `adm-list-item`;
 		var ListItem = (props) => {
 			var _a, _b;
 			const { arrow, arrowIcon } = props;
@@ -12146,20 +13232,20 @@ window.__ModuleLoader__.load({
 			const clickable = (_a = props.clickable) !== null && _a !== void 0 ? _a : !!props.onClick;
 			const showArrow = (_b = arrow !== null && arrow !== void 0 ? arrow : arrowIcon) !== null && _b !== void 0 ? _b : clickable;
 			const mergedArrowIcon = mergeProp(componentConfig.arrowIcon, arrow !== true ? arrow : void 0, arrowIcon !== true ? arrowIcon : void 0);
-			const content = react.default.createElement("div", { className: `${classPrefix$8}-content` }, isNodeWithContent(props.prefix) && react.default.createElement("div", { className: `${classPrefix$8}-content-prefix` }, props.prefix), react.default.createElement("div", { className: `${classPrefix$8}-content-main` }, isNodeWithContent(props.title) && react.default.createElement("div", { className: `${classPrefix$8}-title` }, props.title), props.children, isNodeWithContent(props.description) && react.default.createElement("div", { className: `${classPrefix$8}-description` }, props.description)), isNodeWithContent(props.extra) && react.default.createElement("div", { className: `${classPrefix$8}-content-extra` }, props.extra), showArrow && react.default.createElement("div", { className: `${classPrefix$8}-content-arrow` }, mergedArrowIcon || react.default.createElement(RightOutline, null)));
+			const content = react.default.createElement("div", { className: `${classPrefix$9}-content` }, isNodeWithContent(props.prefix) && react.default.createElement("div", { className: `${classPrefix$9}-content-prefix` }, props.prefix), react.default.createElement("div", { className: `${classPrefix$9}-content-main` }, isNodeWithContent(props.title) && react.default.createElement("div", { className: `${classPrefix$9}-title` }, props.title), props.children, isNodeWithContent(props.description) && react.default.createElement("div", { className: `${classPrefix$9}-description` }, props.description)), isNodeWithContent(props.extra) && react.default.createElement("div", { className: `${classPrefix$9}-content-extra` }, props.extra), showArrow && react.default.createElement("div", { className: `${classPrefix$9}-content-arrow` }, mergedArrowIcon || react.default.createElement(RightOutline, null)));
 			return withNativeProps(props, react.default.createElement(clickable ? "a" : "div", {
-				className: (0, import_classnames.default)(`${classPrefix$8}`, clickable ? ["adm-plain-anchor"] : [], props.disabled && `${classPrefix$8}-disabled`),
+				className: (0, import_classnames.default)(`${classPrefix$9}`, clickable ? ["adm-plain-anchor"] : [], props.disabled && `${classPrefix$9}-disabled`),
 				onClick: props.disabled ? void 0 : props.onClick
 			}, content));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/list/index.js
 		var list_default = attachPropertiesToComponent(List$1, { Item: ListItem });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/center-popup/center-popup.js
-		var classPrefix$7 = "adm-center-popup";
-		var defaultProps$6 = Object.assign(Object.assign({}, defaultPopupBaseProps), { getContainer: null });
+		var classPrefix$8 = "adm-center-popup";
+		var defaultProps$7 = Object.assign(Object.assign({}, defaultPopupBaseProps), { getContainer: null });
 		var CenterPopup = (props) => {
 			const { popup: componentConfig = {} } = useConfig();
-			const mergedProps = mergeProps(defaultProps$6, componentConfig, props);
+			const mergedProps = mergeProps(defaultProps$7, componentConfig, props);
 			const unmountedRef = useUnmountedRef();
 			const style = useSpring({
 				scale: mergedProps.visible ? 1 : .8,
@@ -12186,11 +13272,11 @@ window.__ModuleLoader__.load({
 			useLockScroll(ref, mergedProps.disableBodyScroll && active);
 			const maskVisible = useInnerVisible(active && mergedProps.visible);
 			const body = react.default.createElement("div", {
-				className: (0, import_classnames.default)(`${classPrefix$7}-body`, mergedProps.bodyClassName),
+				className: (0, import_classnames.default)(`${classPrefix$8}-body`, mergedProps.bodyClassName),
 				style: mergedProps.bodyStyle
 			}, mergedProps.children);
 			const node = withStopPropagation(mergedProps.stopPropagation, withNativeProps(mergedProps, react.default.createElement("div", {
-				className: classPrefix$7,
+				className: classPrefix$8,
 				style: {
 					display: active ? void 0 : "none",
 					pointerEvents: active ? void 0 : "none"
@@ -12205,18 +13291,18 @@ window.__ModuleLoader__.load({
 					if (mergedProps.closeOnMaskClick) (_b = mergedProps.onClose) === null || _b === void 0 || _b.call(mergedProps);
 				},
 				style: mergedProps.maskStyle,
-				className: (0, import_classnames.default)(`${classPrefix$7}-mask`, mergedProps.maskClassName),
+				className: (0, import_classnames.default)(`${classPrefix$8}-mask`, mergedProps.maskClassName),
 				disableBodyScroll: false,
 				stopPropagation: mergedProps.stopPropagation
 			}), react.default.createElement("div", {
-				className: `${classPrefix$7}-wrap`,
+				className: `${classPrefix$8}-wrap`,
 				role: mergedProps.role,
 				"aria-label": mergedProps["aria-label"]
 			}, react.default.createElement(animated.div, {
 				style: Object.assign(Object.assign({}, style), { pointerEvents: style.opacity.to((v) => v === 1 ? "unset" : "none") }),
 				ref
 			}, mergedProps.showCloseButton && react.default.createElement("a", {
-				className: (0, import_classnames.default)(`${classPrefix$7}-close`, "adm-plain-anchor"),
+				className: (0, import_classnames.default)(`${classPrefix$8}-close`, "adm-plain-anchor"),
 				onClick: () => {
 					var _a;
 					(_a = mergedProps.onClose) === null || _a === void 0 || _a.call(mergedProps);
@@ -12246,14 +13332,14 @@ window.__ModuleLoader__.load({
 			}, action.text));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/dialog.js
-		var defaultProps$5 = {
+		var defaultProps$6 = {
 			actions: [],
 			closeOnAction: false,
 			closeOnMaskClick: false,
 			getContainer: null
 		};
 		var Dialog = (p) => {
-			const props = mergeProps(defaultProps$5, p);
+			const props = mergeProps(defaultProps$6, p);
 			const element = react.default.createElement(react.default.Fragment, null, !!props.image && react.default.createElement("div", { className: cls("image-container") }, react.default.createElement(image_default, {
 				src: props.image,
 				alt: "dialog header image",
@@ -12330,13 +13416,13 @@ window.__ModuleLoader__.load({
 			});
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/confirm.js
-		var defaultProps$4 = {
+		var defaultProps$5 = {
 			confirmText: "确认",
 			cancelText: "取消"
 		};
 		function confirm(p) {
 			const { locale } = getDefaultConfig();
-			const props = mergeProps(defaultProps$4, {
+			const props = mergeProps(defaultProps$5, {
 				confirmText: locale.common.confirm,
 				cancelText: locale.common.cancel
 			}, p);
@@ -12382,6 +13468,91 @@ window.__ModuleLoader__.load({
 			confirm,
 			clear
 		});
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/floating-bubble/floating-bubble.js
+		var classPrefix$7 = `adm-floating-bubble`;
+		var defaultProps$4 = {
+			axis: "y",
+			defaultOffset: {
+				x: 0,
+				y: 0
+			}
+		};
+		var FloatingBubble = (p) => {
+			const props = mergeProps(defaultProps$4, p);
+			const boundaryRef = (0, react.useRef)(null);
+			const buttonRef = (0, react.useRef)(null);
+			const [innerValue, setInnerValue] = (0, react.useState)(props.offset === void 0 ? props.defaultOffset : props.offset);
+			(0, react.useEffect)(() => {
+				if (props.offset === void 0) return;
+				api.start({
+					x: props.offset.x,
+					y: props.offset.y
+				});
+			}, [props.offset]);
+			/**
+			* memoize the `to` function
+			* inside a component that renders frequently
+			* to prevent an unintended restart
+			*/
+			const [{ x, y, opacity }, api] = useSpring(() => ({
+				x: innerValue.x,
+				y: innerValue.y,
+				opacity: 1
+			}));
+			const bind = useDrag((state) => {
+				var _a;
+				let nextX = state.offset[0];
+				let nextY = state.offset[1];
+				if (state.last && props.magnetic) {
+					const boundary = boundaryRef.current;
+					const button = buttonRef.current;
+					if (!boundary || !button) return;
+					const boundaryRect = boundary.getBoundingClientRect();
+					const buttonRect = button.getBoundingClientRect();
+					if (props.magnetic === "x") {
+						const compensation = x.goal - x.get();
+						const leftDistance = buttonRect.left + compensation - boundaryRect.left;
+						const rightDistance = boundaryRect.right - (buttonRect.right + compensation);
+						if (rightDistance <= leftDistance) nextX += rightDistance;
+						else nextX -= leftDistance;
+					} else if (props.magnetic === "y") {
+						const compensation = y.goal - y.get();
+						const topDistance = buttonRect.top + compensation - boundaryRect.top;
+						const bottomDistance = boundaryRect.bottom - (buttonRect.bottom + compensation);
+						if (bottomDistance <= topDistance) nextY += bottomDistance;
+						else nextY -= topDistance;
+					}
+				}
+				const nextOffest = {
+					x: nextX,
+					y: nextY
+				};
+				if (props.offset === void 0) api.start(nextOffest);
+				else setInnerValue(nextOffest);
+				(_a = props.onOffsetChange) === null || _a === void 0 || _a.call(props, nextOffest);
+				api.start({ opacity: state.active ? .8 : 1 });
+			}, {
+				axis: props.axis === "xy" ? void 0 : props.axis,
+				pointer: { touch: true },
+				filterTaps: true,
+				bounds: boundaryRef,
+				from: () => [x.get(), y.get()]
+			});
+			return withNativeProps(props, react.default.createElement("div", { className: classPrefix$7 }, react.default.createElement("div", { className: `${classPrefix$7}-boundary-outer` }, react.default.createElement("div", {
+				className: `${classPrefix$7}-boundary`,
+				ref: boundaryRef
+			})), react.default.createElement(animated.div, Object.assign({}, bind(), {
+				style: {
+					opacity,
+					transform: to([x, y], (x, y) => `translate(${x}px, ${y}px)`)
+				},
+				onClick: props.onClick,
+				className: `${classPrefix$7}-button`,
+				ref: buttonRef
+			}), props.children)));
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/floating-bubble/index.js
+		var floating_bubble_default = FloatingBubble;
 		// node_modules/.pnpm/@babel+runtime@7.29.17/node_modules/@babel/runtime/helpers/esm/extends.js
 		function _extends$1() {
 			return _extends$1 = Object.assign ? Object.assign.bind() : function(n) {
@@ -19855,6 +21026,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			if (!response.ok) throw new Error(`Health request failed (${response.status})`);
 			return response.json();
 		}
+		// src_client/components/Progress.css?inline
+		var Progress_default = ".health-panel {\n  .adm-progress-circle.health-progress {\n    --adm-progress-circle-size: 16px;\n    --adm-progress-circle-track-width: 2px;\n    display: block;\n    width: auto;\n    height: auto;\n    color: var(--adm-color-text-secondary);\n\n    .adm-progress-circle-content {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n    }\n\n    .adm-progress-circle-info {\n      order: -1;\n      position: static;\n      width: auto;\n      text-align: start;\n      transform: none;\n    }\n\n    .adm-progress-circle-svg {\n      flex: none;\n      width: var(--adm-progress-circle-size);\n      height: var(--adm-progress-circle-size);\n\n      @media (prefers-reduced-motion: no-preference) {\n        animation: health-progress-spin 1s linear infinite;\n      }\n    }\n  }\n}\n\n@keyframes health-progress-spin {\n  to { transform: rotate(1turn); }\n}\n";
 		// src_client/components/Controls.tsx
 		function RequestError({ message, retry, t }) {
 			return /* @__PURE__ */ react$1.default.createElement("div", {
@@ -19871,13 +21044,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return /* @__PURE__ */ react$1.default.createElement("div", { role: "status" }, /* @__PURE__ */ react$1.default.createElement(progress_circle_default, {
 				className: "health-progress",
 				percent: 25
-			}, label));
+			}, label), /* @__PURE__ */ react$1.default.createElement("style", null, Progress_default));
 		}
 		// src_client/components/SyncFeedback.tsx
 		function SyncFeedback({ t }) {
 			const [status, setStatus] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const [retrying, setRetrying] = (0, react$1.useState)(false);
+			const popoverContainer = (0, react$1.useRef)(null);
 			const freshness = (0, react$1.useRef)(0);
 			const pollNow = (0, react$1.useRef)(() => {});
 			(0, react$1.useEffect)(() => {
@@ -19925,19 +21099,57 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					setRetrying(false);
 				}
 			}
-			if (error) return /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: error,
-				retry: pollNow.current,
-				t
-			});
-			if (!status || status.state === "idle") return null;
-			if (status.state === "failed") return /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: status.error,
-				retry: retrying ? void 0 : retry,
-				t
-			});
-			return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(status.state === "running" ? "syncRunning" : "syncPending") });
+			if (!error && (!status || status.state === "idle")) return null;
+			const failure = error ?? (status?.state === "failed" ? status.error : void 0);
+			const label = t(failure ?? (status?.state === "running" ? "syncRunning" : "syncPending"));
+			const retryAction = error ? pollNow.current : retrying ? void 0 : retry;
+			return /* @__PURE__ */ react$1.default.createElement("div", { ref: popoverContainer }, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
+				trigger: "click",
+				placement: "top-end",
+				getContainer: () => popoverContainer.current,
+				content: failure ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+					message: failure,
+					retry: retryAction,
+					t
+				}) : /* @__PURE__ */ react$1.default.createElement("span", { role: "status" }, label)
+			}, /* @__PURE__ */ react$1.default.createElement("button", {
+				type: "button",
+				className: "health-sync-trigger",
+				"aria-label": label
+			}, /* @__PURE__ */ react$1.default.createElement("svg", {
+				width: "24",
+				height: "24",
+				viewBox: "0 0 24 24",
+				fill: "none",
+				stroke: "currentColor",
+				strokeWidth: "2",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				"aria-hidden": "true"
+			}, /* @__PURE__ */ react$1.default.createElement("path", { d: "M20 7v5h-5M4 17v-5h5" }), /* @__PURE__ */ react$1.default.createElement("path", { d: "M5 8a8 8 0 0 1 13-2l2 2M4 16l2 2a8 8 0 0 0 13-2" }))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$4));
 		}
+		var styles$4 = `
+.health-panel {
+  .health-sync-bubble {
+    --initial-position-right: 16px;
+    --initial-position-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .health-sync-trigger {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+  }
+
+  .health-sync-trigger:focus-visible { outline-offset: -3px; }
+}
+`;
 		// node_modules/.pnpm/zustand@5.1.0_@types+react@18.3.32_react@18.3.1_use-sync-external-store@1.7.0_react@18.3.1_/node_modules/zustand/esm/vanilla.mjs
 		var createStoreImpl = (createState) => {
 			let state;
@@ -20503,8 +21715,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					bold: true,
 					onClick: () => confirmation.target === "create" ? void bind("create") : void disconnect(confirmation)
 				}]]
-			}));
+			}), /* @__PURE__ */ react$1.default.createElement("style", null, styles$3));
 		}
+		var styles$3 = `
+.health-panel {
+  .health-step, .health-path { font-size: .875rem; }
+  .health-path { overflow-wrap: anywhere; }
+}
+`;
 		// src_client/views/auth/BindingPage.tsx
 		/** GitHub 绑定页，从「我的」进入时先刷新绑定状态，再显示绑定流程。 */
 		function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }) {
@@ -20685,8 +21903,26 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						setDeleting(void 0);
 					}
 				}]]
-			}));
+			}), /* @__PURE__ */ react$1.default.createElement("style", null, styles$2));
 		}
+		var styles$2 = `
+.health-panel {
+  .health-input-error { border-color: var(--adm-color-danger); }
+
+  .health-patient {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    min-height: 58px;
+    overflow-wrap: anywhere;
+  }
+
+  .health-patient > div:first-child { display: grid; gap: 4px; }
+  .health-patient + .health-patient { border-top: 1px solid var(--adm-color-border); }
+}
+`;
 		// src_client/views/Startup.tsx
 		/** 启动检查页，读取 GitHub 绑定状态并跳转到病历页或对应的绑定步骤。 */
 		function Startup({ enteringPanel, refresh, t }) {
@@ -20720,6 +21956,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				t
 			}) : /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("loading") })));
 		}
+		// src_client/views/TabMe.css?inline
+		var TabMe_default = ".health-panel {\n  .health-menu {\n    --adm-card-padding-inline: 0px;\n    --adm-card-body-padding-block: 0px;\n  }\n\n  .health-menu .adm-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 16px;\n    --padding-right: 16px;\n    --font-size: 16px;\n  }\n\n  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }\n  .health-menu .adm-list-item-content { min-height: 52px; }\n  .health-menu .adm-list-item-content-arrow { color: var(--adm-color-text-secondary); }\n  .health-menu-action { padding-inline: 16px 44px; text-align: start; }\n}\n";
 		// src_client/views/TabMe.tsx
 		/** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */
 		function TabMe({ t }) {
@@ -20736,17 +21974,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				retry: failure.retry,
 				t
 			})), /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card health-menu" }, /* @__PURE__ */ react$1.default.createElement(list_default, null, /* @__PURE__ */ react$1.default.createElement(list_default.Item, { arrow: true }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				className: "health-menu-action",
+				className: "health-action-overlay health-menu-action",
 				fill: "none",
 				onClick: () => navigate("/me/patients")
 			}, t("patients"))), /* @__PURE__ */ react$1.default.createElement(list_default.Item, { arrow: true }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				className: "health-menu-action",
+				className: "health-action-overlay health-menu-action",
 				fill: "none",
 				onClick: () => navigate("/github-binding", { state: {
 					fromMe: true,
 					step: 1
 				} })
-			}, t("githubBinding"))))));
+			}, t("githubBinding"))))), /* @__PURE__ */ react$1.default.createElement("style", null, TabMe_default));
 		}
 		// src_client/views/TabMedInfo.tsx
 		/** 病历页，目前显示病历功能暂未开放的提示。 */
@@ -20799,7 +22037,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, latest && `${title} · ${t(batchLabels[latest.state])} · ${fileCount(latest)}`), latest && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card health-ai-sessions",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("style", null, ".health-ai-sessions .health-list > li + li {\n  border-top: 1px solid var(--adm-color-border);\n}\n\n.health-ai-sessions .health-session-action {\n  min-height: 44px;\n  padding: 10px 0;\n  font-size: inherit;\n  text-align: start;\n}\n\n.health-ai-sessions .health-session-summary {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n}\n"), /* @__PURE__ */ react$1.default.createElement("h2", null, title), /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, recent.map((batch) => /* @__PURE__ */ react$1.default.createElement("li", { key: batch.id }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("h2", null, title), /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, recent.map((batch) => /* @__PURE__ */ react$1.default.createElement("li", { key: batch.id }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				className: "health-session-action",
 				fill: "none",
 				block: true,
@@ -20821,8 +22059,36 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					bold: true,
 					onClick: confirmOpen
 				}]]
-			}));
+			}), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
 		}
+		var styles$1 = `
+.health-panel {
+  .health-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+
+.health-ai-sessions .health-list > li + li {
+  border-top: 1px solid var(--adm-color-border);
+}
+
+.health-ai-sessions .health-session-action {
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: inherit;
+  text-align: start;
+}
+
+.health-ai-sessions .health-session-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+`;
 		// src_client/views/upload-med/TabUploadMed.tsx
 		var fileLabels = {
 			queued: "medicalFileQueued",
@@ -20951,10 +22217,24 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("medicalFiles")), status.files.length ? /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, status.files.toReversed().map((file) => /* @__PURE__ */ react$1.default.createElement("li", {
 				key: file.sequence,
 				className: "health-upload-row"
-			}, /* @__PURE__ */ react$1.default.createElement("span", null, file.originalName), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-upload-state" }, t(fileLabels[file.state]))))) : /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalEmpty"))));
+			}, /* @__PURE__ */ react$1.default.createElement("span", null, file.originalName), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-upload-state" }, t(fileLabels[file.state]))))) : /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalEmpty"))), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
 		}
+		var styles = `
+.health-panel {
+  .health-upload-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  .health-upload-row + .health-upload-row { border-top: 1px solid var(--adm-color-border); }
+}
+`;
 		// src_client/HealthPanel.css?inline
-		var HealthPanel_default = ".health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  .health-width {\n    box-sizing: border-box;\n    width: min(100%, 640px);\n    margin-inline: auto;\n    padding-inline: 16px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n  }\n\n  .health-header .health-width {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding-block: 16px 24px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n  .health-step, .health-path { font-size: .875rem; }\n  .health-path { overflow-wrap: anywhere; }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {\n    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input,\n  .health-input-error { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-progress-circle.health-progress {\n    --adm-progress-circle-size: 16px;\n    --adm-progress-circle-track-width: 2px;\n    display: block;\n    width: auto;\n    height: auto;\n    color: var(--adm-color-text-secondary);\n\n    .adm-progress-circle-content {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n    }\n\n    .adm-progress-circle-info {\n      order: -1;\n      position: static;\n      width: auto;\n      text-align: start;\n      transform: none;\n    }\n\n    .adm-progress-circle-svg {\n      flex: none;\n      width: var(--adm-progress-circle-size);\n      height: var(--adm-progress-circle-size);\n\n      @media (prefers-reduced-motion: no-preference) {\n        animation: health-progress-spin 1s linear infinite;\n      }\n    }\n  }\n\n  .health-menu {\n    --adm-card-padding-inline: 0px;\n    --adm-card-body-padding-block: 0px;\n  }\n\n  .health-menu .adm-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 16px;\n    --padding-right: 16px;\n    --font-size: 16px;\n  }\n\n  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }\n  .health-menu .adm-list-item-content { min-height: 52px; }\n  .health-menu .adm-list-item-content-arrow { color: var(--adm-color-text-secondary); }\n  .health-menu-action { padding-inline: 16px 44px; text-align: start; }\n\n  .health-list { padding: 0; list-style: none; }\n  .health-upload-row {\n    display: flex;\n    justify-content: space-between;\n    gap: 12px;\n    padding: 10px 0;\n    overflow-wrap: anywhere;\n  }\n  .health-upload-row + .health-upload-row { border-top: 1px solid var(--adm-color-border); }\n  .health-upload-state { flex: 0 0 auto; color: var(--adm-color-text-secondary); }\n  .health-visually-hidden {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    clip-path: inset(50%);\n    overflow: hidden;\n  }\n  .health-patient {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: space-between;\n    gap: 10px;\n    align-items: center;\n    min-height: 58px;\n    overflow-wrap: anywhere;\n  }\n\n  .health-patient > div:first-child { display: grid; gap: 4px; }\n  .health-patient + .health-patient { border-top: 1px solid var(--adm-color-border); }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-badge-wrapper { position: static; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-menu-action, .health-tab-action {\n    --text-color: inherit;\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    font: inherit;\n    white-space: normal;\n  }\n\n  .health-menu-action:focus-visible, .health-tab-action:focus-visible { outline-offset: -3px; }\n\n  .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }\n  .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-dialog-button:focus-visible { outline-offset: -4px; }\n}\n\n@keyframes health-progress-spin {\n  to { transform: rotate(1turn); }\n}\n";
+		var HealthPanel_default = ".health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  .health-width {\n    box-sizing: border-box;\n    width: min(100%, 640px);\n    margin-inline: auto;\n    padding-inline: 16px;\n  }\n\n  h2, p, ul { margin: 0; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding-block: 16px 24px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {\n    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-list { padding: 0; list-style: none; }\n  .health-upload-state { flex: 0 0 auto; color: var(--adm-color-text-secondary); }\n\n  .health-action-overlay {\n    --text-color: inherit;\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    font: inherit;\n    white-space: normal;\n  }\n\n  .health-action-overlay:focus-visible { outline-offset: -3px; }\n\n  .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }\n  .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-dialog-button:focus-visible { outline-offset: -4px; }\n}\n";
+		// src_client/HealthPanelLayout.css?inline
+		var HealthPanelLayout_default = ".health-panel {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n  }\n\n  .health-header .health-width {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  h1 {\n    margin: 0;\n    font-size: 1.25rem;\n    font-weight: 650;\n    overflow-wrap: anywhere;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-badge-wrapper { position: static; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n}\n";
 		// src_client/HealthPanel.tsx
 		var initialEntries = [{
 			pathname: "/",
@@ -20991,7 +22271,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				});
 			}, [navigate]);
 			const title = tabs.find((tab) => tab.path === path)?.title ?? (path === "/me/patients" ? "patients" : path === "/github-binding" ? "githubBinding" : "panel");
-			return /* @__PURE__ */ react$1.default.createElement("section", { className: "health-panel" }, /* @__PURE__ */ react$1.default.createElement("style", null, style_default), /* @__PURE__ */ react$1.default.createElement("style", null, HealthPanel_default), /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width" }, (path === "/me/patients" || fromMe) && /* @__PURE__ */ react$1.default.createElement(button_default, {
+			return /* @__PURE__ */ react$1.default.createElement("section", { className: "health-panel" }, /* @__PURE__ */ react$1.default.createElement("style", null, style_default), /* @__PURE__ */ react$1.default.createElement("style", null, HealthPanel_default), /* @__PURE__ */ react$1.default.createElement("style", null, HealthPanelLayout_default), /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width" }, (path === "/me/patients" || fromMe) && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				className: "health-back",
 				fill: "none",
 				"aria-label": t("back"),
@@ -21048,10 +22328,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function BoundPanel({ repository, t }) {
 			const { pathname } = useLocation();
 			const navigate = useNavigate();
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width health-stack" }, /* @__PURE__ */ react$1.default.createElement(SyncFeedback, {
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width health-stack" }, /* @__PURE__ */ react$1.default.createElement(Outlet, null))), /* @__PURE__ */ react$1.default.createElement(SyncFeedback, {
 				key: repository.id,
 				t
-			}), /* @__PURE__ */ react$1.default.createElement(Outlet, null))), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react$1.default.createElement("nav", {
+			}), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react$1.default.createElement("nav", {
 				className: "health-nav",
 				"aria-label": t("navigation")
 			}, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-width" }, /* @__PURE__ */ react$1.default.createElement(tab_bar_default, {
@@ -21061,7 +22341,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, tabs.map((tab) => /* @__PURE__ */ react$1.default.createElement(tab_bar_default.Item, {
 				key: tab.path,
 				title: /* @__PURE__ */ react$1.default.createElement(button_default, {
-					className: "health-tab-action",
+					className: "health-action-overlay",
 					fill: "none",
 					"aria-current": pathname === tab.path ? "page" : void 0
 				}, t(tab.title))

@@ -4,7 +4,9 @@
 
 # 开发
 
-## web启动
+`npm run dev`
+
+## web启动dsh
 
 这种方式便于`win + wsl`开发，刷新页面就能得到新的效果。app方式对wsl支持的不好
 

@@ -481,6 +481,54 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   assert.equal((await patient(f, id, { action: 'list' })).patients.at(-1).key, 'gail')
 })
 
+test('Host startup installs current skill templates and pushes only changed files', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
+  const clock = t.mock.timers
+  const f = await fixture(t)
+  const { id } = await f.start()
+  clock.tick(20000)
+  await syncState(f, id, 'idle')
+
+  const skill = '.agents/skills/health-parse-files/'
+  const instructions = `${skill}SKILL.md`
+  const script = `${skill}scripts/update_health.mjs`
+  const schema = `${skill}references/health.ts`
+  const currentInstructions = await readFile(join(f.local, instructions), 'utf8')
+  const currentScript = await readFile(join(f.local, script), 'utf8')
+  const currentSchema = await readFile(join(f.local, schema), 'utf8')
+
+  await writeFile(join(f.local, instructions), 'Older instructions\n')
+  await writeFile(join(f.local, script), '// Older script\n')
+  git(f.local, 'add', instructions, script)
+  git(f.local, 'rm', schema)
+  git(f.local, 'commit', '-m', 'Older skill templates')
+  git(f.local, 'push', f.remotePath, 'main')
+  // A prior startup may have installed a file before recording it for sync.
+  await writeFile(join(f.local, script), currentScript)
+  await writeFile(join(f.local, 'unrelated.txt'), 'local staged change')
+  git(f.local, 'add', 'unrelated.txt')
+
+  f.restart()
+  await syncState(f, id, 'pending')
+  assert.equal(await readFile(join(f.local, instructions), 'utf8'), currentInstructions)
+  assert.equal(await readFile(join(f.local, schema), 'utf8'), currentSchema)
+  f.restart()
+  await syncState(f, id, 'pending')
+  clock.tick(20000)
+  await syncState(f, id, 'idle')
+  assert.equal(git(f.remotePath, 'show', `main:${instructions}`), currentInstructions.trim())
+  assert.equal(git(f.remotePath, 'show', `main:${script}`), currentScript.trim())
+  assert.equal(git(f.remotePath, 'show', `main:${schema}`), currentSchema.trim())
+  assert.equal(git(f.local, 'diff', '--cached', '--name-only'), 'unrelated.txt')
+  assert.equal(git(f.remotePath, 'ls-tree', '--name-only', 'main', 'unrelated.txt'), '')
+  assert.equal(f.pushCount(), 2)
+
+  f.restart()
+  await syncState(f, id, 'idle')
+  clock.tick(20000)
+  assert.equal(f.pushCount(), 2)
+})
+
 test('patient operations, workspace ownership, cleanup and remote history', async t => {
   const f = await fixture(t, { branch: 'trunk', empty: false, failFirstClone: true })
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })

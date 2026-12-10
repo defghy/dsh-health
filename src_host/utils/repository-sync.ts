@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { currentBranch, deleteRef, readCommit, readTree, remove, resetIndex, writeCommit, writeRef } from 'isomorphic-git'
 import { getRemoteBranch, pushRepository, remoteContains } from '../api-github'
 import { withRepositoryLock } from './repository-lock'
-import { compareIndex, editTree, readBranch, readWorkingFile, snapshotUsers, SyncConflict } from './repository-tree'
+import { compareIndex, editTree, readBranch, readTreeEntry, readWorkingFile, snapshotUsers, SyncConflict } from './repository-tree'
 import type { Edits } from './repository-tree'
 import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
 import type { GitHubRepository, SyncStatus } from '../types'
@@ -101,6 +101,20 @@ class RepositorySync {
     const base = await readBranch(dir, branch)
     const edits = await snapshotUsers(dir, base, [this.state.active?.edits, this.state.pending?.edits])
     await this.enqueue(edits, batchId)
+  }
+
+  async enqueueChangedFiles(paths: string[]) {
+    const { localProjectPath: dir, branch } = this.repository
+    const base = await readBranch(dir, branch)
+    const queued = { ...this.state.active?.edits, ...this.state.pending?.edits }
+    const edits: Edits = {}
+    for (const path of paths) {
+      const current = await readWorkingFile(dir, path)
+      if (!current) throw new SyncConflict('Expected an installed file')
+      const previous = Object.hasOwn(queued, path) ? queued[path] : await readTreeEntry(dir, base, path)
+      if (current.oid !== previous?.oid || current.mode !== previous?.mode) edits[path] = current
+    }
+    if (Object.keys(edits).length) await this.enqueue(edits)
   }
 
   async retry() {

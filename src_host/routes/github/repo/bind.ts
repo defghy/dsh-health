@@ -4,7 +4,7 @@ import { lstat, mkdir, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { init, setConfig, writeRef } from 'isomorphic-git'
 import {
-  cloneRepository, createRepository, getRemoteBranch, getRepository, githubUrl, RepositoryFailure, sync,
+  cloneRepository, createRepository, getRemoteBranch, getRepository, githubUrl, RepositoryFailure,
 } from '../../../api-github'
 import {
   cleanupResult, getBinding, hasConfiguredRepository, normalizeManagedDirectory, retryCleanup, validCheckout,
@@ -39,7 +39,7 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
 
   await initializeCheckout(repository)
   try {
-    await installSkills(repository.localProjectPath, path => sync(repository, { [path]: 'file' }))
+    await installSkills(repository)
   } catch {
     throw new RepositoryFailure('repoSkillFailed')
   }

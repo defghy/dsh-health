@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { lstat, readFile, readdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { readTree, resolveRef, walk, STAGE, TREE, writeBlob, writeTree } from 'isomorphic-git'
 import type { TreeEntry } from 'isomorphic-git'
 import { isMissing } from './paths'
@@ -15,6 +15,16 @@ export async function readBranch(dir: string, branch: string) {
   } catch (error) {
     if ((error as { code?: string }).code === 'NotFoundError') return null
     throw error
+  }
+}
+
+export async function readTreeEntry(dir: string, oid: string | null, path: string) {
+  if (!oid) return
+  try {
+    const { tree } = await readTree({ fs, dir, oid, filepath: posix.dirname(path) })
+    return tree.find(entry => entry.path === posix.basename(path))
+  } catch (error) {
+    if ((error as { code?: string }).code !== 'NotFoundError') throw error
   }
 }
 

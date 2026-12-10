@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Progress, RequestError } from '../components/Controls'
 import type { Translate } from '../components/Controls'
 import { loadPatients, usePatients } from '../store/patients'
+import menuCss from './TabMe.css?inline'
 
 /** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */
 export function TabMe({ t }: { t: Translate }) {
@@ -19,18 +20,19 @@ export function TabMe({ t }: { t: Translate }) {
       <AntCard className="health-card health-menu">
         <AntList>
           <AntList.Item arrow>
-            <AntButton className="health-menu-action" fill="none" onClick={() => navigate('/me/patients')}>
+            <AntButton className="health-action-overlay health-menu-action" fill="none" onClick={() => navigate('/me/patients')}>
               {t('patients')}
             </AntButton>
           </AntList.Item>
           <AntList.Item arrow>
-            <AntButton className="health-menu-action" fill="none"
+            <AntButton className="health-action-overlay health-menu-action" fill="none"
               onClick={() => navigate('/github-binding', { state: { fromMe: true, step: 1 } })}>
               {t('githubBinding')}
             </AntButton>
           </AntList.Item>
         </AntList>
       </AntCard>
+      <style>{menuCss}</style>
     </div>
   )
 }

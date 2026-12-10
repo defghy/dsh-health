@@ -119,6 +119,26 @@ export function Patients({ t }: { t: Translate }) {
           ]]}
         />
       )}
+      <style>{styles}</style>
     </div>
   )
 }
+
+const styles = `
+.health-panel {
+  .health-input-error { border-color: var(--adm-color-danger); }
+
+  .health-patient {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    min-height: 58px;
+    overflow-wrap: anywhere;
+  }
+
+  .health-patient > div:first-child { display: grid; gap: 4px; }
+  .health-patient + .health-patient { border-top: 1px solid var(--adm-color-border); }
+}
+`

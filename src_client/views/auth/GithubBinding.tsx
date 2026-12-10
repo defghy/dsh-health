@@ -210,6 +210,14 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
           ]]}
         />
       )}
+      <style>{styles}</style>
     </div>
   )
 }
+
+const styles = `
+.health-panel {
+  .health-step, .health-path { font-size: .875rem; }
+  .health-path { overflow-wrap: anywhere; }
+}
+`

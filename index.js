@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import { link, lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, posix, resolve } from "node:path";
 import { PassThrough } from "stream";
 import { homedir } from "node:os";
 import { setTimeout as setTimeout$1 } from "node:timers/promises";
@@ -11006,6 +11006,20 @@ async function readBranch(dir, branch) {
 		throw error;
 	}
 }
+async function readTreeEntry(dir, oid, path) {
+	if (!oid) return;
+	try {
+		const { tree } = await (0, import_isomorphic_git.readTree)({
+			fs,
+			dir,
+			oid,
+			filepath: posix.dirname(path)
+		});
+		return tree.find((entry) => entry.path === posix.basename(path));
+	} catch (error) {
+		if (error.code !== "NotFoundError") throw error;
+	}
+}
 async function readWorkingFile(dir, path) {
 	const segments = path.split("/");
 	if (segments.some((segment) => !segment || segment === "." || segment === ".." || segment.toLowerCase() === ".git" || segment.includes("\\"))) throw new SyncConflict("Invalid repository path");
@@ -11287,6 +11301,22 @@ var RepositorySync = class {
 		const { localProjectPath: dir, branch } = this.repository;
 		const edits = await snapshotUsers(dir, await readBranch(dir, branch), [this.state.active?.edits, this.state.pending?.edits]);
 		await this.enqueue(edits, batchId);
+	}
+	async enqueueChangedFiles(paths) {
+		const { localProjectPath: dir, branch } = this.repository;
+		const base = await readBranch(dir, branch);
+		const queued = {
+			...this.state.active?.edits,
+			...this.state.pending?.edits
+		};
+		const edits = {};
+		for (const path of paths) {
+			const current = await readWorkingFile(dir, path);
+			if (!current) throw new SyncConflict("Expected an installed file");
+			const previous = Object.hasOwn(queued, path) ? queued[path] : await readTreeEntry(dir, base, path);
+			if (current.oid !== previous?.oid || current.mode !== previous?.mode) edits[path] = current;
+		}
+		if (Object.keys(edits).length) await this.enqueue(edits);
 	}
 	async retry() {
 		if (this.state.error) {
@@ -12443,6 +12473,42 @@ async function finishPatientWrite(repository, path, state, pending) {
 	state.pending = void 0;
 	await writeAtomic(path, JSON.stringify(state));
 }
+// src_host/templates/install.ts
+var templateDirectory = ".agents/skills/health-parse-files";
+var sourceDirectory = "./src_host/templates/health-parse-files";
+var files = {
+	"scripts/update_health.mjs": `${sourceDirectory}/scripts/update_health.mjs`,
+	"references/health.ts": "./types/health.ts",
+	"SKILL.md": `${sourceDirectory}/SKILL.md`
+};
+async function installSkills(repository) {
+	const paths = [];
+	for (const [file, source] of Object.entries(files)) {
+		const path = `${templateDirectory}/${file}`;
+		await installFile(repository.localProjectPath, path, source);
+		paths.push(path);
+	}
+	await (await repositorySync(repository)).enqueueChangedFiles(paths);
+}
+async function installFile(projectPath, relative, source) {
+	let parent = projectPath;
+	for (const name of relative.split("/").slice(0, -1)) {
+		parent = join(parent, name);
+		try {
+			await mkdir(parent);
+		} catch (error) {
+			if (error.code !== "EEXIST") throw error;
+		}
+		if (!(await lstat(parent)).isDirectory()) throw new Error("Invalid skill directory");
+	}
+	const target = join(projectPath, relative);
+	const contents = await readFile(new URL(source, import.meta.url), "utf8");
+	const previous = await lstat(target).catch((error) => {
+		if (!isMissing(error)) throw error;
+	});
+	if (previous && !previous.isFile()) throw new Error("Invalid skill file");
+	if (!previous || previous.mode & 64 || await readFile(target, "utf8") !== contents) await writeAtomic(target, contents, { mode: 420 });
+}
 // src_host/routes/utils.ts
 async function parseActionRequest(request) {
 	const action = new URL(request.url).searchParams.get("action");
@@ -12499,56 +12565,6 @@ async function handleAuthorization(request) {
 	}).catch(() => void 0);
 	return Response.json(result);
 }
-// src_host/templates/install.ts
-var templateDirectory = ".agents/skills/health-parse-files";
-var templatePath = `${templateDirectory}/SKILL.md`;
-var sourceDirectory = "./src_host/templates/health-parse-files";
-async function exists(path) {
-	try {
-		return await lstat(path);
-	} catch (error) {
-		if (!isMissing(error)) throw error;
-	}
-}
-async function installSkills(projectPath, schedule) {
-	if (!await exists(await repositoryStatePath(projectPath, "skill-install")) && await exists(join(projectPath, templatePath))) return;
-	await installFile(projectPath, "scripts/update_health.mjs", `${sourceDirectory}/scripts/update_health.mjs`, "skill-install-script", schedule);
-	await installFile(projectPath, "references/health.ts", "./types/health.ts", "skill-install-schema", schedule);
-	await installFile(projectPath, "SKILL.md", `${sourceDirectory}/SKILL.md`, "skill-install", schedule);
-}
-async function installFile(projectPath, file, source, receipt, schedule) {
-	const relative = `${templateDirectory}/${file}`;
-	let parent = projectPath;
-	for (const name of relative.split("/").slice(0, -1)) {
-		parent = join(parent, name);
-		try {
-			await mkdir(parent);
-		} catch (error) {
-			if (error.code !== "EEXIST") throw error;
-		}
-		if (!(await lstat(parent)).isDirectory()) throw new Error("Invalid skill directory");
-	}
-	const target = join(projectPath, relative);
-	const staged = await repositoryStatePath(projectPath, receipt);
-	const previous = await exists(staged);
-	if (previous && !previous.isFile()) throw new Error("Invalid template state");
-	if (!previous) {
-		if (await exists(target)) return;
-		await writeAtomic(staged, await readFile(new URL(source, import.meta.url), "utf8"), { mode: 420 });
-	}
-	try {
-		await link(staged, target);
-	} catch (error) {
-		if (error.code !== "EEXIST") throw error;
-		const [installed, pending] = await Promise.all([lstat(target), lstat(staged)]);
-		if (installed.ino !== pending.ino || installed.dev !== pending.dev) {
-			await rm(staged);
-			return;
-		}
-	}
-	await schedule(relative);
-	await rm(staged);
-}
 // src_host/routes/github/repo/bind.ts
 async function bindRepository(fullName, action) {
 	const existing = await getBinding();
@@ -12590,7 +12606,7 @@ async function bindRepository(fullName, action) {
 	}
 	await initializeCheckout(repository);
 	try {
-		await installSkills(repository.localProjectPath, (path) => sync(repository, { [path]: "file" }));
+		await installSkills(repository);
 	} catch {
 		throw new RepositoryFailure("repoSkillFailed");
 	}
@@ -13200,6 +13216,7 @@ async function resumeBinding() {
 		const binding = await getBinding();
 		if (binding) {
 			await repositorySync(binding);
+			await installSkills(binding).catch((error) => console.warn("[dsh-health] Skill update failed", error));
 			await resumePatientWrite(binding);
 			wakeMedicalQueue(binding);
 		}

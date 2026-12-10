@@ -1,0 +1,19 @@
+.health-panel {
+  .health-menu {
+    --adm-card-padding-inline: 0px;
+    --adm-card-body-padding-block: 0px;
+  }
+
+  .health-menu .adm-list {
+    --border-top: 0;
+    --border-bottom: 0;
+    --padding-left: 16px;
+    --padding-right: 16px;
+    --font-size: 16px;
+  }
+
+  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }
+  .health-menu .adm-list-item-content { min-height: 52px; }
+  .health-menu .adm-list-item-content-arrow { color: var(--adm-color-text-secondary); }
+  .health-menu-action { padding-inline: 16px 44px; text-align: start; }
+}

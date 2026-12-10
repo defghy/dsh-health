@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { SyncStatus } from '../../src_host/types'
 import { reqRetrySync, reqSyncStatus } from '../api'
-import { Progress, RequestError } from './Controls'
+import { RequestError } from './Controls'
 import type { Translate } from './Controls'
 
 export function SyncFeedback({ t }: { t: Translate }) {
   const [status, setStatus] = useState<SyncStatus>()
   const [error, setError] = useState<string>()
   const [retrying, setRetrying] = useState(false)
+  const popoverContainer = useRef<HTMLDivElement>(null)
   // Bumped when a fresh answer must win over a poll that is already in flight.
   const freshness = useRef(0)
   const pollNow = useRef<() => void>(() => {})
@@ -59,10 +60,54 @@ export function SyncFeedback({ t }: { t: Translate }) {
     }
   }
 
-  if (error) return <RequestError message={error} retry={pollNow.current} t={t} />
-  if (!status || status.state === 'idle') return null
-  if (status.state === 'failed') {
-    return <RequestError message={status.error} retry={retrying ? undefined : retry} t={t} />
-  }
-  return <Progress label={t(status.state === 'running' ? 'syncRunning' : 'syncPending')} />
+  if (!error && (!status || status.state === 'idle')) return null
+
+  const failure = error ?? (status?.state === 'failed' ? status.error : undefined)
+  const label = t(failure ?? (status?.state === 'running' ? 'syncRunning' : 'syncPending'))
+  const retryAction = error ? pollNow.current : retrying ? undefined : retry
+
+  return (
+    <div ref={popoverContainer}>
+      <AntFloatingBubble className="health-sync-bubble">
+        <AntPopover
+          trigger="click"
+          placement="top-end"
+          getContainer={() => popoverContainer.current}
+          content={failure ? <RequestError message={failure} retry={retryAction} t={t} /> : <span role="status">{label}</span>}
+        >
+          <button type="button" className="health-sync-trigger" aria-label={label}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 7v5h-5M4 17v-5h5" />
+              <path d="M5 8a8 8 0 0 1 13-2l2 2M4 16l2 2a8 8 0 0 0 13-2" />
+            </svg>
+          </button>
+        </AntPopover>
+      </AntFloatingBubble>
+      <style>{styles}</style>
+    </div>
+  )
 }
+
+const styles = `
+.health-panel {
+  .health-sync-bubble {
+    --initial-position-right: 16px;
+    --initial-position-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .health-sync-trigger {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+  }
+
+  .health-sync-trigger:focus-visible { outline-offset: -3px; }
+}
+`
