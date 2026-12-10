@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
-import { lstat, mkdir, readdir, rename, rm } from 'node:fs/promises'
+import { lstat, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { init, setConfig, writeRef } from 'isomorphic-git'
 import {
@@ -11,7 +11,9 @@ import {
 } from '../../../binding'
 import { getHealthRepositoriesDirectory, isMissing } from '../../../utils/paths'
 import { stopRepositorySync } from '../../../utils/repository-sync'
+import { readBranch } from '../../../utils/repository-tree'
 import { getGitHubSettings, saveGitHubSettings } from '../../../store/github'
+import { writeAtomic } from '../../../store/repository'
 import { wakeMedicalQueue } from '../../../medical/worker'
 import { installSkills } from '../../../templates/install'
 import type { GitHubRepository, RepositoryResult } from '../../../types'
@@ -38,8 +40,9 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
   }
 
   await initializeCheckout(repository)
+  const initialFiles = action === 'create' && await initializeGitignore(repository) ? ['.gitignore'] : []
   try {
-    await installSkills(repository)
+    await installSkills(repository, initialFiles)
   } catch {
     throw new RepositoryFailure('repoSkillFailed')
   }
@@ -54,6 +57,19 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
   })
   wakeMedicalQueue(repository)
   return { ok: true, action, repository }
+}
+
+// Initialize local-only exclusions before the new repository's first sync.
+async function initializeGitignore({ localProjectPath: dir, branch }: GitHubRepository) {
+  if (await readBranch(dir, branch)) return false
+  const path = join(dir, '.gitignore')
+  const contents = '/raw/\n/parse.json\n'
+  const existing = await lstat(path).catch(error => {
+    if (!isMissing(error)) throw error
+  })
+  if (existing) return existing.isFile() && await readFile(path, 'utf8') === contents
+  await writeAtomic(path, contents, { mode: 0o644, temporaryDirectory: join(dir, '.git') })
+  return true
 }
 
 async function initializeCheckout(repository: GitHubRepository) {

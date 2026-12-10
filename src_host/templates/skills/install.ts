@@ -1,9 +1,9 @@
 import { lstat, mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { writeAtomic } from '../store/repository'
-import type { GitHubRepository } from '../types'
-import { isMissing } from '../utils/paths'
-import { repositorySync } from '../utils/repository-sync'
+import { writeAtomic } from '../../store/repository'
+import type { GitHubRepository } from '../../types'
+import { isMissing } from '../../utils/paths'
+import { repositorySync } from '../../utils/repository-sync'
 
 const templateDirectory = '.agents/skills/health-parse-files'
 const sourceDirectory = './src_host/templates/health-parse-files'
@@ -13,8 +13,8 @@ const files = {
   'SKILL.md': `${sourceDirectory}/SKILL.md`,
 }
 
-export async function installSkills(repository: GitHubRepository) {
-  const paths: string[] = []
+export async function installSkills(repository: GitHubRepository, initialFiles: string[] = []) {
+  const paths = [...initialFiles]
   for (const [file, source] of Object.entries(files)) {
     const path = `${templateDirectory}/${file}`
     await installFile(repository.localProjectPath, path, source)
