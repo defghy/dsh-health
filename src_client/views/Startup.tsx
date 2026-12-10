@@ -34,8 +34,7 @@ export function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean;
 
   return (
     <div className="health-main"><div className="health-width">
-      {error ? <RequestError message={error} retry={() => void start()} t={t} />
-        : <Progress label={t('loading')} />}
+      {error ? <RequestError message={error} retry={() => void start()} t={t} /> : <Progress label={t('loading')} />}
     </div></div>
   )
 }

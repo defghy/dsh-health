@@ -13,8 +13,7 @@ export function TabMe({ t }: { t: Translate }) {
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
         <p className="health-muted">{t('currentPatient')}</p>
-        {data ? <h2>{data.current?.name ?? t('unboundPatient')}</h2>
-          : !failure && <Progress label={t('patientsLoading')} />}
+        {data ? <h2>{data.current?.name ?? t('unboundPatient')}</h2> : !failure && <Progress label={t('patientsLoading')} />}
         {failure && <RequestError message={failure.message} retry={failure.retry} t={t} />}
       </AntCard>
       <AntCard className="health-card health-menu">

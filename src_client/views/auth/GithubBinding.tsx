@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ConfirmAction, Progress, RequestError } from '../../components/Controls'
+import { Progress, RequestError } from '../../components/Controls'
 import type { Translate } from '../../components/Controls'
 import { bindingErrorMessage, useGithub } from '../../store/github'
 import { loadPatients } from '../../store/patients'
@@ -30,6 +30,8 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   const [busy, setBusy] = useState<string>()
   const [error, setError] = useState<string>()
   const [confirmation, setConfirmation] = useState<Confirmation>()
+  const confirmationTitle = confirmation && t(confirmation.target === 'create' ? 'repoCreate'
+    : confirmation.target === 'pat' ? 'disconnectPat' : 'disconnectRepository')
   const [requiresDisconnect, setRequiresDisconnect] = useState(false)
   const [discovery, setDiscovery] = useState<{ available?: boolean; error?: string }>()
   const lookupVersion = useRef(0)
@@ -193,14 +195,20 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
       )}
 
       {confirmation && (
-        <ConfirmAction
-          title={t(confirmation.target === 'create' ? 'repoCreate' : confirmation.target === 'pat' ? 'disconnectPat' : 'disconnectRepository')}
-          confirm={t(confirmation.target === 'create' ? 'repoCreate' : 'confirmDisconnect')}
-          onCancel={() => setConfirmation(undefined)}
-          onConfirm={() => confirmation.target === 'create' ? void bind('create') : void disconnect(confirmation)}
-          danger={confirmation.target !== 'create'}
-          t={t}
-        >{t(confirmation.target === 'create' ? 'repoConfirmPrivate' : 'disconnectNotice')}</ConfirmAction>
+        <AntDialog
+          visible
+          aria-label={confirmationTitle}
+          title={confirmationTitle}
+          content={<p>{t(confirmation.target === 'create' ? 'repoConfirmPrivate' : 'disconnectNotice')}</p>}
+          actions={[[
+            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: () => setConfirmation(undefined) },
+            {
+              key: 'confirm', text: t(confirmation.target === 'create' ? 'repoCreate' : 'confirmDisconnect'),
+              danger: confirmation.target !== 'create', bold: true,
+              onClick: () => confirmation.target === 'create' ? void bind('create') : void disconnect(confirmation),
+            },
+          ]]}
+        />
       )}
     </div>
   )

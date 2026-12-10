@@ -100,6 +100,14 @@
     --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));
   }
 
+  .health-form {
+    --border-inner: 0;
+    --border-top: 0;
+    --border-bottom: 0;
+  }
+
+  .health-form .adm-form-footer { padding: 8px 0 0; }
+
   .health-input {
     --font-size: 16px;
     box-sizing: border-box;
@@ -109,17 +117,49 @@
     border-radius: var(--adm-radius-m);
   }
 
-  .health-input:has(input[aria-invalid="true"]) { border-color: var(--adm-color-danger); }
+  .adm-form-item-has-error .health-input,
+  .health-input-error { border-color: var(--adm-color-danger); }
   .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }
 
-  .health-feedback { color: var(--adm-color-danger); }
-  .health-progress { color: var(--adm-color-text-secondary); }
-
-  .health-feedback, .health-progress {
+  .health-feedback {
+    color: var(--adm-color-danger);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+
+  .adm-progress-circle.health-progress {
+    --adm-progress-circle-size: 16px;
+    --adm-progress-circle-track-width: 2px;
+    display: block;
+    width: auto;
+    height: auto;
+    color: var(--adm-color-text-secondary);
+
+    .adm-progress-circle-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .adm-progress-circle-info {
+      order: -1;
+      position: static;
+      width: auto;
+      text-align: start;
+      transform: none;
+    }
+
+    .adm-progress-circle-svg {
+      flex: none;
+      width: var(--adm-progress-circle-size);
+      height: var(--adm-progress-circle-size);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: health-progress-spin 1s linear infinite;
+      }
+    }
   }
 
   .health-menu {
@@ -199,8 +239,11 @@
 
   .health-menu-action:focus-visible, .health-tab-action:focus-visible { outline-offset: -3px; }
 
-  .health-dialog { display: contents; }
   .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }
   .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }
   .adm-dialog-button:focus-visible { outline-offset: -4px; }
+}
+
+@keyframes health-progress-spin {
+  to { transform: rotate(1turn); }
 }

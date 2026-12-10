@@ -1,29 +1,37 @@
-import React, { useId, useState } from 'react'
-import type { FormEvent } from 'react'
-import { RequiredInput } from '../../components/Controls'
+import React, { useId } from 'react'
 import type { Translate } from '../../components/Controls'
 
 export function GithubAuth({ t, busy, onAuthorize }: { t: Translate; busy: boolean; onAuthorize: (pat: string) => void }) {
-  const patId = useId()
-  const [pat, setPat] = useState('')
+  const formName = useId()
+  const [form] = AntForm.useForm()
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function submit({ pat }: { pat: string }) {
     onAuthorize(pat)
-    setPat('')
+    form.resetFields()
   }
 
   return (
-    <form className="health-stack" onSubmit={submit} autoComplete="off">
-      <label htmlFor={patId}>{t('pat')}</label>
-      <RequiredInput id={patId} name="pat" type="password" value={pat} onChange={setPat}
-        disabled={busy} describedBy={`${patId}-help`} />
-      <p id={`${patId}-help`} className="health-muted">{t('patPermissions')}</p>
-      <div className="health-actions">
-        <AntButton type="submit" color="primary" disabled={busy}>{t('authorize')}</AntButton>
-        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">{t('createFineGrainedPat')}</a>
-        <a href="https://github.com/settings/tokens/new?description=DSH%20Health" target="_blank" rel="noreferrer">{t('createClassicPat')}</a>
-      </div>
-    </form>
+    <AntForm
+      className="health-form"
+      name={formName}
+      form={form}
+      onFinish={submit}
+      footer={(
+        <div className="health-actions">
+          <AntButton type="submit" color="primary" disabled={busy}>{t('authorize')}</AntButton>
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">{t('createFineGrainedPat')}</a>
+          <a href="https://github.com/settings/tokens/new?description=DSH%20Health" target="_blank" rel="noreferrer">{t('createClassicPat')}</a>
+        </div>
+      )}
+    >
+      <AntForm.Item
+        name="pat"
+        label={t('pat')}
+        rules={[{ required: true, whitespace: true, message: t('patRequired') }]}
+        description={<p className="health-muted">{t('patPermissions')}</p>}
+      >
+        <AntInput className="health-input" name="pat" type="password" autoComplete="off" disabled={busy} />
+      </AntForm.Item>
+    </AntForm>
   )
 }

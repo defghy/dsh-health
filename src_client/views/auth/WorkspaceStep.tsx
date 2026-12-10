@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import type { WorkspaceRegistration, WorkspaceResult } from '../../../src_host/types'
 import { reqCreateWorkspace, reqDeleteWorkspace, reqWorkspaceStatus } from '../../api'
-import { ConfirmAction, Progress, RequestError } from '../../components/Controls'
+import { Progress, RequestError } from '../../components/Controls'
 import type { Translate } from '../../components/Controls'
 import { BindingRequestError, bindingErrorMessage } from '../../store/github'
 
@@ -53,6 +53,7 @@ export function WorkspaceStep({ onDone, onBindingChanged, t }: {
 
   const retry = error === 'bindingChanged' ? onBindingChanged
     : error === 'workspaceChanged' || (error && workspace === undefined) ? reload : undefined
+  const deleteTitle = t('workspaceDelete')
 
   return (
     <>
@@ -70,16 +71,22 @@ export function WorkspaceStep({ onDone, onBindingChanged, t }: {
         {workspace?.canDelete && (
           <AntButton color="danger" fill="outline"
             disabled={!!busy || error === 'bindingChanged' || error === 'workspaceChanged'} onClick={() => setConfirmDelete(true)}>
-            {t('workspaceDelete')}
+            {deleteTitle}
           </AntButton>
         )}
         <AntButton color="primary" onClick={onDone}>{t('finishBinding')}</AntButton>
       </div>
       {confirmDelete && (
-        <ConfirmAction title={t('workspaceDelete')} confirm={t('workspaceDelete')}
-          onCancel={() => setConfirmDelete(false)} onConfirm={() => update('delete')} t={t}>
-          {t('workspaceDeleteNotice')}
-        </ConfirmAction>
+        <AntDialog
+          visible
+          aria-label={deleteTitle}
+          title={deleteTitle}
+          content={<p>{t('workspaceDeleteNotice')}</p>}
+          actions={[[
+            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: () => setConfirmDelete(false) },
+            { key: 'confirm', text: deleteTitle, danger: true, bold: true, onClick: () => update('delete') },
+          ]]}
+        />
       )}
     </>
   )
