@@ -10,6 +10,7 @@ import { Patients } from './views/Patients'
 import { Startup } from './views/Startup'
 import { TabMe } from './views/TabMe'
 import { TabMedInfo } from './views/TabMedInfo'
+import type { SessionNavigation } from './views/upload-med/AiSessions'
 import { TabUploadMed } from './views/upload-med/TabUploadMed'
 import css from './HealthPanel.css?inline'
 
@@ -21,12 +22,14 @@ const tabs = [
   { path: '/me', title: 'me' },
 ]
 
+type HealthPanelProps = { t: Translate; sessionNavigation: SessionNavigation }
+
 /** 健康管理面板入口，挂载页面路由和共享布局。 */
-export function HealthPanel({ t }: { t: Translate }) {
-  return <MemoryRouter initialEntries={initialEntries}><HealthApp t={t} /></MemoryRouter>
+export function HealthPanel(props: HealthPanelProps) {
+  return <MemoryRouter initialEntries={initialEntries}><HealthApp {...props} /></MemoryRouter>
 }
 
-function HealthApp({ t }: { t: Translate }) {
+function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
   const location = useLocation()
   const navigate = useNavigate()
   const repository = useGithub(state => state.binding?.repository)
@@ -63,7 +66,7 @@ function HealthApp({ t }: { t: Translate }) {
         <Route element={repository ? <BoundPanel key={repository.id} repository={repository} t={t} />
           : <Navigate replace to="/" />}>
           <Route path="/records" element={<TabMedInfo t={t} />} />
-          <Route path="/upload" element={<TabUploadMed bindingId={repository?.id} t={t} />} />
+          <Route path="/upload" element={<TabUploadMed bindingId={repository?.id} t={t} sessionNavigation={sessionNavigation} />} />
           <Route path="/me" element={<TabMe t={t} />} />
           <Route path="/me/patients" element={<Patients t={t} />} />
         </Route>

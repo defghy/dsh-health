@@ -22,7 +22,7 @@ async function handleMedical(request: Request) {
           ok: true, bindingId: repository.id, current,
           files: files.map(({ originalName, sequence, state, batchId }) => ({ originalName, sequence, state, batchId })),
           batches: batches.filter(batch => batch.bindingId === repository.id)
-            .map(({ id, state, files }) => ({ id, state, count: files.length })),
+            .map(({ id, sessionId, state, files }) => ({ id, sessionId, state, count: files.length })),
         }
       } catch (error) {
         return { ok: false, error: error instanceof PatientFailure ? error.code : 'medicalStatusFailed' }

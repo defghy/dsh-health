@@ -772,6 +772,7 @@ test('medical queue uses FIFO batches of 50 and the patient selected at each sta
   await writeFile(users, JSON.stringify([{ key: 'alice', name: 'Alice' }]))
   dsh.end(dsh.prompts[1].sessionId, 'completed')
   const state = await batchState(host, id, 1, 'completed')
+  assert.deepEqual(state.batches.map(batch => batch.sessionId), dsh.prompts.map(prompt => prompt.sessionId))
   assert.equal(state.files.at(-1).state, 'queued')
   assert.equal(state.current, null)
   await patient(host, id, { action: 'select', key: 'alice' })

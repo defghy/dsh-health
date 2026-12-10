@@ -1,18 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import type { MedicalBatchState, MedicalFileState, MedicalStatusResult } from '../../../src_host/types'
+import type { MedicalFileState, MedicalStatusResult } from '../../../src_host/types'
 import { reqMedicalStatus, reqUploadMedicalFile } from '../../api'
 import { Progress, RequestError } from '../../components/Controls'
 import type { Translate } from '../../components/Controls'
+import { AiSessions } from './AiSessions'
+import type { SessionNavigation } from './AiSessions'
 
 type Status = Extract<MedicalStatusResult, { ok: true }>
-
-const batchLabels: Record<MedicalBatchState, string> = {
-  starting: 'medicalBatchStarting',
-  running: 'medicalBatchRunning',
-  completed: 'medicalBatchCompleted',
-  interrupted: 'medicalBatchInterrupted',
-}
 
 const fileLabels: Record<MedicalFileState, string> = {
   queued: 'medicalFileQueued',
@@ -21,7 +16,9 @@ const fileLabels: Record<MedicalFileState, string> = {
   failed: 'medicalFileFailed',
 }
 
-export function TabUploadMed({ bindingId, t }: { bindingId: string; t: Translate }) {
+export function TabUploadMed({ bindingId, t, sessionNavigation }: {
+  bindingId: string; t: Translate; sessionNavigation: SessionNavigation
+}) {
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
   const [uploading, setUploading] = useState(false)
@@ -105,8 +102,6 @@ export function TabUploadMed({ bindingId, t }: { bindingId: string; t: Translate
     }
   }
 
-  const latest = status?.batches.at(-1)
-
   return (
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
@@ -130,22 +125,7 @@ export function TabUploadMed({ bindingId, t }: { bindingId: string; t: Translate
         <p className="health-muted">{t('uploadFolderHelp')}</p>
         <div className="health-actions"><AntButton disabled>{t('unavailable')}</AntButton></div>
       </AntCard>
-      <div className="health-visually-hidden" role="status">
-        {latest && `${t('medicalBatches')} · ${t(batchLabels[latest.state])} · ${latest.count} ${t(latest.count === 1 ? 'medicalSingleFile' : 'medicalMultipleFiles')}`}
-      </div>
-      {status?.batches.length > 0 && (
-        <AntCard className="health-card" bodyClassName="health-stack">
-          <h2>{t('medicalBatches')}</h2>
-          <ul className="health-list">
-            {status.batches.toReversed().map(batch => (
-              <li key={batch.id} className="health-upload-row">
-                <span>{batch.count} {t(batch.count === 1 ? 'medicalSingleFile' : 'medicalMultipleFiles')}</span>
-                <span className="health-upload-state">{t(batchLabels[batch.state])}</span>
-              </li>
-            ))}
-          </ul>
-        </AntCard>
-      )}
+      <AiSessions batches={status?.batches} navigation={sessionNavigation} t={t} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">
           <h2>{t('medicalFiles')}</h2>

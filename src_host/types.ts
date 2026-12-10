@@ -124,7 +124,7 @@ export type MedicalStatusResult = MedicalFailureResult | {
   bindingId: string
   current: Patient | null
   files: { originalName: string; sequence: number; state: MedicalFileState; batchId?: string }[]
-  batches: { id: string; state: MedicalBatchState; count: number }[]
+  batches: { id: string; sessionId: string; state: MedicalBatchState; count: number }[]
 }
 
 export type MedicalUploadResult = MedicalFailureResult | { ok: true; duplicate: boolean; state: MedicalFileState }
