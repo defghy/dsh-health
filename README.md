@@ -1,3 +1,14 @@
 # DSH Health 插件
 
 整合医院检查
+
+# 开发
+
+## web启动
+
+这种方式便于启动
+
+```
+ npx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add -w link:/home/hy911/project/defghy/dsh-health
+ npx @deepseek-ai/dsh@0.2.2-rc.5 web
+```

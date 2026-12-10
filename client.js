@@ -20753,20 +20753,84 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function TabMedInfo({ t }) {
 			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card" }, /* @__PURE__ */ react$1.default.createElement("p", null, t("recordsEmpty")));
 		}
-		// src_client/views/TabUploadMed.tsx
+		// src_client/views/upload-med/AiSessions.tsx
 		var batchLabels = {
 			starting: "medicalBatchStarting",
 			running: "medicalBatchRunning",
 			completed: "medicalBatchCompleted",
 			interrupted: "medicalBatchInterrupted"
 		};
+		function AiSessions({ batches = [], navigation, t }) {
+			const { list, open } = navigation;
+			const { ids } = (0, react$1.useSyncExternalStore)(list.subscribe, list.getSnapshot);
+			const [selected, setSelected] = (0, react$1.useState)();
+			const [openFailed, setOpenFailed] = (0, react$1.useState)(false);
+			const sessionIds = new Set(ids);
+			const recent = [];
+			for (let index = batches.length - 1; index >= 0 && recent.length < 3; index--) {
+				const batch = batches[index];
+				if (sessionIds.has(batch.sessionId)) recent.push(batch);
+			}
+			const latest = recent[0];
+			const title = t("medicalAiSessions");
+			const confirmTitle = t("medicalOpenSessionConfirm");
+			function close() {
+				setSelected(void 0);
+				setOpenFailed(false);
+			}
+			function confirmOpen() {
+				if (!selected || !list.getSnapshot().ids.includes(selected)) {
+					setOpenFailed(true);
+					return;
+				}
+				try {
+					open(selected);
+					close();
+				} catch {
+					setOpenFailed(true);
+				}
+			}
+			function fileCount(batch) {
+				return `${batch.count} ${t(batch.count === 1 ? "medicalSingleFile" : "medicalMultipleFiles")}`;
+			}
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", {
+				className: "health-visually-hidden",
+				role: "status"
+			}, latest && `${title} · ${t(batchLabels[latest.state])} · ${fileCount(latest)}`), latest && /* @__PURE__ */ react$1.default.createElement(card_default, {
+				className: "health-card health-ai-sessions",
+				bodyClassName: "health-stack"
+			}, /* @__PURE__ */ react$1.default.createElement("style", null, ".health-ai-sessions .health-list > li + li {\n  border-top: 1px solid var(--adm-color-border);\n}\n\n.health-ai-sessions .health-session-action {\n  min-height: 44px;\n  padding: 10px 0;\n  font-size: inherit;\n  text-align: start;\n}\n\n.health-ai-sessions .health-session-summary {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n}\n"), /* @__PURE__ */ react$1.default.createElement("h2", null, title), /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, recent.map((batch) => /* @__PURE__ */ react$1.default.createElement("li", { key: batch.id }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				className: "health-session-action",
+				fill: "none",
+				block: true,
+				"aria-haspopup": "dialog",
+				onClick: () => setSelected(batch.sessionId)
+			}, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-session-summary" }, /* @__PURE__ */ react$1.default.createElement("span", null, fileCount(batch)), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-upload-state" }, t(batchLabels[batch.state]), " ", /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "›")))))))), selected && /* @__PURE__ */ react$1.default.createElement(dialog_default, {
+				visible: true,
+				"aria-label": confirmTitle,
+				title: confirmTitle,
+				content: /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", null, t("medicalOpenSessionHelp")), openFailed && /* @__PURE__ */ react$1.default.createElement("p", { role: "alert" }, t("medicalOpenSessionFailed"))),
+				actions: [[{
+					key: "cancel",
+					text: t("cancel"),
+					className: "health-dialog-cancel",
+					onClick: close
+				}, {
+					key: "confirm",
+					text: t("medicalOpenSession"),
+					bold: true,
+					onClick: confirmOpen
+				}]]
+			}));
+		}
+		// src_client/views/upload-med/TabUploadMed.tsx
 		var fileLabels = {
 			queued: "medicalFileQueued",
 			parsing: "medicalFileParsing",
 			succeeded: "medicalFileSucceeded",
 			failed: "medicalFileFailed"
 		};
-		function TabUploadMed({ bindingId, t }) {
+		function TabUploadMed({ bindingId, t, sessionNavigation }) {
 			const [status, setStatus] = (0, react$1.useState)();
 			const [statusError, setStatusError] = (0, react$1.useState)();
 			const [uploading, setUploading] = (0, react$1.useState)(false);
@@ -20854,7 +20918,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					if (view.current === instance) setUploading(false);
 				}
 			}
-			const latest = status?.batches.at(-1);
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
@@ -20878,16 +20941,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalStatusLoading") })), /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("uploadFolder")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFolderHelp")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, { disabled: true }, t("unavailable")))), /* @__PURE__ */ react$1.default.createElement("div", {
-				className: "health-visually-hidden",
-				role: "status"
-			}, latest && `${t("medicalBatches")} · ${t(batchLabels[latest.state])} · ${latest.count} ${t(latest.count === 1 ? "medicalSingleFile" : "medicalMultipleFiles")}`), status?.batches.length > 0 && /* @__PURE__ */ react$1.default.createElement(card_default, {
-				className: "health-card",
-				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("medicalBatches")), /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, status.batches.toReversed().map((batch) => /* @__PURE__ */ react$1.default.createElement("li", {
-				key: batch.id,
-				className: "health-upload-row"
-			}, /* @__PURE__ */ react$1.default.createElement("span", null, batch.count, " ", t(batch.count === 1 ? "medicalSingleFile" : "medicalMultipleFiles")), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-upload-state" }, t(batchLabels[batch.state])))))), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("uploadFolder")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFolderHelp")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, { disabled: true }, t("unavailable")))), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
+				batches: status?.batches,
+				navigation: sessionNavigation,
+				t
+			}), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
 			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("medicalFiles")), status.files.length ? /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, status.files.toReversed().map((file) => /* @__PURE__ */ react$1.default.createElement("li", {
@@ -20917,10 +20975,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}
 		];
 		/** 健康管理面板入口，挂载页面路由和共享布局。 */
-		function HealthPanel({ t }) {
-			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement(HealthApp, { t }));
+		function HealthPanel(props) {
+			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement(HealthApp, props));
 		}
-		function HealthApp({ t }) {
+		function HealthApp({ t, sessionNavigation }) {
 			const location = useLocation();
 			const navigate = useNavigate();
 			const repository = useGithub((state) => state.binding?.repository);
@@ -20970,7 +21028,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				path: "/upload",
 				element: /* @__PURE__ */ react$1.default.createElement(TabUploadMed, {
 					bindingId: repository?.id,
-					t
+					t,
+					sessionNavigation
 				})
 			}), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/me",
@@ -21030,7 +21089,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalUploading: "正在上传…",
 				medicalDuplicate: "这份资料已提交，已保留原处理状态。",
 				medicalUploaded: "资料已提交。",
-				medicalBatches: "解析对话",
+				medicalAiSessions: "ai会话",
+				medicalOpenSessionConfirm: "在 DSH 中打开此会话？",
+				medicalOpenSessionHelp: "进行中的解析会在后台继续。",
+				medicalOpenSession: "打开会话",
+				medicalOpenSessionFailed: "无法打开此会话。请确认会话仍可用。",
 				medicalSingleFile: "份资料",
 				medicalMultipleFiles: "份资料",
 				medicalFiles: "已上传资料",
@@ -21163,7 +21226,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalUploading: "Uploading…",
 				medicalDuplicate: "This file was already submitted. Its status is unchanged.",
 				medicalUploaded: "File submitted.",
-				medicalBatches: "Parsing conversations",
+				medicalAiSessions: "AI sessions",
+				medicalOpenSessionConfirm: "Open this session in DSH?",
+				medicalOpenSessionHelp: "Any ongoing parsing will continue in the background.",
+				medicalOpenSession: "Open session",
+				medicalOpenSessionFailed: "Could not open this session. Check whether it is still available.",
 				medicalSingleFile: "file",
 				medicalMultipleFiles: "files",
 				medicalFiles: "Uploaded files",
@@ -21276,11 +21343,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				syncConflict: "A Git branch or index conflict prevented syncing. Local changes are still available."
 			}
 		};
-		// src_client/index.ts
+		// src_client/index.tsx
 		var panelId = "dsh-health";
 		var locale = "health";
 		function HealthIcon({ size = 16 }) {
-			return (0, react$1.createElement)("svg", {
+			return /* @__PURE__ */ react$1.default.createElement("svg", {
 				viewBox: "0 0 24 24",
 				width: size,
 				height: size,
@@ -21289,17 +21356,29 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				strokeWidth: 1.75,
 				strokeLinejoin: "round",
 				"aria-hidden": true
-			}, (0, react$1.createElement)("path", { d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }));
+			}, /* @__PURE__ */ react$1.default.createElement("path", { d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }));
 		}
-		var inject = ["slots", "locale"];
+		var inject = [
+			"slots",
+			"locale",
+			"sessions",
+			"uiWorkspace"
+		];
 		function apply(ctx) {
 			ctx.effect(() => ctx.locale.register(locale, dictionaries), "health: dictionaries");
 			const t = ctx.locale.bind(locale);
+			const sessionNavigation = {
+				list: ctx.sessions.list,
+				open: (sessionId) => ctx.uiWorkspace.openSession(sessionId)
+			};
 			ctx.slots.inject("main", () => ctx.slots.register({
 				name: "main",
 				key: panelId,
 				locale
-			}, HealthPanel));
+			}, (props) => /* @__PURE__ */ react$1.default.createElement(HealthPanel, {
+				...props,
+				sessionNavigation
+			})));
 			ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
 				name: "sidebar.panellist",
 				id: panelId,

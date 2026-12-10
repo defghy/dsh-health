@@ -13110,8 +13110,9 @@ async function handleMedical(request) {
 						state,
 						batchId
 					})),
-					batches: batches.filter((batch) => batch.bindingId === repository.id).map(({ id, state, files }) => ({
+					batches: batches.filter((batch) => batch.bindingId === repository.id).map(({ id, sessionId, state, files }) => ({
 						id,
+						sessionId,
 						state,
 						count: files.length
 					}))
