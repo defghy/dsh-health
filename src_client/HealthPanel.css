@@ -76,8 +76,6 @@
 
   .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .health-muted { color: var(--adm-color-text-secondary); }
-  .health-step, .health-path { font-size: .875rem; }
-  .health-path { overflow-wrap: anywhere; }
 
   .health-card {
     min-width: 0;
@@ -117,8 +115,7 @@
     border-radius: var(--adm-radius-m);
   }
 
-  .adm-form-item-has-error .health-input,
-  .health-input-error { border-color: var(--adm-color-danger); }
+  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }
   .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }
 
   .health-feedback {
@@ -129,86 +126,8 @@
     gap: 8px;
   }
 
-  .adm-progress-circle.health-progress {
-    --adm-progress-circle-size: 16px;
-    --adm-progress-circle-track-width: 2px;
-    display: block;
-    width: auto;
-    height: auto;
-    color: var(--adm-color-text-secondary);
-
-    .adm-progress-circle-content {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .adm-progress-circle-info {
-      order: -1;
-      position: static;
-      width: auto;
-      text-align: start;
-      transform: none;
-    }
-
-    .adm-progress-circle-svg {
-      flex: none;
-      width: var(--adm-progress-circle-size);
-      height: var(--adm-progress-circle-size);
-
-      @media (prefers-reduced-motion: no-preference) {
-        animation: health-progress-spin 1s linear infinite;
-      }
-    }
-  }
-
-  .health-menu {
-    --adm-card-padding-inline: 0px;
-    --adm-card-body-padding-block: 0px;
-  }
-
-  .health-menu .adm-list {
-    --border-top: 0;
-    --border-bottom: 0;
-    --padding-left: 16px;
-    --padding-right: 16px;
-    --font-size: 16px;
-  }
-
-  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }
-  .health-menu .adm-list-item-content { min-height: 52px; }
-  .health-menu .adm-list-item-content-arrow { color: var(--adm-color-text-secondary); }
-  .health-menu-action { padding-inline: 16px 44px; text-align: start; }
-
   .health-list { padding: 0; list-style: none; }
-  .health-upload-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    overflow-wrap: anywhere;
-  }
-  .health-upload-row + .health-upload-row { border-top: 1px solid var(--adm-color-border); }
   .health-upload-state { flex: 0 0 auto; color: var(--adm-color-text-secondary); }
-  .health-visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-  }
-  .health-patient {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 10px;
-    align-items: center;
-    min-height: 58px;
-    overflow-wrap: anywhere;
-  }
-
-  .health-patient > div:first-child { display: grid; gap: 4px; }
-  .health-patient + .health-patient { border-top: 1px solid var(--adm-color-border); }
 
   .health-nav {
     flex: none;
@@ -227,7 +146,7 @@
     font-weight: 650;
   }
 
-  .health-menu-action, .health-tab-action {
+  .health-action-overlay {
     --text-color: inherit;
     position: absolute;
     inset: 0;
@@ -237,13 +156,9 @@
     white-space: normal;
   }
 
-  .health-menu-action:focus-visible, .health-tab-action:focus-visible { outline-offset: -3px; }
+  .health-action-overlay:focus-visible { outline-offset: -3px; }
 
   .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }
   .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }
   .adm-dialog-button:focus-visible { outline-offset: -4px; }
-}
-
-@keyframes health-progress-spin {
-  to { transform: rotate(1turn); }
 }

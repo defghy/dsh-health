@@ -83,17 +83,17 @@ function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Transl
     <>
       <div className="health-main">
         <div className="health-width health-stack">
-          <SyncFeedback key={repository.id} t={t} />
           <Outlet />
         </div>
       </div>
+      <SyncFeedback key={repository.id} t={t} />
       {tabs.some(tab => tab.path === pathname) && (
         <nav className="health-nav" aria-label={t('navigation')}>
           <div className="health-width">
             <AntTabBar activeKey={pathname} onChange={path => navigate(path, { replace: true })} safeArea>
               {tabs.map(tab => (
                 <AntTabBar.Item key={tab.path} title={
-                  <AntButton className="health-tab-action" fill="none" aria-current={pathname === tab.path ? 'page' : undefined}>
+                  <AntButton className="health-action-overlay" fill="none" aria-current={pathname === tab.path ? 'page' : undefined}>
                     {t(tab.title)}
                   </AntButton>
                 } />
