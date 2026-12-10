@@ -10,7 +10,7 @@ import { Patients } from './views/Patients'
 import { Startup } from './views/Startup'
 import { TabMe } from './views/TabMe'
 import { TabMedInfo } from './views/TabMedInfo'
-import { TabUploadMed } from './views/TabUploadMed'
+import { TabUploadMed } from './views/upload-med/TabUploadMed'
 import css from './HealthPanel.css?inline'
 
 const initialEntries = [{ pathname: '/', state: { enteringPanel: true } }]

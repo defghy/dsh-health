@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import type { MedicalBatchState, MedicalFileState, MedicalStatusResult } from '../../src_host/types'
-import { reqMedicalStatus, reqUploadMedicalFile } from '../api'
-import { Progress, RequestError } from '../components/Controls'
-import type { Translate } from '../components/Controls'
+import type { MedicalBatchState, MedicalFileState, MedicalStatusResult } from '../../../src_host/types'
+import { reqMedicalStatus, reqUploadMedicalFile } from '../../api'
+import { Progress, RequestError } from '../../components/Controls'
+import type { Translate } from '../../components/Controls'
 
 type Status = Extract<MedicalStatusResult, { ok: true }>
 
