@@ -2,11 +2,12 @@
 import { createRequire } from "node:module";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
-import { link, lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, isAbsolute, join, posix, resolve } from "node:path";
+import { cp, link, lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 import { PassThrough } from "stream";
 import { homedir } from "node:os";
 import { setTimeout as setTimeout$1 } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12473,22 +12474,22 @@ async function finishPatientWrite(repository, path, state, pending) {
 	state.pending = void 0;
 	await writeAtomic(path, JSON.stringify(state));
 }
-// src_host/templates/install.ts
+// src_host/templates/skills/install.ts
 var templateDirectory = ".agents/skills/health-parse-files";
-var sourceDirectory = "./src_host/templates/health-parse-files";
+var sourceDirectory = "./src_host/templates/skills/health-parse-files";
 var files = {
 	"scripts/update_health.mjs": `${sourceDirectory}/scripts/update_health.mjs`,
 	"references/health.ts": "./types/health.ts",
 	"SKILL.md": `${sourceDirectory}/SKILL.md`
 };
-async function installSkills(repository) {
+async function installSkills(projectPath) {
 	const paths = [];
 	for (const [file, source] of Object.entries(files)) {
 		const path = `${templateDirectory}/${file}`;
-		await installFile(repository.localProjectPath, path, source);
+		await installFile(projectPath, path, source);
 		paths.push(path);
 	}
-	await (await repositorySync(repository)).enqueueChangedFiles(paths);
+	return paths;
 }
 async function installFile(projectPath, relative, source) {
 	let parent = projectPath;
@@ -12565,6 +12566,25 @@ async function handleAuthorization(request) {
 	}).catch(() => void 0);
 	return Response.json(result);
 }
+// src_host/templates/copy-repo.ts
+async function copyRepositoryTemplate({ localProjectPath: dir, branch }) {
+	if (await readBranch(dir, branch)) return [];
+	const source = fileURLToPath(new URL("./src_host/templates/repo/", import.meta.url));
+	const gitignore = join(source, "gitignore.template");
+	const paths = [".gitignore"];
+	await cp(source, dir, {
+		recursive: true,
+		force: false,
+		async filter(path) {
+			if (path === gitignore || basename(path).toLowerCase() === ".git") return false;
+			const info = await lstat(path);
+			if (info.isFile()) paths.push(relative(source, path).split(sep).join("/"));
+			return info.isFile() || info.isDirectory();
+		}
+	});
+	await cp(gitignore, join(dir, ".gitignore"), { force: false });
+	return paths;
+}
 // src_host/routes/github/repo/bind.ts
 async function bindRepository(fullName, action) {
 	const existing = await getBinding();
@@ -12605,8 +12625,10 @@ async function bindRepository(fullName, action) {
 		await saveGitHubSettings({ initializing: repository });
 	}
 	await initializeCheckout(repository);
+	const templateFiles = action === "create" ? await copyRepositoryTemplate(repository) : [];
 	try {
-		await installSkills(repository);
+		const skillFiles = await installSkills(repository.localProjectPath);
+		await (await repositorySync(repository)).enqueueChangedFiles([...templateFiles, ...skillFiles]);
 	} catch {
 		throw new RepositoryFailure("repoSkillFailed");
 	}
@@ -13215,8 +13237,8 @@ async function resumeBinding() {
 		if (!result.ok || !result.user) return;
 		const binding = await getBinding();
 		if (binding) {
-			await repositorySync(binding);
-			await installSkills(binding).catch((error) => console.warn("[dsh-health] Skill update failed", error));
+			const worker = await repositorySync(binding);
+			await installSkills(binding.localProjectPath).then((paths) => worker.enqueueChangedFiles(paths)).catch((error) => console.warn("[dsh-health] Skill update failed", error));
 			await resumePatientWrite(binding);
 			wakeMedicalQueue(binding);
 		}

@@ -405,7 +405,11 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   const { id } = await f.start('create')
   assert.equal(f.createCount(), 1)
   assert.equal(f.pushCount(), 0)
-  assert.equal(await readFile(join(f.local, '.gitignore'), 'utf8'), '/raw/\n/parse.json\n')
+  for (const [file, source] of [['.gitignore', 'gitignore.template'], ['rawfiles.json', 'rawfiles.json'], ['user.json', 'user.json']]) {
+    const template = new URL(`../src_host/templates/repo/${source}`, import.meta.url)
+    assert.deepEqual(await readFile(join(f.local, file)), await readFile(template))
+  }
+  await assert.rejects(access(join(f.local, 'gitignore.template')), { code: 'ENOENT' })
   assert.equal(git(f.local, 'check-ignore', 'raw/report.pdf', 'raw/.update-health-locks/ticket', 'parse.json'),
     'raw/report.pdf\nraw/.update-health-locks/ticket\nparse.json')
   assert.throws(() => git(f.local, 'check-ignore', 'users/alice/raw/report.pdf'), { status: 1 })
@@ -422,7 +426,9 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   await eventually(f.pendingResponse, Boolean, 'first push reached remote')
   assert.equal(f.pushCount(), 1)
   assert.equal(git(f.remotePath, 'rev-list', '--count', 'main'), '1')
-  assert.equal(git(f.remotePath, 'show', 'main:.gitignore'), '/raw/\n/parse.json')
+  assert.equal(git(f.remotePath, 'show', 'main:.gitignore'),
+    (await readFile(new URL('../src_host/templates/repo/gitignore.template', import.meta.url), 'utf8')).trim())
+  assert.equal(git(f.remotePath, 'show', 'main:rawfiles.json'), '{}')
   assert.match(git(f.remotePath, 'show', 'main:user.json'), /cara/)
   assert.equal((await add('dina')).ok, true)
   assert.doesNotMatch(git(f.remotePath, 'show', 'main:user.json'), /dina/)
@@ -1018,7 +1024,7 @@ test('medical queue pauses for patient deletion and both forms of disconnect', a
 test('medical archive resolves the report patient and recovers interrupted writes', async t => {
   const root = await mkdtemp(join(tmpdir(), 'health-skill-test-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const script = new URL('../src_host/templates/health-parse-files/scripts/update_health.mjs', import.meta.url).pathname
+  const script = new URL('../src_host/templates/skills/health-parse-files/scripts/update_health.mjs', import.meta.url).pathname
   await mkdir(join(root, 'raw'))
   await writeFile(join(root, 'user.json'), JSON.stringify([{ key: 'alice', name: 'Alice' }, { key: 'bob', name: 'Bob' }]))
   function run(raw, reports) {

@@ -16,7 +16,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "types/health.ts", "src_host/templates/health-parse-files"],
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "types/health.ts", "src_host/templates/"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {

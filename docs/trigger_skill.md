@@ -12,7 +12,7 @@ $health：github的repo路径
         a. 以$health为工作目录，发起一次agent对话`$upload_parse_chat`，主要动作：
             - 提取本次需要处理的文件列表：$files
                 - 从 $unhandleFiles 中提取50个文件
-            - 触发一个skill，地址：`dsh-health/src_host/templates/health-parse-files/SKILL.md`
+            - 触发一个skill，地址：`dsh-health/src_host/templates/skills/health-parse-files/SKILL.md`
                 - 提示词：`/health-parse-files 处理以下资料：$files, $当前患者中文 $当前患者英文...`
                 - skill就在`$health/.agents/skills/`下
             - 能够追踪`$upload_parse_chat`进度，知道是否完成，并把状态显示在界面上
