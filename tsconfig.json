@@ -4,7 +4,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
-      "@client": ["./src_client/index.ts"],
+      "@client": ["./src_client/index.tsx"],
       "@client/*": ["./src_client/*"],
       "@host": ["./src_host/index.ts"],
       "@host/*": ["./src_host/*"]

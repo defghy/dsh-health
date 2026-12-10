@@ -1,4 +1,4 @@
-import { createElement as h } from 'react'
+import React from 'react'
 import type { ComponentType } from 'react'
 import type { Translate } from './components/Controls'
 import { HealthPanel } from './HealthPanel'
@@ -27,19 +27,11 @@ const panelId = 'dsh-health'
 const locale = 'health'
 
 function HealthIcon({ size = 16 }: { size?: number }) {
-  return h(
-    'svg',
-    {
-      viewBox: '0 0 24 24',
-      width: size,
-      height: size,
-      fill: 'none',
-      stroke: 'currentColor',
-      strokeWidth: 1.75,
-      strokeLinejoin: 'round',
-      'aria-hidden': true,
-    },
-    h('path', { d: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z' })
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor"
+      strokeWidth={1.75} strokeLinejoin="round" aria-hidden={true}>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+    </svg>
   )
 }
 
@@ -60,7 +52,7 @@ export function apply(ctx: ClientContext) {
         key: panelId,
         locale,
       },
-      props => h(HealthPanel, { ...props, sessionNavigation })
+      props => <HealthPanel {...props} sessionNavigation={sessionNavigation} />
     )
   )
 

@@ -30,7 +30,7 @@ export default defineConfig({
     target: 'esnext',
     minify: false,
     lib: {
-      entry: fileURLToPath(new URL('../src_client/index.ts', import.meta.url)),
+      entry: fileURLToPath(new URL('../src_client/index.tsx', import.meta.url)),
       formats: ['cjs'],
       fileName: () => 'client.js',
       cssFileName: 'client',
