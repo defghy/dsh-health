@@ -31,6 +31,7 @@ export function TabUploadMed({ bindingId, t }: { bindingId: string; t: Translate
   const upload = useRef(false)
   const refresh = useRef<() => void>(() => {})
 
+  // BoundPanel remounts this view when the binding changes.
   useEffect(() => {
     const instance = {}
     view.current = instance
@@ -80,7 +81,7 @@ export function TabUploadMed({ bindingId, t }: { bindingId: string; t: Translate
       document.removeEventListener('visibilitychange', refresh.current)
       view.current = undefined
     }
-  }, [bindingId])
+  }, [])
 
   async function submit(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0]

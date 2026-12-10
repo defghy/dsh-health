@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import type { Patient } from '../../types/health'
 import { ConfirmAction, Progress, RequestError, RequiredInput } from '../components/Controls'
 import type { Translate } from '../components/Controls'
-import { usePatients } from '../store/patients'
+import { loadPatients, usePatients } from '../store/patients'
 
 function operationId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
@@ -11,7 +11,7 @@ function operationId() {
 
 /** 患者管理页，展示患者列表，支持新增、删除和切换当前患者。 */
 export function Patients({ t }: { t: Translate }) {
-  const { data, loading, writing, failure, load, mutate, clearFailure } = usePatients()
+  const { data, loading, writing, failure, mutate, clearFailure } = usePatients()
   const nameId = useId()
   const keyId = useId()
   const [adding, setAdding] = useState(false)
@@ -20,7 +20,7 @@ export function Patients({ t }: { t: Translate }) {
   const busy = loading || writing
   const nameInvalid = failure?.message === 'patientNameInvalid'
   const keyInvalid = failure?.message === 'patientKeyInvalid' || failure?.message === 'patientKeyExists'
-  useEffect(() => { void load() }, [load])
+  useEffect(() => { void loadPatients() }, [])
 
   function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
