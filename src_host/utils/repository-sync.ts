@@ -75,8 +75,9 @@ class RepositorySync {
 
   async enqueue(medicalBatchId?: string) {
     if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return
+    // 新的变更进来时顺带清掉上次失败状态，下一次上传即可自动重试，而不是一直停在错误里。
     await this.save({
-      ...this.state, medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
+      ...this.state, error: undefined, medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
       pending: this.state.pending ?? { due: Date.now() },
     })
     this.schedule()

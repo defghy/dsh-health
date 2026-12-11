@@ -11780,6 +11780,7 @@ var RepositorySync = class {
 		if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return;
 		await this.save({
 			...this.state,
+			error: void 0,
 			medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
 			pending: this.state.pending ?? { due: Date.now() }
 		});
