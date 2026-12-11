@@ -1,8 +1,8 @@
 import { cp, lstat } from 'node:fs/promises'
 import { basename, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readBranch } from '../api-github'
 import type { GitHubRepository } from '../types'
-import { readBranch } from '../utils/repository-tree'
 
 // 将模板复制到尚无提交的项目，重试时保留已存在的文件。
 export async function copyRepositoryTemplate({ localProjectPath: dir, branch }: GitHubRepository) {

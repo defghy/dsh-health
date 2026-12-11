@@ -1,8 +1,7 @@
 import fs from 'node:fs'
-import { clone as gitClone, listServerRefs, push as gitPush } from 'isomorphic-git'
+import { clone as gitClone, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
 import gitHttp from 'isomorphic-git/http/node'
 import { getGitHubSettings } from './store/github'
-import { SyncConflict } from './utils/repository-tree'
 import type { AuthorizationError, GitHubUser, RepositoryError } from './types'
 
 type GitHubFailure = { ok: false; error: AuthorizationError }
@@ -72,6 +71,8 @@ export class RepositoryFailure extends Error {
   }
 }
 
+export class SyncConflict extends Error {}
+
 export function isFullName(fullName: unknown): fullName is string {
   return typeof fullName === 'string' && fullNamePattern.test(fullName)
 }
@@ -138,6 +139,15 @@ function gitTransport(cancellation?: AbortSignal) {
   }
 }
 
+export async function readBranch(dir: string, branch: string) {
+  try {
+    return await resolveRef({ fs, dir, ref: `refs/heads/${branch}` })
+  } catch (error) {
+    if ((error as { code?: string }).code === 'NotFoundError') return null
+    throw error
+  }
+}
+
 export async function getRemoteBranch(fullName: string, branch: string, signal?: AbortSignal) {
   const refs = await listServerRefs({
     ...gitTransport(signal), url: `${githubUrl}${fullName}.git`, protocolVersion: 1,
@@ -199,5 +209,3 @@ export async function pushRepository(fullName: string, localProjectPath: string,
   })
   if (!result.ok || !result.refs?.[branchRef]?.ok) throw new Error('Git push failed')
 }
-
-export { sync } from './utils/repository-sync'

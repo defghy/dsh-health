@@ -5,10 +5,10 @@ import fs from "node:fs";
 import { cp, link, lstat, mkdir, readFile, readdir, realpath, rename, rm, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { PassThrough } from "stream";
+import { setTimeout as setTimeout$1 } from "node:timers/promises";
+import { homedir } from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { homedir } from "node:os";
-import { setTimeout as setTimeout$1 } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 // \0rolldown/runtime.js
 var __create = Object.create;
@@ -10700,8 +10700,135 @@ async function saveGitHubSettings(changes) {
 function resetGitHubSettings() {
 	githubSettings = readSettings(void 0);
 }
-// src_host/utils/repository-tree.ts
+// src_host/api-github.ts
+var patPattern = /^[A-Za-z0-9_]+$/;
+var githubApiOrigin = "https://api.github.com";
+var githubUrl = "https://github.com/";
+var fullNamePattern = /^[a-z\d-]+\/(?!\.{1,2}$)[a-z\d_.-]{1,100}$/i;
+function failure(error) {
+	return {
+		ok: false,
+		error
+	};
+}
+function requestGitHub(path, options = { method: "GET" }, pat = getGitHubSettings().pat) {
+	const url = new URL(path, githubApiOrigin);
+	if (url.origin !== githubApiOrigin) throw new Error("Unexpected GitHub API origin");
+	const headers = {
+		Accept: "application/vnd.github+json",
+		Authorization: `Bearer ${pat}`,
+		"X-GitHub-Api-Version": "2026-03-10"
+	};
+	return fetch(url, {
+		method: options.method,
+		headers: options.method === "POST" ? {
+			...headers,
+			"Content-Type": "application/json"
+		} : headers,
+		body: options.method === "POST" ? JSON.stringify(options.body) : void 0,
+		redirect: "error",
+		signal: AbortSignal.any([AbortSignal.timeout(15e3), ...options.signal ? [options.signal] : []])
+	});
+}
+async function verifyPat(candidate) {
+	const pat = candidate ?? getGitHubSettings().pat;
+	if (!pat || !patPattern.test(pat)) return failure("invalidPat");
+	try {
+		const response = await requestGitHub("/user", void 0, candidate);
+		if (!response.ok) {
+			await response.body?.cancel();
+			if (response.status === 401) return failure("invalidPat");
+			if (response.status === 403 || response.status === 429) return failure("githubDenied");
+			return failure("githubUnavailable");
+		}
+		const { login, id, name, avatar_url: avatarUrl } = await response.json();
+		if (typeof login !== "string" || !login) return failure("githubUnavailable");
+		return {
+			ok: true,
+			login,
+			user: {
+				login,
+				id: typeof id === "number" ? id : null,
+				name: typeof name === "string" ? name : null,
+				avatarUrl: typeof avatarUrl === "string" ? avatarUrl : null
+			}
+		};
+	} catch {
+		return failure("githubUnavailable");
+	}
+}
+var RepositoryFailure = class extends Error {
+	constructor(error) {
+		super(error);
+		this.error = error;
+	}
+};
 var SyncConflict = class extends Error {};
+function isFullName(fullName) {
+	return typeof fullName === "string" && fullNamePattern.test(fullName);
+}
+function fixedRepositoryName(login) {
+	const fullName = `${login}/health`;
+	if (!isFullName(fullName)) throw new RepositoryFailure("repoInvalid");
+	return fullName;
+}
+async function requestRepository(path, failure, options) {
+	try {
+		const response = await requestGitHub(path, options);
+		if (response.ok || response.status === 404) return response;
+		await response.body?.cancel();
+		if (response.status === 401) throw new RepositoryFailure("invalidPat");
+		if ([403, 429].includes(response.status)) throw new RepositoryFailure("repoAccessDenied");
+	} catch (error) {
+		if (error instanceof RepositoryFailure) throw error;
+	}
+	throw new RepositoryFailure(failure);
+}
+async function parseRepository(response, expectedName, failure) {
+	const data = await response.json().catch(() => null);
+	if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase() || typeof data.default_branch !== "string" || !data.default_branch) throw new RepositoryFailure(failure);
+	return {
+		fullName: expectedName,
+		branch: data.default_branch
+	};
+}
+async function createRepository$1(fullName) {
+	return parseRepository(await requestRepository("/user/repos", "repoCreateFailed", {
+		method: "POST",
+		body: {
+			name: "health",
+			private: true
+		}
+	}), fullName, "repoCreateFailed");
+}
+async function getRepository(fullName) {
+	if (!isFullName(fullName)) throw new RepositoryFailure("repoInvalid");
+	const response = await requestRepository(`/repos/${fullName}`, "repoDownloadFailed");
+	if (response.status === 404) {
+		await response.body?.cancel();
+		return null;
+	}
+	return parseRepository(response, fullName, "repoDownloadFailed");
+}
+function gitTransport(cancellation) {
+	const { pat } = getGitHubSettings();
+	const timeout = AbortSignal.timeout(6e4);
+	const signal = cancellation ? AbortSignal.any([timeout, cancellation]) : timeout;
+	return {
+		http: { request: (request) => index.request({
+			...request,
+			signal,
+			fetchOptions: {
+				...request.fetchOptions,
+				followRedirects: false
+			}
+		}) },
+		onAuth: () => ({
+			username: "x-access-token",
+			password: pat
+		})
+	};
+}
 async function readBranch(dir, branch) {
 	try {
 		return await (0, import_isomorphic_git.resolveRef)({
@@ -10714,12 +10841,67 @@ async function readBranch(dir, branch) {
 		throw error;
 	}
 }
-// src_host/utils/repository-lock.ts
-var tail = Promise.resolve();
-function withRepositoryLock(operation) {
-	const result = tail.then(operation);
-	tail = result.catch(() => void 0);
-	return result;
+async function getRemoteBranch(fullName, branch, signal) {
+	return (await (0, import_isomorphic_git.listServerRefs)({
+		...gitTransport(signal),
+		url: `https://github.com/${fullName}.git`,
+		protocolVersion: 1
+	})).find((ref) => ref.ref === `refs/heads/${branch}`)?.oid ?? null;
+}
+async function remoteContains(fullName, candidate, tip, signal) {
+	if (candidate === tip) return true;
+	const response = await requestGitHub(`/repos/${fullName}/compare/${candidate}...${tip}`, {
+		method: "GET",
+		signal
+	});
+	if (response.status === 404) {
+		await response.body?.cancel();
+		return false;
+	}
+	if (!response.ok) {
+		await response.body?.cancel();
+		throw new Error("Could not verify remote history");
+	}
+	const { status } = await response.json();
+	return status === "ahead" || status === "identical";
+}
+async function cloneRepository(fullName, localProjectPath, branch) {
+	try {
+		await (0, import_isomorphic_git.clone)({
+			fs,
+			...gitTransport(),
+			dir: localProjectPath,
+			url: `${githubUrl}${fullName}.git`,
+			ref: branch,
+			depth: 1,
+			singleBranch: true,
+			noTags: true
+		});
+	} catch {
+		throw new RepositoryFailure("repoDownloadFailed");
+	}
+}
+async function pushRepository(fullName, localProjectPath, branch, ref, signal, expectedTip) {
+	const branchRef = `refs/heads/${branch}`;
+	let moved = false;
+	const result = await (0, import_isomorphic_git.push)({
+		fs,
+		...gitTransport(signal),
+		dir: localProjectPath,
+		url: `${githubUrl}${fullName}.git`,
+		remote: "origin",
+		ref,
+		remoteRef: branchRef,
+		signal,
+		onPrePush: ({ remoteRef }) => {
+			moved = remoteRef.oid !== (expectedTip ?? "0".repeat(40));
+			return !moved;
+		}
+	}).catch((error) => {
+		if (moved) throw new SyncConflict("Remote branch moved");
+		throw error;
+	});
+	if (!result.ok || !result.refs?.[branchRef]?.ok) throw new Error("Git push failed");
 }
 // src_host/utils/paths.ts
 function getDataDirectory() {
@@ -10747,6 +10929,65 @@ async function medicalQueuePath(bindingId, create = false) {
 }
 function isMissing(error) {
 	return error?.code === "ENOENT";
+}
+// src_host/routes/patients/utils.ts
+var patientKeyPattern = /^[a-z][a-z0-9_-]*$/;
+function validKey(key) {
+	return typeof key === "string" && patientKeyPattern.test(key);
+}
+function selectedPatient(repository, patients) {
+	const { selection } = getGitHubSettings();
+	if (selection?.bindingId !== repository.id) return null;
+	return patients.find((patient) => patient.key === selection.key) ?? null;
+}
+function patientResult(repository, patients) {
+	return {
+		ok: true,
+		bindingId: repository.id,
+		patients,
+		current: selectedPatient(repository, patients)
+	};
+}
+// src_host/routes/patients/state.ts
+var patientFile = "user.json";
+var PatientFailure = class extends Error {
+	constructor(code) {
+		super(code);
+		this.code = code;
+	}
+};
+async function readPatientFile(repository) {
+	const path = join(repository.localProjectPath, patientFile);
+	try {
+		if (!(await lstat(path)).isFile()) throw new PatientFailure("patientFileInvalid");
+		return await readFile(path, "utf8");
+	} catch (error) {
+		if (isMissing(error)) return null;
+		if (error instanceof PatientFailure) throw error;
+		throw new PatientFailure("patientReadFailed");
+	}
+}
+function parsePatients(raw) {
+	if (raw === null) return [];
+	try {
+		const records = JSON.parse(raw);
+		if (!Array.isArray(records)) throw new Error("Expected an array");
+		const keys = /* @__PURE__ */ new Set();
+		return records.map((record) => {
+			if (typeof record?.name !== "string" || !record.name.trim() || !validKey(record.key) || keys.has(record.key)) throw new Error("Invalid patient");
+			keys.add(record.key);
+			return record;
+		});
+	} catch {
+		throw new PatientFailure("patientFileInvalid");
+	}
+}
+// src_host/utils/repository-lock.ts
+var tail = Promise.resolve();
+function withRepositoryLock(operation) {
+	const result = tail.then(operation);
+	tail = result.catch(() => void 0);
+	return result;
 }
 // src_host/store/repository.ts
 async function readLocalState(path) {
@@ -11023,248 +11264,6 @@ var RepositorySync = class {
 		await pushRepository(fullName, localProjectPath, branch, candidateRef, signal, candidate.base);
 	}
 };
-// src_host/api-github.ts
-var patPattern = /^[A-Za-z0-9_]+$/;
-var githubApiOrigin = "https://api.github.com";
-var githubUrl = "https://github.com/";
-var fullNamePattern = /^[a-z\d-]+\/(?!\.{1,2}$)[a-z\d_.-]{1,100}$/i;
-function failure(error) {
-	return {
-		ok: false,
-		error
-	};
-}
-function requestGitHub(path, options = { method: "GET" }, pat = getGitHubSettings().pat) {
-	const url = new URL(path, githubApiOrigin);
-	if (url.origin !== githubApiOrigin) throw new Error("Unexpected GitHub API origin");
-	const headers = {
-		Accept: "application/vnd.github+json",
-		Authorization: `Bearer ${pat}`,
-		"X-GitHub-Api-Version": "2026-03-10"
-	};
-	return fetch(url, {
-		method: options.method,
-		headers: options.method === "POST" ? {
-			...headers,
-			"Content-Type": "application/json"
-		} : headers,
-		body: options.method === "POST" ? JSON.stringify(options.body) : void 0,
-		redirect: "error",
-		signal: AbortSignal.any([AbortSignal.timeout(15e3), ...options.signal ? [options.signal] : []])
-	});
-}
-async function verifyPat(candidate) {
-	const pat = candidate ?? getGitHubSettings().pat;
-	if (!pat || !patPattern.test(pat)) return failure("invalidPat");
-	try {
-		const response = await requestGitHub("/user", void 0, candidate);
-		if (!response.ok) {
-			await response.body?.cancel();
-			if (response.status === 401) return failure("invalidPat");
-			if (response.status === 403 || response.status === 429) return failure("githubDenied");
-			return failure("githubUnavailable");
-		}
-		const { login, id, name, avatar_url: avatarUrl } = await response.json();
-		if (typeof login !== "string" || !login) return failure("githubUnavailable");
-		return {
-			ok: true,
-			login,
-			user: {
-				login,
-				id: typeof id === "number" ? id : null,
-				name: typeof name === "string" ? name : null,
-				avatarUrl: typeof avatarUrl === "string" ? avatarUrl : null
-			}
-		};
-	} catch {
-		return failure("githubUnavailable");
-	}
-}
-var RepositoryFailure = class extends Error {
-	constructor(error) {
-		super(error);
-		this.error = error;
-	}
-};
-function isFullName(fullName) {
-	return typeof fullName === "string" && fullNamePattern.test(fullName);
-}
-function fixedRepositoryName(login) {
-	const fullName = `${login}/health`;
-	if (!isFullName(fullName)) throw new RepositoryFailure("repoInvalid");
-	return fullName;
-}
-async function requestRepository(path, failure, options) {
-	try {
-		const response = await requestGitHub(path, options);
-		if (response.ok || response.status === 404) return response;
-		await response.body?.cancel();
-		if (response.status === 401) throw new RepositoryFailure("invalidPat");
-		if ([403, 429].includes(response.status)) throw new RepositoryFailure("repoAccessDenied");
-	} catch (error) {
-		if (error instanceof RepositoryFailure) throw error;
-	}
-	throw new RepositoryFailure(failure);
-}
-async function parseRepository(response, expectedName, failure) {
-	const data = await response.json().catch(() => null);
-	if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase() || typeof data.default_branch !== "string" || !data.default_branch) throw new RepositoryFailure(failure);
-	return {
-		fullName: expectedName,
-		branch: data.default_branch
-	};
-}
-async function createRepository$1(fullName) {
-	return parseRepository(await requestRepository("/user/repos", "repoCreateFailed", {
-		method: "POST",
-		body: {
-			name: "health",
-			private: true
-		}
-	}), fullName, "repoCreateFailed");
-}
-async function getRepository(fullName) {
-	if (!isFullName(fullName)) throw new RepositoryFailure("repoInvalid");
-	const response = await requestRepository(`/repos/${fullName}`, "repoDownloadFailed");
-	if (response.status === 404) {
-		await response.body?.cancel();
-		return null;
-	}
-	return parseRepository(response, fullName, "repoDownloadFailed");
-}
-function gitTransport(cancellation) {
-	const { pat } = getGitHubSettings();
-	const timeout = AbortSignal.timeout(6e4);
-	const signal = cancellation ? AbortSignal.any([timeout, cancellation]) : timeout;
-	return {
-		http: { request: (request) => index.request({
-			...request,
-			signal,
-			fetchOptions: {
-				...request.fetchOptions,
-				followRedirects: false
-			}
-		}) },
-		onAuth: () => ({
-			username: "x-access-token",
-			password: pat
-		})
-	};
-}
-async function getRemoteBranch(fullName, branch, signal) {
-	return (await (0, import_isomorphic_git.listServerRefs)({
-		...gitTransport(signal),
-		url: `https://github.com/${fullName}.git`,
-		protocolVersion: 1
-	})).find((ref) => ref.ref === `refs/heads/${branch}`)?.oid ?? null;
-}
-async function remoteContains(fullName, candidate, tip, signal) {
-	if (candidate === tip) return true;
-	const response = await requestGitHub(`/repos/${fullName}/compare/${candidate}...${tip}`, {
-		method: "GET",
-		signal
-	});
-	if (response.status === 404) {
-		await response.body?.cancel();
-		return false;
-	}
-	if (!response.ok) {
-		await response.body?.cancel();
-		throw new Error("Could not verify remote history");
-	}
-	const { status } = await response.json();
-	return status === "ahead" || status === "identical";
-}
-async function cloneRepository(fullName, localProjectPath, branch) {
-	try {
-		await (0, import_isomorphic_git.clone)({
-			fs,
-			...gitTransport(),
-			dir: localProjectPath,
-			url: `${githubUrl}${fullName}.git`,
-			ref: branch,
-			depth: 1,
-			singleBranch: true,
-			noTags: true
-		});
-	} catch {
-		throw new RepositoryFailure("repoDownloadFailed");
-	}
-}
-async function pushRepository(fullName, localProjectPath, branch, ref, signal, expectedTip) {
-	const branchRef = `refs/heads/${branch}`;
-	let moved = false;
-	const result = await (0, import_isomorphic_git.push)({
-		fs,
-		...gitTransport(signal),
-		dir: localProjectPath,
-		url: `${githubUrl}${fullName}.git`,
-		remote: "origin",
-		ref,
-		remoteRef: branchRef,
-		signal,
-		onPrePush: ({ remoteRef }) => {
-			moved = remoteRef.oid !== (expectedTip ?? "0".repeat(40));
-			return !moved;
-		}
-	}).catch((error) => {
-		if (moved) throw new SyncConflict("Remote branch moved");
-		throw error;
-	});
-	if (!result.ok || !result.refs?.[branchRef]?.ok) throw new Error("Git push failed");
-}
-// src_host/routes/patients/utils.ts
-var patientKeyPattern = /^[a-z][a-z0-9_-]*$/;
-function validKey(key) {
-	return typeof key === "string" && patientKeyPattern.test(key);
-}
-function selectedPatient(repository, patients) {
-	const { selection } = getGitHubSettings();
-	if (selection?.bindingId !== repository.id) return null;
-	return patients.find((patient) => patient.key === selection.key) ?? null;
-}
-function patientResult(repository, patients) {
-	return {
-		ok: true,
-		bindingId: repository.id,
-		patients,
-		current: selectedPatient(repository, patients)
-	};
-}
-// src_host/routes/patients/state.ts
-var patientFile = "user.json";
-var PatientFailure = class extends Error {
-	constructor(code) {
-		super(code);
-		this.code = code;
-	}
-};
-async function readPatientFile(repository) {
-	const path = join(repository.localProjectPath, patientFile);
-	try {
-		if (!(await lstat(path)).isFile()) throw new PatientFailure("patientFileInvalid");
-		return await readFile(path, "utf8");
-	} catch (error) {
-		if (isMissing(error)) return null;
-		if (error instanceof PatientFailure) throw error;
-		throw new PatientFailure("patientReadFailed");
-	}
-}
-function parsePatients(raw) {
-	if (raw === null) return [];
-	try {
-		const records = JSON.parse(raw);
-		if (!Array.isArray(records)) throw new Error("Expected an array");
-		const keys = /* @__PURE__ */ new Set();
-		return records.map((record) => {
-			if (typeof record?.name !== "string" || !record.name.trim() || !validKey(record.key) || keys.has(record.key)) throw new Error("Invalid patient");
-			keys.add(record.key);
-			return record;
-		});
-	} catch {
-		throw new PatientFailure("patientFileInvalid");
-	}
-}
 // src_host/medical/queue.ts
 var rawFilesName = "rawfiles.json";
 var fileStates = [
