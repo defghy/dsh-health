@@ -78,7 +78,7 @@ class RepositorySync {
     if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return
     await this.save({
       ...this.state, medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
-      pending: this.state.pending ?? { due: Date.now() + interval },
+      pending: this.state.pending ?? { due: Date.now() },
     })
     this.schedule()
   }
@@ -104,9 +104,9 @@ class RepositorySync {
   }
 
   schedule() {
-    const batch = this.state.active ?? this.state.pending
-    if (!batch || this.timer || this.running || this.state.error || this.controller.signal.aborted) return
-    const deadline = Math.max(batch.due, this.state.lastStart + interval)
+    if ((!this.state.active && !this.state.pending) || this.timer || this.running || this.state.error || this.controller.signal.aborted) return
+    // 从上一批实际开始的时间计算窗口，窗口内的新变更共用下一批。
+    const deadline = this.state.lastStart + interval
     this.timer = setTimeout(() => {
       this.timer = undefined
       void this.run()
@@ -190,7 +190,8 @@ class RepositorySync {
     const tree = await this.git('write-tree')
     const previousTree = base ? (await readCommit({ fs, dir, oid: base })).commit.tree : emptyTree
     if (tree === previousTree) return
-    const author = { name: 'DSH Health', email: 'dsh-health@localhost', timestamp: Math.floor(due / 1000), timezoneOffset: 0 }
+    const timestamp = Math.floor(Math.min(due, this.state.lastStart) / 1000)
+    const author = { name: 'DSH Health', email: 'dsh-health@localhost', timestamp, timezoneOffset: 0 }
     const oid = await writeCommit({
       fs, dir, commit: { tree, parent: base ? [base] : [], author, committer: author, message: 'Update Health repository' },
     })

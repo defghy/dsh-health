@@ -11782,7 +11782,7 @@ var RepositorySync = class {
 		await this.save({
 			...this.state,
 			medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
-			pending: this.state.pending ?? { due: Date.now() + interval }
+			pending: this.state.pending ?? { due: Date.now() }
 		});
 		this.schedule();
 	}
@@ -11806,9 +11806,8 @@ var RepositorySync = class {
 		await this.network?.catch(() => void 0);
 	}
 	schedule() {
-		const batch = this.state.active ?? this.state.pending;
-		if (!batch || this.timer || this.running || this.state.error || this.controller.signal.aborted) return;
-		const deadline = Math.max(batch.due, this.state.lastStart + interval);
+		if (!this.state.active && !this.state.pending || this.timer || this.running || this.state.error || this.controller.signal.aborted) return;
+		const deadline = this.state.lastStart + interval;
 		this.timer = setTimeout(() => {
 			this.timer = void 0;
 			this.run();
@@ -11908,7 +11907,7 @@ var RepositorySync = class {
 		const author = {
 			name: "DSH Health",
 			email: "dsh-health@localhost",
-			timestamp: Math.floor(due / 1e3),
+			timestamp: Math.floor(Math.min(due, this.state.lastStart) / 1e3),
 			timezoneOffset: 0
 		};
 		const oid = await (0, import_isomorphic_git.writeCommit)({

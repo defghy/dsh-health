@@ -399,7 +399,7 @@ test('workspace registration reuses a concurrent user entry and recovers interru
   assert.equal((await f.post(repo, { action: 'status' })).repository.id, id)
 })
 
-test('private initialization, clock window, next batch, no-op and persisted retries', async t => {
+test('private initialization, leading and trailing sync, no-op and persisted retries', async t => {
   const f = await fixture(t, { missing: true })
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: new Date(2026, 11, 1, 11, 5).getTime() })
   const clock = t.mock.timers
@@ -434,25 +434,25 @@ test('private initialization, clock window, next batch, no-op and persisted retr
     'raw/report.pdf\nraw/.update-health-locks/ticket\nparse.json')
   assert.throws(() => git(f.local, 'check-ignore', 'users/alice/raw/report.pdf'), { status: 1 })
   assert.deepEqual(await patient(f, id, { action: 'list' }), { ok: true, bindingId: id, patients: [], current: null })
-  const add = (key, operationId = key) => patient(f, id, { action: 'add', key, name: key, operationId })
-  assert.equal((await add('alice')).ok, true)
-  clock.tick(5000)
-  assert.equal((await add('bob')).ok, true)
-  clock.tick(14000)
-  assert.equal((await add('cara')).ok, true)
-  assert.equal(f.pushCount(), 0)
   f.mode('hold')
-  clock.tick(1000)
+  clock.tick(0)
   await eventually(f.pendingResponse, Boolean, 'first push reached remote')
   assert.equal(f.pushCount(), 1)
   assert.equal(git(f.remotePath, 'rev-list', '--count', 'main'), '1')
   assert.equal(git(f.remotePath, 'show', 'main:.gitignore'),
     (await readFile(new URL('../src_host/templates/repo/gitignore.template', import.meta.url), 'utf8')).trim())
   assert.equal(git(f.remotePath, 'show', 'main:rawfiles.json'), '{}')
-  assert.match(git(f.remotePath, 'show', 'main:user.json'), /cara/)
+  assert.deepEqual(JSON.parse(git(f.remotePath, 'show', 'main:user.json')), [])
+
+  const add = (key, operationId = key) => patient(f, id, { action: 'add', key, name: key, operationId })
+  clock.tick(5000)
+  assert.equal((await add('alice')).ok, true)
+  clock.tick(5000)
+  assert.equal((await add('bob')).ok, true)
+  clock.tick(9000)
+  assert.equal((await add('cara')).ok, true)
   assert.equal((await add('dina')).ok, true)
   assert.doesNotMatch(git(f.remotePath, 'show', 'main:user.json'), /dina/)
-  clock.tick(19000)
   f.mode('normal')
   f.pendingResponse()()
   await syncState(f, id, 'pending')
@@ -460,7 +460,7 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   clock.tick(1000)
   await syncState(f, id, 'idle')
   assert.equal(f.pushCount(), 2)
-  assert.match(git(f.remotePath, 'show', 'main:user.json'), /dina/)
+  assert.deepEqual(JSON.parse(git(f.remotePath, 'show', 'main:user.json')).map(item => item.key), ['alice', 'bob', 'cara', 'dina'])
   assert.equal(git(f.local, 'status', '--porcelain'), '')
 
   assert.equal((await add('dina')).patients.length, 4)
@@ -470,9 +470,10 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   await syncState(f, id, 'idle')
   assert.equal(f.pushCount(), 2)
 
+  clock.tick(20000)
   f.mode('reject')
   await add('erin')
-  clock.tick(20000)
+  clock.tick(0)
   assert.equal((await syncState(f, id, 'failed')).status.error, 'syncPushFailed')
   f.restart()
   await f.post(auth, { action: 'status' })
@@ -843,6 +844,7 @@ test('medical upload atomically registers unique names and recovers an orphaned 
 
 test('medical migration fills missing index entries and preserves existing repository states', async t => {
   const host = await fixture(t, { empty: false })
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
   const { id } = await host.start()
   const reportName = name => `${name}_${createHash('md5').update(name).digest('hex')}.pdf`
   const legacyPath = join(host.local, 'parse.json')
@@ -866,6 +868,9 @@ test('medical migration fills missing index entries and preserves existing repos
   assert.deepEqual(await uploadReport(host, id, 'remote.pdf', 'remote'), { ok: true, duplicate: true, state: 'parsing' })
   await assert.rejects(access(join(host.local, 'raw')), { code: 'ENOENT' })
   assert.equal((await host.post('sync', { action: 'status', bindingId: id })).status.state, 'pending')
+  t.mock.timers.tick(0)
+  await syncState(host, id, 'idle')
+  assert.deepEqual(JSON.parse(git(host.remotePath, 'show', 'main:rawfiles.json')), await readRawFiles(host))
 })
 
 
