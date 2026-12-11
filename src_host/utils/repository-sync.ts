@@ -11,7 +11,6 @@ const exec = promisify(execFile)
 const interval = 20_000
 const candidateRef = 'refs/dsh-health/sync'
 const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
-const localPaths = ['raw', 'parse.json']
 type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
 type Candidate = { base: string | null; oid: string; needsIndexUpdate?: boolean }
 type Batch = { due: number; candidate?: Candidate }
@@ -183,10 +182,8 @@ class RepositorySync {
       return candidate
     }
 
-    if (await this.git('diff', '--cached', '--name-only', '--', ...localPaths)) {
-      throw new SyncConflict('Local-only files have staged changes')
-    }
-    await this.git('add', '--all', '--', '.', ...localPaths.map(path => `:(top,exclude)${path}`))
+    // 整个项目的改动一起提交；无改动时 write-tree 与上一提交一致，直接返回。
+    await this.git('add', '--all')
     const tree = await this.git('write-tree')
     const previousTree = base ? (await readCommit({ fs, dir, oid: base })).commit.tree : emptyTree
     if (tree === previousTree) return

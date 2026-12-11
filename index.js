@@ -11722,7 +11722,6 @@ var exec = promisify(execFile);
 var interval = 2e4;
 var candidateRef = "refs/dsh-health/sync";
 var emptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
-var localPaths = ["raw", "parse.json"];
 var worker$1;
 async function sync(repository, medicalBatchId) {
 	await (await repositorySync(repository)).enqueue(medicalBatchId);
@@ -11896,8 +11895,7 @@ var RepositorySync = class {
 			await this.updateBranch(candidate);
 			return candidate;
 		}
-		if (await this.git("diff", "--cached", "--name-only", "--", ...localPaths)) throw new SyncConflict("Local-only files have staged changes");
-		await this.git("add", "--all", "--", ".", ...localPaths.map((path) => `:(top,exclude)${path}`));
+		await this.git("add", "--all");
 		const tree = await this.git("write-tree");
 		if (tree === (base ? (await (0, import_isomorphic_git.readCommit)({
 			fs,
