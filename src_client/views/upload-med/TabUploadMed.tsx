@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent } from 'react'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '../../../src_host/types'
 import { reqMedicalStatus, reqUploadMedicalFiles } from '../../api'
 import { Progress, RequestError } from '../../components/Controls'
@@ -8,6 +7,12 @@ import { AiSessions } from './AiSessions'
 import type { SessionNavigation } from './AiSessions'
 
 type Status = Extract<MedicalStatusResult, { ok: true }>
+type FilePickerWindow = typeof window & {
+  showOpenFilePicker: (options: {
+    multiple: boolean
+    types: { accept: Record<string, string[]> }[]
+  }) => Promise<FileSystemFileHandle[]>
+}
 
 const fileLabels = {
   queued: 'medicalFileQueued',
@@ -24,7 +29,6 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
   const [statusError, setStatusError] = useState<string>()
   const [uploading, setUploading] = useState(false)
   const [feedback, setFeedback] = useState<MedicalUploadBatchResult>()
-  const input = useRef<HTMLInputElement>(null)
   const view = useRef<object>()
   const upload = useRef(false)
   const refresh = useRef<() => void>(() => {})
@@ -81,16 +85,29 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
     }
   }, [])
 
-  /** 提交本次选取，并在当前上传页显示结果。 */
-  async function submit(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.currentTarget.files ?? [])
-    event.currentTarget.value = ''
-    if (!files.length || !status?.current || upload.current) return
+  /** 选择图片或 PDF，批量提交并显示结果。 */
+  async function chooseFiles() {
     const instance = view.current
+    if (!instance || !status?.current || statusError || upload.current) return
     upload.current = true
-    setUploading(true)
-    setFeedback(undefined)
     try {
+      const handles = await (window as FilePickerWindow).showOpenFilePicker({
+        multiple: true,
+        types: [{
+          accept: {
+            'image/*': ['.avif', '.bmp', '.gif', '.heic', '.heif', '.jpeg', '.jpg', '.png', '.svg', '.tif', '.tiff', '.webp'],
+            'application/pdf': ['.pdf'],
+          },
+        }],
+      }).catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return []
+        throw error
+      })
+      if (view.current !== instance || !handles.length) return
+      setUploading(true)
+      setFeedback(undefined)
+      const files = await Promise.all(handles.map(handle => handle.getFile()))
+      if (view.current !== instance) return
       const result = await reqUploadMedicalFiles(bindingId, files)
       if (view.current !== instance) return
       setFeedback(result)
@@ -109,10 +126,9 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
         <p className="health-muted">{t('uploadFileHelp')}</p>
         {status?.current ? <p>{t('currentPatient')} · <strong>{status.current.name}</strong></p>
           : status && <p className="health-muted">{t('medicalPatientRequired')}</p>}
-        <input ref={input} type="file" accept="image/*,application/pdf,.pdf" multiple hidden onChange={submit} />
         <div className="health-actions">
           <AntButton color="success" size="small" disabled={!status?.current || !!statusError || uploading}
-            onClick={() => input.current?.click()}>{t('uploadFile')}</AntButton>
+            onClick={chooseFiles}>{t('uploadFile')}</AntButton>
           <AntButton color="success" size="small" disabled>{t('uploadFolder')}</AntButton>
         </div>
         {uploading && <Progress label={t('medicalUploading')} />}

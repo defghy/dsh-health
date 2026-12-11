@@ -22102,7 +22102,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const [statusError, setStatusError] = (0, react$1.useState)();
 			const [uploading, setUploading] = (0, react$1.useState)(false);
 			const [feedback, setFeedback] = (0, react$1.useState)();
-			const input = (0, react$1.useRef)(null);
 			const view = (0, react$1.useRef)();
 			const upload = (0, react$1.useRef)(false);
 			const refresh = (0, react$1.useRef)(() => {});
@@ -22156,16 +22155,40 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					view.current = void 0;
 				};
 			}, []);
-			/** 提交本次选取，并在当前上传页显示结果。 */
-			async function submit(event) {
-				const files = Array.from(event.currentTarget.files ?? []);
-				event.currentTarget.value = "";
-				if (!files.length || !status?.current || upload.current) return;
+			/** 选择图片或 PDF，批量提交并显示结果。 */
+			async function chooseFiles() {
 				const instance = view.current;
+				if (!instance || !status?.current || statusError || upload.current) return;
 				upload.current = true;
-				setUploading(true);
-				setFeedback(void 0);
 				try {
+					const handles = await window.showOpenFilePicker({
+						multiple: true,
+						types: [{ accept: {
+							"image/*": [
+								".avif",
+								".bmp",
+								".gif",
+								".heic",
+								".heif",
+								".jpeg",
+								".jpg",
+								".png",
+								".svg",
+								".tif",
+								".tiff",
+								".webp"
+							],
+							"application/pdf": [".pdf"]
+						} }]
+					}).catch((error) => {
+						if (error instanceof DOMException && error.name === "AbortError") return [];
+						throw error;
+					});
+					if (view.current !== instance || !handles.length) return;
+					setUploading(true);
+					setFeedback(void 0);
+					const files = await Promise.all(handles.map((handle) => handle.getFile()));
+					if (view.current !== instance) return;
 					const result = await reqUploadMedicalFiles(bindingId, files);
 					if (view.current !== instance) return;
 					setFeedback(result);
@@ -22183,18 +22206,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status?.current ? /* @__PURE__ */ react$1.default.createElement("p", null, t("currentPatient"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.current.name)) : status && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalPatientRequired")), /* @__PURE__ */ react$1.default.createElement("input", {
-				ref: input,
-				type: "file",
-				accept: "image/*,application/pdf,.pdf",
-				multiple: true,
-				hidden: true,
-				onChange: submit
-			}), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status?.current ? /* @__PURE__ */ react$1.default.createElement("p", null, t("currentPatient"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.current.name)) : status && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalPatientRequired")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
 				disabled: !status?.current || !!statusError || uploading,
-				onClick: () => input.current?.click()
+				onClick: chooseFiles
 			}, t("uploadFile")), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
