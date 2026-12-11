@@ -5,7 +5,6 @@ import type { Patient } from '../../../types/health'
 import { sync } from '../../api-github'
 import { normalizeManagedDirectory } from '../../binding'
 import { isMissing } from '../../utils/paths'
-import { compareIndex, readBranch } from '../../utils/repository-tree'
 import { getGitHubSettings, saveGitHubSettings } from '../../store/github'
 import { readLocalState, repositoryStatePath, writeAtomic } from '../../store/repository'
 import type { GitHubRepository, PatientRequest } from '../../types'
@@ -54,10 +53,6 @@ export async function writePatients(
   const updated = update(patients, key, name)
 
   const deletedKey = operation.action === 'delete' ? key : undefined
-  const scope = deletedKey ? [patientFile, `users/${key}`] : [patientFile]
-  const dir = repository.localProjectPath
-  const base = await readBranch(dir, repository.branch)
-  if ((await compareIndex(dir, base, scope)).some(entry => !entry.unchanged)) throw new PatientFailure('patientConflict')
   const directory = deletedKey ? await inspectPatientDirectory(repository, deletedKey) : undefined
   const pending = { id, fingerprint, before, after: `${JSON.stringify(updated, null, 2)}\n`, deletedKey, directory }
   await writeAtomic(journal.path, JSON.stringify({ ...journal.state, pending }))
@@ -110,10 +105,8 @@ async function finishPatientWrite(repository: GitHubRepository, path: string, st
     await rm(trash, { recursive: true, force: true, maxRetries: 3 })
     const { selection } = getGitHubSettings()
     if (selection?.bindingId === repository.id && selection.key === key) await saveGitHubSettings({ selection: null })
-    await sync(repository, { [patientFile]: 'file', [`users/${key}`]: 'delete' })
-  } else {
-    await sync(repository, { [patientFile]: 'file' })
   }
+  await sync(repository)
 
   state.receipts[pending.id] = pending.fingerprint
   state.pending = undefined

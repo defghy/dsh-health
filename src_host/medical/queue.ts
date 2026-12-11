@@ -6,7 +6,7 @@ import { validKey } from '../routes/patients/utils'
 import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
 import type { GitHubRepository, MedicalBatchState, MedicalError, MedicalFileState } from '../types'
 import { isMissing, medicalQueuePath } from '../utils/paths'
-import { sync, syncMedicalBatch } from '../utils/repository-sync'
+import { sync } from '../utils/repository-sync'
 
 interface MedicalFile {
   originalName: string
@@ -164,12 +164,8 @@ async function publishRawFiles(repository: GitHubRepository, { path, queue, rawF
       temporaryDirectory: dirname(rawFilesPath),
     })
   }
-  if (handoff) {
-    await syncMedicalBatch(repository, handoff.id, rawFilesName)
-    delete handoff.syncPending
-  } else {
-    await sync(repository, { [rawFilesName]: 'file' })
-  }
+  await sync(repository, handoff?.id)
+  if (handoff) delete handoff.syncPending
   delete queue.pendingRawFiles
   await writeAtomic(path, JSON.stringify(queue, null, 2))
 }

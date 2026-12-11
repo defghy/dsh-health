@@ -1,54 +1,56 @@
+import { execFile } from 'node:child_process'
 import fs from 'node:fs'
-import { currentBranch, deleteRef, readCommit, readTree, remove, resetIndex, writeCommit, writeRef } from 'isomorphic-git'
+import { promisify } from 'node:util'
+import { currentBranch, deleteRef, readCommit, writeCommit, writeRef } from 'isomorphic-git'
 import { getRemoteBranch, pushRepository, remoteContains } from '../api-github'
 import { withRepositoryLock } from './repository-lock'
-import { compareIndex, editTree, readBranch, readTreeEntry, readWorkingFile, snapshotUsers, SyncConflict } from './repository-tree'
-import type { Edits } from './repository-tree'
+import { readBranch, SyncConflict } from './repository-tree'
 import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
 import type { GitHubRepository, SyncStatus } from '../types'
 
+const exec = promisify(execFile)
 const interval = 20_000
 const candidateRef = 'refs/dsh-health/sync'
+const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
+const localPaths = ['raw', 'parse.json']
 type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
-type Batch = { edits: Edits; due: number }
-type Candidate = { base: string | null; oid: string }
+type Candidate = { base: string | null; oid: string; needsIndexUpdate?: boolean }
+type Batch = { due: number; candidate?: Candidate }
 interface State {
   bindingId: string
   lastStart: number
   medicalBatchId?: string
-  pending?: Batch
-  active?: Batch & { candidate?: Candidate }
+  pending?: { due: number }
+  active?: Batch
   error?: SyncError
 }
+type SavedState = Omit<State, 'active'> & { active?: Batch & { edits?: unknown } }
 
 let worker: RepositorySync | undefined
 
-// Call under withRepositoryLock. Files are captured as Git blobs as soon as the local
-// operation succeeds, so later edits cannot replace the contents of a queued batch.
-export async function sync(repository: GitHubRepository, paths: Record<string, 'file' | 'delete'>) {
-  if (!Object.keys(paths).length) return
+// 持有仓库锁时登记同步，等批次开始再暂存当前工作区的变更。
+export async function sync(repository: GitHubRepository, medicalBatchId?: string) {
   const target = await repositorySync(repository)
-  const edits: Edits = {}
-  for (const [path, kind] of Object.entries(paths)) {
-    edits[path] = kind === 'delete' ? null : await readWorkingFile(repository.localProjectPath, path)
-  }
-  await target.enqueue(edits)
-}
-
-// 归档快照和索引共用一次同步交接，凭批次 ID 在重启后安全重试。
-export async function syncMedicalBatch(repository: GitHubRepository, batchId: string, rawFilesPath: string) {
-  const target = await repositorySync(repository)
-  await target.enqueueMedicalBatch(batchId, rawFilesPath)
+  await target.enqueue(medicalBatchId)
 }
 
 export async function repositorySync(repository: GitHubRepository) {
   if (worker?.repository.id === repository.id) return worker
   if (worker) await stopRepositorySync()
   const path = await repositoryStatePath(repository.localProjectPath, 'sync.json')
-  const saved = await readLocalState<State>(path)
-  worker = new RepositorySync(repository, path, saved?.bindingId === repository.id ? saved : {
-    bindingId: repository.id, lastStart: 0,
-  })
+  const saved = await readLocalState<SavedState>(path)
+  const state: State = { bindingId: repository.id, lastStart: 0 }
+  if (saved?.bindingId === repository.id) {
+    state.lastStart = saved.lastStart
+    state.medicalBatchId = saved.medicalBatchId
+    state.error = saved.error
+    if (saved.pending) state.pending = { due: saved.pending.due }
+    if (saved.active) {
+      const { due, candidate, edits } = saved.active
+      state.active = { due, candidate: candidate && edits ? { ...candidate, needsIndexUpdate: true } : candidate }
+    }
+  }
+  worker = new RepositorySync(repository, path, state)
   worker.schedule()
   return worker
 }
@@ -73,49 +75,19 @@ class RepositorySync {
     return { state: this.state.active || this.state.pending ? 'pending' : 'idle' }
   }
 
-  async enqueue(edits: Edits, medicalBatchId = this.state.medicalBatchId) {
-    const previous = this.state.pending
-    if (!Object.keys(edits).length) {
-      await this.save({ ...this.state, medicalBatchId })
-      return
-    }
-    const merged = { ...previous?.edits }
-    for (const [path, edit] of Object.entries(edits)) {
-      if (edit === null) {
-        for (const child of Object.keys(merged)) {
-          if (child.startsWith(`${path}/`)) delete merged[child]
-        }
-      }
-      merged[path] = edit
-    }
+  async enqueue(medicalBatchId?: string) {
+    if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return
     await this.save({
-      ...this.state, medicalBatchId,
-      pending: { due: previous?.due ?? Date.now() + interval, edits: merged },
+      ...this.state, medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
+      pending: this.state.pending ?? { due: Date.now() + interval },
     })
     this.schedule()
   }
 
-  async enqueueMedicalBatch(batchId: string, rawFilesPath: string) {
-    if (this.state.medicalBatchId === batchId) return
-    const { localProjectPath: dir, branch } = this.repository
-    const base = await readBranch(dir, branch)
-    const edits = await snapshotUsers(dir, base, [this.state.active?.edits, this.state.pending?.edits])
-    edits[rawFilesPath] = await readWorkingFile(dir, rawFilesPath)
-    await this.enqueue(edits, batchId)
-  }
-
   async enqueueChangedFiles(paths: string[]) {
-    const { localProjectPath: dir, branch } = this.repository
-    const base = await readBranch(dir, branch)
-    const queued = { ...this.state.active?.edits, ...this.state.pending?.edits }
-    const edits: Edits = {}
-    for (const path of paths) {
-      const current = await readWorkingFile(dir, path)
-      if (!current) throw new SyncConflict('Expected an installed file')
-      const previous = Object.hasOwn(queued, path) ? queued[path] : await readTreeEntry(dir, base, path)
-      if (current.oid !== previous?.oid || current.mode !== previous?.mode) edits[path] = current
-    }
-    if (Object.keys(edits).length) await this.enqueue(edits)
+    if (!paths.length) return
+    const changes = await this.git('status', '--porcelain', '--untracked-files=all', '--', ...paths)
+    if (changes) await this.enqueue()
   }
 
   async retry() {
@@ -148,14 +120,21 @@ class RepositorySync {
     this.state = state
   }
 
+  private async git(...args: string[]) {
+    const dir = this.repository.localProjectPath
+    const { stdout } = await exec('git', ['--git-dir=.git', '--work-tree=.', ...args], { cwd: dir })
+    return stdout.trim()
+  }
+
+  // 锁内更新本地提交，锁外推送，回到锁内保存结果。
   private async run() {
     let phase: SyncError = 'syncCommitFailed'
+    this.running = true
     try {
-      await withRepositoryLock(async () => {
-        if (this.controller.signal.aborted || this.running || this.state.error) return
+      const prepared = await withRepositoryLock(async () => {
+        if (this.controller.signal.aborted || this.state.error) return
         const batch = this.state.active ?? this.state.pending
         if (!batch) return
-        this.running = true
         phase = 'syncStorageFailed'
         await this.save({
           ...this.state,
@@ -164,23 +143,19 @@ class RepositorySync {
           lastStart: Date.now(),
         })
         phase = 'syncCommitFailed'
-        const candidate = await this.prepare()
-        if (candidate) {
-          phase = 'syncPushFailed'
-          this.network = this.send(candidate)
-          // The lock is released before waiting on transport.
-          void this.network.catch(() => undefined)
-        }
+        return { candidate: await this.prepare() }
       })
-      if (this.controller.signal.aborted || !this.running) return
-      await this.network
+      if (!prepared || this.controller.signal.aborted) return
+      if (prepared.candidate) {
+        phase = 'syncPushFailed'
+        this.network = this.send(prepared.candidate)
+        await this.network
+      }
       await withRepositoryLock(async () => {
         if (this.controller.signal.aborted) return
-        phase = 'syncCommitFailed'
-        await this.finish()
         phase = 'syncStorageFailed'
         await this.save({ ...this.state, active: undefined })
-        if (this.network) await deleteRef({ fs, dir: this.repository.localProjectPath, ref: candidateRef }).catch(() => undefined)
+        if (prepared.candidate) await deleteRef({ fs, dir: this.repository.localProjectPath, ref: candidateRef }).catch(() => undefined)
       })
     } catch (error) {
       await withRepositoryLock(async () => {
@@ -195,24 +170,27 @@ class RepositorySync {
     }
   }
 
+  // 暂存工作区的最新内容，失败重试时沿用已生成的本地 commit。
   private async prepare() {
     const { localProjectPath: dir, branch } = this.repository
-    const { edits, candidate, due } = this.state.active
+    const { candidate, due } = this.state.active
     if (await currentBranch({ fs, dir }) !== branch) throw new SyncConflict('Local branch changed')
     const base = await readBranch(dir, branch)
     if (candidate) {
-      if (base !== candidate.base && base !== candidate.oid) throw new SyncConflict('Local branch changed')
+      if (base === candidate.oid) return candidate
+      if (base !== candidate.base) throw new SyncConflict('Local branch changed')
+      if (candidate.needsIndexUpdate) await this.git('read-tree', '-m', base ?? emptyTree, candidate.oid)
+      await this.updateBranch(candidate)
       return candidate
     }
-    if ((await compareIndex(dir, base, Object.keys(edits))).some(entry => !entry.unchanged)) {
-      throw new SyncConflict('Recorded paths have staged changes')
-    }
 
-    const previousTree = base ? (await readCommit({ fs, dir, oid: base })).commit.tree : null
-    const tree = await editTree(dir, previousTree, edits)
-    if (tree === previousTree || (!base && !(await readTree({ fs, dir, oid: tree })).tree.length)) {
-      return
+    if (await this.git('diff', '--cached', '--name-only', '--', ...localPaths)) {
+      throw new SyncConflict('Local-only files have staged changes')
     }
+    await this.git('add', '--all', '--', '.', ...localPaths.map(path => `:(top,exclude)${path}`))
+    const tree = await this.git('write-tree')
+    const previousTree = base ? (await readCommit({ fs, dir, oid: base })).commit.tree : emptyTree
+    if (tree === previousTree) return
     const author = { name: 'DSH Health', email: 'dsh-health@localhost', timestamp: Math.floor(due / 1000), timezoneOffset: 0 }
     const oid = await writeCommit({
       fs, dir, commit: { tree, parent: base ? [base] : [], author, committer: author, message: 'Update Health repository' },
@@ -220,7 +198,12 @@ class RepositorySync {
     await writeRef({ fs, dir, ref: candidateRef, value: oid, force: true })
     const prepared = { base, oid }
     await this.save({ ...this.state, active: { ...this.state.active, candidate: prepared } })
+    await this.updateBranch(prepared)
     return prepared
+  }
+
+  private async updateBranch({ base, oid }: Candidate) {
+    await this.git('update-ref', `refs/heads/${this.repository.branch}`, oid, base ?? '0'.repeat(40))
   }
 
   private async send(candidate: Candidate) {
@@ -233,27 +216,5 @@ class RepositorySync {
     }
     signal.throwIfAborted()
     await pushRepository(fullName, localProjectPath, branch, candidateRef, signal, candidate.base)
-  }
-
-  private async finish() {
-    const { localProjectPath: dir, branch } = this.repository
-    const { candidate, edits } = this.state.active
-    if (!candidate) return
-
-    const branchTip = await readBranch(dir, branch)
-    if ((branchTip !== candidate.base && branchTip !== candidate.oid) || await currentBranch({ fs, dir }) !== branch) {
-      throw new SyncConflict('Local branch changed')
-    }
-    const index = await compareIndex(dir, candidate.base, Object.keys(edits), candidate.oid)
-    for (const entry of index) {
-      if (!entry.unchanged || entry.alreadyUpdated) continue
-      const exists = Object.entries(edits).some(([path, value]) => path === entry.path && value !== null)
-      if (exists) await resetIndex({ fs, dir, filepath: entry.path, ref: candidate.oid })
-      else await remove({ fs, dir, filepath: entry.path })
-    }
-    if (branchTip !== candidate.oid) {
-      await writeRef({ fs, dir, ref: `refs/heads/${branch}`, value: candidate.oid, force: true })
-    }
-
   }
 }

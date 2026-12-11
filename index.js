@@ -3,8 +3,10 @@ import { createRequire } from "node:module";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import { cp, link, lstat, mkdir, readFile, readdir, realpath, rename, rm, unlink, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { PassThrough } from "stream";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { homedir } from "node:os";
 import { setTimeout as setTimeout$1 } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -7970,96 +7972,6 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			payload: commit.withoutSignature()
 		};
 	}
-	async function resolveFilepath({ fs, cache, gitdir, oid, filepath }) {
-		return (await resolveFilepathEntry({
-			fs,
-			cache,
-			gitdir,
-			oid,
-			filepath
-		})).oid;
-	}
-	async function resolveFilepathEntry({ fs, cache, gitdir, oid, filepath }) {
-		if (filepath.startsWith("/")) throw new InvalidFilepathError("leading-slash");
-		else if (filepath.endsWith("/")) throw new InvalidFilepathError("trailing-slash");
-		const _oid = oid;
-		const result = await resolveTree({
-			fs,
-			cache,
-			gitdir,
-			oid
-		});
-		const tree = result.tree;
-		if (filepath === "") return {
-			mode: "040000",
-			oid: result.oid,
-			path: "",
-			type: "tree"
-		};
-		else return _resolveFilepath({
-			fs,
-			cache,
-			gitdir,
-			tree,
-			pathArray: filepath.split("/"),
-			oid: _oid,
-			filepath
-		});
-	}
-	async function _resolveFilepath({ fs, cache, gitdir, tree, pathArray, oid, filepath }) {
-		const name = pathArray.shift();
-		for (const entry of tree) if (entry.path === name) {
-			if (pathArray.length === 0) return entry;
-			else {
-				const { type, object } = await _readObject({
-					fs,
-					cache,
-					gitdir,
-					oid: entry.oid
-				});
-				if (type !== "tree") throw new ObjectTypeError(oid, type, "tree", filepath);
-				tree = GitTree.from(object);
-				return _resolveFilepath({
-					fs,
-					cache,
-					gitdir,
-					tree,
-					pathArray,
-					oid,
-					filepath
-				});
-			}
-		}
-		throw new NotFoundError(`file or directory found at "${oid}:${filepath}"`);
-	}
-	async function _readTree({ fs, cache, gitdir, oid, filepath = void 0 }) {
-		if (filepath !== void 0) oid = await resolveFilepath({
-			fs,
-			cache,
-			gitdir,
-			oid,
-			filepath
-		});
-		const { tree, oid: treeOid } = await resolveTree({
-			fs,
-			cache,
-			gitdir,
-			oid
-		});
-		return {
-			oid: treeOid,
-			tree: tree.entries()
-		};
-	}
-	async function _writeTree({ fs, gitdir, tree }) {
-		return await _writeObject({
-			fs,
-			gitdir,
-			type: "tree",
-			object: GitTree.from(tree).toObject(),
-			format: "content"
-		});
-	}
 	async function _addRemote({ fs, gitdir, remote, url, force }) {
 		if (!isValidRef(remote, true)) throw new InvalidRefNameError(remote, cleanGitRef.clean(remote));
 		const config = await GitConfigManager.get({
@@ -10149,125 +10061,6 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			throw err;
 		}
 	}
-	async function readTree({ fs, dir, gitdir = join(dir, ".git"), oid, filepath = void 0, cache = {} }) {
-		try {
-			assertParameter("fs", fs);
-			assertParameter("gitdir", gitdir);
-			assertParameter("oid", oid);
-			const fsp = new FileSystem(fs);
-			return await _readTree({
-				fs: fsp,
-				cache,
-				gitdir: await discoverGitdir({
-					fsp,
-					dotgit: gitdir
-				}),
-				oid,
-				filepath
-			});
-		} catch (err) {
-			err.caller = "git.readTree";
-			throw err;
-		}
-	}
-	async function remove({ fs: _fs, dir, gitdir = join(dir, ".git"), filepath, cache = {} }) {
-		try {
-			assertParameter("fs", _fs);
-			assertParameter("gitdir", gitdir);
-			assertParameter("filepath", filepath);
-			const fsp = new FileSystem(_fs);
-			const updatedGitdir = await discoverGitdir({
-				fsp,
-				dotgit: gitdir
-			});
-			await GitIndexManager.acquire({
-				fs: fsp,
-				gitdir: updatedGitdir,
-				cache
-			}, async function(index) {
-				const filepaths = Array.isArray(filepath) ? filepath : [filepath];
-				for (const currentFilepath of filepaths) index.delete({ filepath: currentFilepath });
-			});
-		} catch (err) {
-			err.caller = "git.remove";
-			throw err;
-		}
-	}
-	async function hashObject$1({ gitdir, type, object }) {
-		return shasum(GitObject.wrap({
-			type,
-			object
-		}));
-	}
-	async function resetIndex({ fs: _fs, dir, gitdir = join(dir, ".git"), filepath, ref, cache = {} }) {
-		try {
-			assertParameter("fs", _fs);
-			assertParameter("gitdir", gitdir);
-			assertParameter("filepath", filepath);
-			const fs = new FileSystem(_fs);
-			const updatedGitdir = await discoverGitdir({
-				fsp: fs,
-				dotgit: gitdir
-			});
-			let oid;
-			let workdirOid;
-			try {
-				oid = await GitRefManager.resolve({
-					fs,
-					gitdir: updatedGitdir,
-					ref: ref || "HEAD"
-				});
-			} catch (e) {
-				if (ref || !(e instanceof NotFoundError)) throw e;
-			}
-			if (oid) try {
-				oid = await resolveFilepath({
-					fs,
-					cache,
-					gitdir: updatedGitdir,
-					oid,
-					filepath
-				});
-			} catch (e) {
-				if (!(e instanceof NotFoundError) && !(e instanceof InvalidFilepathError) && !(e instanceof ObjectTypeError && e.data.filepath)) throw e;
-				oid = null;
-			}
-			let stats = {
-				ctime: /* @__PURE__ */ new Date(0),
-				mtime: /* @__PURE__ */ new Date(0),
-				dev: 0,
-				ino: 0,
-				mode: 0,
-				uid: 0,
-				gid: 0,
-				size: 0
-			};
-			const object = dir && await fs.read(join(dir, filepath));
-			if (object) {
-				workdirOid = await hashObject$1({
-					gitdir: updatedGitdir,
-					type: "blob",
-					object
-				});
-				if (oid === workdirOid) stats = await fs.lstat(join(dir, filepath));
-			}
-			await GitIndexManager.acquire({
-				fs,
-				gitdir: updatedGitdir,
-				cache
-			}, async function(index) {
-				index.delete({ filepath });
-				if (oid) index.insert({
-					filepath,
-					stats,
-					oid
-				});
-			});
-		} catch (err) {
-			err.caller = "git.reset";
-			throw err;
-		}
-	}
 	async function resolveRef({ fs, dir, gitdir = join(dir, ".git"), ref, depth }) {
 		try {
 			assertParameter("fs", fs);
@@ -10323,51 +10116,6 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			object: GitCommit.from(commit).toObject(),
 			format: "content"
 		});
-	}
-	async function walk({ fs, dir, gitdir = join(dir, ".git"), trees, map, reduce, iterate, cache = {} }) {
-		try {
-			assertParameter("fs", fs);
-			assertParameter("gitdir", gitdir);
-			assertParameter("trees", trees);
-			const fsp = new FileSystem(fs);
-			return await _walk({
-				fs: fsp,
-				cache,
-				dir,
-				gitdir: await discoverGitdir({
-					fsp,
-					dotgit: gitdir
-				}),
-				trees,
-				map,
-				reduce,
-				iterate
-			});
-		} catch (err) {
-			err.caller = "git.walk";
-			throw err;
-		}
-	}
-	async function writeBlob({ fs, dir, gitdir = join(dir, ".git"), blob }) {
-		try {
-			assertParameter("fs", fs);
-			assertParameter("gitdir", gitdir);
-			assertParameter("blob", blob);
-			const fsp = new FileSystem(fs);
-			return await _writeObject({
-				fs: fsp,
-				gitdir: await discoverGitdir({
-					fsp,
-					dotgit: gitdir
-				}),
-				type: "blob",
-				object: blob,
-				format: "content"
-			});
-		} catch (err) {
-			err.caller = "git.writeBlob";
-			throw err;
-		}
 	}
 	async function writeCommit({ fs, dir, gitdir = join(dir, ".git"), commit }) {
 		try {
@@ -10429,27 +10177,6 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			throw err;
 		}
 	}
-	async function writeTree({ fs, dir, gitdir = join(dir, ".git"), tree }) {
-		try {
-			assertParameter("fs", fs);
-			assertParameter("gitdir", gitdir);
-			assertParameter("tree", tree);
-			const fsp = new FileSystem(fs);
-			return await _writeTree({
-				fs: fsp,
-				gitdir: await discoverGitdir({
-					fsp,
-					dotgit: gitdir
-				}),
-				tree
-			});
-		} catch (err) {
-			err.caller = "git.writeTree";
-			throw err;
-		}
-	}
-	exports.STAGE = STAGE;
-	exports.TREE = TREE;
 	exports.clone = clone;
 	exports.currentBranch = currentBranch;
 	exports.deleteRef = deleteRef;
@@ -10458,16 +10185,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 	exports.listServerRefs = listServerRefs;
 	exports.push = push;
 	exports.readCommit = readCommit;
-	exports.readTree = readTree;
-	exports.remove = remove;
-	exports.resetIndex = resetIndex;
 	exports.resolveRef = resolveRef;
 	exports.setConfig = setConfig;
-	exports.walk = walk;
-	exports.writeBlob = writeBlob;
 	exports.writeCommit = writeCommit;
 	exports.writeRef = writeRef;
-	exports.writeTree = writeTree;
 }));
 // node_modules/.pnpm/simple-concat@1.0.1/node_modules/simple-concat/index.js
 var require_simple_concat = /* @__PURE__ */ __commonJSMin(((exports, module) => {
@@ -10979,6 +10700,27 @@ async function saveGitHubSettings(changes) {
 function resetGitHubSettings() {
 	githubSettings = readSettings(void 0);
 }
+// src_host/utils/repository-tree.ts
+var SyncConflict = class extends Error {};
+async function readBranch(dir, branch) {
+	try {
+		return await (0, import_isomorphic_git.resolveRef)({
+			fs,
+			dir,
+			ref: `refs/heads/${branch}`
+		});
+	} catch (error) {
+		if (error.code === "NotFoundError") return null;
+		throw error;
+	}
+}
+// src_host/utils/repository-lock.ts
+var tail = Promise.resolve();
+function withRepositoryLock(operation) {
+	const result = tail.then(operation);
+	tail = result.catch(() => void 0);
+	return result;
+}
 // src_host/utils/paths.ts
 function getDataDirectory() {
 	const home = process.env.DSH_HOME;
@@ -11005,203 +10747,6 @@ async function medicalQueuePath(bindingId, create = false) {
 }
 function isMissing(error) {
 	return error?.code === "ENOENT";
-}
-// src_host/utils/repository-tree.ts
-var SyncConflict = class extends Error {};
-async function readBranch(dir, branch) {
-	try {
-		return await (0, import_isomorphic_git.resolveRef)({
-			fs,
-			dir,
-			ref: `refs/heads/${branch}`
-		});
-	} catch (error) {
-		if (error.code === "NotFoundError") return null;
-		throw error;
-	}
-}
-async function readTreeEntry(dir, oid, path) {
-	if (!oid) return;
-	try {
-		const { tree } = await (0, import_isomorphic_git.readTree)({
-			fs,
-			dir,
-			oid,
-			filepath: posix.dirname(path)
-		});
-		return tree.find((entry) => entry.path === posix.basename(path));
-	} catch (error) {
-		if (error.code !== "NotFoundError") throw error;
-	}
-}
-async function readWorkingFile(dir, path) {
-	const segments = path.split("/");
-	if (segments.some((segment) => !segment || segment === "." || segment === ".." || segment.toLowerCase() === ".git" || segment.includes("\\"))) throw new SyncConflict("Invalid repository path");
-	let file = dir;
-	try {
-		for (const segment of segments.slice(0, -1)) {
-			file = join(file, segment);
-			if (!(await lstat(file)).isDirectory()) throw new SyncConflict("Invalid parent directory");
-		}
-		file = join(file, segments.at(-1));
-		const info = await lstat(file);
-		if (!info.isFile()) throw new SyncConflict("Expected a regular file");
-		return {
-			oid: await (0, import_isomorphic_git.writeBlob)({
-				fs,
-				dir,
-				blob: await readFile(file)
-			}),
-			type: "blob",
-			mode: info.mode & 64 ? "100755" : "100644"
-		};
-	} catch (error) {
-		if (isMissing(error)) return null;
-		throw error;
-	}
-}
-async function editTree(dir, oid, edits) {
-	const emptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
-	const tree = oid ? (await (0, import_isomorphic_git.readTree)({
-		fs,
-		dir,
-		oid
-	})).tree : [];
-	const entries = new Map(tree.map((entry) => [entry.path, entry]));
-	const children = /* @__PURE__ */ new Map();
-	for (const [path, entry] of Object.entries(edits)) {
-		const separator = path.indexOf("/");
-		if (separator < 0) {
-			if (entry) entries.set(path, {
-				...entry,
-				path
-			});
-			else entries.delete(path);
-			continue;
-		}
-		const name = path.slice(0, separator);
-		if (!children.has(name)) children.set(name, {});
-		children.get(name)[path.slice(separator + 1)] = entry;
-	}
-	for (const [path, nestedEdits] of children) {
-		const previous = entries.get(path);
-		if (previous && previous.type !== "tree") throw new SyncConflict("Git path is not a tree");
-		const oid = await editTree(dir, previous?.oid ?? null, nestedEdits);
-		if (oid === emptyTree && previous?.oid !== emptyTree) entries.delete(path);
-		else entries.set(path, {
-			path,
-			oid,
-			type: "tree",
-			mode: "040000"
-		});
-	}
-	return (0, import_isomorphic_git.writeTree)({
-		fs,
-		dir,
-		tree: [...entries.values()]
-	});
-}
-async function compareIndex(dir, base, paths, candidate) {
-	const trees = [
-		(0, import_isomorphic_git.STAGE)(),
-		...base ? [(0, import_isomorphic_git.TREE)({ ref: base })] : [],
-		...candidate ? [(0, import_isomorphic_git.TREE)({ ref: candidate })] : []
-	];
-	const matches = (path) => paths.some((scope) => scope === path || path.startsWith(`${scope}/`));
-	return await (0, import_isomorphic_git.walk)({
-		fs,
-		dir,
-		trees,
-		map: async (path, entries) => {
-			if (path === ".") return;
-			if (!matches(path) && !paths.some((scope) => scope.startsWith(`${path}/`))) return null;
-			if (!matches(path)) return;
-			const [stage, baseline, next] = [
-				entries[0],
-				base ? entries[1] : null,
-				candidate ? entries.at(-1) : null
-			];
-			const identify = async (entry) => {
-				if (!entry || await entry.type() === "tree") return null;
-				return `${await entry.mode()}:${await entry.oid()}`;
-			};
-			const [staged, original, updated] = await Promise.all([
-				identify(stage),
-				identify(baseline),
-				identify(next)
-			]);
-			if (staged === null && original === null && updated === null) return;
-			return {
-				path,
-				unchanged: staged === original,
-				alreadyUpdated: staged === updated
-			};
-		}
-	});
-}
-async function snapshotUsers(dir, base, outstanding) {
-	const logical = Object.create(null);
-	if (base) await (0, import_isomorphic_git.walk)({
-		fs,
-		dir,
-		trees: [(0, import_isomorphic_git.TREE)({ ref: base })],
-		map: async (path, [entry]) => {
-			if (path === ".") return;
-			if (path !== "users" && !path.startsWith("users/")) return null;
-			if (await entry.type() === "tree") return;
-			logical[path] = {
-				type: await entry.type(),
-				oid: await entry.oid(),
-				mode: (await entry.mode()).toString(8).padStart(6, "0")
-			};
-		}
-	});
-	for (const batch of outstanding) for (const [path, edit] of Object.entries(batch ?? {})) {
-		if (path !== "users" && !path.startsWith("users/")) continue;
-		if (edit) logical[path] = edit;
-		else {
-			delete logical[path];
-			for (const child of Object.keys(logical)) if (child.startsWith(`${path}/`)) delete logical[child];
-		}
-	}
-	const edits = Object.create(null);
-	const files = await usersFiles(dir);
-	for (const path of /* @__PURE__ */ new Set([...Object.keys(logical), ...files])) {
-		const current = files.has(path) ? await readWorkingFile(dir, path) : null;
-		const saved = logical[path] ?? null;
-		if (current?.oid !== saved?.oid || current?.mode !== saved?.mode) edits[path] = current;
-	}
-	return edits;
-}
-async function usersFiles(dir) {
-	const files = /* @__PURE__ */ new Set();
-	const root = join(dir, "users");
-	try {
-		if (!(await lstat(root)).isDirectory()) throw new SyncConflict("Expected a users directory");
-	} catch (error) {
-		if (isMissing(error)) return files;
-		throw error;
-	}
-	async function visit(path) {
-		for (const name of await readdir(join(dir, path))) {
-			const child = `${path}/${name}`;
-			const entry = await lstat(join(dir, child));
-			if (entry.isDirectory()) {
-				if (name.toLowerCase() === ".git") throw new SyncConflict("Unexpected Git directory in users");
-				await visit(child);
-			} else if (entry.isFile()) files.add(child);
-			else throw new SyncConflict("Expected a regular file in users");
-		}
-	}
-	await visit("users");
-	return files;
-}
-// src_host/utils/repository-lock.ts
-var tail = Promise.resolve();
-function withRepositoryLock(operation) {
-	const result = tail.then(operation);
-	tail = result.catch(() => void 0);
-	return result;
 }
 // src_host/store/repository.ts
 async function readLocalState(path) {
@@ -11238,28 +10783,41 @@ async function repositoryStatePath(dir, file) {
 	return join(state, file);
 }
 // src_host/utils/repository-sync.ts
+var exec = promisify(execFile);
 var interval = 2e4;
 var candidateRef = "refs/dsh-health/sync";
+var emptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+var localPaths = ["raw", "parse.json"];
 var worker$1;
-async function sync(repository, paths) {
-	if (!Object.keys(paths).length) return;
-	const target = await repositorySync(repository);
-	const edits = {};
-	for (const [path, kind] of Object.entries(paths)) edits[path] = kind === "delete" ? null : await readWorkingFile(repository.localProjectPath, path);
-	await target.enqueue(edits);
-}
-async function syncMedicalBatch(repository, batchId, rawFilesPath) {
-	await (await repositorySync(repository)).enqueueMedicalBatch(batchId, rawFilesPath);
+async function sync(repository, medicalBatchId) {
+	await (await repositorySync(repository)).enqueue(medicalBatchId);
 }
 async function repositorySync(repository) {
 	if (worker$1?.repository.id === repository.id) return worker$1;
 	if (worker$1) await stopRepositorySync();
 	const path = await repositoryStatePath(repository.localProjectPath, "sync.json");
 	const saved = await readLocalState(path);
-	worker$1 = new RepositorySync(repository, path, saved?.bindingId === repository.id ? saved : {
+	const state = {
 		bindingId: repository.id,
 		lastStart: 0
-	});
+	};
+	if (saved?.bindingId === repository.id) {
+		state.lastStart = saved.lastStart;
+		state.medicalBatchId = saved.medicalBatchId;
+		state.error = saved.error;
+		if (saved.pending) state.pending = { due: saved.pending.due };
+		if (saved.active) {
+			const { due, candidate, edits } = saved.active;
+			state.active = {
+				due,
+				candidate: candidate && edits ? {
+					...candidate,
+					needsIndexUpdate: true
+				} : candidate
+			};
+		}
+	}
+	worker$1 = new RepositorySync(repository, path, state);
 	worker$1.schedule();
 	return worker$1;
 }
@@ -11284,54 +10842,18 @@ var RepositorySync = class {
 		if (this.running) return { state: "running" };
 		return { state: this.state.active || this.state.pending ? "pending" : "idle" };
 	}
-	async enqueue(edits, medicalBatchId = this.state.medicalBatchId) {
-		const previous = this.state.pending;
-		if (!Object.keys(edits).length) {
-			await this.save({
-				...this.state,
-				medicalBatchId
-			});
-			return;
-		}
-		const merged = { ...previous?.edits };
-		for (const [path, edit] of Object.entries(edits)) {
-			if (edit === null) {
-				for (const child of Object.keys(merged)) if (child.startsWith(`${path}/`)) delete merged[child];
-			}
-			merged[path] = edit;
-		}
+	async enqueue(medicalBatchId) {
+		if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return;
 		await this.save({
 			...this.state,
-			medicalBatchId,
-			pending: {
-				due: previous?.due ?? Date.now() + interval,
-				edits: merged
-			}
+			medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
+			pending: this.state.pending ?? { due: Date.now() + interval }
 		});
 		this.schedule();
 	}
-	async enqueueMedicalBatch(batchId, rawFilesPath) {
-		if (this.state.medicalBatchId === batchId) return;
-		const { localProjectPath: dir, branch } = this.repository;
-		const edits = await snapshotUsers(dir, await readBranch(dir, branch), [this.state.active?.edits, this.state.pending?.edits]);
-		edits[rawFilesPath] = await readWorkingFile(dir, rawFilesPath);
-		await this.enqueue(edits, batchId);
-	}
 	async enqueueChangedFiles(paths) {
-		const { localProjectPath: dir, branch } = this.repository;
-		const base = await readBranch(dir, branch);
-		const queued = {
-			...this.state.active?.edits,
-			...this.state.pending?.edits
-		};
-		const edits = {};
-		for (const path of paths) {
-			const current = await readWorkingFile(dir, path);
-			if (!current) throw new SyncConflict("Expected an installed file");
-			const previous = Object.hasOwn(queued, path) ? queued[path] : await readTreeEntry(dir, base, path);
-			if (current.oid !== previous?.oid || current.mode !== previous?.mode) edits[path] = current;
-		}
-		if (Object.keys(edits).length) await this.enqueue(edits);
+		if (!paths.length) return;
+		if (await this.git("status", "--porcelain", "--untracked-files=all", "--", ...paths)) await this.enqueue();
 	}
 	async retry() {
 		if (this.state.error) {
@@ -11362,14 +10884,23 @@ var RepositorySync = class {
 		await writeAtomic(this.path, JSON.stringify(state));
 		this.state = state;
 	}
+	async git(...args) {
+		const dir = this.repository.localProjectPath;
+		const { stdout } = await exec("git", [
+			"--git-dir=.git",
+			"--work-tree=.",
+			...args
+		], { cwd: dir });
+		return stdout.trim();
+	}
 	async run() {
 		let phase = "syncCommitFailed";
+		this.running = true;
 		try {
-			await withRepositoryLock(async () => {
-				if (this.controller.signal.aborted || this.running || this.state.error) return;
+			const prepared = await withRepositoryLock(async () => {
+				if (this.controller.signal.aborted || this.state.error) return;
 				const batch = this.state.active ?? this.state.pending;
 				if (!batch) return;
-				this.running = true;
 				phase = "syncStorageFailed";
 				await this.save({
 					...this.state,
@@ -11378,25 +10909,22 @@ var RepositorySync = class {
 					lastStart: Date.now()
 				});
 				phase = "syncCommitFailed";
-				const candidate = await this.prepare();
-				if (candidate) {
-					phase = "syncPushFailed";
-					this.network = this.send(candidate);
-					this.network.catch(() => void 0);
-				}
+				return { candidate: await this.prepare() };
 			});
-			if (this.controller.signal.aborted || !this.running) return;
-			await this.network;
+			if (!prepared || this.controller.signal.aborted) return;
+			if (prepared.candidate) {
+				phase = "syncPushFailed";
+				this.network = this.send(prepared.candidate);
+				await this.network;
+			}
 			await withRepositoryLock(async () => {
 				if (this.controller.signal.aborted) return;
-				phase = "syncCommitFailed";
-				await this.finish();
 				phase = "syncStorageFailed";
 				await this.save({
 					...this.state,
 					active: void 0
 				});
-				if (this.network) await (0, import_isomorphic_git.deleteRef)({
+				if (prepared.candidate) await (0, import_isomorphic_git.deleteRef)({
 					fs,
 					dir: this.repository.localProjectPath,
 					ref: candidateRef
@@ -11421,28 +10949,27 @@ var RepositorySync = class {
 	}
 	async prepare() {
 		const { localProjectPath: dir, branch } = this.repository;
-		const { edits, candidate, due } = this.state.active;
+		const { candidate, due } = this.state.active;
 		if (await (0, import_isomorphic_git.currentBranch)({
 			fs,
 			dir
 		}) !== branch) throw new SyncConflict("Local branch changed");
 		const base = await readBranch(dir, branch);
 		if (candidate) {
-			if (base !== candidate.base && base !== candidate.oid) throw new SyncConflict("Local branch changed");
+			if (base === candidate.oid) return candidate;
+			if (base !== candidate.base) throw new SyncConflict("Local branch changed");
+			if (candidate.needsIndexUpdate) await this.git("read-tree", "-m", base ?? emptyTree, candidate.oid);
+			await this.updateBranch(candidate);
 			return candidate;
 		}
-		if ((await compareIndex(dir, base, Object.keys(edits))).some((entry) => !entry.unchanged)) throw new SyncConflict("Recorded paths have staged changes");
-		const previousTree = base ? (await (0, import_isomorphic_git.readCommit)({
+		if (await this.git("diff", "--cached", "--name-only", "--", ...localPaths)) throw new SyncConflict("Local-only files have staged changes");
+		await this.git("add", "--all", "--", ".", ...localPaths.map((path) => `:(top,exclude)${path}`));
+		const tree = await this.git("write-tree");
+		if (tree === (base ? (await (0, import_isomorphic_git.readCommit)({
 			fs,
 			dir,
 			oid: base
-		})).commit.tree : null;
-		const tree = await editTree(dir, previousTree, edits);
-		if (tree === previousTree || !base && !(await (0, import_isomorphic_git.readTree)({
-			fs,
-			dir,
-			oid: tree
-		})).tree.length) return;
+		})).commit.tree : emptyTree)) return;
 		const author = {
 			name: "DSH Health",
 			email: "dsh-health@localhost",
@@ -11478,7 +11005,11 @@ var RepositorySync = class {
 				candidate: prepared
 			}
 		});
+		await this.updateBranch(prepared);
 		return prepared;
+	}
+	async updateBranch({ base, oid }) {
+		await this.git("update-ref", `refs/heads/${this.repository.branch}`, oid, base ?? "0".repeat(40));
 	}
 	async send(candidate) {
 		const { fullName, localProjectPath, branch } = this.repository;
@@ -11490,38 +11021,6 @@ var RepositorySync = class {
 		}
 		signal.throwIfAborted();
 		await pushRepository(fullName, localProjectPath, branch, candidateRef, signal, candidate.base);
-	}
-	async finish() {
-		const { localProjectPath: dir, branch } = this.repository;
-		const { candidate, edits } = this.state.active;
-		if (!candidate) return;
-		const branchTip = await readBranch(dir, branch);
-		if (branchTip !== candidate.base && branchTip !== candidate.oid || await (0, import_isomorphic_git.currentBranch)({
-			fs,
-			dir
-		}) !== branch) throw new SyncConflict("Local branch changed");
-		const index = await compareIndex(dir, candidate.base, Object.keys(edits), candidate.oid);
-		for (const entry of index) {
-			if (!entry.unchanged || entry.alreadyUpdated) continue;
-			if (Object.entries(edits).some(([path, value]) => path === entry.path && value !== null)) await (0, import_isomorphic_git.resetIndex)({
-				fs,
-				dir,
-				filepath: entry.path,
-				ref: candidate.oid
-			});
-			else await (0, import_isomorphic_git.remove)({
-				fs,
-				dir,
-				filepath: entry.path
-			});
-		}
-		if (branchTip !== candidate.oid) await (0, import_isomorphic_git.writeRef)({
-			fs,
-			dir,
-			ref: `refs/heads/${branch}`,
-			value: candidate.oid,
-			force: true
-		});
 	}
 };
 // src_host/api-github.ts
@@ -11872,10 +11371,8 @@ async function publishRawFiles(repository, { path, queue, rawFiles }) {
 		const rawFilesPath = await repositoryStatePath(repository.localProjectPath, rawFilesName);
 		await writeAtomic(join(repository.localProjectPath, rawFilesName), JSON.stringify(rawFiles, null, 2) + "\n", { temporaryDirectory: dirname(rawFilesPath) });
 	}
-	if (handoff) {
-		await syncMedicalBatch(repository, handoff.id, rawFilesName);
-		delete handoff.syncPending;
-	} else await sync(repository, { [rawFilesName]: "file" });
+	await sync(repository, handoff?.id);
+	if (handoff) delete handoff.syncPending;
 	delete queue.pendingRawFiles;
 	await writeAtomic(path, JSON.stringify(queue, null, 2));
 }
@@ -12459,9 +11956,6 @@ async function writePatients({ repository, journal, raw: before, patients }, ope
 	if (completed) return patients;
 	const updated = update(patients, key, name);
 	const deletedKey = operation.action === "delete" ? key : void 0;
-	const scope = deletedKey ? [patientFile, `users/${key}`] : [patientFile];
-	const dir = repository.localProjectPath;
-	if ((await compareIndex(dir, await readBranch(dir, repository.branch), scope)).some((entry) => !entry.unchanged)) throw new PatientFailure("patientConflict");
 	const directory = deletedKey ? await inspectPatientDirectory(repository, deletedKey) : void 0;
 	const pending = {
 		id,
@@ -12527,11 +12021,8 @@ async function finishPatientWrite(repository, path, state, pending) {
 		});
 		const { selection } = getGitHubSettings();
 		if (selection?.bindingId === repository.id && selection.key === key) await saveGitHubSettings({ selection: null });
-		await sync(repository, {
-			[patientFile]: "file",
-			[`users/${key}`]: "delete"
-		});
-	} else await sync(repository, { [patientFile]: "file" });
+	}
+	await sync(repository);
 	state.receipts[pending.id] = pending.fingerprint;
 	state.pending = void 0;
 	await writeAtomic(path, JSON.stringify(state));

@@ -492,7 +492,7 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   assert.equal((await patient(f, id, { action: 'list' })).patients.at(-1).key, 'gail')
 })
 
-test('Host startup installs current skill templates and pushes only changed files', async t => {
+test('Host startup installs current skill templates and syncs the latest working tree', async t => {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
   const clock = t.mock.timers
   const f = await fixture(t)
@@ -516,7 +516,7 @@ test('Host startup installs current skill templates and pushes only changed file
   git(f.local, 'push', f.remotePath, 'main')
   // A prior startup may have installed a file before recording it for sync.
   await writeFile(join(f.local, script), currentScript)
-  await writeFile(join(f.local, 'unrelated.txt'), 'local staged change')
+  await writeFile(join(f.local, 'unrelated.txt'), 'staged version')
   git(f.local, 'add', 'unrelated.txt')
 
   f.restart()
@@ -525,19 +525,57 @@ test('Host startup installs current skill templates and pushes only changed file
   assert.equal(await readFile(join(f.local, schema), 'utf8'), currentSchema)
   f.restart()
   await syncState(f, id, 'pending')
+  await writeFile(join(f.local, 'unrelated.txt'), 'latest version at sync time')
   clock.tick(20000)
   await syncState(f, id, 'idle')
   assert.equal(git(f.remotePath, 'show', `main:${instructions}`), currentInstructions.trim())
   assert.equal(git(f.remotePath, 'show', `main:${script}`), currentScript.trim())
   assert.equal(git(f.remotePath, 'show', `main:${schema}`), currentSchema.trim())
-  assert.equal(git(f.local, 'diff', '--cached', '--name-only'), 'unrelated.txt')
-  assert.equal(git(f.remotePath, 'ls-tree', '--name-only', 'main', 'unrelated.txt'), '')
+  assert.equal(git(f.local, 'status', '--porcelain'), '')
+  assert.equal(git(f.remotePath, 'show', 'main:unrelated.txt'), 'latest version at sync time')
   assert.equal(f.pushCount(), 2)
 
   f.restart()
   await syncState(f, id, 'idle')
   clock.tick(20000)
   assert.equal(f.pushCount(), 2)
+})
+
+test('sync finishes an older prepared commit and stages the latest files for the next batch', async t => {
+  const f = await fixture(t, { empty: false })
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
+  const clock = t.mock.timers
+  const { id } = await f.start()
+  clock.tick(20000)
+  await syncState(f, id, 'idle')
+
+  const base = git(f.local, 'rev-parse', 'main')
+  const file = join(f.local, 'notes.txt')
+  await writeFile(file, 'previously prepared version')
+  git(f.local, 'add', 'notes.txt')
+  const tree = git(f.local, 'write-tree')
+  const oid = git(f.local, 'commit-tree', tree, '-p', base, '-m', 'Previously prepared sync')
+  git(f.local, 'update-ref', 'refs/dsh-health/sync', oid)
+  git(f.local, 'read-tree', base)
+  const edits = { 'notes.txt': { oid: git(f.local, 'rev-parse', `${oid}:notes.txt`), type: 'blob', mode: '100644' } }
+  await writeFile(file, 'latest version')
+  f.stop()
+  const syncPath = join(f.local, '.git', 'dsh-health', 'sync.json')
+  await writeFile(syncPath, JSON.stringify({
+    bindingId: id, lastStart: Date.now(),
+    active: { due: Date.now(), edits, candidate: { base, oid } },
+    pending: { due: Date.now() + 20000, edits },
+  }))
+  f.restart()
+  await syncState(f, id, 'pending')
+  clock.tick(20000)
+  await eventually(() => git(f.remotePath, 'rev-parse', 'main'), tip => tip === oid, 'older commit pushed')
+  await syncState(f, id, 'pending')
+  assert.equal(git(f.local, 'diff', '--cached', '--name-only'), '')
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(syncPath, 'utf8')).pending), ['due'])
+  clock.tick(20000)
+  await syncState(f, id, 'idle')
+  assert.equal(git(f.remotePath, 'show', 'main:notes.txt'), 'latest version')
 })
 
 test('patient operations, workspace ownership, cleanup and remote history', async t => {
@@ -600,14 +638,15 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
   assert.deepEqual(deleted.patients, [{ key: 'bob', name: 'Bob' }])
   await assert.rejects(access(join(users, 'alice')), { code: 'ENOENT' })
 
-  await writeFile(join(f.local, 'unrelated.txt'), 'keep staged locally')
+  await writeFile(join(f.local, 'unrelated.txt'), 'include in the next sync')
   git(f.local, 'add', 'unrelated.txt')
   clock.tick(20000)
   await syncState(f, id, 'idle')
   assert.equal(git(f.remotePath, 'rev-list', '--count', 'trunk'), '2')
   assert.match(git(f.remotePath, 'diff-tree', '--name-status', '--no-commit-id', '-r', 'trunk'), /M\s+user.json/)
   assert.match(git(f.remotePath, 'diff-tree', '--name-status', '--no-commit-id', '-r', 'trunk'), /D\s+users\/alice\/report.txt/)
-  assert.equal(git(f.local, 'diff', '--cached', '--name-only'), 'unrelated.txt')
+  assert.equal(git(f.local, 'status', '--porcelain'), '')
+  assert.equal(git(f.remotePath, 'show', 'trunk:unrelated.txt'), 'include in the next sync')
 
   await patient(f, id, { action: 'add', key: 'cara', name: 'Cara', operationId: 'queued' })
   f.failWorkspaceDelete(true)
@@ -977,14 +1016,14 @@ test('medical sync recovers the handoff, merges edits and excludes raw queue dat
   const syncPath = join(host.local, '.git', 'dsh-health', 'sync.json')
   const sync = () => readFile(syncPath, 'utf8').then(JSON.parse)
   await eventually(sync, result => !!result.medicalBatchId, 'empty batch receipt')
-  assert.deepEqual(Object.keys((await sync()).pending.edits), ['rawfiles.json'])
+  assert.deepEqual(Object.keys((await sync()).pending), ['due'])
 
   await uploadReport(host, id, 'interrupted.pdf', 'interrupted')
   await promptCount(dsh, 2)
   await writeFile(join(host.local, 'users', 'alice', 'partial.json'), 'partial')
   dsh.end(dsh.prompts[1].sessionId, 'aborted')
   await batchState(host, id, 1, 'interrupted')
-  assert.deepEqual(Object.keys((await sync()).pending.edits), ['rawfiles.json'])
+  assert.deepEqual(Object.keys((await sync()).pending), ['due'])
 
   await uploadReport(host, id, 'normal.pdf', 'normal')
   await promptCount(dsh, 3)
@@ -1004,13 +1043,15 @@ test('medical sync recovers the handoff, merges edits and excludes raw queue dat
   host.restart()
   await host.post(auth, { action: 'status' })
   await syncState(host, id, 'pending')
-  assert.equal((await sync()).pending.edits['users/alice/report.txt'], null)
+  assert.deepEqual(Object.keys((await sync()).pending), ['due'])
 
   await uploadReport(host, id, 'more.pdf', 'more')
   await promptCount(dsh, 4)
   await writeFile(join(host.local, 'users', 'alice', 'more.json'), 'another report')
   dsh.end(dsh.prompts[3].sessionId, 'completed')
-  await eventually(sync, result => !!result.pending?.edits['users/alice/more.json'], 'second pending batch')
+  await batchState(host, id, 3, 'completed')
+  const { id: medicalBatchId } = (await readQueue(host, id)).batches[3]
+  await eventually(sync, result => result.medicalBatchId === medicalBatchId, 'medical batch handed off to sync')
   host.mode('hold')
   clock.tick(20000)
   await eventually(host.pendingResponse, Boolean, 'network push held')
