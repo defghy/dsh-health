@@ -24,11 +24,8 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
   if (pending && pending.fullName.toLowerCase() !== fullName.toLowerCase()) {
     return { ok: false, error: 'bindingRequiresDisconnect' }
   }
-  let remote = pending ?? await getRepository(fullName)
-  if (!remote && action === 'create') {
-    remote = await createRepository(fullName)
-    remote.branch = 'main'
-  }
+  const existingRemote = await getRepository(fullName)
+  const remote = existingRemote ?? (action === 'create' ? await createRepository(fullName) : null)
   if (!remote) return { ok: false, error: 'repoAccessDenied' }
 
   await stopRepositorySync()
@@ -44,7 +41,7 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
   const repository = { ...remote, id: randomUUID(), localProjectPath: join(root, `health_${timestamp}`) }
   await saveGitHubSettings({ initializing: repository })
 
-  await initializeCheckout(root, repository)
+  await initializeCheckout(root, repository, !existingRemote)
   const templateFiles = await copyRepositoryTemplate(repository)
   const skillFiles = await installSkills(repository.localProjectPath).catch(error => {
     console.warn('[dsh-health] Skill installation failed', error)
@@ -73,16 +70,15 @@ async function clearCheckoutDirectories(root: string) {
 }
 
 // 在临时目录初始化 Git，完成后再发布到本地仓库路径。
-async function initializeCheckout(root: string, { localProjectPath: dir, fullName, branch }: GitHubRepository) {
+async function initializeCheckout(root: string, { localProjectPath: dir, fullName, branch }: GitHubRepository, isNewRemote: boolean) {
   const temporary = await mkdtemp(join(root, '.health-'))
   try {
     const options = { fs, dir: temporary }
-    let tip: string | null
-    try {
-      tip = await getRemoteBranch(fullName, branch)
-    } catch {
+    // 刚创建的远端没有提交，Git 服务可能还未完成仓库注册。
+    const tip = isNewRemote ? null : await getRemoteBranch(fullName, branch).catch(error => {
+      console.warn('[dsh-health] Could not read the remote Git branch', error instanceof Error ? error.message : error)
       throw new RepositoryFailure('repoDownloadFailed')
-    }
+    })
     if (tip) await cloneRepository(fullName, temporary, branch)
     else {
       await init({ ...options, defaultBranch: branch })

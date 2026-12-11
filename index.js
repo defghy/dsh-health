@@ -12848,11 +12848,8 @@ async function bindRepository(fullName, action) {
 		ok: false,
 		error: "bindingRequiresDisconnect"
 	};
-	let remote = pending ?? await getRepository(fullName);
-	if (!remote && action === "create") {
-		remote = await createRepository$1(fullName);
-		remote.branch = "main";
-	}
+	const existingRemote = await getRepository(fullName);
+	const remote = existingRemote ?? (action === "create" ? await createRepository$1(fullName) : null);
 	if (!remote) return {
 		ok: false,
 		error: "repoAccessDenied"
@@ -12877,7 +12874,7 @@ async function bindRepository(fullName, action) {
 		localProjectPath: join(root, `health_${timestamp}`)
 	};
 	await saveGitHubSettings({ initializing: repository });
-	await initializeCheckout(root, repository);
+	await initializeCheckout(root, repository, !existingRemote);
 	const templateFiles = await copyRepositoryTemplate(repository);
 	const skillFiles = await installSkills(repository.localProjectPath).catch((error) => {
 		console.warn("[dsh-health] Skill installation failed", error);
@@ -12908,20 +12905,17 @@ async function clearCheckoutDirectories(root) {
 		force: true
 	})));
 }
-async function initializeCheckout(root, { localProjectPath: dir, fullName, branch }) {
+async function initializeCheckout(root, { localProjectPath: dir, fullName, branch }, isNewRemote) {
 	const temporary = await mkdtemp(join(root, ".health-"));
 	try {
 		const options = {
 			fs,
 			dir: temporary
 		};
-		let tip;
-		try {
-			tip = await getRemoteBranch(fullName, branch);
-		} catch {
+		if (isNewRemote ? null : await getRemoteBranch(fullName, branch).catch((error) => {
+			console.warn("[dsh-health] Could not read the remote Git branch", error instanceof Error ? error.message : error);
 			throw new RepositoryFailure("repoDownloadFailed");
-		}
-		if (tip) await cloneRepository(fullName, temporary, branch);
+		})) await cloneRepository(fullName, temporary, branch);
 		else {
 			await (0, import_isomorphic_git.init)({
 				...options,

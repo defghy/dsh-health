@@ -74,6 +74,11 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
 
   const server = http.createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost')
+    if (mode === 'rejectRefs' && url.pathname.endsWith('/info/refs')) {
+      response.writeHead(503).end()
+      request.resume()
+      return
+    }
     const push = url.pathname.endsWith('/git-receive-pack')
     if (push) pushCount += 1
     if (push && mode === 'reject') {
@@ -245,6 +250,10 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
   return {
     get local() { return local }, repositories, remotePath, workspaces, conversations, registry, post, start,
     createCount: () => createCount, pushCount: () => pushCount, pendingResponse: () => pendingResponse,
+    async removeRemote() {
+      await rm(remotePath, { recursive: true })
+      remoteExists = false
+    },
     mode: value => { mode = value }, authUnavailable: value => { authUnavailable = value },
     failRead: value => { readFails = value }, failWorkspaceDelete: value => { workspaceDeleteFails = value },
     failWorkspaceCreate: value => { workspaceCreateFails = value },
@@ -501,6 +510,29 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   assert.equal((await syncState(f, id, 'failed')).status.error, 'syncConflict')
   assert.equal(git(f.remotePath, 'rev-parse', 'main'), remoteUpdate)
   assert.equal((await patient(f, id, { action: 'list' })).patients.at(-1).key, 'gail')
+})
+
+test('create rechecks a pending repository that disappeared from GitHub', async t => {
+  const f = await fixture(t, { missing: true, branch: 'trunk' })
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 1, 11, 5).getTime() })
+  await f.post(auth, { action: 'authorize', pat: 'test_pat' })
+  const checkout = join(f.repositories, 'health_2612011105')
+  await mkdir(f.repositories, { recursive: true })
+  await writeFile(checkout, 'temporary obstruction')
+  assert.equal((await f.post(repo, { action: 'create' })).error, 'repoLocalError')
+  assert.equal(f.createCount(), 1)
+  assert.equal(f.credentials().initializing.fullName, 'tester/health')
+  await rm(checkout)
+  await f.removeRemote()
+
+  assert.equal((await f.post(repo, { action: 'download', fullName: 'tester/health' })).error, 'repoAccessDenied')
+  f.mode('rejectRefs')
+  const repository = await f.start('create')
+  assert.equal(f.createCount(), 2)
+  assert.equal(repository.localProjectPath, checkout)
+  assert.equal(repository.branch, 'trunk')
+  assert.equal(git(checkout, 'symbolic-ref', 'HEAD'), 'refs/heads/trunk')
+  await access(join(checkout, '.agents/skills/health-parse-files/SKILL.md'))
 })
 
 test('download attempts to remove every old subdirectory and tolerates deletion failure', async t => {
