@@ -3,11 +3,14 @@ import type { ComponentType } from 'react'
 import type { Translate } from './components/Controls'
 import { HealthPanel } from './HealthPanel'
 import { dictionaries } from './messages'
+import { installParseSessionFilter } from './sessions'
 import type { SessionNavigation } from './views/upload-med/AiSessions'
+import type { SessionService, WorkspaceService } from './sessions'
 
 interface ClientContext {
   effect(setup: () => () => void, label: string): () => void
-  sessions: { list: SessionNavigation['list'] }
+  sessions: SessionService
+  workspaces: WorkspaceService
   uiWorkspace: { openSession(sessionId: string): void }
   locale: {
     register(namespace: string, dictionaries: Record<string, Record<string, string>>): () => void
@@ -35,14 +38,19 @@ function HealthIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-export const inject = ['slots', 'locale', 'sessions', 'uiWorkspace']
+export const inject = ['slots', 'locale', 'sessions', 'workspaces', 'uiWorkspace']
 
 export function apply(ctx: ClientContext) {
   ctx.effect(() => ctx.locale.register(locale, dictionaries), 'health: dictionaries')
   const t = ctx.locale.bind(locale)
+  const parseSessions = installParseSessionFilter(ctx.sessions, ctx.workspaces)
+  ctx.effect(() => () => parseSessions.dispose(), 'health: parse session filter')
   const sessionNavigation: SessionNavigation = {
-    list: ctx.sessions.list,
-    open: sessionId => ctx.uiWorkspace.openSession(sessionId),
+    has: sessionId => parseSessions.has(sessionId),
+    open: (sessionId) => {
+      parseSessions.reveal(sessionId)
+      ctx.uiWorkspace.openSession(sessionId)
+    },
   }
 
   ctx.slots.inject('main', () =>

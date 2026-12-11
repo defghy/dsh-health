@@ -1,14 +1,12 @@
-import React, { useState, useSyncExternalStore } from 'react'
+import React, { useState } from 'react'
 import type { MedicalBatchState, MedicalStatusResult } from '../../../src_host/types'
 import type { Translate } from '../../components/Controls'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
 
 export type SessionNavigation = {
-  list: {
-    subscribe: (listener: () => void) => () => void
-    getSnapshot: () => { ids: readonly string[] }
-  }
+  /** Whether the Session is still part of the Client catalog. */
+  has: (sessionId: string) => boolean
   open: (sessionId: string) => void
 }
 
@@ -22,16 +20,10 @@ const batchLabels: Record<MedicalBatchState, string> = {
 export function AiSessions({ batches = [], navigation, t }: {
   batches?: Batch[]; navigation: SessionNavigation; t: Translate
 }) {
-  const { list, open } = navigation
-  const { ids } = useSyncExternalStore(list.subscribe, list.getSnapshot)
+  const { has, open } = navigation
   const [selected, setSelected] = useState<string>()
   const [openFailed, setOpenFailed] = useState(false)
-  const sessionIds = new Set(ids)
-  const recent: Batch[] = []
-  for (let index = batches.length - 1; index >= 0 && recent.length < 3; index--) {
-    const batch = batches[index]
-    if (sessionIds.has(batch.sessionId)) recent.push(batch)
-  }
+  const recent = batches.slice(-3).reverse()
 
   const latest = recent[0]
   const title = t('medicalAiSessions')
@@ -43,7 +35,7 @@ export function AiSessions({ batches = [], navigation, t }: {
   }
 
   function confirmOpen() {
-    if (!selected || !list.getSnapshot().ids.includes(selected)) {
+    if (!selected || !has(selected)) {
       setOpenFailed(true)
       return
     }

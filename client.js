@@ -21999,16 +21999,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			interrupted: "medicalBatchInterrupted"
 		};
 		function AiSessions({ batches = [], navigation, t }) {
-			const { list, open } = navigation;
-			const { ids } = (0, react$1.useSyncExternalStore)(list.subscribe, list.getSnapshot);
+			const { has, open } = navigation;
 			const [selected, setSelected] = (0, react$1.useState)();
 			const [openFailed, setOpenFailed] = (0, react$1.useState)(false);
-			const sessionIds = new Set(ids);
-			const recent = [];
-			for (let index = batches.length - 1; index >= 0 && recent.length < 3; index--) {
-				const batch = batches[index];
-				if (sessionIds.has(batch.sessionId)) recent.push(batch);
-			}
+			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
 			const title = t("medicalAiSessions");
 			const confirmTitle = t("medicalOpenSessionConfirm");
@@ -22017,7 +22011,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				setOpenFailed(false);
 			}
 			function confirmOpen() {
-				if (!selected || !list.getSnapshot().ids.includes(selected)) {
+				if (!selected || !has(selected)) {
 					setOpenFailed(true);
 					return;
 				}
@@ -22630,6 +22624,71 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				syncConflict: "A Git branch or index conflict prevented syncing. Local changes are still available."
 			}
 		};
+		// src_client/sessions.ts
+		/**
+		* 隐藏健康仓库里尚未打开过的解析会话。
+		*
+		* 解析会话以仓库目录为 cwd 创建，但从不加入工作区，因此会落进“未分组”。
+		* DSH 默认折叠“未分组”，可一旦用户从面板打开过一个解析会话，该分组会被
+		* 自动展开并持久化，之后每个新解析会话都会出现在侧栏。这里在客户端列表
+		* 快照里保留行数据、只把它们从 `ids` 中移除，直到用户点击“打开会话”；
+		* `byId` 仍保留，因而 `publishRetention` 与打开会话都不受影响。
+		*/
+		function installParseSessionFilter(sessions, workspaces) {
+			const store = sessions.list;
+			const originalSet = store.set;
+			const revealed = /* @__PURE__ */ new Set();
+			let lastState;
+			const repositoryPath = () => bindingStore.getState().binding?.repository?.localProjectPath;
+			function attachedToWorkspace(sessionId) {
+				return workspaces.list.getSnapshot().items.some((workspace) => workspace.sessionIds.includes(sessionId));
+			}
+			function hidden(row) {
+				const path = repositoryPath();
+				if (!path || row.cwd !== path) return false;
+				if ((row.retainedBy?.mainView ?? 0) > 0) return false;
+				if (revealed.has(row.id)) return false;
+				return !attachedToWorkspace(row.id);
+			}
+			function apply(state) {
+				lastState = state;
+				const ids = state.ids.filter((id) => {
+					const row = state.byId[id];
+					return row === void 0 || !hidden(row);
+				});
+				for (const id of revealed) {
+					const row = state.byId[id];
+					if (row !== void 0 && !ids.includes(id) && !hidden(row)) ids.push(id);
+				}
+				originalSet({
+					...state,
+					ids
+				});
+			}
+			store.set = apply;
+			apply(store.getSnapshot());
+			let path = repositoryPath();
+			const unsubscribe = bindingStore.subscribe((state) => {
+				const next = state.binding?.repository?.localProjectPath;
+				if (next === path) return;
+				path = next;
+				sessions.refresh?.().catch(() => {});
+			});
+			if (path === void 0) bindingStore.getState().readBinding().catch(() => {});
+			return {
+				reveal(sessionId) {
+					revealed.add(sessionId);
+					apply(store.getSnapshot());
+				},
+				has(sessionId) {
+					return lastState?.byId[sessionId] !== void 0;
+				},
+				dispose() {
+					store.set = originalSet;
+					unsubscribe();
+				}
+			};
+		}
 		// src_client/index.tsx
 		var panelId = "dsh-health";
 		var locale = "health";
@@ -22649,14 +22708,20 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			"slots",
 			"locale",
 			"sessions",
+			"workspaces",
 			"uiWorkspace"
 		];
 		function apply(ctx) {
 			ctx.effect(() => ctx.locale.register(locale, dictionaries), "health: dictionaries");
 			const t = ctx.locale.bind(locale);
+			const parseSessions = installParseSessionFilter(ctx.sessions, ctx.workspaces);
+			ctx.effect(() => () => parseSessions.dispose(), "health: parse session filter");
 			const sessionNavigation = {
-				list: ctx.sessions.list,
-				open: (sessionId) => ctx.uiWorkspace.openSession(sessionId)
+				has: (sessionId) => parseSessions.has(sessionId),
+				open: (sessionId) => {
+					parseSessions.reveal(sessionId);
+					ctx.uiWorkspace.openSession(sessionId);
+				}
 			};
 			ctx.slots.inject("main", () => ctx.slots.register({
 				name: "main",
