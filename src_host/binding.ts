@@ -6,7 +6,7 @@ import { currentBranch, getConfig } from 'isomorphic-git'
 import { fixedRepositoryName, githubUrl, isFullName, verifyPat } from './api-github'
 import { stopMedicalQueue } from './medical/worker'
 import { getCtx } from './global'
-import { getHealthRepositoriesDirectory, isMissing } from './utils/paths'
+import { getHealthRepositoriesDirectory, isMissing, medicalQueuePath } from './utils/paths'
 import { stopRepositorySync } from './utils/repository-sync'
 import { getGitHubSettings, loadGitHubSettings, saveGitHubSettings } from './store/github'
 import type { CleanupResult, GitHubRepository, GitHubUser } from './types'
@@ -112,7 +112,7 @@ export async function disconnectBinding(removePat: boolean) {
     workspace: null,
     selection: null,
     cleanup: cleanup ?? (path ? {
-      path, workspace: owned, state: owned ? 'workspaceFailed' : 'directoryFailed',
+      path, bindingId: binding?.id, workspace: owned, state: owned ? 'workspaceFailed' : 'directoryFailed',
     } : null),
   })
   if (binding) stopMedicalQueue(binding.id)
@@ -131,7 +131,7 @@ export async function retryCleanup(): Promise<CleanupResult> {
       const id = workspace.id as Parameters<typeof registry.get>[0]
       const registered = registry.get(id)
       if (registered?.path === workspace.path) await registry.delete(id)
-      await saveGitHubSettings({ cleanup: { path, workspace: null, state: 'directoryFailed' } })
+      await saveGitHubSettings({ cleanup: { ...cleanup, workspace: null, state: 'directoryFailed' } })
     } catch {
       return cleanupResult()
     }
@@ -143,6 +143,13 @@ export async function retryCleanup(): Promise<CleanupResult> {
       await rm(path, { recursive: true, force: true, maxRetries: 3 })
     } catch (error) {
       if (!isMissing(error)) throw error
+    }
+    if (cleanup.bindingId) {
+      const queuePath = await medicalQueuePath(cleanup.bindingId).catch(error => {
+        if (!isMissing(error)) throw error
+        return undefined
+      })
+      if (queuePath) await rm(dirname(queuePath), { recursive: true, force: true, maxRetries: 3 })
     }
     await saveGitHubSettings({ cleanup: null })
     return null

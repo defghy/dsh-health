@@ -21015,11 +21015,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function reqMedicalStatus(bindingId) {
 			return postJson("medical?action=status", { bindingId });
 		}
-		async function reqUploadMedicalFile(bindingId, file) {
+		async function reqUploadMedicalFiles(bindingId, files) {
 			const body = new FormData();
 			body.set("bindingId", bindingId);
-			body.set("file", file);
-			const response = await fetch("api/dsh-health/medical?action=upload", {
+			for (const file of files) body.append("file", file);
+			const response = await fetch("api/dsh-health/medical?action=upload-batch", {
 				method: "POST",
 				body
 			});
@@ -22096,6 +22096,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			succeeded: "medicalFileSucceeded",
 			failed: "medicalFileFailed"
 		};
+		var fileStates = Object.keys(fileLabels);
 		function TabUploadMed({ bindingId, t, sessionNavigation }) {
 			const [status, setStatus] = (0, react$1.useState)();
 			const [statusError, setStatusError] = (0, react$1.useState)();
@@ -22155,29 +22156,24 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					view.current = void 0;
 				};
 			}, []);
+			/** 提交本次选取，并在当前上传页显示结果。 */
 			async function submit(event) {
-				const file = event.currentTarget.files?.[0];
+				const files = Array.from(event.currentTarget.files ?? []);
 				event.currentTarget.value = "";
-				if (!file || !status?.current || upload.current) return;
+				if (!files.length || !status?.current || upload.current) return;
 				const instance = view.current;
 				upload.current = true;
 				setUploading(true);
 				setFeedback(void 0);
 				try {
-					const result = await reqUploadMedicalFile(bindingId, file);
+					const result = await reqUploadMedicalFiles(bindingId, files);
 					if (view.current !== instance) return;
-					setFeedback(result.ok === false ? {
-						message: result.error,
-						error: true
-					} : {
-						message: result.duplicate ? "medicalDuplicate" : "medicalUploaded",
-						error: false
-					});
+					setFeedback(result);
 					refresh.current();
 				} catch {
 					if (view.current === instance) setFeedback({
-						message: "medicalUploadFailed",
-						error: true
+						ok: false,
+						error: "medicalUploadFailed"
 					});
 				} finally {
 					upload.current = false;
@@ -22187,37 +22183,40 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("uploadFile")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status?.current ? /* @__PURE__ */ react$1.default.createElement("p", null, t("currentPatient"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.current.name)) : status && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalPatientRequired")), /* @__PURE__ */ react$1.default.createElement("input", {
+			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status?.current ? /* @__PURE__ */ react$1.default.createElement("p", null, t("currentPatient"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.current.name)) : status && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalPatientRequired")), /* @__PURE__ */ react$1.default.createElement("input", {
 				ref: input,
 				type: "file",
 				accept: "image/*,application/pdf,.pdf",
+				multiple: true,
 				hidden: true,
 				onChange: submit
 			}), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				color: "primary",
+				color: "success",
+				size: "small",
 				disabled: !status?.current || !!statusError || uploading,
 				onClick: () => input.current?.click()
-			}, t("medicalChooseFile"))), uploading && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalUploading") }), feedback?.error ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: feedback.message,
+			}, t("uploadFile")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				color: "success",
+				size: "small",
+				disabled: true
+			}, t("uploadFolder"))), uploading && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalUploading") }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+				message: feedback.error,
 				t
-			}) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t(feedback.message)), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			}) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t("medicalUploaded"), " ", feedback.uploaded, " · ", t("medicalDuplicate"), " ", feedback.duplicates, " · ", t("medicalUploadRejected"), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: statusError,
 				retry: () => refresh.current(),
 				t
-			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalStatusLoading") })), /* @__PURE__ */ react$1.default.createElement(card_default, {
-				className: "health-card",
-				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("uploadFolder")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFolderHelp")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, { disabled: true }, t("unavailable")))), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
+			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalStatusLoading") })), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
 				batches: status?.batches,
 				navigation: sessionNavigation,
 				t
 			}), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("medicalFiles")), status.files.length ? /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, status.files.toReversed().map((file) => /* @__PURE__ */ react$1.default.createElement("li", {
-				key: file.sequence,
+			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("medicalFiles")), /* @__PURE__ */ react$1.default.createElement("ul", { className: "health-list" }, fileStates.map((state) => /* @__PURE__ */ react$1.default.createElement("li", {
+				key: state,
 				className: "health-upload-row"
-			}, /* @__PURE__ */ react$1.default.createElement("span", null, file.originalName), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-upload-state" }, t(fileLabels[file.state]))))) : /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalEmpty"))), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
+			}, /* @__PURE__ */ react$1.default.createElement("span", null, t(fileLabels[state])), /* @__PURE__ */ react$1.default.createElement("strong", null, status.counts[state]))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
 		}
 		var styles = `
 .health-panel {
@@ -22357,16 +22356,16 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				back: "返回",
 				recordsEmpty: "病历功能暂未开放。",
 				uploadFile: "文件",
-				medicalChooseFile: "选择文件",
 				medicalPatientRequired: "请先在「我的」的「患者管理」中选择当前患者。",
-				medicalFileInvalid: "请选择一张图片或一份 PDF，并检查文件名。",
+				medicalFileInvalid: "请选择图片或 PDF，并检查文件名。",
 				medicalFileConflict: "本地已有同名原件，请检查文件名后重试。",
 				medicalStatusLoading: "正在读取解析状态…",
 				medicalStatusFailed: "无法读取解析状态，请重试。",
 				medicalUploadFailed: "上传失败，请检查本地目录后重试。",
 				medicalUploading: "正在上传…",
-				medicalDuplicate: "这份资料已提交，已保留原处理状态。",
-				medicalUploaded: "资料已提交。",
+				medicalUploaded: "已提交",
+				medicalDuplicate: "重复",
+				medicalUploadRejected: "失败",
 				medicalAiSessions: "ai会话",
 				medicalOpenSessionConfirm: "在 DSH 中打开此会话？",
 				medicalOpenSessionHelp: "进行中的解析会在后台继续。",
@@ -22374,20 +22373,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalOpenSessionFailed: "无法打开此会话。请确认会话仍可用。",
 				medicalSingleFile: "份资料",
 				medicalMultipleFiles: "份资料",
-				medicalFiles: "已上传资料",
-				medicalEmpty: "还没有上传资料。",
+				medicalFiles: "运行状态",
 				medicalBatchStarting: "正在启动",
 				medicalBatchRunning: "运行中",
 				medicalBatchCompleted: "已结束",
 				medicalBatchInterrupted: "异常结束",
-				medicalFileQueued: "排队中",
-				medicalFileParsing: "解析中",
-				medicalFileSucceeded: "成功",
-				medicalFileFailed: "失败",
+				medicalFileQueued: "待梳理文件数",
+				medicalFileParsing: "梳理中文件数",
+				medicalFileSucceeded: "已处理文件数",
+				medicalFileFailed: "处理失败文件数",
 				uploadFolder: "文件夹",
-				uploadFileHelp: "接收图片和 PDF。",
-				uploadFolderHelp: "接收文件夹内的图片和 PDF。",
-				unavailable: "暂未开放",
+				uploadFileHelp: "支持图片和pdf",
 				currentPatient: "当前患者",
 				unboundPatient: "未绑定",
 				noPatients: "无患者",
@@ -22494,16 +22490,16 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				back: "Back",
 				recordsEmpty: "Health records are coming later.",
 				uploadFile: "File",
-				medicalChooseFile: "Choose file",
 				medicalPatientRequired: "Select a current patient in Me → Manage patients first.",
-				medicalFileInvalid: "Choose one image or PDF and check its filename.",
+				medicalFileInvalid: "Choose images or PDFs and check their filenames.",
 				medicalFileConflict: "A local original has the same name. Check the filename and try again.",
 				medicalStatusLoading: "Loading parsing status…",
 				medicalStatusFailed: "Could not load parsing status. Try again.",
 				medicalUploadFailed: "Upload failed. Check the local folder and try again.",
 				medicalUploading: "Uploading…",
-				medicalDuplicate: "This file was already submitted. Its status is unchanged.",
-				medicalUploaded: "File submitted.",
+				medicalUploaded: "Submitted",
+				medicalDuplicate: "Duplicates",
+				medicalUploadRejected: "Failed",
 				medicalAiSessions: "AI sessions",
 				medicalOpenSessionConfirm: "Open this session in DSH?",
 				medicalOpenSessionHelp: "Any ongoing parsing will continue in the background.",
@@ -22511,20 +22507,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalOpenSessionFailed: "Could not open this session. Check whether it is still available.",
 				medicalSingleFile: "file",
 				medicalMultipleFiles: "files",
-				medicalFiles: "Uploaded files",
-				medicalEmpty: "No files uploaded yet.",
+				medicalFiles: "Processing status",
 				medicalBatchStarting: "Starting",
 				medicalBatchRunning: "Running",
 				medicalBatchCompleted: "Finished",
 				medicalBatchInterrupted: "Ended unexpectedly",
-				medicalFileQueued: "Queued",
-				medicalFileParsing: "Parsing",
-				medicalFileSucceeded: "Succeeded",
-				medicalFileFailed: "Failed",
+				medicalFileQueued: "Files queued",
+				medicalFileParsing: "Files processing",
+				medicalFileSucceeded: "Files processed",
+				medicalFileFailed: "Files failed",
 				uploadFolder: "Folder",
 				uploadFileHelp: "For images and PDFs.",
-				uploadFolderHelp: "For folders containing images and PDFs.",
-				unavailable: "Unavailable",
 				currentPatient: "Current patient",
 				unboundPatient: "No patient selected",
 				noPatients: "No patients",

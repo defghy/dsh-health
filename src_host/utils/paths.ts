@@ -1,3 +1,4 @@
+import { lstat, mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -12,6 +13,18 @@ function getDataDirectory() {
 
 export function getHealthRepositoriesDirectory() {
   return join(getDataDirectory(), 'health_repo')
+}
+
+/** 定位仓库目录之外、按绑定隔离的 Host 解析队列。 */
+export async function medicalQueuePath(bindingId: string, create = false) {
+  if (!/^[a-f0-9-]{36}$/.test(bindingId)) throw new Error('Invalid Health binding ID')
+  const root = join(getHealthRepositoriesDirectory(), '.state')
+  const directory = join(root, bindingId)
+  for (const path of [root, directory]) {
+    if (create) await mkdir(path, { recursive: true, mode: 0o700 })
+    if (!(await lstat(path)).isDirectory()) throw new Error('Invalid Health state directory')
+  }
+  return join(directory, 'parse.json')
 }
 
 export function isMissing(error: unknown) {

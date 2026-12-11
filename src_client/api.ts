@@ -1,5 +1,5 @@
 import type {
-  AuthorizationResult, MedicalStatusResult, MedicalUploadResult, PatientResult, RepositoryResult, SyncResult, WorkspaceResult,
+  AuthorizationResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, RepositoryResult, SyncResult, WorkspaceResult,
 } from '../src_host/types'
 
 async function postJson<TResult>(path: string, body: Record<string, unknown> = {}): Promise<TResult> {
@@ -116,11 +116,11 @@ export function reqMedicalStatus(bindingId: string) {
   return postJson<MedicalStatusResult>('medical?action=status', { bindingId })
 }
 
-export async function reqUploadMedicalFile(bindingId: string, file: File): Promise<MedicalUploadResult> {
+export async function reqUploadMedicalFiles(bindingId: string, files: File[]): Promise<MedicalUploadBatchResult> {
   const body = new FormData()
   body.set('bindingId', bindingId)
-  body.set('file', file)
-  const response = await fetch('api/dsh-health/medical?action=upload', { method: 'POST', body })
+  for (const file of files) body.append('file', file)
+  const response = await fetch('api/dsh-health/medical?action=upload-batch', { method: 'POST', body })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)
   return response.json()
 }

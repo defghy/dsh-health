@@ -10,9 +10,8 @@ import { selectedPatient } from '../routes/patients/utils'
 import { getGitHubSettings } from '../store/github'
 import type { GitHubRepository } from '../types'
 import { isMissing } from '../utils/paths'
-import { syncMedicalUsers } from '../utils/repository-sync'
 import { withRepositoryLock } from '../utils/repository-lock'
-import { rawDirectory, readMedicalQueue, saveMedicalQueue } from './queue'
+import { rawDirectory, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
 import { createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
 
@@ -129,16 +128,12 @@ class MedicalWorker {
     return !this.lifetime.signal.aborted && getGitHubSettings().binding?.id === this.repository.id
   }
 
+  /** 恢复现有会话，或启动下一批待处理文件。 */
   private async advance() {
     const batch = await withRepositoryLock(async () => {
       if (!this.validBinding()) return
-      const queue = await readMedicalQueue(this.repository)
-      const handoff = queue.batches.find(batch => batch.bindingId === this.repository.id && batch.syncPending)
-      if (handoff && !this.pauses) {
-        await syncMedicalUsers(this.repository, handoff.id)
-        delete handoff.syncPending
-        await saveMedicalQueue(this.repository, queue)
-      }
+      const state = await readMedicalState(this.repository)
+      const { queue } = state
       const active = queue.batches.find(batch => batch.bindingId === this.repository.id
         && (batch.state === 'starting' || batch.state === 'running'))
       if (active || this.pauses) return active
@@ -157,7 +152,7 @@ class MedicalWorker {
         file.batchId = next.id
       }
       queue.batches.push(next)
-      await saveMedicalQueue(this.repository, queue)
+      await saveMedicalQueue(this.repository, state, pending)
       return next
     })
     if (!batch || !this.validBinding()) return false
@@ -174,11 +169,11 @@ class MedicalWorker {
   private async updateBatch(batch: MedicalBatch, update: (record: MedicalBatch) => void) {
     await withRepositoryLock(async () => {
       if (!this.validBinding()) return
-      const queue = await readMedicalQueue(this.repository)
-      const current = queue.batches.find(record => record.id === batch.id)
+      const state = await readMedicalState(this.repository)
+      const current = state.queue.batches.find(record => record.id === batch.id)
       if (!current) throw new Error('Missing Health parse batch')
       update(current)
-      await saveMedicalQueue(this.repository, queue)
+      await saveMedicalQueue(this.repository, state)
     })
   }
 
@@ -224,14 +219,17 @@ class MedicalWorker {
     await this.updateBatch(batch, record => { record.state = 'running' })
   }
 
+  /** 按原件是否归档结算本批文件，并登记待提交的处理结果。 */
   private async settle(batch: MedicalBatch, outcome: NonNullable<MedicalBatch['terminal']>) {
     await withRepositoryLock(async () => {
       if (!this.validBinding()) return
-      const queue = await readMedicalQueue(this.repository)
+      const state = await readMedicalState(this.repository)
+      const { queue } = state
       const current = queue.batches.find(record => record.id === batch.id)
+      if (!current) throw new Error('Missing Health parse batch')
       const raw = await rawDirectory(this.repository)
-      for (const file of queue.files) {
-        if (file.batchId !== batch.id) continue
+      const files = queue.files.filter(file => file.batchId === batch.id)
+      for (const file of files) {
         try {
           if (!raw) {
             file.state = 'succeeded'
@@ -245,9 +243,9 @@ class MedicalWorker {
         }
       }
       current.state = outcome
-      if (outcome === 'completed') current.syncPending = true
+      if (outcome === 'completed' || files.some(file => file.state === 'succeeded')) current.syncPending = true
       delete current.terminal
-      await saveMedicalQueue(this.repository, queue)
+      await saveMedicalQueue(this.repository, state, files)
     })
   }
 }

@@ -35,10 +35,10 @@ export async function sync(repository: GitHubRepository, paths: Record<string, '
   await target.enqueue(edits)
 }
 
-// The receipt is written together with the snapshot so a Host restart can safely repeat a handoff.
-export async function syncMedicalUsers(repository: GitHubRepository, batchId: string) {
+// 归档快照和索引共用一次同步交接，凭批次 ID 在重启后安全重试。
+export async function syncMedicalBatch(repository: GitHubRepository, batchId: string, rawFilesPath: string) {
   const target = await repositorySync(repository)
-  await target.enqueueMedicalUsers(batchId)
+  await target.enqueueMedicalBatch(batchId, rawFilesPath)
 }
 
 export async function repositorySync(repository: GitHubRepository) {
@@ -95,11 +95,12 @@ class RepositorySync {
     this.schedule()
   }
 
-  async enqueueMedicalUsers(batchId: string) {
+  async enqueueMedicalBatch(batchId: string, rawFilesPath: string) {
     if (this.state.medicalBatchId === batchId) return
     const { localProjectPath: dir, branch } = this.repository
     const base = await readBranch(dir, branch)
     const edits = await snapshotUsers(dir, base, [this.state.active?.edits, this.state.pending?.edits])
+    edits[rawFilesPath] = await readWorkingFile(dir, rawFilesPath)
     await this.enqueue(edits, batchId)
   }
 

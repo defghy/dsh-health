@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import type { MedicalFileState, MedicalStatusResult } from '../../../src_host/types'
-import { reqMedicalStatus, reqUploadMedicalFile } from '../../api'
+import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '../../../src_host/types'
+import { reqMedicalStatus, reqUploadMedicalFiles } from '../../api'
 import { Progress, RequestError } from '../../components/Controls'
 import type { Translate } from '../../components/Controls'
 import { AiSessions } from './AiSessions'
@@ -9,12 +9,13 @@ import type { SessionNavigation } from './AiSessions'
 
 type Status = Extract<MedicalStatusResult, { ok: true }>
 
-const fileLabels: Record<MedicalFileState, string> = {
+const fileLabels = {
   queued: 'medicalFileQueued',
   parsing: 'medicalFileParsing',
   succeeded: 'medicalFileSucceeded',
   failed: 'medicalFileFailed',
-}
+} satisfies Record<MedicalFileState, string>
+const fileStates = Object.keys(fileLabels) as MedicalFileState[]
 
 export function TabUploadMed({ bindingId, t, sessionNavigation }: {
   bindingId: string; t: Translate; sessionNavigation: SessionNavigation
@@ -22,7 +23,7 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
   const [uploading, setUploading] = useState(false)
-  const [feedback, setFeedback] = useState<{ message: string; error: boolean }>()
+  const [feedback, setFeedback] = useState<MedicalUploadBatchResult>()
   const input = useRef<HTMLInputElement>(null)
   const view = useRef<object>()
   const upload = useRef(false)
@@ -80,22 +81,22 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
     }
   }, [])
 
+  /** 提交本次选取，并在当前上传页显示结果。 */
   async function submit(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0]
+    const files = Array.from(event.currentTarget.files ?? [])
     event.currentTarget.value = ''
-    if (!file || !status?.current || upload.current) return
+    if (!files.length || !status?.current || upload.current) return
     const instance = view.current
     upload.current = true
     setUploading(true)
     setFeedback(undefined)
     try {
-      const result = await reqUploadMedicalFile(bindingId, file)
+      const result = await reqUploadMedicalFiles(bindingId, files)
       if (view.current !== instance) return
-      setFeedback(result.ok === false ? { message: result.error, error: true }
-        : { message: result.duplicate ? 'medicalDuplicate' : 'medicalUploaded', error: false })
+      setFeedback(result)
       refresh.current()
     } catch {
-      if (view.current === instance) setFeedback({ message: 'medicalUploadFailed', error: true })
+      if (view.current === instance) setFeedback({ ok: false, error: 'medicalUploadFailed' })
     } finally {
       upload.current = false
       if (view.current === instance) setUploading(false)
@@ -105,40 +106,35 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
   return (
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
-        <h2>{t('uploadFile')}</h2>
         <p className="health-muted">{t('uploadFileHelp')}</p>
         {status?.current ? <p>{t('currentPatient')} · <strong>{status.current.name}</strong></p>
           : status && <p className="health-muted">{t('medicalPatientRequired')}</p>}
-        <input ref={input} type="file" accept="image/*,application/pdf,.pdf" hidden onChange={submit} />
+        <input ref={input} type="file" accept="image/*,application/pdf,.pdf" multiple hidden onChange={submit} />
         <div className="health-actions">
-          <AntButton color="primary" disabled={!status?.current || !!statusError || uploading}
-            onClick={() => input.current?.click()}>{t('medicalChooseFile')}</AntButton>
+          <AntButton color="success" size="small" disabled={!status?.current || !!statusError || uploading}
+            onClick={() => input.current?.click()}>{t('uploadFile')}</AntButton>
+          <AntButton color="success" size="small" disabled>{t('uploadFolder')}</AntButton>
         </div>
         {uploading && <Progress label={t('medicalUploading')} />}
-        {feedback?.error ? <RequestError message={feedback.message} t={t} />
-          : feedback && <p role="status">{t(feedback.message)}</p>}
+        {feedback?.ok === false ? <RequestError message={feedback.error} t={t} />
+          : feedback && <p role="status">
+            {t('medicalUploaded')} {feedback.uploaded} · {t('medicalDuplicate')} {feedback.duplicates} · {t('medicalUploadRejected')} {feedback.failed}
+          </p>}
         {statusError ? <RequestError message={statusError} retry={() => refresh.current()} t={t} />
           : !status && <Progress label={t('medicalStatusLoading')} />}
-      </AntCard>
-      <AntCard className="health-card" bodyClassName="health-stack">
-        <h2>{t('uploadFolder')}</h2>
-        <p className="health-muted">{t('uploadFolderHelp')}</p>
-        <div className="health-actions"><AntButton disabled>{t('unavailable')}</AntButton></div>
       </AntCard>
       <AiSessions batches={status?.batches} navigation={sessionNavigation} t={t} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">
           <h2>{t('medicalFiles')}</h2>
-          {status.files.length ? (
-            <ul className="health-list">
-              {status.files.toReversed().map(file => (
-                <li key={file.sequence} className="health-upload-row">
-                  <span>{file.originalName}</span>
-                  <span className="health-upload-state">{t(fileLabels[file.state])}</span>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="health-muted">{t('medicalEmpty')}</p>}
+          <ul className="health-list">
+            {fileStates.map(state => (
+              <li key={state} className="health-upload-row">
+                <span>{t(fileLabels[state])}</span>
+                <strong>{status.counts[state]}</strong>
+              </li>
+            ))}
+          </ul>
         </AntCard>
       )}
       <style>{styles}</style>

@@ -11,6 +11,7 @@ interface OwnedWorkspace {
 
 interface Cleanup {
   path: string
+  bindingId?: string
   workspace: OwnedWorkspace | null
   state: NonNullable<CleanupResult>['state']
 }

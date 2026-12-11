@@ -1,11 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { link, lstat, mkdir, readFile, readdir, rm, unlink, writeFile } from 'node:fs/promises'
 import { dirname, extname, join } from 'node:path'
 import type { Patient } from '../../types/health'
 import { validKey } from '../routes/patients/utils'
 import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
 import type { GitHubRepository, MedicalBatchState, MedicalError, MedicalFileState } from '../types'
-import { isMissing } from '../utils/paths'
+import { isMissing, medicalQueuePath } from '../utils/paths'
+import { sync, syncMedicalBatch } from '../utils/repository-sync'
 
 interface MedicalFile {
   originalName: string
@@ -31,7 +32,18 @@ export interface MedicalQueue {
   version: 1
   files: MedicalFile[]
   batches: MedicalBatch[]
+  pendingRawFiles?: Record<string, MedicalFileState>
 }
+
+type RawFiles = Record<string, { state: MedicalFileState }>
+interface MedicalState {
+  path: string
+  queue: MedicalQueue
+  rawFiles: RawFiles
+}
+
+const rawFilesName = 'rawfiles.json'
+const fileStates: readonly MedicalFileState[] = ['queued', 'parsing', 'succeeded', 'failed']
 
 export class MedicalFailure extends Error {
   constructor(readonly code: MedicalError) {
@@ -55,14 +67,12 @@ export function medicalFileName(file: File, contents: Buffer) {
   return savedName
 }
 
-export async function readMedicalQueue(repository: GitHubRepository): Promise<MedicalQueue> {
-  const queue = await readLocalState<MedicalQueue>(join(repository.localProjectPath, 'parse.json'))
-  if (queue === undefined) return { version: 1, files: [], batches: [] }
+/** 验证队列中的原件、批次和待同步状态。 */
+function validateMedicalQueue(queue: MedicalQueue) {
   if (queue?.version !== 1 || !Array.isArray(queue.files) || !Array.isArray(queue.batches)) {
     throw new Error('Invalid Health parse queue')
   }
   const names = new Set<string>()
-  const fileStates = ['queued', 'parsing', 'succeeded', 'failed']
   const batchStates = ['starting', 'running', 'completed', 'interrupted']
   for (const [index, file] of queue.files.entries()) {
     if (!safeName(file?.originalName) || !safeName(file.savedName) || file.sequence !== index + 1
@@ -80,14 +90,88 @@ export async function readMedicalQueue(repository: GitHubRepository): Promise<Me
     }
     ids.add(batch.id)
   }
-  return queue
+  if (queue.pendingRawFiles !== undefined && (!isRecord(queue.pendingRawFiles)
+      || Object.entries(queue.pendingRawFiles).some(([name, state]) => !names.has(name) || !fileStates.includes(state)))) {
+    throw new Error('Invalid Health pending raw file states')
+  }
 }
 
-export async function saveMedicalQueue(repository: GitHubRepository, queue: MedicalQueue) {
-  const statePath = await repositoryStatePath(repository.localProjectPath, 'parse')
-  await writeAtomic(join(repository.localProjectPath, 'parse.json'), JSON.stringify(queue, null, 2), {
-    temporaryDirectory: dirname(statePath),
-  })
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+async function readRawFiles(repository: GitHubRepository): Promise<RawFiles | undefined> {
+  const index = await readLocalState<RawFiles>(join(repository.localProjectPath, rawFilesName))
+  if (index === undefined) return
+  if (!isRecord(index) || Object.entries(index).some(([name, entry]) => !safeName(name)
+      || !isRecord(entry) || Object.keys(entry).length !== 1 || !fileStates.includes(entry.state))) {
+    throw new Error('Invalid Health raw file index')
+  }
+  return Object.assign(Object.create(null), index)
+}
+
+/** 在仓库锁内迁移旧队列、补齐索引并恢复中断的同步交接。 */
+export async function readMedicalState(repository: GitHubRepository): Promise<MedicalState> {
+  const path = await medicalQueuePath(repository.id, true)
+  const legacyPath = join(repository.localProjectPath, 'parse.json')
+  const [stored, legacy, index] = await Promise.all([
+    readLocalState<MedicalQueue>(path), readLocalState<MedicalQueue>(legacyPath), readRawFiles(repository),
+  ])
+  if (stored !== undefined) validateMedicalQueue(stored)
+  if (legacy !== undefined) validateMedicalQueue(legacy)
+  const queue: MedicalQueue = stored ?? legacy ?? { version: 1, files: [], batches: [] }
+  if (stored && legacy) {
+    // 重试迁移时，已经确认的同步交接可能只存在于旧队列中。
+    const contents = ({ files, batches }: MedicalQueue) => JSON.stringify([files, batches],
+      (key, value) => key === 'syncPending' ? undefined : value)
+    if (contents(stored) !== contents(legacy)) {
+      throw new Error('Conflicting Health parse queues')
+    }
+  }
+
+  const rawFiles: RawFiles = index ?? Object.create(null)
+  const state = { path, queue, rawFiles }
+  const missing = queue.files.filter(file => !Object.hasOwn(rawFiles, file.savedName))
+  if (legacy !== undefined || !index || missing.length) {
+    queue.pendingRawFiles = {
+      ...Object.fromEntries(missing.map(file => [file.savedName, file.state])),
+      ...queue.pendingRawFiles,
+    }
+    await writeAtomic(path, JSON.stringify(queue, null, 2))
+  }
+  await publishRawFiles(repository, state)
+  if (legacy !== undefined) await unlink(legacyPath)
+  return state
+}
+
+export async function saveMedicalQueue(repository: GitHubRepository, state: MedicalState, changed?: readonly MedicalFile[]) {
+  const { path, queue } = state
+  if (changed?.length) queue.pendingRawFiles = Object.fromEntries(changed.map(file => [file.savedName, file.state]))
+  await writeAtomic(path, JSON.stringify(queue, null, 2))
+  if (changed?.length) await publishRawFiles(repository, state)
+}
+
+/** 先落盘索引，再登记 Git 同步，交接完成后清除待同步状态。 */
+async function publishRawFiles(repository: GitHubRepository, { path, queue, rawFiles }: MedicalState) {
+  const pending = queue.pendingRawFiles
+  const handoff = queue.batches.find(batch => batch.bindingId === repository.id && batch.syncPending)
+  if (!pending && !handoff) return
+
+  if (pending) {
+    for (const [name, state] of Object.entries(pending)) rawFiles[name] = { state }
+    const rawFilesPath = await repositoryStatePath(repository.localProjectPath, rawFilesName)
+    await writeAtomic(join(repository.localProjectPath, rawFilesName), JSON.stringify(rawFiles, null, 2) + '\n', {
+      temporaryDirectory: dirname(rawFilesPath),
+    })
+  }
+  if (handoff) {
+    await syncMedicalBatch(repository, handoff.id, rawFilesName)
+    delete handoff.syncPending
+  } else {
+    await sync(repository, { [rawFilesName]: 'file' })
+  }
+  delete queue.pendingRawFiles
+  await writeAtomic(path, JSON.stringify(queue, null, 2))
 }
 
 export async function rawDirectory(repository: GitHubRepository, create = false) {
@@ -102,11 +186,8 @@ export async function rawDirectory(repository: GitHubRepository, create = false)
   }
 }
 
-export async function saveMedicalFile(repository: GitHubRepository, file: File, savedName: string, contents: Buffer) {
-  const queue = await readMedicalQueue(repository)
-  const existing = queue.files.find(record => record.savedName === savedName)
-  if (existing) return { duplicate: true, state: existing.state }
-
+/** 写入原件或认领一次中断上传留下的同名原件。 */
+export async function saveMedicalFile(repository: GitHubRepository, savedName: string, contents: Buffer) {
   const raw = await rawDirectory(repository, true)
   const target = join(raw, savedName)
   const temporary = await repositoryStatePath(repository.localProjectPath, `upload-${randomUUID()}.tmp`)
@@ -124,8 +205,4 @@ export async function saveMedicalFile(repository: GitHubRepository, file: File, 
   } finally {
     await rm(temporary, { force: true })
   }
-
-  queue.files.push({ originalName: file.name, savedName, sequence: queue.files.length + 1, state: 'queued' })
-  await saveMedicalQueue(repository, queue)
-  return { duplicate: false, state: 'queued' as const }
 }
