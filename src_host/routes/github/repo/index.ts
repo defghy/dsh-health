@@ -1,6 +1,6 @@
 import { fixedRepositoryName, RepositoryFailure } from '../../../api-github'
 import { getVerifiedUser } from '../../../binding'
-import { withRepositoryLock } from '../../../utils/repository-lock'
+import { repoQueue } from '../../../global'
 import type { RepositoryRequest, RepositoryResult } from '../../../types'
 import { parseActionRequest } from '../../utils'
 import { createRepository } from './create'
@@ -17,7 +17,7 @@ export async function handleRepository(request: Request) {
       .catch((): RepositoryResult => ({ ok: false, error: 'repoLocalError' }))
     return Response.json(result)
   }
-  const result = await withRepositoryLock(async (): Promise<RepositoryResult> => {
+  const result = await repoQueue.add(async (): Promise<RepositoryResult> => {
     try {
       if (payload?.action === 'retryCleanup') return await retryRepositoryCleanup()
 

@@ -10649,7 +10649,708 @@ function toResponse(res) {
 	};
 }
 var index = { request };
+// node_modules/.pnpm/eventemitter3@5.0.4/node_modules/eventemitter3/index.mjs
+var import_eventemitter3 = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	var has = Object.prototype.hasOwnProperty;
+	var prefix = "~";
+	function Events() {}
+	if (Object.create) {
+		Events.prototype = Object.create(null);
+		if (!new Events().__proto__) prefix = false;
+	}
+	function EE(fn, context, once) {
+		this.fn = fn;
+		this.context = context;
+		this.once = once || false;
+	}
+	function addListener(emitter, event, fn, context, once) {
+		if (typeof fn !== "function") throw new TypeError("The listener must be a function");
+		var listener = new EE(fn, context || emitter, once), evt = prefix ? prefix + event : event;
+		if (!emitter._events[evt]) emitter._events[evt] = listener, emitter._eventsCount++;
+		else if (!emitter._events[evt].fn) emitter._events[evt].push(listener);
+		else emitter._events[evt] = [emitter._events[evt], listener];
+		return emitter;
+	}
+	function clearEvent(emitter, evt) {
+		if (--emitter._eventsCount === 0) emitter._events = new Events();
+		else delete emitter._events[evt];
+	}
+	function EventEmitter() {
+		this._events = new Events();
+		this._eventsCount = 0;
+	}
+	EventEmitter.prototype.eventNames = function eventNames() {
+		var names = [], events, name;
+		if (this._eventsCount === 0) return names;
+		for (name in events = this._events) if (has.call(events, name)) names.push(prefix ? name.slice(1) : name);
+		if (Object.getOwnPropertySymbols) return names.concat(Object.getOwnPropertySymbols(events));
+		return names;
+	};
+	EventEmitter.prototype.listeners = function listeners(event) {
+		var evt = prefix ? prefix + event : event, handlers = this._events[evt];
+		if (!handlers) return [];
+		if (handlers.fn) return [handlers.fn];
+		for (var i = 0, l = handlers.length, ee = new Array(l); i < l; i++) ee[i] = handlers[i].fn;
+		return ee;
+	};
+	EventEmitter.prototype.listenerCount = function listenerCount(event) {
+		var evt = prefix ? prefix + event : event, listeners = this._events[evt];
+		if (!listeners) return 0;
+		if (listeners.fn) return 1;
+		return listeners.length;
+	};
+	EventEmitter.prototype.emit = function emit(event, a1, a2, a3, a4, a5) {
+		var evt = prefix ? prefix + event : event;
+		if (!this._events[evt]) return false;
+		var listeners = this._events[evt], len = arguments.length, args, i;
+		if (listeners.fn) {
+			if (listeners.once) this.removeListener(event, listeners.fn, void 0, true);
+			switch (len) {
+				case 1: return listeners.fn.call(listeners.context), true;
+				case 2: return listeners.fn.call(listeners.context, a1), true;
+				case 3: return listeners.fn.call(listeners.context, a1, a2), true;
+				case 4: return listeners.fn.call(listeners.context, a1, a2, a3), true;
+				case 5: return listeners.fn.call(listeners.context, a1, a2, a3, a4), true;
+				case 6: return listeners.fn.call(listeners.context, a1, a2, a3, a4, a5), true;
+			}
+			for (i = 1, args = new Array(len - 1); i < len; i++) args[i - 1] = arguments[i];
+			listeners.fn.apply(listeners.context, args);
+		} else {
+			var length = listeners.length, j;
+			for (i = 0; i < length; i++) {
+				if (listeners[i].once) this.removeListener(event, listeners[i].fn, void 0, true);
+				switch (len) {
+					case 1:
+						listeners[i].fn.call(listeners[i].context);
+						break;
+					case 2:
+						listeners[i].fn.call(listeners[i].context, a1);
+						break;
+					case 3:
+						listeners[i].fn.call(listeners[i].context, a1, a2);
+						break;
+					case 4:
+						listeners[i].fn.call(listeners[i].context, a1, a2, a3);
+						break;
+					default:
+						if (!args) for (j = 1, args = new Array(len - 1); j < len; j++) args[j - 1] = arguments[j];
+						listeners[i].fn.apply(listeners[i].context, args);
+				}
+			}
+		}
+		return true;
+	};
+	EventEmitter.prototype.on = function on(event, fn, context) {
+		return addListener(this, event, fn, context, false);
+	};
+	EventEmitter.prototype.once = function once(event, fn, context) {
+		return addListener(this, event, fn, context, true);
+	};
+	EventEmitter.prototype.removeListener = function removeListener(event, fn, context, once) {
+		var evt = prefix ? prefix + event : event;
+		if (!this._events[evt]) return this;
+		if (!fn) {
+			clearEvent(this, evt);
+			return this;
+		}
+		var listeners = this._events[evt];
+		if (listeners.fn) {
+			if (listeners.fn === fn && (!once || listeners.once) && (!context || listeners.context === context)) clearEvent(this, evt);
+		} else {
+			for (var i = 0, events = [], length = listeners.length; i < length; i++) if (listeners[i].fn !== fn || once && !listeners[i].once || context && listeners[i].context !== context) events.push(listeners[i]);
+			if (events.length) this._events[evt] = events.length === 1 ? events[0] : events;
+			else clearEvent(this, evt);
+		}
+		return this;
+	};
+	EventEmitter.prototype.removeAllListeners = function removeAllListeners(event) {
+		var evt;
+		if (event) {
+			evt = prefix ? prefix + event : event;
+			if (this._events[evt]) clearEvent(this, evt);
+		} else {
+			this._events = new Events();
+			this._eventsCount = 0;
+		}
+		return this;
+	};
+	EventEmitter.prototype.off = EventEmitter.prototype.removeListener;
+	EventEmitter.prototype.addListener = EventEmitter.prototype.on;
+	EventEmitter.prefixed = prefix;
+	EventEmitter.EventEmitter = EventEmitter;
+	if ("undefined" !== typeof module) module.exports = EventEmitter;
+})))(), 1);
+// node_modules/.pnpm/p-timeout@7.0.2/node_modules/p-timeout/index.js
+var TimeoutError = class TimeoutError extends Error {
+	name = "TimeoutError";
+	constructor(message, options) {
+		super(message, options);
+		Error.captureStackTrace?.(this, TimeoutError);
+	}
+};
+var getAbortedReason = (signal) => signal.reason ?? new DOMException("This operation was aborted.", "AbortError");
+function pTimeout(promise, options) {
+	const { milliseconds, fallback, message, customTimers = {
+		setTimeout,
+		clearTimeout
+	}, signal } = options;
+	let timer;
+	let abortHandler;
+	const cancelablePromise = new Promise((resolve, reject) => {
+		if (typeof milliseconds !== "number" || Math.sign(milliseconds) !== 1) throw new TypeError(`Expected \`milliseconds\` to be a positive number, got \`${milliseconds}\``);
+		if (signal?.aborted) {
+			reject(getAbortedReason(signal));
+			promise.then(resolve, reject);
+			return;
+		}
+		if (signal) {
+			abortHandler = () => {
+				reject(getAbortedReason(signal));
+			};
+			signal.addEventListener("abort", abortHandler, { once: true });
+		}
+		promise.then(resolve, reject);
+		if (milliseconds === Number.POSITIVE_INFINITY) return;
+		const timeoutError = new TimeoutError();
+		timer = customTimers.setTimeout.call(void 0, () => {
+			if (fallback) {
+				try {
+					resolve(fallback());
+				} catch (error) {
+					reject(error);
+				}
+				return;
+			}
+			if (typeof promise.cancel === "function") promise.cancel();
+			if (message === false) resolve();
+			else if (message instanceof Error) reject(message);
+			else {
+				timeoutError.message = message ?? `Promise timed out after ${milliseconds} milliseconds`;
+				reject(timeoutError);
+			}
+		}, milliseconds);
+	}).finally(() => {
+		cancelablePromise.clear();
+		if (abortHandler && signal) signal.removeEventListener("abort", abortHandler);
+	});
+	cancelablePromise.clear = () => {
+		customTimers.clearTimeout.call(void 0, timer);
+		timer = void 0;
+	};
+	return cancelablePromise;
+}
+// node_modules/.pnpm/p-queue@9.3.5/node_modules/p-queue/dist/lower-bound.js
+function lowerBound(array, value, comparator) {
+	let first = 0;
+	let count = array.length;
+	while (count > 0) {
+		const step = Math.trunc(count / 2);
+		let it = first + step;
+		if (comparator(array[it], value) <= 0) {
+			first = ++it;
+			count -= step + 1;
+		} else count = step;
+	}
+	return first;
+}
+// node_modules/.pnpm/p-queue@9.3.5/node_modules/p-queue/dist/priority-queue.js
+var compactionThreshold = 100;
+var PriorityQueue = class {
+	#queue = [];
+	#head = 0;
+	enqueue(run, options) {
+		const { priority = 0, id } = options ?? {};
+		const { size } = this;
+		const element = {
+			priority,
+			id,
+			run
+		};
+		if (size === 0) {
+			this.#queue.length = 0;
+			this.#head = 0;
+			this.#queue.push(element);
+			return;
+		}
+		if (this.#queue.at(-1).priority >= priority) {
+			this.#queue.push(element);
+			return;
+		}
+		this.#compact();
+		const index = lowerBound(this.#queue, element, (a, b) => b.priority - a.priority);
+		this.#queue.splice(index, 0, element);
+	}
+	setPriority(id, priority) {
+		const index = this.#queue.findIndex((element, index) => index >= this.#head && element.id === id);
+		if (index === -1) throw new ReferenceError(`No promise function with the id "${id}" exists in the queue.`);
+		const [item] = this.#queue.splice(index, 1);
+		this.enqueue(item.run, {
+			priority,
+			id
+		});
+	}
+	remove(idOrRun) {
+		const index = this.#queue.findIndex((element, index) => {
+			if (index < this.#head) return false;
+			if (typeof idOrRun === "string") return element.id === idOrRun;
+			return element.run === idOrRun;
+		});
+		if (index !== -1) this.#queue.splice(index, 1);
+	}
+	dequeue() {
+		if (this.#head === this.#queue.length) return;
+		const item = this.#queue[this.#head];
+		this.#head++;
+		if (this.#head === this.#queue.length) {
+			this.#queue.length = 0;
+			this.#head = 0;
+		} else if (this.#head > compactionThreshold && this.#head > this.#queue.length / 2) this.#compact();
+		return item?.run;
+	}
+	filter(options) {
+		const result = [];
+		for (let index = this.#head; index < this.#queue.length; index++) {
+			const element = this.#queue[index];
+			if (element.priority === options.priority) result.push(element.run);
+		}
+		return result;
+	}
+	get size() {
+		return this.#queue.length - this.#head;
+	}
+	#compact() {
+		if (this.#head === 0) return;
+		this.#queue.splice(0, this.#head);
+		this.#head = 0;
+	}
+};
+// node_modules/.pnpm/p-queue@9.3.5/node_modules/p-queue/dist/index.js
+var PQueue = class extends import_eventemitter3.default {
+	#carryoverIntervalCount;
+	#isIntervalIgnored;
+	#intervalCount = 0;
+	#intervalCap;
+	#rateLimitedInInterval = false;
+	#rateLimitFlushScheduled = false;
+	#interval;
+	#intervalEnd = 0;
+	#intervalId;
+	#timeoutId;
+	#strict;
+	#strictTicks = [];
+	#strictTicksStartIndex = 0;
+	#queue;
+	#queueClass;
+	#pending = 0;
+	#concurrency;
+	#isPaused;
+	#idAssigner = 1n;
+	#runningTasks = /* @__PURE__ */ new Map();
+	#queueAbortListenerCleanupFunctions = /* @__PURE__ */ new Set();
+	timeout;
+	constructor(options) {
+		super();
+		options = {
+			carryoverIntervalCount: false,
+			intervalCap: Number.POSITIVE_INFINITY,
+			interval: 0,
+			concurrency: Number.POSITIVE_INFINITY,
+			autoStart: true,
+			queueClass: PriorityQueue,
+			strict: false,
+			...options
+		};
+		if (!(typeof options.intervalCap === "number" && options.intervalCap >= 1)) throw new TypeError(`Expected \`intervalCap\` to be a number from 1 and up, got \`${options.intervalCap?.toString() ?? ""}\` (${typeof options.intervalCap})`);
+		if (options.interval === void 0 || !(Number.isFinite(options.interval) && options.interval >= 0)) throw new TypeError(`Expected \`interval\` to be a finite number >= 0, got \`${options.interval?.toString() ?? ""}\` (${typeof options.interval})`);
+		if (options.strict && options.interval === 0) throw new TypeError("The `strict` option requires a non-zero `interval`");
+		if (options.strict && options.intervalCap === Number.POSITIVE_INFINITY) throw new TypeError("The `strict` option requires a finite `intervalCap`");
+		this.#carryoverIntervalCount = options.carryoverIntervalCount ?? options.carryoverConcurrencyCount ?? false;
+		this.#isIntervalIgnored = options.intervalCap === Number.POSITIVE_INFINITY || options.interval === 0;
+		this.#intervalCap = options.intervalCap;
+		this.#interval = options.interval;
+		this.#strict = options.strict;
+		this.#queue = new options.queueClass();
+		this.#queueClass = options.queueClass;
+		this.concurrency = options.concurrency;
+		if (options.timeout !== void 0 && !(Number.isFinite(options.timeout) && options.timeout > 0)) throw new TypeError(`Expected \`timeout\` to be a positive finite number, got \`${options.timeout}\` (${typeof options.timeout})`);
+		this.timeout = options.timeout;
+		this.#isPaused = options.autoStart === false;
+		this.#setupRateLimitTracking();
+	}
+	#cleanupStrictTicks(now) {
+		while (this.#strictTicksStartIndex < this.#strictTicks.length) {
+			const oldestTick = this.#strictTicks[this.#strictTicksStartIndex];
+			if (oldestTick !== void 0 && now - oldestTick >= this.#interval) this.#strictTicksStartIndex++;
+			else break;
+		}
+		if (this.#strictTicksStartIndex > 100 && this.#strictTicksStartIndex > this.#strictTicks.length / 2 || this.#strictTicksStartIndex === this.#strictTicks.length) {
+			this.#strictTicks = this.#strictTicks.slice(this.#strictTicksStartIndex);
+			this.#strictTicksStartIndex = 0;
+		}
+	}
+	#consumeIntervalSlot(now) {
+		if (this.#strict) this.#strictTicks.push(now);
+		else this.#intervalCount++;
+	}
+	#rollbackIntervalSlot() {
+		if (this.#strict) {
+			if (this.#strictTicks.length > this.#strictTicksStartIndex) this.#strictTicks.pop();
+		} else if (this.#intervalCount > 0) this.#intervalCount--;
+	}
+	#getActiveTicksCount() {
+		return this.#strictTicks.length - this.#strictTicksStartIndex;
+	}
+	get #doesIntervalAllowAnother() {
+		if (this.#isIntervalIgnored) return true;
+		if (this.#strict) return this.#getActiveTicksCount() < this.#intervalCap;
+		return this.#intervalCount < this.#intervalCap;
+	}
+	get #doesConcurrentAllowAnother() {
+		return this.#pending < this.#concurrency;
+	}
+	#next() {
+		this.#pending--;
+		if (this.#pending === 0) this.emit("pendingZero");
+		this.#tryToStartAnother();
+		this.emit("next");
+	}
+	#onResumeInterval() {
+		this.#timeoutId = void 0;
+		this.#onInterval();
+		this.#initializeIntervalIfNeeded();
+	}
+	#isIntervalPausedAt(now) {
+		if (this.#strict) {
+			this.#cleanupStrictTicks(now);
+			if (this.#getActiveTicksCount() >= this.#intervalCap) {
+				const oldestTick = this.#strictTicks[this.#strictTicksStartIndex];
+				const delay = this.#interval - (now - oldestTick);
+				this.#createIntervalTimeout(delay);
+				return true;
+			}
+			return false;
+		}
+		if (this.#intervalId === void 0) {
+			const delay = this.#intervalEnd - now;
+			if (delay < 0) this.#intervalCount = this.#carryoverIntervalCount ? this.#pending : 0;
+			else {
+				this.#createIntervalTimeout(delay);
+				return true;
+			}
+		}
+		return false;
+	}
+	#createIntervalTimeout(delay) {
+		if (this.#timeoutId !== void 0) return;
+		this.#timeoutId = setTimeout(() => {
+			this.#onResumeInterval();
+		}, delay);
+	}
+	#clearIntervalTimer() {
+		if (this.#intervalId) {
+			clearInterval(this.#intervalId);
+			this.#intervalId = void 0;
+		}
+	}
+	#clearTimeoutTimer() {
+		if (this.#timeoutId) {
+			clearTimeout(this.#timeoutId);
+			this.#timeoutId = void 0;
+		}
+	}
+	#tryToStartAnother() {
+		if (this.#queue.size === 0) {
+			this.#clearIntervalTimer();
+			this.emit("empty");
+			if (this.#pending === 0) {
+				this.#clearTimeoutTimer();
+				if (this.#strict && this.#strictTicksStartIndex > 0) {
+					const now = Date.now();
+					this.#cleanupStrictTicks(now);
+				}
+				this.emit("idle");
+			}
+			return false;
+		}
+		let taskStarted = false;
+		if (!this.#isPaused) {
+			const now = Date.now();
+			const canInitializeInterval = !this.#isIntervalPausedAt(now);
+			if (this.#doesIntervalAllowAnother && this.#doesConcurrentAllowAnother) {
+				const job = this.#queue.dequeue();
+				if (!this.#isIntervalIgnored) {
+					this.#consumeIntervalSlot(now);
+					this.#scheduleRateLimitUpdate();
+				}
+				if (canInitializeInterval) this.#initializeIntervalIfNeeded();
+				job();
+				this.emit("active");
+				taskStarted = true;
+			}
+		}
+		return taskStarted;
+	}
+	#initializeIntervalIfNeeded() {
+		if (this.#isIntervalIgnored || this.#intervalId !== void 0) return;
+		if (this.#strict) return;
+		this.#intervalId = setInterval(() => {
+			this.#onInterval();
+		}, this.#interval);
+		this.#intervalEnd = Date.now() + this.#interval;
+	}
+	#onInterval() {
+		if (!this.#strict) {
+			if (this.#intervalId !== void 0) {
+				if (this.#intervalCount === 0 && this.#pending === 0) this.#clearIntervalTimer();
+				else this.#intervalEnd = Date.now() + this.#interval;
+			}
+			this.#intervalCount = this.#carryoverIntervalCount ? this.#pending : 0;
+		}
+		this.#processQueue();
+		this.#scheduleRateLimitUpdate();
+	}
+	#processQueue() {
+		while (this.#tryToStartAnother());
+	}
+	get concurrency() {
+		return this.#concurrency;
+	}
+	set concurrency(newConcurrency) {
+		if (!(typeof newConcurrency === "number" && newConcurrency >= 1)) throw new TypeError(`Expected \`concurrency\` to be a number from 1 and up, got \`${newConcurrency}\` (${typeof newConcurrency})`);
+		this.#concurrency = newConcurrency;
+		this.#processQueue();
+	}
+	setPriority(id, priority) {
+		if (typeof priority !== "number" || !Number.isFinite(priority)) throw new TypeError(`Expected \`priority\` to be a finite number, got \`${priority}\` (${typeof priority})`);
+		this.#queue.setPriority(id, priority);
+	}
+	async add(function_, options = {}) {
+		options = {
+			timeout: this.timeout,
+			...options,
+			id: options.id ?? (this.#idAssigner++).toString()
+		};
+		if (options.timeout !== void 0 && !(Number.isFinite(options.timeout) && options.timeout > 0)) throw new TypeError(`Expected \`timeout\` to be a positive finite number, got \`${options.timeout}\` (${typeof options.timeout})`);
+		return new Promise((resolve, reject) => {
+			const taskSymbol = Symbol(`task-${options.id}`);
+			let cleanupQueueAbortHandler = () => void 0;
+			const run = async () => {
+				cleanupQueueAbortHandler();
+				this.#pending++;
+				this.#runningTasks.set(taskSymbol, {
+					id: options.id,
+					priority: options.priority ?? 0,
+					startTime: Date.now(),
+					timeout: options.timeout
+				});
+				let eventListener;
+				try {
+					try {
+						options.signal?.throwIfAborted();
+					} catch (error) {
+						this.#rollbackIntervalConsumption();
+						this.#runningTasks.delete(taskSymbol);
+						throw error;
+					}
+					let operation = function_({ signal: options.signal });
+					if (options.timeout !== void 0) operation = pTimeout(Promise.resolve(operation), {
+						milliseconds: options.timeout,
+						message: `Task timed out after ${options.timeout}ms (queue has ${this.#pending} running, ${this.#queue.size} waiting)`
+					});
+					if (options.signal) {
+						const { signal } = options;
+						operation = Promise.race([operation, new Promise((_resolve, reject) => {
+							eventListener = () => {
+								reject(signal.reason);
+							};
+							signal.addEventListener("abort", eventListener, { once: true });
+							if (signal.aborted) eventListener();
+						})]);
+					}
+					const result = await operation;
+					resolve(result);
+					this.emit("completed", result);
+				} catch (error) {
+					reject(error);
+					this.emit("error", error);
+				} finally {
+					if (eventListener) options.signal?.removeEventListener("abort", eventListener);
+					this.#runningTasks.delete(taskSymbol);
+					queueMicrotask(() => {
+						this.#next();
+					});
+				}
+			};
+			this.#queue.enqueue(run, options);
+			const removeQueuedTask = () => {
+				if (this.#queue instanceof PriorityQueue) {
+					this.#queue.remove(run);
+					return;
+				}
+				this.#queue.remove?.(options.id);
+			};
+			if (options.signal) {
+				const { signal } = options;
+				const queueAbortHandler = () => {
+					cleanupQueueAbortHandler();
+					removeQueuedTask();
+					reject(signal.reason);
+					this.#tryToStartAnother();
+					this.emit("next");
+				};
+				cleanupQueueAbortHandler = () => {
+					signal.removeEventListener("abort", queueAbortHandler);
+					this.#queueAbortListenerCleanupFunctions.delete(cleanupQueueAbortHandler);
+				};
+				if (signal.aborted) {
+					queueAbortHandler();
+					return;
+				}
+				signal.addEventListener("abort", queueAbortHandler, { once: true });
+				this.#queueAbortListenerCleanupFunctions.add(cleanupQueueAbortHandler);
+			}
+			this.emit("add");
+			this.#tryToStartAnother();
+		});
+	}
+	async addAll(functions, options) {
+		return Promise.all(functions.map(async (function_) => this.add(function_, options)));
+	}
+	start() {
+		if (!this.#isPaused) return this;
+		this.#isPaused = false;
+		this.#processQueue();
+		return this;
+	}
+	pause() {
+		this.#isPaused = true;
+	}
+	clear() {
+		for (const cleanupQueueAbortHandler of this.#queueAbortListenerCleanupFunctions) cleanupQueueAbortHandler();
+		this.#queue = new this.#queueClass();
+		this.#clearIntervalTimer();
+		this.#updateRateLimitState();
+		this.emit("empty");
+		if (this.#pending === 0) {
+			this.#clearTimeoutTimer();
+			this.emit("idle");
+		}
+		this.emit("next");
+	}
+	async onEmpty() {
+		if (this.#queue.size === 0) return;
+		await this.#onEvent("empty");
+	}
+	async onSizeLessThan(limit) {
+		if (this.#queue.size < limit) return;
+		await this.#onEvent(["next", "active"], () => this.#queue.size < limit);
+	}
+	async onIdle() {
+		if (this.#pending === 0 && this.#queue.size === 0) return;
+		await this.#onEvent("idle");
+	}
+	async onPendingZero() {
+		if (this.#pending === 0) return;
+		await this.#onEvent("pendingZero");
+	}
+	async onRateLimit() {
+		if (this.isRateLimited) return;
+		await this.#onEvent("rateLimit");
+	}
+	async onRateLimitCleared() {
+		if (!this.isRateLimited) return;
+		await this.#onEvent("rateLimitCleared");
+	}
+	onError() {
+		return new Promise((_resolve, reject) => {
+			const handleError = (error) => {
+				this.off("error", handleError);
+				reject(error);
+			};
+			this.on("error", handleError);
+		});
+	}
+	async #onEvent(events, filter) {
+		const eventList = Array.isArray(events) ? events : [events];
+		return new Promise((resolve) => {
+			const listener = () => {
+				if (filter && !filter()) return;
+				for (const event of eventList) this.off(event, listener);
+				resolve();
+			};
+			for (const event of eventList) this.on(event, listener);
+		});
+	}
+	get size() {
+		return this.#queue.size;
+	}
+	sizeBy(options) {
+		return this.#queue.filter(options).length;
+	}
+	get pending() {
+		return this.#pending;
+	}
+	get isPaused() {
+		return this.#isPaused;
+	}
+	#setupRateLimitTracking() {
+		if (this.#isIntervalIgnored) return;
+		this.on("add", () => {
+			if (this.#queue.size > 0) this.#scheduleRateLimitUpdate();
+		});
+		this.on("next", () => {
+			this.#scheduleRateLimitUpdate();
+		});
+	}
+	#scheduleRateLimitUpdate() {
+		if (this.#isIntervalIgnored || this.#rateLimitFlushScheduled) return;
+		this.#rateLimitFlushScheduled = true;
+		queueMicrotask(() => {
+			this.#rateLimitFlushScheduled = false;
+			this.#updateRateLimitState();
+		});
+	}
+	#rollbackIntervalConsumption() {
+		if (this.#isIntervalIgnored) return;
+		this.#rollbackIntervalSlot();
+		this.#scheduleRateLimitUpdate();
+	}
+	#updateRateLimitState() {
+		const previous = this.#rateLimitedInInterval;
+		if (this.#isIntervalIgnored || this.#queue.size === 0) {
+			if (previous) {
+				this.#rateLimitedInInterval = false;
+				this.emit("rateLimitCleared");
+			}
+			return;
+		}
+		let count;
+		if (this.#strict) {
+			const now = Date.now();
+			this.#cleanupStrictTicks(now);
+			count = this.#getActiveTicksCount();
+		} else count = this.#intervalCount;
+		const shouldBeRateLimited = count >= this.#intervalCap;
+		if (shouldBeRateLimited !== previous) {
+			this.#rateLimitedInInterval = shouldBeRateLimited;
+			this.emit(shouldBeRateLimited ? "rateLimit" : "rateLimitCleared");
+		}
+	}
+	get isRateLimited() {
+		return this.#rateLimitedInInterval;
+	}
+	get isSaturated() {
+		return this.#pending === this.#concurrency && this.#queue.size > 0 || this.isRateLimited && this.#queue.size > 0;
+	}
+	get runningTasks() {
+		return [...this.#runningTasks.values()].map((task) => ({
+			...task,
+			timeoutRemaining: task.timeout ? Math.max(0, task.startTime + task.timeout - Date.now()) : void 0
+		}));
+	}
+};
 // src_host/global.ts
+var repoQueue = new PQueue({ concurrency: 1 });
 var ctx;
 function initCtx(newCtx) {
 	ctx = newCtx;
@@ -10982,13 +11683,6 @@ function parsePatients(raw) {
 		throw new PatientFailure("patientFileInvalid");
 	}
 }
-// src_host/utils/repository-lock.ts
-var tail = Promise.resolve();
-function withRepositoryLock(operation) {
-	const result = tail.then(operation);
-	tail = result.catch(() => void 0);
-	return result;
-}
 // src_host/store/repository.ts
 async function readLocalState(path) {
 	try {
@@ -11138,7 +11832,7 @@ var RepositorySync = class {
 		let phase = "syncCommitFailed";
 		this.running = true;
 		try {
-			const prepared = await withRepositoryLock(async () => {
+			const prepared = await repoQueue.add(async () => {
 				if (this.controller.signal.aborted || this.state.error) return;
 				const batch = this.state.active ?? this.state.pending;
 				if (!batch) return;
@@ -11158,7 +11852,7 @@ var RepositorySync = class {
 				this.network = this.send(prepared.candidate);
 				await this.network;
 			}
-			await withRepositoryLock(async () => {
+			await repoQueue.add(async () => {
 				if (this.controller.signal.aborted) return;
 				phase = "syncStorageFailed";
 				await this.save({
@@ -11172,7 +11866,7 @@ var RepositorySync = class {
 				}).catch(() => void 0);
 			});
 		} catch (error) {
-			await withRepositoryLock(async () => {
+			await repoQueue.add(async () => {
 				if (this.controller.signal.aborted) return;
 				const failed = {
 					...this.state,
@@ -11551,7 +12245,7 @@ function stopMedicalQueue(bindingId) {
 	worker = void 0;
 }
 async function withMedicalQueuePaused(prepare) {
-	const { bindingId, run, current, release } = await withRepositoryLock(async () => {
+	const { bindingId, run, current, release } = await repoQueue.add(async () => {
 		const operation = await prepare();
 		const binding = getGitHubSettings().binding;
 		let current;
@@ -11573,7 +12267,7 @@ async function withMedicalQueuePaused(prepare) {
 	});
 	try {
 		await current?.wait();
-		return await withRepositoryLock(() => run(bindingId));
+		return await repoQueue.add(() => run(bindingId));
 	} finally {
 		release?.();
 	}
@@ -11635,7 +12329,7 @@ var MedicalWorker = class {
 		return !this.lifetime.signal.aborted && getGitHubSettings().binding?.id === this.repository.id;
 	}
 	async advance() {
-		const batch = await withRepositoryLock(async () => {
+		const batch = await repoQueue.add(async () => {
 			if (!this.validBinding()) return;
 			const state = await readMedicalState(this.repository);
 			const { queue } = state;
@@ -11673,7 +12367,7 @@ var MedicalWorker = class {
 		return true;
 	}
 	async updateBatch(batch, update) {
-		await withRepositoryLock(async () => {
+		await repoQueue.add(async () => {
 			if (!this.validBinding()) return;
 			const state = await readMedicalState(this.repository);
 			const current = state.queue.batches.find((record) => record.id === batch.id);
@@ -11725,7 +12419,7 @@ var MedicalWorker = class {
 		});
 	}
 	async settle(batch, outcome) {
-		await withRepositoryLock(async () => {
+		await repoQueue.add(async () => {
 			if (!this.validBinding()) return;
 			const state = await readMedicalState(this.repository);
 			const { queue } = state;
@@ -12105,11 +12799,11 @@ function getAuthorizationStatus() {
 // src_host/routes/github/auth/index.ts
 async function handleAuthorization(request) {
 	const payload = await parseActionRequest(request);
-	const result = await (payload?.action === "disconnect" ? disconnectAuthorization(payload.bindingId) : withRepositoryLock(() => payload?.action === "authorize" ? authorize(payload.pat) : getAuthorizationStatus())).catch(() => ({
+	const result = await (payload?.action === "disconnect" ? disconnectAuthorization(payload.bindingId) : repoQueue.add(() => payload?.action === "authorize" ? authorize(payload.pat) : getAuthorizationStatus())).catch(() => ({
 		ok: false,
 		error: "storageUnavailable"
 	}));
-	if (result.ok && result.user) withRepositoryLock(async () => {
+	if (result.ok && result.user) repoQueue.add(async () => {
 		const repository = await getBinding();
 		if (repository) {
 			await repositorySync(repository);
@@ -12356,7 +13050,7 @@ async function handleRepository(request) {
 		}));
 		return Response.json(result);
 	}
-	const result = await withRepositoryLock(async () => {
+	const result = await repoQueue.add(async () => {
 		try {
 			if (payload?.action === "retryCleanup") return await retryRepositoryCleanup();
 			const user = getVerifiedUser();
@@ -12492,7 +13186,7 @@ async function handleWorkspace(request) {
 		ok: false,
 		error: "workspaceReadFailed"
 	});
-	const result = await withRepositoryLock(async () => {
+	const result = await repoQueue.add(async () => {
 		try {
 			const workspace = await getWorkspaceContext(payload.bindingId);
 			if (!workspace) return {
@@ -12604,7 +13298,7 @@ async function handlePatients(request) {
 			});
 			return Response.json(result);
 		}
-		const result = await withRepositoryLock(async () => {
+		const result = await repoQueue.add(async () => {
 			const state = await loadPatientState(payload.bindingId);
 			switch (payload.action) {
 				case "list": return listPatients(state);
@@ -12651,7 +13345,7 @@ async function getSyncStatus(repository) {
 // src_host/routes/sync/index.ts
 async function handleSync(request) {
 	const payload = await parseActionRequest(request);
-	const result = await withRepositoryLock(async () => {
+	const result = await repoQueue.add(async () => {
 		try {
 			const repository = await getBinding();
 			if (!repository || !payload || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
@@ -12681,7 +13375,7 @@ async function handleMedical(request) {
 	const action = new URL(request.url).searchParams.get("action");
 	if (action === "status") {
 		const payload = await parseActionRequest(request);
-		return Response.json(await withRepositoryLock(async () => {
+		return Response.json(await repoQueue.add(async () => {
 			try {
 				const repository = await getBinding();
 				if (!repository || repository.id !== payload?.bindingId) return {
@@ -12726,7 +13420,7 @@ async function handleMedical(request) {
 		error: "medicalFileInvalid"
 	});
 	try {
-		const result = await withRepositoryLock(async () => {
+		const result = await repoQueue.add(async () => {
 			const repository = await getBinding();
 			if (!repository || bindingId !== repository.id) return {
 				ok: false,
@@ -12839,7 +13533,7 @@ function apply(ctx) {
 	}, "health: GitHub settings and repository sync");
 }
 async function resumeBinding() {
-	await withRepositoryLock(async () => {
+	await repoQueue.add(async () => {
 		const result = await checkAuthorization();
 		if (!result.ok || !result.user) return;
 		const binding = await getBinding();

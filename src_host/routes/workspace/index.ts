@@ -1,5 +1,4 @@
-import { onInitCtx } from '../../global'
-import { withRepositoryLock } from '../../utils/repository-lock'
+import { onInitCtx, repoQueue } from '../../global'
 import type { WorkspaceRequest, WorkspaceResult } from '../../types'
 import { parseActionRequest } from '../utils'
 import { createWorkspace } from './create'
@@ -14,7 +13,7 @@ async function handleWorkspace(request: Request) {
     return Response.json({ ok: false, error: 'workspaceReadFailed' } satisfies WorkspaceResult)
   }
 
-  const result = await withRepositoryLock(async (): Promise<WorkspaceResult> => {
+  const result = await repoQueue.add(async (): Promise<WorkspaceResult> => {
     try {
       const workspace = await getWorkspaceContext(payload.bindingId)
       if (!workspace) return { ok: false, error: 'bindingChanged' }

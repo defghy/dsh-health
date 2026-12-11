@@ -1,9 +1,8 @@
 import { getBinding } from '../../binding'
-import { onInitCtx } from '../../global'
+import { onInitCtx, repoQueue } from '../../global'
 import { MedicalFailure, medicalFileName, readMedicalState, saveMedicalFile, saveMedicalQueue } from '../../medical/queue'
 import { wakeMedicalQueue } from '../../medical/worker'
 import type { GitHubRepository, MedicalStatusResult, MedicalUploadBatchResult, MedicalUploadResult } from '../../types'
-import { withRepositoryLock } from '../../utils/repository-lock'
 import { PatientFailure, parsePatients, readPatientFile } from '../patients/state'
 import { selectedPatient } from '../patients/utils'
 import { parseActionRequest } from '../utils'
@@ -13,7 +12,7 @@ async function handleMedical(request: Request) {
   const action = new URL(request.url).searchParams.get('action')
   if (action === 'status') {
     const payload = await parseActionRequest<{ bindingId: string }>(request)
-    return Response.json(await withRepositoryLock(async (): Promise<MedicalStatusResult> => {
+    return Response.json(await repoQueue.add(async (): Promise<MedicalStatusResult> => {
       try {
         const repository = await getBinding()
         if (!repository || repository.id !== payload?.bindingId) return { ok: false, error: 'bindingChanged' }
@@ -42,7 +41,7 @@ async function handleMedical(request: Request) {
   }
 
   try {
-    const result = await withRepositoryLock(async () => {
+    const result = await repoQueue.add(async () => {
       const repository = await getBinding()
       if (!repository || bindingId !== repository.id) return { ok: false, error: 'bindingChanged' } as const
       if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) {

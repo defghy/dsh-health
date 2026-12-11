@@ -1,8 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { checkAuthorization, getBinding, resetBinding } from './binding'
 import { resetGitHubSettings } from './store/github'
-import { initCtx } from './global'
-import { withRepositoryLock } from './utils/repository-lock'
+import { initCtx, repoQueue } from './global'
 import { repositorySync } from './utils/repository-sync'
 import { resumePatientWrite } from './routes/patients/journal'
 import { stopMedicalQueue, wakeMedicalQueue } from './medical/worker'
@@ -24,7 +23,7 @@ export function apply(ctx: Context) {
 }
 
 async function resumeBinding() {
-  await withRepositoryLock(async () => {
+  await repoQueue.add(async () => {
     const result = await checkAuthorization()
     if (!result.ok || !result.user) return
     const binding = await getBinding()

@@ -4,13 +4,12 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { Context } from '@deepseek-ai/cordis'
 import { getBinding, normalizeManagedDirectory } from '../binding'
-import { getCtx } from '../global'
+import { getCtx, repoQueue } from '../global'
 import { parsePatients, readPatientFile } from '../routes/patients/state'
 import { selectedPatient } from '../routes/patients/utils'
 import { getGitHubSettings } from '../store/github'
 import type { GitHubRepository } from '../types'
 import { isMissing } from '../utils/paths'
-import { withRepositoryLock } from '../utils/repository-lock'
 import { rawDirectory, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
 import { createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
@@ -43,7 +42,7 @@ export async function withMedicalQueuePaused<T>(prepare: () => Promise<{
   run(bindingId: string | null): Promise<T>
   pause?: boolean
 }>) {
-  const { bindingId, run, current, release } = await withRepositoryLock(async () => {
+  const { bindingId, run, current, release } = await repoQueue.add(async () => {
     const operation = await prepare()
     const binding = getGitHubSettings().binding
     let current: MedicalWorker | undefined
@@ -64,7 +63,7 @@ export async function withMedicalQueuePaused<T>(prepare: () => Promise<{
   })
   try {
     await current?.wait()
-    return await withRepositoryLock(() => run(bindingId))
+    return await repoQueue.add(() => run(bindingId))
   } finally {
     release?.()
   }
@@ -130,7 +129,7 @@ class MedicalWorker {
 
   /** 恢复现有会话，或启动下一批待处理文件。 */
   private async advance() {
-    const batch = await withRepositoryLock(async () => {
+    const batch = await repoQueue.add(async () => {
       if (!this.validBinding()) return
       const state = await readMedicalState(this.repository)
       const { queue } = state
@@ -167,7 +166,7 @@ class MedicalWorker {
   }
 
   private async updateBatch(batch: MedicalBatch, update: (record: MedicalBatch) => void) {
-    await withRepositoryLock(async () => {
+    await repoQueue.add(async () => {
       if (!this.validBinding()) return
       const state = await readMedicalState(this.repository)
       const current = state.queue.batches.find(record => record.id === batch.id)
@@ -221,7 +220,7 @@ class MedicalWorker {
 
   /** 按原件是否归档结算本批文件，并登记待提交的处理结果。 */
   private async settle(batch: MedicalBatch, outcome: NonNullable<MedicalBatch['terminal']>) {
-    await withRepositoryLock(async () => {
+    await repoQueue.add(async () => {
       if (!this.validBinding()) return
       const state = await readMedicalState(this.repository)
       const { queue } = state

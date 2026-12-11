@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { promisify } from 'node:util'
 import { currentBranch, deleteRef, readCommit, writeCommit, writeRef } from 'isomorphic-git'
 import { getRemoteBranch, pushRepository, readBranch, remoteContains, SyncConflict } from '../api-github'
-import { withRepositoryLock } from './repository-lock'
+import { repoQueue } from '../global'
 import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
 import type { GitHubRepository, SyncStatus } from '../types'
 
@@ -130,7 +130,7 @@ class RepositorySync {
     let phase: SyncError = 'syncCommitFailed'
     this.running = true
     try {
-      const prepared = await withRepositoryLock(async () => {
+      const prepared = await repoQueue.add(async () => {
         if (this.controller.signal.aborted || this.state.error) return
         const batch = this.state.active ?? this.state.pending
         if (!batch) return
@@ -150,14 +150,14 @@ class RepositorySync {
         this.network = this.send(prepared.candidate)
         await this.network
       }
-      await withRepositoryLock(async () => {
+      await repoQueue.add(async () => {
         if (this.controller.signal.aborted) return
         phase = 'syncStorageFailed'
         await this.save({ ...this.state, active: undefined })
         if (prepared.candidate) await deleteRef({ fs, dir: this.repository.localProjectPath, ref: candidateRef }).catch(() => undefined)
       })
     } catch (error) {
-      await withRepositoryLock(async () => {
+      await repoQueue.add(async () => {
         if (this.controller.signal.aborted) return
         const failed = { ...this.state, error: error instanceof SyncConflict ? 'syncConflict' as const : phase }
         await this.save(failed).catch(() => { this.state = failed })

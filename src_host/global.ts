@@ -2,6 +2,10 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-connection'
 import type {} from '@deepseek-ai/dsh-credentials'
 import type {} from '@deepseek-ai/dsh-workspace'
+import PQueue from 'p-queue'
+
+// 串行处理仓库绑定变更、就诊人写入和同步快照，网络推送在队列外执行。
+export const repoQueue = new PQueue({ concurrency: 1 })
 
 export let ctx: Context | undefined
 export function initCtx(newCtx: Context) {

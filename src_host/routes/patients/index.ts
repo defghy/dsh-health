@@ -1,7 +1,6 @@
 import { getBinding } from '../../binding'
 import { withMedicalQueuePaused } from '../../medical/worker'
-import { onInitCtx } from '../../global'
-import { withRepositoryLock } from '../../utils/repository-lock'
+import { onInitCtx, repoQueue } from '../../global'
 import type { PatientRequest, PatientResult } from '../../types'
 import { parseActionRequest } from '../utils'
 import { addPatient } from './add'
@@ -45,7 +44,7 @@ async function handlePatients(request: Request) {
       return Response.json(result)
     }
 
-    const result = await withRepositoryLock(async (): Promise<PatientResult> => {
+    const result = await repoQueue.add(async (): Promise<PatientResult> => {
       const state = await loadPatientState(payload.bindingId)
       switch (payload.action) {
         case 'list':

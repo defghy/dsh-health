@@ -1,6 +1,5 @@
 import { getBinding } from '../../binding'
-import { onInitCtx } from '../../global'
-import { withRepositoryLock } from '../../utils/repository-lock'
+import { onInitCtx, repoQueue } from '../../global'
 import type { SyncResult } from '../../types'
 import { parseActionRequest } from '../utils'
 import { retrySync } from './retry'
@@ -8,7 +7,7 @@ import { getSyncStatus } from './status'
 
 async function handleSync(request: Request) {
   const payload = await parseActionRequest<{ action: 'status' | 'retry'; bindingId?: string }>(request)
-  const result = await withRepositoryLock(async (): Promise<SyncResult> => {
+  const result = await repoQueue.add(async (): Promise<SyncResult> => {
     try {
       const repository = await getBinding()
       if (!repository || !payload || (payload.bindingId !== undefined && repository.id !== payload.bindingId)) {
