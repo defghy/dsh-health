@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { access, link, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises'
+import fsPromises, { access, link, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import http from 'node:http'
 import https from 'node:https'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -24,7 +25,8 @@ function git(dir, ...args) {
 async function fixture(t, { legacy = false, branch = 'main', empty = true, missing = false, failFirstClone = false, dsh } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'health-host-test-'))
   const stateHome = join(root, 'profile')
-  const local = join(stateHome, 'health_repo', 'health')
+  const repositories = join(stateHome, 'health_repo')
+  let local = join(repositories, 'health')
   const remotePath = join(root, 'tester', 'health.git')
   await mkdir(dirname(remotePath), { recursive: true })
   let remoteExists = !missing
@@ -172,6 +174,7 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
       const next = await mutate(record)
       if (workspaceSettingsFail && next.payload.workspace !== record?.payload.workspace) throw new Error('Test workspace settings failed')
       record = next
+      local = next.payload.binding?.localProjectPath ?? next.payload.initializing?.localProjectPath ?? local
       return record
     },
   }
@@ -240,7 +243,7 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
     return bound.repository
   }
   return {
-    local, remotePath, workspaces, conversations, registry, post, start,
+    get local() { return local }, repositories, remotePath, workspaces, conversations, registry, post, start,
     createCount: () => createCount, pushCount: () => pushCount, pendingResponse: () => pendingResponse,
     mode: value => { mode = value }, authUnavailable: value => { authUnavailable = value },
     failRead: value => { readFails = value }, failWorkspaceDelete: value => { workspaceDeleteFails = value },
@@ -389,7 +392,7 @@ test('workspace registration reuses a concurrent user entry and recovers interru
 
 test('private initialization, clock window, next batch, no-op and persisted retries', async t => {
   const f = await fixture(t, { missing: true })
-  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: new Date(2026, 11, 1, 11, 5).getTime() })
   const clock = t.mock.timers
   assert.equal((await f.post(auth, { action: 'status' })).login, null)
   assert.equal((await f.post(auth, { action: 'authorize', pat: 'bad_pat' })).error, 'invalidPat')
@@ -398,11 +401,19 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   assert.equal((await f.post(repo, { action: 'find' })).available, false)
 
   // Block the first local initialization after GitHub has accepted creation.
-  await mkdir(dirname(f.local), { recursive: true })
-  await writeFile(f.local, 'temporary obstruction')
+  const checkout = join(f.repositories, 'health_2612011105')
+  const legacy = join(f.repositories, 'health')
+  await mkdir(legacy, { recursive: true })
+  await writeFile(checkout, 'temporary obstruction')
   assert.equal((await f.post(repo, { action: 'create' })).ok, false)
-  await rm(f.local)
-  const { id } = await f.start('create')
+  await assert.rejects(access(legacy), { code: 'ENOENT' })
+  await rm(checkout)
+
+  // GitHub now advertises the empty repository for download.
+  f.restart()
+  const repository = await f.start('download')
+  const { id } = repository
+  assert.equal(repository.localProjectPath, checkout)
   assert.equal(f.createCount(), 1)
   assert.equal(f.pushCount(), 0)
   for (const [file, source] of [['.gitignore', 'gitignore.template'], ['rawfiles.json', 'rawfiles.json'], ['user.json', 'user.json']]) {
@@ -490,6 +501,32 @@ test('private initialization, clock window, next batch, no-op and persisted retr
   assert.equal((await syncState(f, id, 'failed')).status.error, 'syncConflict')
   assert.equal(git(f.remotePath, 'rev-parse', 'main'), remoteUpdate)
   assert.equal((await patient(f, id, { action: 'list' })).patients.at(-1).key, 'gail')
+})
+
+test('download attempts to remove every old subdirectory and tolerates deletion failure', async t => {
+  const f = await fixture(t, { empty: false })
+  const undeletable = join(f.repositories, 'old-checkout')
+  const priorState = join(f.repositories, '.state', 'prior-binding')
+  await mkdir(priorState, { recursive: true })
+  await mkdir(undeletable)
+  const remove = fsPromises.rm
+  const deletion = t.mock.method(fsPromises, 'rm', async (path, options) => {
+    if (path === undeletable) {
+      throw Object.assign(new Error('Mock directory deletion failure'), { code: 'EACCES' })
+    }
+    return remove(path, options)
+  })
+  syncBuiltinESMExports()
+  try {
+    const repository = await f.start()
+    assert.match(repository.localProjectPath, /[/\\]health_\d{10}$/)
+    assert.ok(deletion.mock.calls.some(call => call.arguments[0] === undeletable))
+    await access(undeletable)
+    await assert.rejects(access(priorState), { code: 'ENOENT' })
+  } finally {
+    deletion.mock.restore()
+    syncBuiltinESMExports()
+  }
 })
 
 test('Host startup installs current skill templates and syncs the latest working tree', async t => {
@@ -678,6 +715,11 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
   assert.equal(f.credentials().pat, null)
   assert.equal(f.workspaces.get(preexisting.id).title, 'User-owned')
   assert.equal(git(f.remotePath, 'rev-list', '--count', 'trunk'), '2')
+
+  clock.tick(60000)
+  const next = await f.start()
+  assert.notEqual(next.localProjectPath, rebound.localProjectPath)
+  assert.equal((await f.post(repo, { action: 'status' })).cleanup, null)
 })
 
 test('pending local writes and commit failures can be retried without reapplying an operation', async t => {

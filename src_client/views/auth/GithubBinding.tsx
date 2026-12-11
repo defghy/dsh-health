@@ -165,7 +165,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
               <>
                 <p className="health-muted">{t(discovery.available ? 'repoAvailable' : 'repoMissing')}</p>
                 <div className="health-actions">
-                  <AntButton color="primary" disabled={!!busy || !!cleanup}
+                  <AntButton color="primary" disabled={!!busy}
                     onClick={() => discovery.available ? void bind('download') : setConfirmation({ target: 'create' })}>
                     {t(discovery.available ? 'repoDownload' : 'repoCreate')}
                   </AntButton>

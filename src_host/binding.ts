@@ -45,7 +45,9 @@ class InvalidRepositoryPath extends Error {}
 
 export async function normalizeManagedDirectory(path: string) {
   const root = getHealthRepositoriesDirectory()
-  if (!isAbsolute(path) || resolve(path) !== path || dirname(path) !== root) throw new InvalidRepositoryPath('Invalid Health repository path')
+  if (!isAbsolute(path) || resolve(path) !== path || dirname(path) !== root || !/^health(?:_\d{10})?$/.test(basename(path))) {
+    throw new InvalidRepositoryPath('Invalid Health repository path')
+  }
   if (!(await lstat(root)).isDirectory() || !(await lstat(path)).isDirectory()) throw new InvalidRepositoryPath('Invalid Health directory type')
 
   const canonical = await realpath(path)
@@ -74,7 +76,7 @@ export async function getBinding(): Promise<GitHubRepository | null> {
   const configured = configuredFullName()
   if (!isFullName(configured) || configured.toLowerCase() !== expectedName.toLowerCase()) return null
   const path = binding?.localProjectPath ?? localProjectPath
-  if (!path || resolve(path) !== join(getHealthRepositoriesDirectory(), 'health')) return null
+  if (!path) return null
   const branch = await validCheckout(path, expectedName)
   if (!branch || (binding && binding.branch !== branch)) return null
   if (binding) return binding

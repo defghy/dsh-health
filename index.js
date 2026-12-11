@@ -2,7 +2,7 @@
 import { createRequire } from "node:module";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
-import { cp, link, lstat, mkdir, readFile, readdir, realpath, rename, rm, unlink, writeFile } from "node:fs/promises";
+import { cp, link, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { PassThrough } from "stream";
 import { setTimeout as setTimeout$1 } from "node:timers/promises";
@@ -12490,7 +12490,7 @@ function configuredFullName() {
 var InvalidRepositoryPath = class extends Error {};
 async function normalizeManagedDirectory(path) {
 	const root = getHealthRepositoriesDirectory();
-	if (!isAbsolute(path) || resolve(path) !== path || dirname(path) !== root) throw new InvalidRepositoryPath("Invalid Health repository path");
+	if (!isAbsolute(path) || resolve(path) !== path || dirname(path) !== root || !/^health(?:_\d{10})?$/.test(basename(path))) throw new InvalidRepositoryPath("Invalid Health repository path");
 	if (!(await lstat(root)).isDirectory() || !(await lstat(path)).isDirectory()) throw new InvalidRepositoryPath("Invalid Health directory type");
 	const canonical = await realpath(path);
 	if (canonical !== join(await realpath(root), basename(path))) throw new InvalidRepositoryPath("Unexpected canonical Health path");
@@ -12523,7 +12523,7 @@ async function getBinding() {
 	const configured = configuredFullName();
 	if (!isFullName(configured) || configured.toLowerCase() !== expectedName.toLowerCase()) return null;
 	const path = binding?.localProjectPath ?? localProjectPath;
-	if (!path || resolve(path) !== join(getHealthRepositoriesDirectory(), "health")) return null;
+	if (!path) return null;
 	const branch = await validCheckout(path, expectedName);
 	if (!branch || binding && binding.branch !== branch) return null;
 	if (binding) return binding;
@@ -12843,44 +12843,51 @@ async function bindRepository(fullName, action) {
 		ok: false,
 		error: "bindingRequiresDisconnect"
 	};
-	if (cleanupResult() && await retryCleanup()) return {
-		ok: false,
-		error: "cleanupRequired",
-		cleanup: cleanupResult()
-	};
-	let repository = getGitHubSettings().initializing;
-	if (repository && repository.fullName.toLowerCase() !== fullName.toLowerCase()) return {
+	const pending = getGitHubSettings().initializing;
+	if (pending && pending.fullName.toLowerCase() !== fullName.toLowerCase()) return {
 		ok: false,
 		error: "bindingRequiresDisconnect"
 	};
-	if (!repository) {
-		let remote = await getRepository(fullName);
-		if (!remote && action === "create") {
-			remote = await createRepository$1(fullName);
-			remote.branch = "main";
-		}
-		if (!remote) return {
-			ok: false,
-			error: "repoAccessDenied"
-		};
-		repository = {
-			...remote,
-			id: randomUUID(),
-			localProjectPath: join(getHealthRepositoriesDirectory(), "health")
-		};
-		await saveGitHubSettings({ initializing: repository });
+	let remote = pending ?? await getRepository(fullName);
+	if (!remote && action === "create") {
+		remote = await createRepository$1(fullName);
+		remote.branch = "main";
 	}
-	await initializeCheckout(repository);
-	const templateFiles = action === "create" ? await copyRepositoryTemplate(repository) : [];
-	try {
-		const skillFiles = await installSkills(repository.localProjectPath);
-		await (await repositorySync(repository)).enqueueChangedFiles([...templateFiles, ...skillFiles]);
-	} catch {
+	if (!remote) return {
+		ok: false,
+		error: "repoAccessDenied"
+	};
+	await stopRepositorySync();
+	await retryCleanup();
+	const root = getHealthRepositoriesDirectory();
+	await mkdir(root, { recursive: true });
+	if (!(await lstat(root)).isDirectory()) throw new RepositoryFailure("repoLocalError");
+	await clearCheckoutDirectories(root);
+	const now = /* @__PURE__ */ new Date();
+	const timestamp = [
+		now.getFullYear() % 100,
+		now.getMonth() + 1,
+		now.getDate(),
+		now.getHours(),
+		now.getMinutes()
+	].map((value) => String(value).padStart(2, "0")).join("");
+	const repository = {
+		...remote,
+		id: randomUUID(),
+		localProjectPath: join(root, `health_${timestamp}`)
+	};
+	await saveGitHubSettings({ initializing: repository });
+	await initializeCheckout(root, repository);
+	const templateFiles = await copyRepositoryTemplate(repository);
+	const skillFiles = await installSkills(repository.localProjectPath).catch((error) => {
+		console.warn("[dsh-health] Skill installation failed", error);
 		throw new RepositoryFailure("repoSkillFailed");
-	}
+	});
+	await (await repositorySync(repository)).enqueueChangedFiles([...templateFiles, ...skillFiles]);
 	await saveGitHubSettings({
 		binding: repository,
 		initializing: null,
+		cleanup: null,
 		repositoryUrl: `${githubUrl}${repository.fullName}`,
 		localProjectPath: repository.localProjectPath
 	}).catch(async (error) => {
@@ -12894,27 +12901,16 @@ async function bindRepository(fullName, action) {
 		repository
 	};
 }
-async function initializeCheckout(repository) {
-	const { localProjectPath: dir, fullName, branch, id } = repository;
-	const root = getHealthRepositoriesDirectory();
-	if (dir !== join(root, "health") || !/^[a-f0-9-]{36}$/.test(id)) throw new RepositoryFailure("repoInvalid");
-	await mkdir(root, { recursive: true });
-	if (!(await lstat(root)).isDirectory()) throw new RepositoryFailure("repoLocalError");
-	try {
-		await normalizeManagedDirectory(dir);
-		if (await validCheckout(dir, fullName) === branch) return;
-		if ((await readdir(dir)).length) throw new RepositoryFailure("bindingRequiresDisconnect");
-		await rm(dir, { recursive: true });
-	} catch (error) {
-		if (!isMissing(error)) throw error;
-	}
-	const temporary = join(root, `.health-${id}`);
-	await rm(temporary, {
+async function clearCheckoutDirectories(root) {
+	const entries = await readdir(root, { withFileTypes: true }).catch(() => []);
+	await Promise.allSettled(entries.filter((entry) => entry.isDirectory()).map((entry) => rm(join(root, entry.name), {
 		recursive: true,
 		force: true
-	});
+	})));
+}
+async function initializeCheckout(root, { localProjectPath: dir, fullName, branch }) {
+	const temporary = await mkdtemp(join(root, ".health-"));
 	try {
-		await mkdir(temporary);
 		const options = {
 			fs,
 			dir: temporary
@@ -12964,7 +12960,7 @@ async function initializeCheckout(repository) {
 		await rm(temporary, {
 			recursive: true,
 			force: true
-		});
+		}).catch(() => void 0);
 	}
 }
 // src_host/routes/github/repo/utils.ts

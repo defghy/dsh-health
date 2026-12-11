@@ -21678,7 +21678,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				t
 			}) : discovery?.available === void 0 ? !busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(repositoryChecked ? "repoFinding" : "repoChecking") }) : /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(discovery.available ? "repoAvailable" : "repoMissing")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
-				disabled: !!busy || !!cleanup,
+				disabled: !!busy,
 				onClick: () => discovery.available ? void bind("download") : setConfirmation({ target: "create" })
 			}, t(discovery.available ? "repoDownload" : "repoCreate"))))), step === 3 && repository && /* @__PURE__ */ react$1.default.createElement(WorkspaceStep, {
 				key: repository.id,

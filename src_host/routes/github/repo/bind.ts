@@ -1,15 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
-import { lstat, mkdir, readdir, rename, rm } from 'node:fs/promises'
+import { lstat, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { init, setConfig, writeRef } from 'isomorphic-git'
 import {
   cloneRepository, createRepository, getRemoteBranch, getRepository, githubUrl, RepositoryFailure,
 } from '../../../api-github'
-import {
-  cleanupResult, getBinding, hasConfiguredRepository, normalizeManagedDirectory, retryCleanup, validCheckout,
-} from '../../../binding'
-import { getHealthRepositoriesDirectory, isMissing } from '../../../utils/paths'
+import { getBinding, hasConfiguredRepository, retryCleanup } from '../../../binding'
+import { getHealthRepositoriesDirectory } from '../../../utils/paths'
 import { repositorySync, stopRepositorySync } from '../../../utils/repository-sync'
 import { getGitHubSettings, saveGitHubSettings } from '../../../store/github'
 import { wakeMedicalQueue } from '../../../medical/worker'
@@ -17,39 +15,47 @@ import { copyRepositoryTemplate } from '../../../templates/copy-repo'
 import { installSkills } from '../../../templates/skills/install'
 import type { GitHubRepository, RepositoryResult } from '../../../types'
 
+// 查找或创建远端仓库，清理本地旧目录后完成绑定。
 export async function bindRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
   const existing = await getBinding()
   if (existing) return { ok: true, action, repository: existing }
   if (hasConfiguredRepository()) return { ok: false, error: 'bindingRequiresDisconnect' }
-  if (cleanupResult() && await retryCleanup()) return { ok: false, error: 'cleanupRequired', cleanup: cleanupResult() }
-
-  let repository = getGitHubSettings().initializing
-  if (repository && repository.fullName.toLowerCase() !== fullName.toLowerCase()) {
+  const pending = getGitHubSettings().initializing
+  if (pending && pending.fullName.toLowerCase() !== fullName.toLowerCase()) {
     return { ok: false, error: 'bindingRequiresDisconnect' }
   }
-  if (!repository) {
-    let remote = await getRepository(fullName)
-    if (!remote && action === 'create') {
-      remote = await createRepository(fullName)
-      remote.branch = 'main'
-    }
-    if (!remote) return { ok: false, error: 'repoAccessDenied' }
-    repository = { ...remote, id: randomUUID(), localProjectPath: join(getHealthRepositoriesDirectory(), 'health') }
-    await saveGitHubSettings({ initializing: repository })
+  let remote = pending ?? await getRepository(fullName)
+  if (!remote && action === 'create') {
+    remote = await createRepository(fullName)
+    remote.branch = 'main'
   }
+  if (!remote) return { ok: false, error: 'repoAccessDenied' }
 
-  await initializeCheckout(repository)
-  const templateFiles = action === 'create' ? await copyRepositoryTemplate(repository) : []
-  try {
-    const skillFiles = await installSkills(repository.localProjectPath)
-    const worker = await repositorySync(repository)
-    await worker.enqueueChangedFiles([...templateFiles, ...skillFiles])
-  } catch {
+  await stopRepositorySync()
+  await retryCleanup()
+  const root = getHealthRepositoriesDirectory()
+  await mkdir(root, { recursive: true })
+  if (!(await lstat(root)).isDirectory()) throw new RepositoryFailure('repoLocalError')
+  await clearCheckoutDirectories(root)
+
+  const now = new Date()
+  const timestamp = [now.getFullYear() % 100, now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes()]
+    .map(value => String(value).padStart(2, '0')).join('')
+  const repository = { ...remote, id: randomUUID(), localProjectPath: join(root, `health_${timestamp}`) }
+  await saveGitHubSettings({ initializing: repository })
+
+  await initializeCheckout(root, repository)
+  const templateFiles = await copyRepositoryTemplate(repository)
+  const skillFiles = await installSkills(repository.localProjectPath).catch(error => {
+    console.warn('[dsh-health] Skill installation failed', error)
     throw new RepositoryFailure('repoSkillFailed')
-  }
+  })
+  const worker = await repositorySync(repository)
+  await worker.enqueueChangedFiles([...templateFiles, ...skillFiles])
   await saveGitHubSettings({
     binding: repository,
     initializing: null,
+    cleanup: null,
     repositoryUrl: `${githubUrl}${repository.fullName}`,
     localProjectPath: repository.localProjectPath,
   }).catch(async error => {
@@ -60,26 +66,16 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
   return { ok: true, action, repository }
 }
 
-async function initializeCheckout(repository: GitHubRepository) {
-  const { localProjectPath: dir, fullName, branch, id } = repository
-  const root = getHealthRepositoriesDirectory()
-  if (dir !== join(root, 'health') || !/^[a-f0-9-]{36}$/.test(id)) throw new RepositoryFailure('repoInvalid')
+async function clearCheckoutDirectories(root: string) {
+  const entries = await readdir(root, { withFileTypes: true }).catch(() => [])
+  await Promise.allSettled(entries.filter(entry => entry.isDirectory())
+    .map(entry => rm(join(root, entry.name), { recursive: true, force: true })))
+}
 
-  await mkdir(root, { recursive: true })
-  if (!(await lstat(root)).isDirectory()) throw new RepositoryFailure('repoLocalError')
+// 在临时目录初始化 Git，完成后再发布到本地仓库路径。
+async function initializeCheckout(root: string, { localProjectPath: dir, fullName, branch }: GitHubRepository) {
+  const temporary = await mkdtemp(join(root, '.health-'))
   try {
-    await normalizeManagedDirectory(dir)
-    if (await validCheckout(dir, fullName) === branch) return
-    if ((await readdir(dir)).length) throw new RepositoryFailure('bindingRequiresDisconnect')
-    await rm(dir, { recursive: true })
-  } catch (error) {
-    if (!isMissing(error)) throw error
-  }
-
-  const temporary = join(root, `.health-${id}`)
-  await rm(temporary, { recursive: true, force: true })
-  try {
-    await mkdir(temporary)
     const options = { fs, dir: temporary }
     let tip: string | null
     try {
@@ -98,6 +94,6 @@ async function initializeCheckout(repository: GitHubRepository) {
     }
     await rename(temporary, dir)
   } finally {
-    await rm(temporary, { recursive: true, force: true })
+    await rm(temporary, { recursive: true, force: true }).catch(() => undefined)
   }
 }
