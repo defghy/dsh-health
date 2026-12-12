@@ -103,7 +103,7 @@ async function groupReports(file, reportsJson, fallbackKey, fallbackName) {
   const reportsByType = new Map()
   for (const [index, report] of reports.entries()) {
     const { type } = report ?? {}
-    if (type !== 'lab' && type !== 'exam' && type !== 'record') {
+    if (!['lab', 'exam', 'record', 'prescription'].includes(type)) {
       throw new Error(`第 ${index + 1} 条报告的 type 无效`)
     }
 

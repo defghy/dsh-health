@@ -8,12 +8,13 @@ export class Patient {
 interface ReportBase {
     name: string; // 报告项目名
     date?: string; // 归档日期（YYYY-MM-DD）
-    reportNo?: string; // 报告编号
+    reportNo?: string; // 报告编号（处方单为处方编号）
     orderNo?: string; // 申请单号
     hospital?: string; // 医院名称
 
     patientKey?: Patient['key']; // 关联患者档案
     patientName?: Patient['name']; // 报告上的患者姓名
+    patientNo?: string; // 医院的患者编号或 ID 号
     sex?: string; // 性别
     age?: string; // 年龄，含单位
     visit?: string; // 就诊类型
@@ -24,7 +25,7 @@ interface ReportBase {
     bedNo?: string; // 床号
 
     orderDept?: string; // 开单科室
-    orderDr?: string; // 开单医生姓名
+    orderDr?: string; // 开单或开方医师姓名
     dept?: string; // 执行或就诊科室
     reporter?: string; // 报告人姓名
     reviewer?: string; // 审核人姓名
@@ -32,7 +33,7 @@ interface ReportBase {
     urgent?: boolean; // 是否加急
     method?: string; // 报告共用方法
 
-    orderedAt?: string; // 开单时间
+    orderedAt?: string; // 开单或开方时间
     reportedAt?: string; // 报告时间
     reviewedAt?: string; // 审核时间
     publishedAt?: string; // 发布时间
@@ -44,6 +45,7 @@ export enum ReportType {
     lab = 'lab',
     exam = 'exam',
     record = 'record',
+    prescription = 'prescription',
 }
 
 // 单项检验结果
@@ -85,7 +87,7 @@ export interface ExaminationReport extends ReportBase {
     resAdvice?: string; // 后续检查或复查建议
 }
 
-// 病历中的单项处方
+// 病历和处方单共用的药品条目
 export interface PrescriptionItem {
     name: string; // 药品名称
     specification?: string; // 药品规格，保留原单位和包装
@@ -94,12 +96,13 @@ export interface PrescriptionItem {
     frequency?: string; // 用药频次
     route?: string; // 给药途径
     duration?: string; // 用药疗程，含单位
+    usage?: string; // 详细用法原文
+    notes?: string; // 单项药品备注
 }
 
 // 病历
 export interface MedicalRecord extends ReportBase {
     type: ReportType.record; // 病历标记
-    patientNo?: string; // 医院的患者编号
     visitedAt?: string; // 就诊日期或时间，保留原精度
     physician?: string; // 病历签名医师姓名
     chiefComplaint: string; // 主诉
@@ -118,5 +121,21 @@ export interface MedicalRecord extends ReportBase {
     };
 }
 
+// 处方单
+export interface PrescriptionReport extends ReportBase {
+    type: ReportType.prescription; // 处方单标记
+    category?: string; // 处方类别，如普通
+    copyType?: string; // 联别标记，如底方
+    institutionCode?: string; // 定点医疗机构编码
+    pickupCode?: string; // 取药报到条码下方的编号
+    paymentType?: string; // 费别
+    allergyTest?: string; // 过敏试验栏原文
+    pharmacy?: string; // 发药药房
+    dispenser?: string; // 核对/发药签章姓名
+    referenceAmount?: string; // 参考金额原文，保留小数精度和币种单位
+    pharmacistAdvice?: string; // 药师提示原文，可含处方有效期
+    items: PrescriptionItem[]; // 按处方单顺序列出药品
+}
+
 // 按 type 区分的报告类型
-export type HealthReport = LabReport | ExaminationReport | MedicalRecord;
+export type HealthReport = LabReport | ExaminationReport | MedicalRecord | PrescriptionReport;
