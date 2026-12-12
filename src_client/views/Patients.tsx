@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useState } from 'react'
-import type { Patient } from '../../types/health'
-import { Progress, RequestError } from '../components/Controls'
-import type { Translate } from '../components/Controls'
-import { loadPatients, usePatients } from '../store/patients'
+import type { Patient } from '@host/types'
+import { Progress, RequestError } from '@client/components/Controls'
+import type { Translate } from '@client/components/Controls'
+import { loadPatients, usePatients } from '@client/store/patients'
 
 function operationId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')

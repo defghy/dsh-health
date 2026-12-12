@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react'
 import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
-import type { GitHubRepository } from '../src_host/types'
+import type { GitHubRepository } from '@host/types'
 import type { Translate } from './components/Controls'
 import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'

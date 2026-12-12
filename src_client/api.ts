@@ -1,6 +1,6 @@
 import type {
   AuthorizationResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, RepositoryResult, SyncResult, WorkspaceResult,
-} from '../src_host/types'
+} from '@host/types'
 
 async function postJson<TResult>(path: string, body: Record<string, unknown> = {}): Promise<TResult> {
   const response = await fetch(`api/dsh-health/${path}`, {

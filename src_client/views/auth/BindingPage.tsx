@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Navigate } from 'react-router'
-import { Progress, RequestError } from '../../components/Controls'
-import type { Translate } from '../../components/Controls'
-import { bindingErrorMessage, useGithub } from '../../store/github'
+import { Progress, RequestError } from '@client/components/Controls'
+import type { Translate } from '@client/components/Controls'
+import { bindingErrorMessage, useGithub } from '@client/store/github'
 import { GithubBinding } from './GithubBinding'
 
 /** GitHub 绑定页，从「我的」进入时先刷新绑定状态，再显示绑定流程。 */

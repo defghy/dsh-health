@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
-import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '../../../src_host/types'
-import { reqMedicalStatus, reqUploadMedicalFiles } from '../../api'
-import { Progress, RequestError } from '../../components/Controls'
-import type { Translate } from '../../components/Controls'
+import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
+import { reqMedicalStatus, reqUploadMedicalFiles } from '@client/api'
+import { Progress, RequestError } from '@client/components/Controls'
+import type { Translate } from '@client/components/Controls'
 import { AiSessions } from './AiSessions'
 import type { SessionNavigation } from './AiSessions'
 

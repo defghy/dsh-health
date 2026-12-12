@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Progress, RequestError } from '../../components/Controls'
-import type { Translate } from '../../components/Controls'
-import { bindingErrorMessage, useGithub } from '../../store/github'
-import { loadPatients } from '../../store/patients'
+import { Progress, RequestError } from '@client/components/Controls'
+import type { Translate } from '@client/components/Controls'
+import { bindingErrorMessage, useGithub } from '@client/store/github'
+import { loadPatients } from '@client/store/patients'
 import { GithubAuth } from './GithubAuth'
 import { WorkspaceStep } from './WorkspaceStep'
 

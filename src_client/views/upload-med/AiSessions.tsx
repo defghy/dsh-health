@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
-import type { MedicalBatchState, MedicalStatusResult } from '../../../src_host/types'
-import type { Translate } from '../../components/Controls'
+import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
+import type { Translate } from '@client/components/Controls'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
 

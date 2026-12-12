@@ -1,10 +1,10 @@
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
-import type { CleanupResult, GitHubRepository, GitHubUser } from '../../src_host/types'
+import type { CleanupResult, GitHubRepository, GitHubUser } from '@host/types'
 import {
   reqAuthStatus, reqAuthorizePat, reqCreateRepo, reqDisconnectAuth, reqDisconnectRepo,
   reqDownloadRepo, reqFindRepo, reqRepoStatus, reqRetryRepoCleanup,
-} from '../api'
+} from '@client/api'
 
 interface BindingState {
   user: GitHubUser | null

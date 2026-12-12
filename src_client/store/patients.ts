@@ -1,9 +1,9 @@
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
-import type { PatientRequest, PatientResult } from '../../src_host/types'
+import type { PatientRequest, PatientResult } from '@host/types'
 import {
   reqAddPatient, reqCurrentPatient, reqDeletePatient, reqListPatients, reqRenamePatient, reqSelectPatient,
-} from '../api'
+} from '@client/api'
 import { bindingStore } from './github'
 
 type PatientData = Extract<PatientResult, { ok: true }>

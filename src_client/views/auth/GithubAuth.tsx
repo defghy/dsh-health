@@ -1,5 +1,5 @@
 import React, { useId } from 'react'
-import type { Translate } from '../../components/Controls'
+import type { Translate } from '@client/components/Controls'
 
 export function GithubAuth({ t, busy, onAuthorize }: { t: Translate; busy: boolean; onAuthorize: (pat: string) => void }) {
   const formName = useId()

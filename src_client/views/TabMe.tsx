@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { Progress, RequestError } from '../components/Controls'
-import type { Translate } from '../components/Controls'
-import { loadPatients, usePatients } from '../store/patients'
+import { Progress, RequestError } from '@client/components/Controls'
+import type { Translate } from '@client/components/Controls'
+import { loadPatients, usePatients } from '@client/store/patients'
 import menuCss from './TabMe.css?inline'
 
 /** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */

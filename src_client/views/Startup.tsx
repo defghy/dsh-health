@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Progress, RequestError } from '../components/Controls'
-import type { Translate } from '../components/Controls'
-import { bindingErrorMessage, useGithub } from '../store/github'
+import { Progress, RequestError } from '@client/components/Controls'
+import type { Translate } from '@client/components/Controls'
+import { bindingErrorMessage, useGithub } from '@client/store/github'
 
 /** 启动检查页，读取 GitHub 绑定状态并跳转到病历页或对应的绑定步骤。 */
 export function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean; refresh: boolean; t: Translate }) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import type { SyncStatus } from '../../src_host/types'
-import { reqRetrySync, reqSyncStatus } from '../api'
+import type { SyncStatus } from '@host/types'
+import { reqRetrySync, reqSyncStatus } from '@client/api'
 import { RequestError } from './Controls'
 import type { Translate } from './Controls'
 

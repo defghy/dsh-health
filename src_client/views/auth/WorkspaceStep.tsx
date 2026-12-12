@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import type { WorkspaceRegistration, WorkspaceResult } from '../../../src_host/types'
-import { reqCreateWorkspace, reqDeleteWorkspace, reqWorkspaceStatus } from '../../api'
-import { Progress, RequestError } from '../../components/Controls'
-import type { Translate } from '../../components/Controls'
-import { BindingRequestError, bindingErrorMessage } from '../../store/github'
+import type { WorkspaceRegistration, WorkspaceResult } from '@host/types'
+import { reqCreateWorkspace, reqDeleteWorkspace, reqWorkspaceStatus } from '@client/api'
+import { Progress, RequestError } from '@client/components/Controls'
+import type { Translate } from '@client/components/Controls'
+import { BindingRequestError, bindingErrorMessage } from '@client/store/github'
 
 function unwrapWorkspace(result: WorkspaceResult) {
   if (result.ok === false) throw new BindingRequestError(result.error)
