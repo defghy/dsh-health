@@ -43,4 +43,4 @@ src_host/
 
 ## 目录
 
-请查看 "./docs/health_repo_catalog.md"
+请查看 "src_host/templates/repo/docs/health_repo_catalog.md"

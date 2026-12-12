@@ -4,7 +4,7 @@
 
 # 目录说明
 
- ${health_repo_catalog}
+详见：`docs/health_repo_catalog.md`
 
 # 资料引用原则
 
