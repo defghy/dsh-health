@@ -19,8 +19,7 @@ export function GithubAuth({ t, busy, onAuthorize }: { t: Translate; busy: boole
       footer={(
         <div className="health-actions">
           <AntButton type="submit" color="primary" disabled={busy}>{t('authorize')}</AntButton>
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">{t('createFineGrainedPat')}</a>
-          <a href="https://github.com/settings/tokens/new?description=DSH%20Health" target="_blank" rel="noreferrer">{t('createClassicPat')}</a>
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">{t('createPat')}</a>
         </div>
       )}
     >

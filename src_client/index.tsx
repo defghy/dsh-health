@@ -32,8 +32,9 @@ const locale = 'health'
 function HealthIcon({ size = 16 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor"
-      strokeWidth={1.75} strokeLinejoin="round" aria-hidden={true}>
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden={true}>
+      <rect x="3" y="7" width="18" height="13" rx="3" />
+      <path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M12 11v5m-2.5-2.5h5" />
     </svg>
   )
 }

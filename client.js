@@ -21445,11 +21445,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					href: "https://github.com/settings/personal-access-tokens/new",
 					target: "_blank",
 					rel: "noreferrer"
-				}, t("createFineGrainedPat")), /* @__PURE__ */ react$1.default.createElement("a", {
-					href: "https://github.com/settings/tokens/new?description=DSH%20Health",
-					target: "_blank",
-					rel: "noreferrer"
-				}, t("createClassicPat")))
+				}, t("createPat")))
 			}, /* @__PURE__ */ react$1.default.createElement(form_default.Item, {
 				name: "pat",
 				label: t("pat"),
@@ -22492,8 +22488,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				continueBinding: "继续",
 				authorizing: "正在验证 PAT…",
 				authorized: "已授权",
-				createFineGrainedPat: "创建细粒度 PAT",
-				createClassicPat: "创建经典 PAT",
+				createPat: "没有？创建PAT",
 				patPermissions: "Host 会在验证通过后在本机保存 PAT。仓库同步需要 Contents 读写权限。",
 				patRequired: "请输入个人访问令牌。",
 				invalidPat: "PAT 无效或已过期，请检查后重新输入。",
@@ -22631,8 +22626,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				continueBinding: "Continue",
 				authorizing: "Verifying PAT…",
 				authorized: "Authorized",
-				createFineGrainedPat: "Create a fine-grained PAT",
-				createClassicPat: "Create a classic PAT",
+				createPat: "Create a PAT",
 				patPermissions: "The Host saves the PAT locally after verification. Repository sync requires read and write access to Contents.",
 				patRequired: "Enter a personal access token.",
 				invalidPat: "The PAT is invalid or expired. Check it and try again.",
@@ -22765,9 +22759,16 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				fill: "none",
 				stroke: "currentColor",
 				strokeWidth: 1.75,
+				strokeLinecap: "round",
 				strokeLinejoin: "round",
 				"aria-hidden": true
-			}, /* @__PURE__ */ react$1.default.createElement("path", { d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }));
+			}, /* @__PURE__ */ react$1.default.createElement("rect", {
+				x: "3",
+				y: "7",
+				width: "18",
+				height: "13",
+				rx: "3"
+			}), /* @__PURE__ */ react$1.default.createElement("path", { d: "M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M12 11v5m-2.5-2.5h5" }));
 		}
 		var inject = [
 			"slots",
