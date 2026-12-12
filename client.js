@@ -21384,6 +21384,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				const retry = () => {
 					if (current()) run(request, onSaved);
 				};
+				let selectAfterAdd;
 				set({
 					loading,
 					writing: !loading,
@@ -21398,6 +21399,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					} });
 					else {
 						set({ data: result });
+						if (request.action === "add" && !result.current) selectAfterAdd = request.key;
 						onSaved?.();
 					}
 				} catch {
@@ -21411,6 +21413,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						writing: false
 					});
 				}
+				if (selectAfterAdd && current()) await run({
+					action: "select",
+					key: selectAfterAdd
+				});
 			}
 			return {
 				...initialState,

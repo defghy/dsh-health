@@ -59,6 +59,7 @@ const patientStore = createStore<PatientStore>()((set, get) => {
     const version = bindingVersion
     const current = () => version === bindingVersion
     const retry = () => { if (current()) void run(request, onSaved) }
+    let selectAfterAdd: string | undefined
     set({ loading, writing: !loading, failure: undefined })
     try {
       const result = await requestPatients(request, repository.id)
@@ -67,6 +68,7 @@ const patientStore = createStore<PatientStore>()((set, get) => {
         set({ failure: { message: result.error, retry: loading || retryableWrites.includes(result.error) ? retry : undefined } })
       } else {
         set({ data: result })
+        if (request.action === 'add' && !result.current) selectAfterAdd = request.key
         onSaved?.()
       }
     } catch {
@@ -74,6 +76,7 @@ const patientStore = createStore<PatientStore>()((set, get) => {
     } finally {
       if (current()) set({ loading: false, writing: false })
     }
+    if (selectAfterAdd && current()) await run({ action: 'select', key: selectAfterAdd })
   }
 
   return {
