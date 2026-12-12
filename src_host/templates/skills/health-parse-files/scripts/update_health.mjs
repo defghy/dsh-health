@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, readFile, readdir, rename, rm, unlink, writeFile } from 'node:fs/promises'
+import { link, lstat, mkdir, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { setTimeout } from 'node:timers/promises'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 
 const pathSegment = /^[a-z][a-z0-9_-]*$/
@@ -17,61 +16,6 @@ async function statIfExists(path) {
 async function ensureDirectory(path) {
   await mkdir(path, { recursive: true })
   if (!(await lstat(path)).isDirectory()) throw new Error(`不是目录：${path}`)
-}
-
-function processExists(pid) {
-  try {
-    process.kill(pid, 0)
-    return true
-  } catch (error) {
-    if (error.code === 'ESRCH') return false
-    if (error.code === 'EPERM') return true
-    throw error
-  }
-}
-
-/** 使用按进程登记的锁，串行化报告归档。 */
-async function lockDirectory(directory) {
-  await ensureDirectory(directory)
-  const name = `${process.pid}-${randomUUID()}`
-  const claim = join(directory, name)
-  await mkdir(claim)
-  async function contenders() {
-    const entries = []
-    for (const other of await readdir(directory)) {
-      const match = /^(\d+)-[a-f0-9-]{36}$/.exec(other)
-      if (!match || other === name) continue
-      const path = join(directory, other)
-      if (!processExists(Number(match[1]))) {
-        await rm(path, { recursive: true, force: true })
-        continue
-      }
-      const ticket = await readFile(join(path, 'ticket'), 'utf8').catch(error => {
-        if (error.code === 'ENOENT') return ''
-        throw error
-      })
-      if (ticket || await statIfExists(path)) entries.push({ name: other, ticket: Number(ticket) })
-    }
-    return entries
-  }
-
-  try {
-    // 先登记竞争者，再公布票号。其他进程会等待票号，只有持有者退出后才能清理其登记。
-    const ticket = Math.max(0, ...(await contenders()).map(entry => entry.ticket)) + 1
-    const temporary = join(claim, 'choosing')
-    await writeFile(temporary, String(ticket), { flag: 'wx' })
-    await rename(temporary, join(claim, 'ticket'))
-    const deadline = Date.now() + 10_000
-    while ((await contenders()).some(entry => !entry.ticket || entry.ticket < ticket
-      || (entry.ticket === ticket && entry.name < name))) {
-      if (Date.now() >= deadline) throw new Error('等待归档锁超时')
-      await setTimeout(25)
-    }
-  } catch (error) {
-    await rm(claim, { recursive: true, force: true })
-    throw error
-  }
-  return { claim, unlock: () => rm(claim, { recursive: true, force: true }) }
 }
 
 /** 用首条报告匹配患者档案，缺少患者信息时使用当前患者。 */
@@ -188,18 +132,14 @@ async function publishResult(source, original, result) {
   }
 }
 
-/** 串行写入患者的报告，同一份原件重跑时只补写缺少的条目。 */
+/** 写入患者的报告，同一份原件重跑时只补写缺少的条目。 */
 async function archiveReports(source, original, reports, patientKey, patientName) {
   const name = basename(source)
   const reportsByType = groupReports(name, reports, patientKey, patientName)
-  const { claim, unlock } = await lockDirectory(join(dirname(source), '.update-health-locks'))
-  try {
-    const { destination, archived, updates } = await prepareArchive(source, original, name, patientKey, reportsByType)
-    if (!archived) await link(source, destination)
-    for (const { reportPath, reports } of updates) await writeJson(reportPath, reports, claim)
-  } finally {
-    await unlock()
-  }
+  const { destination, archived, updates } = await prepareArchive(source, original, name, patientKey, reportsByType)
+  if (!archived) await link(source, destination)
+  const scratch = dirname(source)
+  for (const { reportPath, reports } of updates) await writeJson(reportPath, reports, scratch)
 }
 
 /** 按单份原件归档报告或记录失败，并更新索引。 */

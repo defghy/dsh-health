@@ -430,8 +430,8 @@ test('private initialization, leading and trailing sync, no-op and persisted ret
     assert.deepEqual(await readFile(join(f.local, file)), await readFile(template))
   }
   await assert.rejects(access(join(f.local, 'gitignore.template')), { code: 'ENOENT' })
-  assert.equal(git(f.local, 'check-ignore', 'raw/report.pdf', 'raw/.update-health-locks/ticket', 'parse.json'),
-    'raw/report.pdf\nraw/.update-health-locks/ticket\nparse.json')
+  assert.equal(git(f.local, 'check-ignore', 'raw/report.pdf', 'parse.json'),
+    'raw/report.pdf\nparse.json')
   assert.throws(() => git(f.local, 'check-ignore', 'users/alice/raw/report.pdf'), { status: 1 })
   assert.deepEqual(await patient(f, id, { action: 'list' }), { ok: true, bindingId: id, patients: [], current: null })
   f.mode('hold')
@@ -1257,14 +1257,9 @@ test('medical archive resolves the report patient and recovers interrupted write
   await access(join(root, 'raw', file))
   await rm(join(patientFolder, 'exam.json'))
 
-  const dead = spawn(process.execPath, ['-e', ''])
-  await once(dead, 'close')
-  const claim = join(root, 'raw', '.update-health-locks', `${dead.pid}-11111111-1111-1111-1111-111111111111`)
-  await mkdir(claim, { recursive: true })
   run(file, reports)
   assert.equal(JSON.parse(await readFile(join(patientFolder, 'lab.json'), 'utf8')).length, 1)
   assert.equal(JSON.parse(await readFile(join(patientFolder, 'exam.json'), 'utf8'))[0].patientName, 'Alice')
-  await assert.rejects(access(claim), { code: 'ENOENT' })
   await assert.rejects(access(join(root, 'raw', file)), { code: 'ENOENT' })
   assert.deepEqual((await readIndex())[file], { state: 'succeeded' })
   run(file, reports)
