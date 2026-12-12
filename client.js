@@ -21846,12 +21846,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					whitespace: true,
 					message: t("patientNameInvalid")
 				}],
-				description: nameInvalid && /* @__PURE__ */ react$1.default.createElement("p", {
+				description: /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, nameInvalid && /* @__PURE__ */ react$1.default.createElement("p", {
 					className: "health-feedback",
 					role: "alert"
-				}, t(failure.message))
+				}, t(failure.message)), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("patientNameHelp")))
 			}, /* @__PURE__ */ react$1.default.createElement(input_default, {
 				className: nameInvalid ? "health-input health-input-error" : "health-input",
+				placeholder: "张三",
 				autoFocus: true,
 				disabled: busy
 			})), /* @__PURE__ */ react$1.default.createElement(form_default.Item, {
@@ -21868,6 +21869,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				}, t(failure.message)), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("patientKeyHelp")))
 			}, /* @__PURE__ */ react$1.default.createElement(input_default, {
 				className: keyInvalid ? "health-input health-input-error" : "health-input",
+				placeholder: "zhangsan",
 				disabled: busy,
 				autoCapitalize: "none",
 				autoCorrect: "off"
@@ -22225,10 +22227,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}
 			const uploadDisabled = !status?.current || !!statusError || uploading;
 			const folderTitle = t("medicalFolderTitle");
+			const [patientPromptBefore, patientPromptAfter] = t("medicalPatientRequired").split("{patients}");
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status?.current ? /* @__PURE__ */ react$1.default.createElement("p", null, t("currentPatient"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.current.name)) : status && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalPatientRequired")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status?.current ? /* @__PURE__ */ react$1.default.createElement("p", null, t("currentPatient"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.current.name)) : status && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, patientPromptBefore, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t("patients")), patientPromptAfter), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
 				disabled: uploadDisabled,
@@ -22417,7 +22420,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				back: "返回",
 				recordsEmpty: "病历功能暂未开放。",
 				uploadFile: "文件",
-				medicalPatientRequired: "请先在「我的」的「患者管理」中选择当前患者。",
+				medicalPatientRequired: "请先在「{patients}」中选择当前患者。",
 				medicalFileInvalid: "请选择图片或 PDF，并检查文件名。",
 				medicalFileConflict: "本地已有同名原件，请检查文件名后重试。",
 				medicalStatusLoading: "正在读取解析状态…",
@@ -22458,8 +22461,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				selectPatient: "设为当前",
 				selectedPatient: "当前患者",
 				patientName: "姓名",
+				patientNameHelp: "请填写患者的真实姓名，用于和化验单上的姓名比对。",
 				patientKey: "英文标识",
-				patientKeyHelp: "以小写英文字母开头，可包含小写英文字母、数字、下划线和连字符。保存后固定。",
+				patientKeyHelp: "用于患者目录命名和唯一标识患者。以小写英文字母开头，可包含小写英文字母、数字、下划线和连字符。保存后固定。",
 				patientDeleteNotice: "Host 会先停止当前解析。随后删除该患者的档案条目、原始资料和结构化病历。操作会在本地立即生效，随后同步到 GitHub。",
 				patientsLoading: "正在读取患者档案…",
 				patientsSaving: "正在保存本地变更…",
@@ -22555,7 +22559,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				back: "Back",
 				recordsEmpty: "Health records are coming later.",
 				uploadFile: "File",
-				medicalPatientRequired: "Select a current patient in Me → Manage patients first.",
+				medicalPatientRequired: "Select a current patient in {patients} first.",
 				medicalFileInvalid: "Choose images or PDFs and check their filenames.",
 				medicalFileConflict: "A local original has the same name. Check the filename and try again.",
 				medicalStatusLoading: "Loading parsing status…",
@@ -22596,8 +22600,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				selectPatient: "Make current",
 				selectedPatient: "Current patient",
 				patientName: "Name",
+				patientNameHelp: "Enter the patient’s real name so it can be matched against the name on lab reports.",
 				patientKey: "Identifier",
-				patientKeyHelp: "Start with a lowercase letter. Use lowercase letters, digits, underscores or hyphens. The identifier is permanent.",
+				patientKeyHelp: "This value names the patient’s directory and uniquely identifies the patient. Start with a lowercase letter. Use lowercase letters, digits, underscores or hyphens. The identifier is permanent.",
 				patientDeleteNotice: "The Host first stops active parsing, then deletes the patient profile, original files and structured records. The local change takes effect immediately and syncs to GitHub later.",
 				patientsLoading: "Loading patients…",
 				patientsSaving: "Saving local changes…",

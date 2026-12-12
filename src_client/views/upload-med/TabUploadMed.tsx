@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
 import { reqMedicalStatus, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
@@ -123,13 +124,16 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
 
   const uploadDisabled = !status?.current || !!statusError || uploading
   const folderTitle = t('medicalFolderTitle')
+  const [patientPromptBefore, patientPromptAfter] = t('medicalPatientRequired').split('{patients}')
 
   return (
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
         <p className="health-muted">{t('uploadFileHelp')}</p>
         {status?.current ? <p>{t('currentPatient')} · <strong>{status.current.name}</strong></p>
-          : status && <p className="health-muted">{t('medicalPatientRequired')}</p>}
+          : status && <p className="health-muted">
+            {patientPromptBefore}<Link to="/me/patients">{t('patients')}</Link>{patientPromptAfter}
+          </p>}
         <div className="health-actions">
           <AntButton color="success" size="small" disabled={uploadDisabled}
             onClick={() => void uploadFiles(() => chooseFiles(medicalFilePickerOptions))}>{t('uploadFile')}</AntButton>

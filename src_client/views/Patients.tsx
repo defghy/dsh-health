@@ -78,9 +78,15 @@ export function Patients({ t }: { t: Translate }) {
               name="name"
               label={t('patientName')}
               rules={[{ required: true, whitespace: true, message: t('patientNameInvalid') }]}
-              description={nameInvalid && <p className="health-feedback" role="alert">{t(failure.message)}</p>}
+              description={(
+                <>
+                  {nameInvalid && <p className="health-feedback" role="alert">{t(failure.message)}</p>}
+                  <p className="health-muted">{t('patientNameHelp')}</p>
+                </>
+              )}
             >
-              <AntInput className={nameInvalid ? 'health-input health-input-error' : 'health-input'} autoFocus disabled={busy} />
+              <AntInput className={nameInvalid ? 'health-input health-input-error' : 'health-input'}
+                placeholder="张三" autoFocus disabled={busy} />
             </AntForm.Item>
             <AntForm.Item
               name="key"
@@ -93,8 +99,8 @@ export function Patients({ t }: { t: Translate }) {
                 </>
               )}
             >
-              <AntInput className={keyInvalid ? 'health-input health-input-error' : 'health-input'} disabled={busy}
-                autoCapitalize="none" autoCorrect="off" />
+              <AntInput className={keyInvalid ? 'health-input health-input-error' : 'health-input'}
+                placeholder="zhangsan" disabled={busy} autoCapitalize="none" autoCorrect="off" />
             </AntForm.Item>
           </AntForm>
         </AntCard>
