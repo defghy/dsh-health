@@ -39,6 +39,8 @@ src_host/
 
 `src_client` 内部跨目录引用统一用 `@client/*`，同目录模块用 `./xxx`；引用 Host 端模块或类型用 `@host/*`。
 
-# 别名解析
+# health项目
 
-别名由 `tsconfig.json` 的 `paths` 声明，`scripts/vite.host.config.ts` 与 `scripts/vite.client.config.ts` 通过 `resolve.tsconfigPaths` 解析，因此新增别名只需改 `tsconfig.json`，无需在 vite 配置里重复写 `resolve.alias`。
+## 目录
+
+请查看 "./docs/health_repo_catalog.md"
