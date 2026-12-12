@@ -14,9 +14,12 @@ description: 将医院的检验报告、检查报告、病历和处方单归档�
 
 ## 单文件 $file 处理
 
-1. 读取本技能的 `references/health.ts`，读取 $file。把 $file 转换为 $reports，类型为`HealthReport[]`。一份 $file 可能包含多条报告，比如pdf。
-2. 以 $reports 实际识别到的患者信息为准，从仓库的 `user.json` 核对姓名及标识。没有患者信息时，使用传入的当前患者信息($currPatientKey, $currPatientName)。已识别出患者但无法唯一匹配档案时，报告失败。
-3. 从仓库根目录运行以下脚本。通过参数传递 $file 和 $reports ，按当前 Shell 的规则逐一安全引用参数。
+1. 读取本技能的 `references/health.ts`，读取 $file。把 $file 转换为 $reports，类型为`HealthReport[]`。请注意
+   - 一份 $file 可能包含多条报告，比如体检报告pdf。
+   - $file可能不是医学资料，比如文件夹下混入的其他图片；
+2. 识别到 $reports，进入步骤3。否则 $file 流程结束
+3. 以 $reports 实际识别到的患者信息为准，从仓库的 `user.json` 核对姓名及标识。没有患者信息时，使用传入的当前患者信息($currPatientKey, $currPatientName)。已识别出患者但无法唯一匹配档案时，报告失败。
+4. 从仓库根目录运行以下脚本。通过参数传递 $file 和 $reports ，按当前 Shell 的规则逐一安全引用参数。
 
    ```text
    node .agents/skills/health-parse-files/scripts/update_health.mjs --raw <$file> --reports <$reports> --patient-key <$currPatientKey> --patient-name <$currPatientName>
