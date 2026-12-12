@@ -23,12 +23,14 @@ Health 插件的 Host 端负责 GitHub 授权与凭据存储、仓库管理、�
 
 ```text
 src_host/
-|-- global.ts                 # 提供 Cordis 上下文访问和初始化回调
-|-- api-github.ts             # 对外提供 github 的基础功能：push；pull；commit；...
-|-- routes/                   # 供 client 调用的功能接口：github；工作区；
-|-- store/                    # 管理 GitHub 凭据和仓库设置的读取、保存与缓存
-|-- utils/                    # Host 各模块共用的工具方法
-`-- templates/                # 健康管理git项目初始化模板，包含必要的skill
+├── global.ts       # 提供 Cordis 上下文访问和初始化回调
+├── api-github.ts   # 封装 GitHub 仓库操作，如提交、拉取和推送
+├── routes/         # 提供客户端调用的 GitHub 和工作区接口
+├── store/          # 管理 GitHub 凭据和仓库设置的读取、保存与缓存
+├── utils/          # Host 各模块共用的工具方法
+└── templates/      # 健康管理项目的初始化模板
+    ├── repo/       # 复制到新仓库的初始文件，包括 AGENTS.md 和目录说明
+    └── skills/     # 项目初始化时安装的技能模板及安装逻辑
 ```
 
 # src_client
