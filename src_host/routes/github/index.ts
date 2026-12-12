@@ -1,4 +1,4 @@
-import { onInitCtx } from '../../global'
+import { onInitCtx } from '@host/global'
 import { handleAuthorization } from './auth'
 import { handleRepository } from './repo'
 

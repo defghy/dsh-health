@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { isMissing } from '../utils/paths'
+import { isMissing } from '@host/utils/paths'
 
 export async function readLocalState<T>(path: string): Promise<T | undefined> {
   try {

@@ -1,6 +1,6 @@
-import type { Patient } from '../../../types/health'
-import { getGitHubSettings } from '../../store/github'
-import type { GitHubRepository, PatientResult } from '../../types'
+import type { Patient } from '@host/types'
+import { getGitHubSettings } from '@host/store/github'
+import type { GitHubRepository, PatientResult } from '@host/types'
 
 const patientKeyPattern = /^[a-z][a-z0-9_-]*$/
 

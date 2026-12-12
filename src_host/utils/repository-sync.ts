@@ -2,10 +2,10 @@ import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import { promisify } from 'node:util'
 import { currentBranch, deleteRef, readCommit, writeCommit, writeRef } from 'isomorphic-git'
-import { getRemoteBranch, pushRepository, readBranch, remoteContains, SyncConflict } from '../api-github'
-import { repoQueue } from '../global'
-import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
-import type { GitHubRepository, SyncStatus } from '../types'
+import { getRemoteBranch, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
+import { repoQueue } from '@host/global'
+import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
+import type { GitHubRepository, SyncStatus } from '@host/types'
 
 const exec = promisify(execFile)
 const interval = 20_000

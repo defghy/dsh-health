@@ -1,4 +1,4 @@
-import type { PatientRequest } from '../../types'
+import type { PatientRequest } from '@host/types'
 import { writePatients } from './journal'
 import { PatientFailure } from './state'
 import type { PatientState } from './state'

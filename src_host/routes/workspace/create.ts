@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { saveGitHubSettings } from '../../store/github'
+import { saveGitHubSettings } from '@host/store/github'
 import type { WorkspaceContext } from './state'
 import { workspaceResult, workspaceTitle } from './utils'
 

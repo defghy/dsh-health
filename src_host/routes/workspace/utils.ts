@@ -1,4 +1,4 @@
-import type { WorkspaceResult } from '../../types'
+import type { WorkspaceResult } from '@host/types'
 import type { WorkspaceContext } from './state'
 
 export const workspaceTitle = '健康管理'

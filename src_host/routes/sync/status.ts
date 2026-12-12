@@ -1,5 +1,5 @@
-import { repositorySync } from '../../utils/repository-sync'
-import type { GitHubRepository, SyncResult } from '../../types'
+import { repositorySync } from '@host/utils/repository-sync'
+import type { GitHubRepository, SyncResult } from '@host/types'
 
 export async function getSyncStatus(repository: GitHubRepository): Promise<SyncResult> {
   const worker = await repositorySync(repository)

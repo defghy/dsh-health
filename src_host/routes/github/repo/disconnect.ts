@@ -1,6 +1,6 @@
-import { disconnectBinding, getVerifiedUser, matchesBinding } from '../../../binding'
-import { withMedicalQueuePaused } from '../../../medical/worker'
-import type { RepositoryResult } from '../../../types'
+import { disconnectBinding, getVerifiedUser, matchesBinding } from '@host/binding'
+import { withMedicalQueuePaused } from '@host/medical/worker'
+import type { RepositoryResult } from '@host/types'
 
 export function disconnectRepository(bindingId: unknown) {
   return withMedicalQueuePaused<RepositoryResult>(async () => {

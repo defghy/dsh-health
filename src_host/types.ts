@@ -1,5 +1,7 @@
 import type { Patient } from '../types/health'
 
+export type { Patient }
+
 export type AuthorizationRequest =
   | { action: 'status' }
   | { action: 'disconnect'; bindingId?: string | null }

@@ -1,7 +1,7 @@
 import { lstat, mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { writeAtomic } from '../../store/repository'
-import { isMissing } from '../../utils/paths'
+import { writeAtomic } from '@host/store/repository'
+import { isMissing } from '@host/utils/paths'
 
 const templateDirectory = '.agents/skills/health-parse-files'
 const sourceDirectory = './src_host/templates/skills/health-parse-files'

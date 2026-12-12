@@ -1,4 +1,4 @@
-import type { RepositoryResult } from '../../../types'
+import type { RepositoryResult } from '@host/types'
 import { bindRepository } from './bind'
 import { matchesRepositoryName } from './utils'
 

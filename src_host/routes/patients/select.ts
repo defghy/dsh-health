@@ -1,5 +1,5 @@
-import { wakeMedicalQueue } from '../../medical/worker'
-import { saveGitHubSettings } from '../../store/github'
+import { wakeMedicalQueue } from '@host/medical/worker'
+import { saveGitHubSettings } from '@host/store/github'
 import { PatientFailure } from './state'
 import type { PatientState } from './state'
 import { patientResult, validKey } from './utils'

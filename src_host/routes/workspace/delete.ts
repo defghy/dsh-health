@@ -1,5 +1,5 @@
-import { saveGitHubSettings } from '../../store/github'
-import type { WorkspaceResult } from '../../types'
+import { saveGitHubSettings } from '@host/store/github'
+import type { WorkspaceResult } from '@host/types'
 import type { WorkspaceContext } from './state'
 import { workspaceResult } from './utils'
 

@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { link, lstat, mkdir, readFile, readdir, rm, unlink, writeFile } from 'node:fs/promises'
 import { dirname, extname, join } from 'node:path'
-import type { Patient } from '../../types/health'
-import { validKey } from '../routes/patients/utils'
-import { readLocalState, repositoryStatePath, writeAtomic } from '../store/repository'
-import type { GitHubRepository, MedicalBatchState, MedicalError, MedicalFileState } from '../types'
-import { isMissing, medicalQueuePath } from '../utils/paths'
-import { sync } from '../utils/repository-sync'
+import type { Patient } from '@host/types'
+import { validKey } from '@host/routes/patients/utils'
+import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
+import type { GitHubRepository, MedicalBatchState, MedicalError, MedicalFileState } from '@host/types'
+import { isMissing, medicalQueuePath } from '@host/utils/paths'
+import { sync } from '@host/utils/repository-sync'
 
 interface MedicalFile {
   originalName: string

@@ -1,6 +1,6 @@
 import type { CredentialKey, CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import { getCtx } from '../global'
-import type { CleanupResult, GitHubRepository } from '../types'
+import { getCtx } from '@host/global'
+import type { CleanupResult, GitHubRepository } from '@host/types'
 
 interface OwnedWorkspace {
   id: string

@@ -1,6 +1,6 @@
-import { getBinding, normalizeManagedDirectory } from '../../binding'
-import { getCtx } from '../../global'
-import { getGitHubSettings } from '../../store/github'
+import { getBinding, normalizeManagedDirectory } from '@host/binding'
+import { getCtx } from '@host/global'
+import { getGitHubSettings } from '@host/store/github'
 
 export async function getWorkspaceContext(bindingId?: string) {
   const repository = await getBinding()

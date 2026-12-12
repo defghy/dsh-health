@@ -1,7 +1,7 @@
-import { getBinding } from '../../binding'
-import { onInitCtx, repoQueue } from '../../global'
-import type { SyncResult } from '../../types'
-import { parseActionRequest } from '../utils'
+import { getBinding } from '@host/binding'
+import { onInitCtx, repoQueue } from '@host/global'
+import type { SyncResult } from '@host/types'
+import { parseActionRequest } from '@host/routes/utils'
 import { retrySync } from './retry'
 import { getSyncStatus } from './status'
 

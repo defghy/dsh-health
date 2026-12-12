@@ -13358,92 +13358,75 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
-// src_host/routes/medical/index.ts
-async function handleMedical(request) {
-	const action = new URL(request.url).searchParams.get("action");
-	if (action === "status") {
-		const payload = await parseActionRequest(request);
-		return Response.json(await repoQueue.add(async () => {
-			try {
-				const repository = await getBinding();
-				if (!repository || repository.id !== payload?.bindingId) return {
-					ok: false,
-					error: "bindingChanged"
-				};
-				const current = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
-				const { queue, rawFiles } = await readMedicalState(repository);
-				const counts = {
-					queued: 0,
-					parsing: 0,
-					succeeded: 0,
-					failed: 0
-				};
-				for (const file of Object.values(rawFiles)) counts[file.state]++;
-				return {
-					ok: true,
-					bindingId: repository.id,
-					current,
-					counts,
-					batches: queue.batches.filter((batch) => batch.bindingId === repository.id).map(({ id, sessionId, state, files }) => ({
-						id,
-						sessionId,
-						state,
-						count: files.length
-					}))
-				};
-			} catch (error) {
-				return {
-					ok: false,
-					error: error instanceof PatientFailure ? error.code : "medicalStatusFailed"
-				};
-			}
-		}));
-	}
-	const batch = action === "upload-batch";
-	const form = action === "upload" || batch ? await request.formData().catch(() => null) : null;
-	const files = form?.getAll("file") ?? [];
-	const bindingId = form?.get("bindingId");
-	if (!form || [...form].length !== files.length + 1 || typeof bindingId !== "string" || !files.length || !batch && (files.length !== 1 || !validMedicalFile(files[0]))) return Response.json({
-		ok: false,
-		error: "medicalFileInvalid"
-	});
+// src_host/routes/medical/status.ts
+async function getMedicalStatus(bindingId) {
 	try {
-		const result = await repoQueue.add(async () => {
-			const repository = await getBinding();
-			if (!repository || bindingId !== repository.id) return {
-				ok: false,
-				error: "bindingChanged"
-			};
-			if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) return {
-				ok: false,
-				error: "medicalPatientRequired"
-			};
-			return {
-				ok: true,
-				files: await uploadMedicalFiles(repository, files)
-			};
-		});
-		if (!result.ok) return Response.json(result);
-		if (!batch) return Response.json(result.files[0]);
-		const summary = {
-			ok: true,
-			uploaded: 0,
-			duplicates: 0,
+		const repository = await getBinding();
+		if (!repository || repository.id !== bindingId) return {
+			ok: false,
+			error: "bindingChanged"
+		};
+		const current = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+		const { queue, rawFiles } = await readMedicalState(repository);
+		const counts = {
+			queued: 0,
+			parsing: 0,
+			succeeded: 0,
 			failed: 0
 		};
-		for (const file of result.files) if (!file.ok) summary.failed++;
-		else if (file.duplicate) summary.duplicates++;
-		else summary.uploaded++;
-		return Response.json(summary);
+		for (const file of Object.values(rawFiles)) counts[file.state]++;
+		return {
+			ok: true,
+			bindingId: repository.id,
+			current,
+			counts,
+			batches: queue.batches.filter((batch) => batch.bindingId === repository.id).map(({ id, sessionId, state, files }) => ({
+				id,
+				sessionId,
+				state,
+				count: files.length
+			}))
+		};
 	} catch (error) {
-		return Response.json({
+		return {
 			ok: false,
-			error: error instanceof MedicalFailure || error instanceof PatientFailure ? error.code : "medicalUploadFailed"
-		});
+			error: error instanceof PatientFailure ? error.code : "medicalStatusFailed"
+		};
 	}
+}
+// src_host/routes/medical/upload/utils.ts
+async function parseUploadForm(request, batch) {
+	const form = await request.formData().catch(() => null);
+	const files = form?.getAll("file") ?? [];
+	const bindingId = form?.get("bindingId");
+	if (!form || [...form].length !== files.length + 1 || typeof bindingId !== "string" || !files.length || !batch && (files.length !== 1 || !validMedicalFile(files[0]))) return null;
+	return {
+		bindingId,
+		files
+	};
 }
 function validMedicalFile(file) {
 	return typeof file !== "string" && file.size > 0 && (file.type.startsWith("image/") || file.type === "application/pdf");
+}
+function medicalUploadError(error) {
+	return error instanceof MedicalFailure || error instanceof PatientFailure ? error.code : "medicalUploadFailed";
+}
+function submitMedicalFiles(bindingId, files) {
+	return repoQueue.add(async () => {
+		const repository = await getBinding();
+		if (!repository || bindingId !== repository.id) return {
+			ok: false,
+			error: "bindingChanged"
+		};
+		if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) return {
+			ok: false,
+			error: "medicalPatientRequired"
+		};
+		return {
+			ok: true,
+			files: await uploadMedicalFiles(repository, files)
+		};
+	});
 }
 async function uploadMedicalFiles(repository, files) {
 	const state = await readMedicalState(repository);
@@ -13481,7 +13464,7 @@ async function uploadMedicalFiles(repository, files) {
 	} catch (error) {
 		results.push({
 			ok: false,
-			error: error instanceof MedicalFailure ? error.code : "medicalUploadFailed"
+			error: medicalUploadError(error)
 		});
 	}
 	try {
@@ -13490,6 +13473,66 @@ async function uploadMedicalFiles(repository, files) {
 		wakeMedicalQueue(repository);
 	}
 	return results;
+}
+// src_host/routes/medical/upload/batch.ts
+async function uploadMedicalBatch(request) {
+	const form = await parseUploadForm(request, true);
+	if (!form) return Response.json({
+		ok: false,
+		error: "medicalFileInvalid"
+	});
+	try {
+		const submission = await submitMedicalFiles(form.bindingId, form.files);
+		if (!submission.ok) return Response.json(submission);
+		const summary = {
+			ok: true,
+			uploaded: 0,
+			duplicates: 0,
+			failed: 0
+		};
+		for (const file of submission.files) if (!file.ok) summary.failed++;
+		else if (file.duplicate) summary.duplicates++;
+		else summary.uploaded++;
+		return Response.json(summary);
+	} catch (error) {
+		return Response.json({
+			ok: false,
+			error: medicalUploadError(error)
+		});
+	}
+}
+// src_host/routes/medical/upload/single.ts
+async function uploadMedicalFile(request) {
+	const form = await parseUploadForm(request, false);
+	if (!form) return Response.json({
+		ok: false,
+		error: "medicalFileInvalid"
+	});
+	try {
+		const submission = await submitMedicalFiles(form.bindingId, form.files);
+		if (!submission.ok) return Response.json(submission);
+		return Response.json(submission.files[0]);
+	} catch (error) {
+		return Response.json({
+			ok: false,
+			error: medicalUploadError(error)
+		});
+	}
+}
+// src_host/routes/medical/index.ts
+async function handleMedical(request) {
+	switch (new URL(request.url).searchParams.get("action")) {
+		case "status": {
+			const payload = await parseActionRequest(request);
+			return Response.json(await repoQueue.add(() => getMedicalStatus(payload?.bindingId)));
+		}
+		case "upload": return uploadMedicalFile(request);
+		case "upload-batch": return uploadMedicalBatch(request);
+		default: return Response.json({
+			ok: false,
+			error: "medicalFileInvalid"
+		});
+	}
 }
 onInitCtx((ctx) => {
 	ctx.effect(() => ctx.connection.fetch.register({
