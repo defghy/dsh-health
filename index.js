@@ -11896,7 +11896,7 @@ var RepositorySync = class {
 			await this.updateBranch(candidate);
 			return candidate;
 		}
-		await this.git("add", "--all");
+		await this.git("add", "--all", "--", ".", ":(top,exclude)raw", ":(top,exclude)parse.json");
 		const tree = await this.git("write-tree");
 		if (tree === (base ? (await (0, import_isomorphic_git.readCommit)({
 			fs,
@@ -12007,7 +12007,7 @@ function isRecord(value) {
 async function readRawFiles(repository) {
 	const index = await readLocalState(join(repository.localProjectPath, rawFilesName));
 	if (index === void 0) return;
-	if (!isRecord(index) || Object.entries(index).some(([name, entry]) => !safeName(name) || !isRecord(entry) || Object.keys(entry).length !== 1 || !fileStates.includes(entry.state))) throw new Error("Invalid Health raw file index");
+	if (!isRecord(index) || Object.entries(index).some(([name, entry]) => !safeName(name) || !isRecord(entry) || !fileStates.includes(entry.state) || Object.keys(entry).some((key) => key !== "state" && (key !== "reason" || entry.state !== "failed" || typeof entry.reason !== "string")))) throw new Error("Invalid Health raw file index");
 	return Object.assign(Object.create(null), index);
 }
 async function readMedicalState(repository) {
@@ -12051,16 +12051,22 @@ async function saveMedicalQueue(repository, state, changed) {
 	const { path, queue } = state;
 	if (changed?.length) queue.pendingRawFiles = Object.fromEntries(changed.map((file) => [file.savedName, file.state]));
 	await writeAtomic(path, JSON.stringify(queue, null, 2));
-	if (changed?.length) await publishRawFiles(repository, state);
+	await publishRawFiles(repository, state);
 }
 async function publishRawFiles(repository, { path, queue, rawFiles }) {
 	const pending = queue.pendingRawFiles;
 	const handoff = queue.batches.find((batch) => batch.bindingId === repository.id && batch.syncPending);
 	if (!pending && !handoff) return;
 	if (pending) {
-		for (const [name, state] of Object.entries(pending)) rawFiles[name] = { state };
-		const rawFilesPath = await repositoryStatePath(repository.localProjectPath, rawFilesName);
-		await writeAtomic(join(repository.localProjectPath, rawFilesName), JSON.stringify(rawFiles, null, 2) + "\n", { temporaryDirectory: dirname(rawFilesPath) });
+		const root = repository.localProjectPath;
+		const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName));
+		const latest = await readRawFiles(repository) ?? Object.create(null);
+		for (const [name, state] of Object.entries(pending)) {
+			const previous = latest[name]?.state;
+			if (previous !== "succeeded" && previous !== "failed") latest[name] = { state };
+		}
+		await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + "\n", { temporaryDirectory });
+		Object.assign(rawFiles, latest);
 	}
 	await sync(repository, handoff?.id);
 	if (handoff) delete handoff.syncPending;
@@ -12356,12 +12362,7 @@ var MedicalWorker = class {
 		});
 		if (!batch || !this.validBinding()) return false;
 		const outcome = batch.terminal ?? await this.runSession(batch);
-		if (outcome) {
-			if (!batch.terminal) await this.updateBatch(batch, (record) => {
-				record.terminal = outcome;
-			});
-			await this.settle(batch, outcome);
-		}
+		if (outcome) await this.settle(batch, outcome);
 		return true;
 	}
 	async updateBatch(batch, update) {
@@ -12423,22 +12424,10 @@ var MedicalWorker = class {
 			const { queue } = state;
 			const current = queue.batches.find((record) => record.id === batch.id);
 			if (!current) throw new Error("Missing Health parse batch");
-			const raw = await rawDirectory(this.repository);
-			const files = queue.files.filter((file) => file.batchId === batch.id);
-			for (const file of files) try {
-				if (!raw) file.state = "succeeded";
-				else {
-					await lstat(join(raw, file.savedName));
-					file.state = "failed";
-				}
-			} catch (error) {
-				if (!isMissing(error)) throw error;
-				file.state = "succeeded";
-			}
 			current.state = outcome;
-			if (outcome === "completed" || files.some((file) => file.state === "succeeded")) current.syncPending = true;
+			current.syncPending = true;
 			delete current.terminal;
-			await saveMedicalQueue(this.repository, state, files);
+			await saveMedicalQueue(this.repository, state);
 		});
 	}
 };

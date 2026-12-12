@@ -183,8 +183,8 @@ class RepositorySync {
       return candidate
     }
 
-    // 整个项目的改动一起提交；无改动时 write-tree 与上一提交一致，直接返回。
-    await this.git('add', '--all')
+    // 已有仓库可能缺少模板的忽略规则，暂存时也排除待解析原件和旧队列。
+    await this.git('add', '--all', '--', '.', ':(top,exclude)raw', ':(top,exclude)parse.json')
     const tree = await this.git('write-tree')
     const previousTree = base ? (await readCommit({ fs, dir, oid: base })).commit.tree : emptyTree
     if (tree === previousTree) return

@@ -229,7 +229,7 @@ async function fixture(t, { legacy = false, branch = 'main', empty = true, missi
     await new Promise(resolve => server.close(resolve))
     if (previousHome === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = previousHome
-    await rm(root, { recursive: true, force: true })
+    await rm(root, { recursive: true, force: true, maxRetries: 5 })
   })
 
   async function post(path, { action, ...body }, form) {
@@ -802,6 +802,14 @@ function uploadReport(host, bindingId, name, contents, type = 'application/pdf',
 const queuePath = (host, id) => join(dirname(host.local), '.state', id, 'parse.json')
 const readQueue = (host, id) => readFile(queuePath(host, id), 'utf8').then(JSON.parse)
 const readRawFiles = host => readFile(join(host.local, 'rawfiles.json'), 'utf8').then(JSON.parse)
+
+function runMedicalScript(root, raw, reports, reason) {
+  const script = join(root, '.agents', 'skills', 'health-parse-files', 'scripts', 'update_health.mjs')
+  const args = [script, '--raw', raw, '--reports', JSON.stringify(reports),
+    '--curr-patient-key', 'alice', '--curr-patient-name', 'Alice']
+  if (reason !== undefined) args.push('--reason', reason)
+  execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' })
+}
 const medicalStatus = (host, bindingId) => host.post(medical, { action: 'status', bindingId })
 
 test('medical upload validates the binding, patient and single-file request before writing', async t => {
@@ -1006,7 +1014,7 @@ test('medical queue uses FIFO batches of 50 and the patient selected at each sta
   await promptCount(dsh, 3)
   assert.match(getArguments(dsh.prompts[2]).files[0], /^file-50_/)
   assert.equal(getArguments(dsh.prompts[2]).currPatientKey, 'alice')
-  assert.equal((await readQueue(host, id)).files[0].state, 'failed')
+  assert.equal((await readRawFiles(host))[payload.files[0]].state, 'parsing')
 })
 
 test('medical sessions recover before prompt, after acceptance, while running and after interruption', async t => {
@@ -1031,7 +1039,7 @@ test('medical sessions recover before prompt, after acceptance, while running an
   host.restart()
   await host.post(auth, { action: 'status' })
   assert.equal((await medicalStatus(host, id)).batches[0].state, 'running')
-  await rm(join(host.local, 'raw', original.files[0]))
+  runMedicalScript(host.local, original.files[0], [{ type: 'lab', name: 'Lab', items: [] }])
   dsh.end('resolved-session', 'completed')
   host.restart()
   assert.equal((await batchState(host, id, 0, 'completed')).counts.succeeded, 1)
@@ -1047,11 +1055,11 @@ test('medical sessions recover before prompt, after acceptance, while running an
   host.restart()
   admitted.resolve()
   dsh.end(second.sessionId, 'interrupted')
-  assert.equal((await batchState(host, id, 1, 'interrupted')).counts.failed, 1)
+  assert.equal((await batchState(host, id, 1, 'interrupted')).counts.parsing, 1)
   assert.equal(dsh.prompts.length, 2)
 })
 
-test('medical settlement preserves mixed outcomes and retries filesystem and query failures', async t => {
+test('medical settlement preserves script results and recovers from a session query failure', async t => {
   const dsh = mockMedicalDsh()
   const host = await fixture(t, { empty: false, dsh })
   const { id } = await host.start()
@@ -1063,17 +1071,18 @@ test('medical settlement preserves mixed outcomes and retries filesystem and que
   dsh.end(dsh.prompts[0].sessionId, 'completed')
   await promptCount(dsh, 2)
   const raw = join(host.local, 'raw')
-  await rm(join(raw, getArguments(dsh.prompts[1]).files[0]))
+  const [success, failure] = getArguments(dsh.prompts[1]).files
+  runMedicalScript(host.local, success, [{ type: 'lab', name: 'Lab', items: [] }])
+  runMedicalScript(host.local, failure, [], '无文字')
   await rename(raw, `${raw}.saved`)
   await writeFile(raw, 'temporary path error')
   dsh.observeErrors = 1
   dsh.end(dsh.prompts[1].sessionId, 'error')
-  await eventually(() => readQueue(host, id), queue => queue.batches[1]?.terminal === 'interrupted', 'pending settlement')
-  assert.equal((await medicalStatus(host, id)).counts.parsing, 2)
+  const state = await batchState(host, id, 1, 'interrupted')
+  assert.deepEqual(state.counts, { queued: 0, parsing: 1, succeeded: 1, failed: 1 })
+  assert.deepEqual((await readRawFiles(host))[failure], { state: 'failed', reason: '无文字' })
   await rm(raw)
   await rename(`${raw}.saved`, raw)
-  const state = await batchState(host, id, 1, 'interrupted')
-  assert.deepEqual(state.counts, { queued: 0, parsing: 0, succeeded: 1, failed: 2 })
   assert.equal((await uploadReport(host, id, 'third.pdf', 'third')).state, 'failed')
   assert.equal(dsh.prompts.length, 2)
 })
@@ -1107,8 +1116,7 @@ test('medical sync recovers the handoff, merges edits and excludes raw queue dat
   await uploadReport(host, id, 'normal.pdf', 'normal')
   await promptCount(dsh, 3)
   const [archivedName] = getArguments(dsh.prompts[2]).files
-  await mkdir(join(host.local, 'users', 'alice', 'raw'))
-  await rename(join(host.local, 'raw', archivedName), join(host.local, 'users', 'alice', 'raw', archivedName))
+  runMedicalScript(host.local, archivedName, [{ type: 'lab', name: 'Lab', items: [] }])
   await rm(join(host.local, 'users', 'alice', 'report.txt'))
   await writeFile(join(host.local, 'users', 'alice', 'partial.json'), 'complete')
   const backup = `${syncPath}.saved`
@@ -1169,7 +1177,7 @@ test('medical queue pauses for patient deletion and both forms of disconnect', a
   assert.equal(duringDelete.counts.queued, 1)
   dsh.end(dsh.prompts[0].sessionId, 'aborted')
   assert.equal((await deleting).current, null)
-  assert.equal((await medicalStatus(host, id)).counts.failed, 1)
+  assert.equal((await medicalStatus(host, id)).counts.parsing, 1)
   await assert.rejects(access(join(host.local, 'users', 'alice')), { code: 'ENOENT' })
 
   const create = Promise.withResolvers()
@@ -1208,15 +1216,33 @@ test('medical archive resolves the report patient and recovers interrupted write
   const script = new URL('../src_host/templates/skills/health-parse-files/scripts/update_health.mjs', import.meta.url).pathname
   await mkdir(join(root, 'raw'))
   await writeFile(join(root, 'user.json'), JSON.stringify([{ key: 'alice', name: 'Alice' }, { key: 'bob', name: 'Bob' }]))
-  function run(raw, reports) {
+  function run(raw, reports, ...options) {
     return execFileSync(process.execPath, [script, '--raw', raw, '--reports', JSON.stringify(reports),
-      '--patient-key', 'alice', '--patient-name', 'Alice'], { cwd: root, stdio: 'pipe' })
+      '--curr-patient-key', 'alice', '--curr-patient-name', 'Alice', ...options], { cwd: root, stdio: 'pipe' })
   }
+  const indexPath = join(root, 'rawfiles.json')
+  const readIndex = () => readFile(indexPath, 'utf8').then(JSON.parse)
   await writeFile(join(root, 'raw', 'identified.pdf'), 'identified')
-  run('identified.pdf', [{ type: 'lab', name: 'Blood test', patientName: 'Bob', items: [] }])
+  run('identified.pdf', [
+    { type: 'lab', name: 'Blood test', patientName: 'Bob', items: [] },
+    { type: 'lab', name: 'Second test', patientName: 'Alice', items: [] },
+  ])
   assert.equal(JSON.parse(await readFile(join(root, 'users', 'bob', 'lab.json'), 'utf8'))[0].patientKey, 'bob')
   assert.equal(await readFile(join(root, 'users', 'bob', 'raw', 'identified.pdf'), 'utf8'), 'identified')
   await assert.rejects(access(join(root, 'raw', 'identified.pdf')), { code: 'ENOENT' })
+  assert.deepEqual((await readIndex())['identified.pdf'], { state: 'succeeded' })
+
+  await writeFile(join(root, 'raw', 'unreadable.png'), 'unreadable')
+  assert.throws(() => run('unreadable.png', []))
+  await access(join(root, 'raw', 'unreadable.png'))
+  run('unreadable.png', [], '--reason', '无文字')
+  await assert.rejects(access(join(root, 'raw', 'unreadable.png')), { code: 'ENOENT' })
+  assert.deepEqual((await readIndex())['unreadable.png'], { state: 'failed', reason: '无文字' })
+
+  await writeFile(join(root, 'raw', 'unmatched.pdf'), 'unmatched')
+  run('unmatched.pdf', [{ type: 'lab', name: 'Lab', patientName: 'Unknown', items: [] }])
+  await assert.rejects(access(join(root, 'raw', 'unmatched.pdf')), { code: 'ENOENT' })
+  assert.deepEqual((await readIndex())['unmatched.pdf'], { state: 'failed', reason: '患者不匹配' })
 
   const file = 'resumable.png'
   const patientFolder = join(root, 'users', 'alice')
@@ -1226,7 +1252,7 @@ test('medical archive resolves the report patient and recovers interrupted write
   const report = { type: 'lab', name: 'Lab', items: [] }
   await writeFile(join(patientFolder, 'lab.json'), JSON.stringify([{ ...report, patientKey: 'alice', patientName: 'Alice', rawFile: file }]))
   await writeFile(join(patientFolder, 'exam.json'), 'invalid')
-  const reports = [report, { type: 'exam', name: 'Exam', resView: 'finding' }]
+  const reports = [report, { type: 'exam', name: 'Exam', patientName: 'Bob', resView: 'finding' }]
   assert.throws(() => run(file, reports))
   await access(join(root, 'raw', file))
   await rm(join(patientFolder, 'exam.json'))
@@ -1240,4 +1266,7 @@ test('medical archive resolves the report patient and recovers interrupted write
   assert.equal(JSON.parse(await readFile(join(patientFolder, 'exam.json'), 'utf8'))[0].patientName, 'Alice')
   await assert.rejects(access(claim), { code: 'ENOENT' })
   await assert.rejects(access(join(root, 'raw', file)), { code: 'ENOENT' })
+  assert.deepEqual((await readIndex())[file], { state: 'succeeded' })
+  run(file, reports)
+  assert.equal(JSON.parse(await readFile(join(patientFolder, 'lab.json'), 'utf8')).length, 1)
 })

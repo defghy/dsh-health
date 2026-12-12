@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import { lstat } from 'node:fs/promises'
-import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { Context } from '@deepseek-ai/cordis'
 import { getBinding, normalizeManagedDirectory } from '@host/binding'
@@ -10,7 +9,7 @@ import { selectedPatient } from '@host/routes/patients/utils'
 import { getGitHubSettings } from '@host/store/github'
 import type { GitHubRepository } from '@host/types'
 import { isMissing } from '@host/utils/paths'
-import { rawDirectory, readMedicalState, saveMedicalQueue } from './queue'
+import { readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
 import { createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
 
@@ -157,11 +156,7 @@ class MedicalWorker {
     if (!batch || !this.validBinding()) return false
 
     const outcome = batch.terminal ?? await this.runSession(batch)
-    if (outcome) {
-      // Remember the conversation result before touching raw/, which may be temporarily unreadable.
-      if (!batch.terminal) await this.updateBatch(batch, record => { record.terminal = outcome })
-      await this.settle(batch, outcome)
-    }
+    if (outcome) await this.settle(batch, outcome)
     return true
   }
 
@@ -218,7 +213,7 @@ class MedicalWorker {
     await this.updateBatch(batch, record => { record.state = 'running' })
   }
 
-  /** 按原件是否归档结算本批文件，并登记待提交的处理结果。 */
+  /** 记录会话结束状态，并登记本批改动的 Git 同步。 */
   private async settle(batch: MedicalBatch, outcome: NonNullable<MedicalBatch['terminal']>) {
     await repoQueue.add(async () => {
       if (!this.validBinding()) return
@@ -226,25 +221,10 @@ class MedicalWorker {
       const { queue } = state
       const current = queue.batches.find(record => record.id === batch.id)
       if (!current) throw new Error('Missing Health parse batch')
-      const raw = await rawDirectory(this.repository)
-      const files = queue.files.filter(file => file.batchId === batch.id)
-      for (const file of files) {
-        try {
-          if (!raw) {
-            file.state = 'succeeded'
-          } else {
-            await lstat(join(raw, file.savedName))
-            file.state = 'failed'
-          }
-        } catch (error) {
-          if (!isMissing(error)) throw error
-          file.state = 'succeeded'
-        }
-      }
       current.state = outcome
-      if (outcome === 'completed' || files.some(file => file.state === 'succeeded')) current.syncPending = true
+      current.syncPending = true
       delete current.terminal
-      await saveMedicalQueue(this.repository, state, files)
+      await saveMedicalQueue(this.repository, state)
     })
   }
 }

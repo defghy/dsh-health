@@ -35,7 +35,7 @@ export interface MedicalQueue {
   pendingRawFiles?: Record<string, MedicalFileState>
 }
 
-type RawFiles = Record<string, { state: MedicalFileState }>
+type RawFiles = Record<string, { state: MedicalFileState, reason?: string }>
 interface MedicalState {
   path: string
   queue: MedicalQueue
@@ -104,7 +104,9 @@ async function readRawFiles(repository: GitHubRepository): Promise<RawFiles | un
   const index = await readLocalState<RawFiles>(join(repository.localProjectPath, rawFilesName))
   if (index === undefined) return
   if (!isRecord(index) || Object.entries(index).some(([name, entry]) => !safeName(name)
-      || !isRecord(entry) || Object.keys(entry).length !== 1 || !fileStates.includes(entry.state))) {
+      || !isRecord(entry) || !fileStates.includes(entry.state)
+      || Object.keys(entry).some(key => key !== 'state'
+        && (key !== 'reason' || entry.state !== 'failed' || typeof entry.reason !== 'string')))) {
     throw new Error('Invalid Health raw file index')
   }
   return Object.assign(Object.create(null), index)
@@ -148,7 +150,7 @@ export async function saveMedicalQueue(repository: GitHubRepository, state: Medi
   const { path, queue } = state
   if (changed?.length) queue.pendingRawFiles = Object.fromEntries(changed.map(file => [file.savedName, file.state]))
   await writeAtomic(path, JSON.stringify(queue, null, 2))
-  if (changed?.length) await publishRawFiles(repository, state)
+  await publishRawFiles(repository, state)
 }
 
 /** 先落盘索引，再登记 Git 同步，交接完成后清除待同步状态。 */
@@ -158,11 +160,16 @@ async function publishRawFiles(repository: GitHubRepository, { path, queue, rawF
   if (!pending && !handoff) return
 
   if (pending) {
-    for (const [name, state] of Object.entries(pending)) rawFiles[name] = { state }
-    const rawFilesPath = await repositoryStatePath(repository.localProjectPath, rawFilesName)
-    await writeAtomic(join(repository.localProjectPath, rawFilesName), JSON.stringify(rawFiles, null, 2) + '\n', {
-      temporaryDirectory: dirname(rawFilesPath),
-    })
+    const root = repository.localProjectPath
+    const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName))
+    // 写入前读取索引，保留会话已落盘的终态。
+    const latest = await readRawFiles(repository) ?? Object.create(null)
+    for (const [name, state] of Object.entries(pending)) {
+      const previous = latest[name]?.state
+      if (previous !== 'succeeded' && previous !== 'failed') latest[name] = { state }
+    }
+    await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + '\n', { temporaryDirectory })
+    Object.assign(rawFiles, latest)
   }
   await sync(repository, handoff?.id)
   if (handoff) delete handoff.syncPending

@@ -16,14 +16,14 @@ description: 将医院的检验报告、检查报告、病历和处方单归档�
 
 1. 读取本技能的 `references/health.ts`，读取 $file。把 $file 转换为 $reports，类型为`HealthReport[]`。请注意
    - 一份 $file 可能包含多条报告，比如体检报告pdf。
-   - $file 可能无法识别为 $reports，比如非医学资料，无文字图片；
-2. 存在 $reports，进入步骤3。否则 $file 流程结束
-3. 以 $reports 实际识别到的患者信息为准，从仓库的 `user.json` 核对姓名及标识。没有患者信息时，使用传入的当前患者信息($currPatientKey, $currPatientName)。已识别出患者但无法唯一匹配档案时，报告失败。
-4. 从仓库根目录运行以下脚本。通过参数传递 $file 和 $reports ，按当前 Shell 的规则逐一安全引用参数。
+   - 无法识别报告时，将 `$reports` 设为 `[]`，通过 `$reason` 写明原因，尽量控制在 20 字以内。
+2. 从仓库根目录为每份文件运行以下脚本。按当前 Shell 的规则安全引用各参数。有报告时可省略 `--reason`。
 
    ```text
-   node .agents/skills/health-parse-files/scripts/update_health.mjs --raw <$file> --reports <$reports> --patient-key <$currPatientKey> --patient-name <$currPatientName>
+   node .agents/skills/health-parse-files/scripts/update_health.mjs --raw <$file> --reports <$reports> --curr-patient-key <$currPatientKey> --curr-patient-name <$currPatientName> --reason <$reason>
    ```
+
+   脚本用首条报告的患者信息匹配 `user.json`。首条没有患者信息时使用当前患者。归档成功时记录 `succeeded`。报告为空时记录 `failed` 和传入的原因，患者无法唯一匹配时记录 `failed` 和「患者不匹配」。结果写入 `rawfiles.json`，源文件从 `raw/` 移除。
 
 ## 结束
 
