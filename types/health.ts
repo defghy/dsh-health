@@ -25,7 +25,7 @@ interface ReportBase {
 
     orderDept?: string; // 开单科室
     orderDr?: string; // 开单医生姓名
-    dept?: string; // 执行科室
+    dept?: string; // 执行或就诊科室
     reporter?: string; // 报告人姓名
     reviewer?: string; // 审核人姓名
     orderDiag?: string; // 开单时的临床诊断
@@ -43,6 +43,7 @@ interface ReportBase {
 export enum ReportType {
     lab = 'lab',
     exam = 'exam',
+    record = 'record',
 }
 
 // 单项检验结果
@@ -84,5 +85,38 @@ export interface ExaminationReport extends ReportBase {
     resAdvice?: string; // 后续检查或复查建议
 }
 
+// 病历中的单项处方
+export interface PrescriptionItem {
+    name: string; // 药品名称
+    specification?: string; // 药品规格，保留原单位和包装
+    quantity?: string; // 开具数量，保留原单位（如有）
+    dose?: string; // 每次用量，含单位
+    frequency?: string; // 用药频次
+    route?: string; // 给药途径
+    duration?: string; // 用药疗程，含单位
+}
+
+// 病历
+export interface MedicalRecord extends ReportBase {
+    type: ReportType.record; // 病历标记
+    patientNo?: string; // 医院的患者编号
+    visitedAt?: string; // 就诊日期或时间，保留原精度
+    physician?: string; // 病历签名医师姓名
+    chiefComplaint: string; // 主诉
+    presentIllness?: string; // 现病史
+    pastMedicalHistory?: string; // 既往史
+    drugAllergyHistory?: string; // 药物过敏史，保留原文
+    physicalExamination?: string; // 体格检查
+    auxiliaryExaminations?: string; // 辅助检查，保留原文
+    diagnoses?: string[]; // 按原病历顺序列出诊断
+    plan?: { // 处理意见
+        examinations?: string; // 安排的检查
+        labTests?: string; // 安排的检验
+        prescriptions?: PrescriptionItem[]; // 按原病历顺序列出处方
+        treatment?: string; // 诊疗
+        instructions?: string; // 嘱托
+    };
+}
+
 // 按 type 区分的报告类型
-export type HealthReport = LabReport | ExaminationReport;
+export type HealthReport = LabReport | ExaminationReport | MedicalRecord;

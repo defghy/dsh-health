@@ -1,6 +1,6 @@
 ---
 name: health-parse-files
-description: 将医院的检验报告和检查报告归档为结构化 JSON，并保存原件。
+description: 将医院的检验报告、检查报告和病历归档为结构化 JSON，并保存原件。
 ---
 
 # 报告文件解析
