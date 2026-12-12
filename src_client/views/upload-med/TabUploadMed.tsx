@@ -7,12 +7,6 @@ import { AiSessions } from './AiSessions'
 import type { SessionNavigation } from './AiSessions'
 
 type Status = Extract<MedicalStatusResult, { ok: true }>
-type FilePickerWindow = typeof window & {
-  showOpenFilePicker: (options: {
-    multiple: boolean
-    types: { accept: Record<string, string[]> }[]
-  }) => Promise<FileSystemFileHandle[]>
-}
 
 const fileLabels = {
   queued: 'medicalFileQueued',
@@ -91,7 +85,7 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
     if (!instance || !status?.current || statusError || upload.current) return
     upload.current = true
     try {
-      const handles = await (window as FilePickerWindow).showOpenFilePicker({
+      const handles = await window.showOpenFilePicker({
         multiple: true,
         types: [{
           accept: {
