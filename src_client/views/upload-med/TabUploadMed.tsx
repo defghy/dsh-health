@@ -5,8 +5,10 @@ import { Progress, RequestError } from '@client/components/Controls'
 import type { Translate } from '@client/components/Controls'
 import { AiSessions } from './AiSessions'
 import type { SessionNavigation } from './AiSessions'
+import { useMedFiles } from './useMedFiles'
 
 type Status = Extract<MedicalStatusResult, { ok: true }>
+type UploadFeedback = MedicalUploadBatchResult | { ok: false; error: 'medicalFolderEmpty' | 'medicalFolderUnsupported' }
 
 const fileLabels = {
   queued: 'medicalFileQueued',
@@ -16,16 +18,28 @@ const fileLabels = {
 } satisfies Record<MedicalFileState, string>
 const fileStates = Object.keys(fileLabels) as MedicalFileState[]
 
+const medicalFilePickerOptions: OpenFilePickerOptions = {
+  multiple: true,
+  types: [{
+    accept: {
+      'image/*': ['.avif', '.bmp', '.gif', '.heic', '.heif', '.jpeg', '.jpg', '.png', '.svg', '.tif', '.tiff', '.webp'],
+      'application/pdf': ['.pdf'],
+    },
+  }],
+}
+
 export function TabUploadMed({ bindingId, t, sessionNavigation }: {
   bindingId: string; t: Translate; sessionNavigation: SessionNavigation
 }) {
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
   const [uploading, setUploading] = useState(false)
-  const [feedback, setFeedback] = useState<MedicalUploadBatchResult>()
+  const [feedback, setFeedback] = useState<UploadFeedback>()
+  const [folderDialog, setFolderDialog] = useState(false)
   const view = useRef<object>()
   const upload = useRef(false)
   const refresh = useRef<() => void>(() => {})
+  const { chooseFiles, chooseDir } = useMedFiles()
 
   // BoundPanel remounts this view when the binding changes.
   useEffect(() => {
@@ -79,40 +93,36 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
     }
   }, [])
 
-  /** 选择图片或 PDF，批量提交并显示结果。 */
-  async function chooseFiles() {
+  /** 读取所选资料，批量提交并显示结果。 */
+  async function uploadFiles(select: () => Promise<File[]>, emptyError?: 'medicalFolderEmpty') {
     const instance = view.current
     if (!instance || !status?.current || statusError || upload.current) return
     upload.current = true
     try {
-      const handles = await window.showOpenFilePicker({
-        multiple: true,
-        types: [{
-          accept: {
-            'image/*': ['.avif', '.bmp', '.gif', '.heic', '.heif', '.jpeg', '.jpg', '.png', '.svg', '.tif', '.tiff', '.webp'],
-            'application/pdf': ['.pdf'],
-          },
-        }],
-      }).catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === 'AbortError') return []
-        throw error
-      })
-      if (view.current !== instance || !handles.length) return
+      const files = await select()
+      if (view.current !== instance) return
+      if (!files.length) {
+        if (emptyError) setFeedback({ ok: false, error: emptyError })
+        return
+      }
       setUploading(true)
       setFeedback(undefined)
-      const files = await Promise.all(handles.map(handle => handle.getFile()))
-      if (view.current !== instance) return
       const result = await reqUploadMedicalFiles(bindingId, files)
       if (view.current !== instance) return
       setFeedback(result)
       refresh.current()
-    } catch {
-      if (view.current === instance) setFeedback({ ok: false, error: 'medicalUploadFailed' })
+    } catch (error) {
+      if (view.current !== instance || (error instanceof DOMException && error.name === 'AbortError')) return
+      const unsupported = error instanceof DOMException && error.name === 'NotSupportedError'
+      setFeedback({ ok: false, error: unsupported ? 'medicalFolderUnsupported' : 'medicalUploadFailed' })
     } finally {
       upload.current = false
       if (view.current === instance) setUploading(false)
     }
   }
+
+  const uploadDisabled = !status?.current || !!statusError || uploading
+  const folderTitle = t('medicalFolderTitle')
 
   return (
     <div className="health-stack">
@@ -121,9 +131,10 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
         {status?.current ? <p>{t('currentPatient')} · <strong>{status.current.name}</strong></p>
           : status && <p className="health-muted">{t('medicalPatientRequired')}</p>}
         <div className="health-actions">
-          <AntButton color="success" size="small" disabled={!status?.current || !!statusError || uploading}
-            onClick={chooseFiles}>{t('uploadFile')}</AntButton>
-          <AntButton color="success" size="small" disabled>{t('uploadFolder')}</AntButton>
+          <AntButton color="success" size="small" disabled={uploadDisabled}
+            onClick={() => void uploadFiles(() => chooseFiles(medicalFilePickerOptions))}>{t('uploadFile')}</AntButton>
+          <AntButton color="success" size="small" disabled={uploadDisabled}
+            onClick={() => setFolderDialog(true)}>{t('uploadFolder')}</AntButton>
         </div>
         {uploading && <Progress label={t('medicalUploading')} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} t={t} />
@@ -133,6 +144,27 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
         {statusError ? <RequestError message={statusError} retry={() => refresh.current()} t={t} />
           : !status && <Progress label={t('medicalStatusLoading')} />}
       </AntCard>
+      {folderDialog && (
+        <AntDialog
+          visible
+          aria-label={folderTitle}
+          title={folderTitle}
+          content={<p>{t('medicalFolderNotice')}</p>}
+          actions={[[
+            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: () => setFolderDialog(false) },
+            {
+              key: 'confirm', text: t('medicalChooseFolder'), bold: true, disabled: uploadDisabled,
+              onClick: () => {
+                setFolderDialog(false)
+                void uploadFiles(async () => {
+                  const files = await chooseDir()
+                  return files.filter(file => file.type.startsWith('image/') || file.type === 'application/pdf')
+                }, 'medicalFolderEmpty')
+              },
+            },
+          ]]}
+        />
+      )}
       <AiSessions batches={status?.batches} navigation={sessionNavigation} t={t} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">

@@ -22083,6 +22083,29 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   gap: 12px;
 }
 `;
+		// src_client/views/upload-med/useMedFiles.ts
+		async function chooseFiles(options) {
+			const handles = await window.showOpenFilePicker(options);
+			return Promise.all(handles.map((handle) => handle.getFile()));
+		}
+		async function chooseDir() {
+			if (typeof window.showDirectoryPicker !== "function") throw new DOMException("Directory picker is unavailable", "NotSupportedError");
+			const directory = await window.showDirectoryPicker({ mode: "read" });
+			const files = [];
+			await collectFiles(directory, files);
+			return files;
+		}
+		/** 递归读取目录及子目录中的文件。 */
+		async function collectFiles(directory, files) {
+			for await (const entry of directory.values()) if (entry.kind === "directory") await collectFiles(entry, files);
+			else files.push(await entry.getFile());
+		}
+		function useMedFiles() {
+			return {
+				chooseFiles,
+				chooseDir
+			};
+		}
 		// src_client/views/upload-med/TabUploadMed.tsx
 		var fileLabels = {
 			queued: "medicalFileQueued",
@@ -22091,14 +22114,36 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			failed: "medicalFileFailed"
 		};
 		var fileStates = Object.keys(fileLabels);
+		var medicalFilePickerOptions = {
+			multiple: true,
+			types: [{ accept: {
+				"image/*": [
+					".avif",
+					".bmp",
+					".gif",
+					".heic",
+					".heif",
+					".jpeg",
+					".jpg",
+					".png",
+					".svg",
+					".tif",
+					".tiff",
+					".webp"
+				],
+				"application/pdf": [".pdf"]
+			} }]
+		};
 		function TabUploadMed({ bindingId, t, sessionNavigation }) {
 			const [status, setStatus] = (0, react$1.useState)();
 			const [statusError, setStatusError] = (0, react$1.useState)();
 			const [uploading, setUploading] = (0, react$1.useState)(false);
 			const [feedback, setFeedback] = (0, react$1.useState)();
+			const [folderDialog, setFolderDialog] = (0, react$1.useState)(false);
 			const view = (0, react$1.useRef)();
 			const upload = (0, react$1.useRef)(false);
 			const refresh = (0, react$1.useRef)(() => {});
+			const { chooseFiles, chooseDir } = useMedFiles();
 			(0, react$1.useEffect)(() => {
 				view.current = {};
 				let active = true;
@@ -22149,66 +22194,54 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					view.current = void 0;
 				};
 			}, []);
-			/** 选择图片或 PDF，批量提交并显示结果。 */
-			async function chooseFiles() {
+			/** 读取所选资料，批量提交并显示结果。 */
+			async function uploadFiles(select, emptyError) {
 				const instance = view.current;
 				if (!instance || !status?.current || statusError || upload.current) return;
 				upload.current = true;
 				try {
-					const handles = await window.showOpenFilePicker({
-						multiple: true,
-						types: [{ accept: {
-							"image/*": [
-								".avif",
-								".bmp",
-								".gif",
-								".heic",
-								".heif",
-								".jpeg",
-								".jpg",
-								".png",
-								".svg",
-								".tif",
-								".tiff",
-								".webp"
-							],
-							"application/pdf": [".pdf"]
-						} }]
-					}).catch((error) => {
-						if (error instanceof DOMException && error.name === "AbortError") return [];
-						throw error;
-					});
-					if (view.current !== instance || !handles.length) return;
+					const files = await select();
+					if (view.current !== instance) return;
+					if (!files.length) {
+						if (emptyError) setFeedback({
+							ok: false,
+							error: emptyError
+						});
+						return;
+					}
 					setUploading(true);
 					setFeedback(void 0);
-					const files = await Promise.all(handles.map((handle) => handle.getFile()));
-					if (view.current !== instance) return;
 					const result = await reqUploadMedicalFiles(bindingId, files);
 					if (view.current !== instance) return;
 					setFeedback(result);
 					refresh.current();
-				} catch {
-					if (view.current === instance) setFeedback({
+				} catch (error) {
+					if (view.current !== instance || error instanceof DOMException && error.name === "AbortError") return;
+					const unsupported = error instanceof DOMException && error.name === "NotSupportedError";
+					setFeedback({
 						ok: false,
-						error: "medicalUploadFailed"
+						error: unsupported ? "medicalFolderUnsupported" : "medicalUploadFailed"
 					});
 				} finally {
 					upload.current = false;
 					if (view.current === instance) setUploading(false);
 				}
 			}
+			const uploadDisabled = !status?.current || !!statusError || uploading;
+			const folderTitle = t("medicalFolderTitle");
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
 			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status?.current ? /* @__PURE__ */ react$1.default.createElement("p", null, t("currentPatient"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.current.name)) : status && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("medicalPatientRequired")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
-				disabled: !status?.current || !!statusError || uploading,
-				onClick: chooseFiles
+				disabled: uploadDisabled,
+				onClick: () => void uploadFiles(() => chooseFiles(medicalFilePickerOptions))
 			}, t("uploadFile")), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
-				disabled: true
+				disabled: uploadDisabled,
+				onClick: () => setFolderDialog(true)
 			}, t("uploadFolder"))), uploading && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalUploading") }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: feedback.error,
 				t
@@ -22216,7 +22249,29 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				message: statusError,
 				retry: () => refresh.current(),
 				t
-			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalStatusLoading") })), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
+			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalStatusLoading") })), folderDialog && /* @__PURE__ */ react$1.default.createElement(dialog_default, {
+				visible: true,
+				"aria-label": folderTitle,
+				title: folderTitle,
+				content: /* @__PURE__ */ react$1.default.createElement("p", null, t("medicalFolderNotice")),
+				actions: [[{
+					key: "cancel",
+					text: t("cancel"),
+					className: "health-dialog-cancel",
+					onClick: () => setFolderDialog(false)
+				}, {
+					key: "confirm",
+					text: t("medicalChooseFolder"),
+					bold: true,
+					disabled: uploadDisabled,
+					onClick: () => {
+						setFolderDialog(false);
+						uploadFiles(async () => {
+							return (await chooseDir()).filter((file) => file.type.startsWith("image/") || file.type === "application/pdf");
+						}, "medicalFolderEmpty");
+					}
+				}]]
+			}), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
 				batches: status?.batches,
 				navigation: sessionNavigation,
 				t
@@ -22393,6 +22448,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalFileSucceeded: "已处理文件数",
 				medicalFileFailed: "处理失败文件数",
 				uploadFolder: "文件夹",
+				medicalFolderTitle: "批量导入医学资料",
+				medicalFolderNotice: "将导入所选文件夹及其子文件夹中的图片和 PDF。每份资料优先使用其中的患者信息。资料未注明患者时，使用开始解析时的当前患者。请选择资料尽量属于同一位患者的文件夹。",
+				medicalChooseFolder: "选择文件夹",
+				medicalFolderEmpty: "所选文件夹及其子文件夹中没有找到图片或 PDF。",
+				medicalFolderUnsupported: "当前浏览器不支持选择文件夹。请通过「文件」选择资料。",
 				uploadFileHelp: "支持图片和pdf",
 				currentPatient: "当前患者",
 				unboundPatient: "未绑定",
@@ -22527,6 +22587,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalFileSucceeded: "Files processed",
 				medicalFileFailed: "Files failed",
 				uploadFolder: "Folder",
+				medicalFolderTitle: "Import medical records in bulk",
+				medicalFolderNotice: "Images and PDFs in the selected folder and its subfolders will be imported. Each file uses the patient information in the record when available. If a record does not identify a patient, it uses the current patient when processing starts. Choose a folder whose records belong to the same patient whenever possible.",
+				medicalChooseFolder: "Choose folder",
+				medicalFolderEmpty: "No images or PDFs were found in the selected folder or its subfolders.",
+				medicalFolderUnsupported: "This browser does not support folder selection. Use File to select records.",
 				uploadFileHelp: "For images and PDFs.",
 				currentPatient: "Current patient",
 				unboundPatient: "No patient selected",
