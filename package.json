@@ -1,5 +1,5 @@
 {
-  "name": "@local/dsh-health",
+  "name": "@yuhufe/dsh-health",
   "version": "0.1.0",
   "private": true,
   "description": "A DeepSeek Harness Health panel with GitHub PAT authorization.",
