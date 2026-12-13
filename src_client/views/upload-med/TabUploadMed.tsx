@@ -130,8 +130,7 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
         <p className="health-muted">{t('uploadFileHelp')}</p>
-        {status?.current ? <p>{t('currentPatient')} · <strong>{status.current.name}</strong></p>
-          : status && <p className="health-muted">
+        {status && !status.current && <p className="health-muted">
             {patientPromptBefore}<Link to="/me/patients">{t('patients')}</Link>{patientPromptAfter}
           </p>}
         <div className="health-actions">

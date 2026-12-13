@@ -21414,7 +21414,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			};
 		});
 		var loadPatients = patientStore.getState().load;
-		/** 「我的」和「患者管理」共用的患者数据和操作。 */
+		/** 标题栏和「患者管理」共用的患者数据和操作。 */
 		function usePatients() {
 			return useStore(patientStore);
 		}
@@ -21948,25 +21948,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		// src_client/views/TabMe.css?inline
 		var TabMe_default = ".health-panel {\n  .health-menu {\n    --adm-card-padding-inline: 0px;\n    --adm-card-body-padding-block: 0px;\n  }\n\n  .health-menu .adm-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 16px;\n    --padding-right: 16px;\n    --font-size: 16px;\n  }\n\n  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }\n  .health-menu .adm-list-item-content { min-height: 52px; }\n  .health-menu .adm-list-item-content-extra { overflow-wrap: anywhere; }\n}\n";
 		// src_client/views/TabMe.tsx
-		/** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */
+		/** 「我的」页，提供患者管理和 GitHub 绑定入口。 */
 		function TabMe({ t }) {
 			const navigate = useNavigate();
-			const { data, failure } = usePatients();
 			const githubLogin = useGithub((state) => state.binding?.user?.login);
-			(0, react$1.useEffect)(() => {
-				loadPatients();
-			}, []);
 			return /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "health-stack",
 				onKeyDown: activateKeyboardAction
-			}, /* @__PURE__ */ react$1.default.createElement(card_default, {
-				className: "health-card",
-				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("currentPatient")), data ? /* @__PURE__ */ react$1.default.createElement("h2", null, data.current?.name ?? t("unboundPatient")) : !failure && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("patientsLoading") }), failure && /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: failure.message,
-				retry: failure.retry,
-				t
-			})), /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card health-menu" }, /* @__PURE__ */ react$1.default.createElement(list_default, null, /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
+			}, /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card health-menu" }, /* @__PURE__ */ react$1.default.createElement(list_default, null, /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
 				className: "health-keyboard-action",
 				tabIndex: 0,
 				onClick: () => navigate("/me/patients")
@@ -22211,7 +22200,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status?.current ? /* @__PURE__ */ react$1.default.createElement("p", null, t("currentPatient"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.current.name)) : status && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, patientPromptBefore, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t("patients")), patientPromptAfter), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status && !status.current && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, patientPromptBefore, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t("patients")), patientPromptAfter), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
 				disabled: uploadDisabled,
@@ -22263,7 +22252,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, t(fileLabels[state]))))));
 		}
 		// src_client/HealthPanel.css?inline
-		var HealthPanel_default = ".health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  .health-width {\n    box-sizing: border-box;\n    width: min(100%, 640px);\n    margin-inline: auto;\n    padding-inline: 16px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n  }\n\n  .health-header .health-width {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding-block: 16px 24px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {\n    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }\n  .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-dialog-button:focus-visible { outline-offset: -4px; }\n}\n";
+		var HealthPanel_default = ".health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  .health-width {\n    box-sizing: border-box;\n    width: min(100%, 640px);\n    margin-inline: auto;\n    padding-inline: 16px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n  }\n\n  .health-header .health-width {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-current-patient {\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    min-height: 44px;\n    max-width: 50%;\n    min-width: 0;\n    margin-inline-start: auto;\n    text-align: end;\n    text-decoration: none;\n  }\n\n  .health-current-patient span {\n    color: var(--adm-color-text-secondary);\n    font-size: var(--adm-font-size-4);\n  }\n\n  .health-current-patient span, .health-current-patient strong {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding-block: 16px 24px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {\n    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }\n  .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-dialog-button:focus-visible { outline-offset: -4px; }\n}\n";
 		// src_client/HealthPanel.tsx
 		var initialEntries = [{
 			pathname: "/",
@@ -22305,7 +22294,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				fill: "none",
 				"aria-label": t("back"),
 				onClick: () => navigate(-1)
-			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", null, t(title)))), /* @__PURE__ */ react$1.default.createElement(Routes, null, /* @__PURE__ */ react$1.default.createElement(Route, {
+			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", null, t(title)), repository && /* @__PURE__ */ react$1.default.createElement(CurrentPatientLink, {
+				key: repository.id,
+				t,
+				active: path === "/me/patients"
+			}))), /* @__PURE__ */ react$1.default.createElement(Routes, null, /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/",
 				element: /* @__PURE__ */ react$1.default.createElement(Startup, {
 					key: location.key,
@@ -22353,6 +22346,21 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					to: "/"
 				})
 			})));
+		}
+		function CurrentPatientLink({ t, active }) {
+			const { data, failure } = usePatients();
+			(0, react$1.useEffect)(() => {
+				loadPatients();
+			}, []);
+			const label = t("currentPatient");
+			const name = data ? data.current?.name ?? t("unboundPatient") : failure ? t("patients") : t("patientsLoading");
+			return /* @__PURE__ */ react$1.default.createElement(Link, {
+				className: "health-current-patient",
+				to: "/me/patients",
+				replace: active,
+				"aria-current": active ? "page" : void 0,
+				title: `${label} · ${name}`
+			}, /* @__PURE__ */ react$1.default.createElement("span", null, label), /* @__PURE__ */ react$1.default.createElement("strong", null, name));
 		}
 		function BoundPanel({ repository, t }) {
 			const { pathname } = useLocation();

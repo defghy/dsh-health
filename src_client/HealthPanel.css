@@ -63,6 +63,29 @@
     line-height: 1;
   }
 
+  .health-current-patient {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    max-width: 50%;
+    min-width: 0;
+    margin-inline-start: auto;
+    text-align: end;
+    text-decoration: none;
+  }
+
+  .health-current-patient span {
+    color: var(--adm-color-text-secondary);
+    font-size: var(--adm-font-size-4);
+  }
+
+  .health-current-patient span, .health-current-patient strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   h1, h2, p, ul { margin: 0; }
   h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }
   h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }

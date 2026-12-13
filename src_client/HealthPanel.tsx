@@ -1,11 +1,12 @@
-import React, { useCallback } from 'react'
-import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
+import React, { useCallback, useEffect } from 'react'
+import { Link, MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '@host/types'
 import { activateKeyboardAction } from './components/Controls'
 import type { Translate } from './components/Controls'
 import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'
+import { loadPatients, usePatients } from './store/patients'
 import { BindingPage } from './views/auth/BindingPage'
 import { Patients } from './views/Patients'
 import { Startup } from './views/Startup'
@@ -55,6 +56,7 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
             </AntButton>
           )}
           <h1>{t(title)}</h1>
+          {repository && <CurrentPatientLink key={repository.id} t={t} active={path === '/me/patients'} />}
         </div>
       </header>
       <Routes>
@@ -74,6 +76,21 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
         <Route path="*" element={<Navigate replace to="/" />} />
       </Routes>
     </section>
+  )
+}
+
+function CurrentPatientLink({ t, active }: { t: Translate; active: boolean }) {
+  const { data, failure } = usePatients()
+  useEffect(() => { void loadPatients() }, [])
+  const label = t('currentPatient')
+  const name = data ? data.current?.name ?? t('unboundPatient') : failure ? t('patients') : t('patientsLoading')
+
+  return (
+    <Link className="health-current-patient" to="/me/patients" replace={active}
+      aria-current={active ? 'page' : undefined} title={`${label} · ${name}`}>
+      <span>{label}</span>
+      <strong>{name}</strong>
+    </Link>
   )
 }
 

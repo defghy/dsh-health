@@ -89,7 +89,7 @@ const patientStore = createStore<PatientStore>()((set, get) => {
 
 export const loadPatients = patientStore.getState().load
 
-/** 「我的」和「患者管理」共用的患者数据和操作。 */
+/** 标题栏和「患者管理」共用的患者数据和操作。 */
 export function usePatients() {
   return useStore(patientStore)
 }
