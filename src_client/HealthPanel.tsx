@@ -49,15 +49,13 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
       <style>{antdMobileCss}</style>
       <style>{css}</style>
       <header className="health-header">
-        <div className="health-width">
-          {(path === '/me/patients' || fromMe) && (
-            <AntButton className="health-back" fill="none" aria-label={t('back')} onClick={() => navigate(-1)}>
-              <span aria-hidden="true">‹</span>
-            </AntButton>
-          )}
-          <h1>{t(title)}</h1>
-          {repository && <CurrentPatientLink key={repository.id} t={t} active={path === '/me/patients'} />}
-        </div>
+        {(path === '/me/patients' || fromMe) && (
+          <AntButton className="health-back" fill="none" aria-label={t('back')} onClick={() => navigate(-1)}>
+            <span aria-hidden="true">‹</span>
+          </AntButton>
+        )}
+        <h1>{t(title)}</h1>
+        {repository && <CurrentPatientLink key={repository.id} t={t} active={path === '/me/patients'} />}
       </header>
       <Routes>
         <Route path="/" element={<Startup key={location.key} enteringPanel={!!location.state?.enteringPanel}
@@ -100,22 +98,20 @@ function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Transl
   return (
     <>
       <div className="health-main">
-        <div className="health-width health-stack">
+        <div className="health-stack">
           <Outlet />
         </div>
       </div>
       <SyncFeedback key={repository.id} t={t} />
       {tabs.some(tab => tab.path === pathname) && (
         <nav className="health-nav" aria-label={t('navigation')} onKeyDown={activateKeyboardAction}>
-          <div className="health-width">
-            <AntTabBar activeKey={pathname} onChange={path => navigate(path, { replace: true })} safeArea>
-              {tabs.map(tab => (
-                <AntTabBar.Item key={tab.path} title={t(tab.title)}
-                  className="health-keyboard-action" tabIndex={0}
-                  aria-current={pathname === tab.path ? 'page' : undefined} />
-              ))}
-            </AntTabBar>
-          </div>
+          <AntTabBar activeKey={pathname} onChange={path => navigate(path, { replace: true })} safeArea>
+            {tabs.map(tab => (
+              <AntTabBar.Item key={tab.path} title={t(tab.title)}
+                className="health-keyboard-action" tabIndex={0}
+                aria-current={pathname === tab.path ? 'page' : undefined} />
+            ))}
+          </AntTabBar>
         </nav>
       )}
     </>

@@ -40,8 +40,8 @@ export function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }
 
   if (!hasBinding && !fromMe) return <Navigate replace to="/" />
   return (
-    <div className="health-main"><div className="health-width">
+    <div className="health-main">
       {renderContent()}
-    </div></div>
+    </div>
   )
 }

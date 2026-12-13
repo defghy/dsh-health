@@ -27,28 +27,33 @@
   --adm-center-popup-min-width: min(320px, calc(100vw - 32px));
   --adm-center-popup-max-width: min(440px, calc(100vw - 32px));
   box-sizing: border-box;
+  position: relative;
   display: flex;
   flex-direction: column;
+  width: min(100%, 640px);
   height: 100%;
   min-height: 0;
+  margin-inline: auto;
   padding-top: var(--dsh-frame-top-clearance, 0px);
   color: var(--adm-color-text);
   background: var(--adm-color-background);
   font-size: var(--adm-font-size-6);
 
-  .health-width {
-    box-sizing: border-box;
-    width: min(100%, 640px);
-    margin-inline: auto;
+  @media (hover: none) and (pointer: coarse) {
+    html:not([data-platform='darwin'], [data-windows-titlebar]) & {
+      width: 100%;
+    }
+  }
+
+  .health-header,
+  .health-main,
+  .health-nav {
     padding-inline: 16px;
   }
 
   .health-header {
     flex: none;
     border-bottom: 1px solid var(--adm-color-border);
-  }
-
-  .health-header .health-width {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -189,4 +194,9 @@
   .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }
   .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }
   .adm-dialog-button:focus-visible { outline-offset: -4px; }
+}
+
+/* DSH Go 的内嵌页面会注入安全区样式。 */
+html:has(> head > #dsh-app-insets) .health-panel {
+  width: 100%;
 }

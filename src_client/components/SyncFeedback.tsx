@@ -94,6 +94,14 @@ const styles = `
   .health-sync-bubble {
     --initial-position-right: 16px;
     --initial-position-bottom: calc(72px + env(safe-area-inset-bottom));
+
+    .adm-floating-bubble-boundary-outer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+
+    .adm-floating-bubble-button { position: absolute; }
   }
 
   .health-sync-trigger {
