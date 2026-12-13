@@ -36,6 +36,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   const [discovery, setDiscovery] = useState<{ available?: boolean; error?: string }>()
   const lookupVersion = useRef(0)
   const fixedRepository = `${user?.login}/health`
+  const remoteRepositoryUrl = repository ? `https://github.com/${repository.fullName}` : undefined
 
   // Arriving directly on step 2 is the only lookup the mount has to start;
   // every later lookup is started by the action that leads into step 2.
@@ -144,11 +145,17 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
         )}
         {step === 2 && (
           <>
-            <h2>{repository?.fullName ?? fixedRepository}</h2>
+            {repository ? (
+              <dl className="health-repository-details">
+                <dt>{t('repoRemoteUrl')}</dt>
+                <dd><a href={remoteRepositoryUrl} target="_blank" rel="noreferrer">{remoteRepositoryUrl}</a></dd>
+                <dt>{t('repoLocalPath')}</dt>
+                <dd>{repository.localProjectPath}</dd>
+              </dl>
+            ) : <h2>{fixedRepository}</h2>}
             {canChangeRepository ? (
               <>
-                {repository ? <p className="health-path">{repository.localProjectPath}</p>
-                  : !error && <RequestError message="bindingRequiresDisconnect" t={t} />}
+                {!repository && !error && <RequestError message="bindingRequiresDisconnect" t={t} />}
                 <div className="health-actions">
                   <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation({ target: 'repository', bindingId: binding.disconnectBindingId })}>
                     {t('disconnectRepository')}
@@ -219,5 +226,9 @@ const styles = `
 .health-panel {
   .health-step, .health-path { font-size: .875rem; }
   .health-path { overflow-wrap: anywhere; }
+  .health-repository-details { margin: 0; font-size: .875rem; }
+  .health-repository-details dt { color: var(--adm-color-text-secondary); }
+  .health-repository-details dt:not(:first-child) { margin-top: 8px; }
+  .health-repository-details dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 }
 `

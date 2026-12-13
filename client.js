@@ -21566,6 +21566,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const [discovery, setDiscovery] = (0, react$1.useState)();
 			const lookupVersion = (0, react$1.useRef)(0);
 			const fixedRepository = `${user?.login}/health`;
+			const remoteRepositoryUrl = repository ? `https://github.com/${repository.fullName}` : void 0;
 			(0, react$1.useEffect)(() => {
 				if (initialStep === 2) lookupRepository();
 			}, []);
@@ -21659,7 +21660,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				t,
 				busy: !!busy,
 				onAuthorize: authorize
-			})), step === 2 && /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("h2", null, repository?.fullName ?? fixedRepository), canChangeRepository ? /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, repository ? /* @__PURE__ */ react$1.default.createElement("p", { className: "health-path" }, repository.localProjectPath) : !error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			})), step === 2 && /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, repository ? /* @__PURE__ */ react$1.default.createElement("dl", { className: "health-repository-details" }, /* @__PURE__ */ react$1.default.createElement("dt", null, t("repoRemoteUrl")), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement("a", {
+				href: remoteRepositoryUrl,
+				target: "_blank",
+				rel: "noreferrer"
+			}, remoteRepositoryUrl)), /* @__PURE__ */ react$1.default.createElement("dt", null, t("repoLocalPath")), /* @__PURE__ */ react$1.default.createElement("dd", null, repository.localProjectPath)) : /* @__PURE__ */ react$1.default.createElement("h2", null, fixedRepository), canChangeRepository ? /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, !repository && !error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: "bindingRequiresDisconnect",
 				t
 			}), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -21723,6 +21728,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 .health-panel {
   .health-step, .health-path { font-size: .875rem; }
   .health-path { overflow-wrap: anywhere; }
+  .health-repository-details { margin: 0; font-size: .875rem; }
+  .health-repository-details dt { color: var(--adm-color-text-secondary); }
+  .health-repository-details dt:not(:first-child) { margin-top: 8px; }
+  .health-repository-details dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 }
 `;
 		// src_client/views/auth/BindingPage.tsx
@@ -21961,12 +21970,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}) : /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("loading") })));
 		}
 		// src_client/views/TabMe.css?inline
-		var TabMe_default = ".health-panel {\n  .health-menu {\n    --adm-card-padding-inline: 0px;\n    --adm-card-body-padding-block: 0px;\n  }\n\n  .health-menu .adm-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 16px;\n    --padding-right: 16px;\n    --font-size: 16px;\n  }\n\n  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }\n  .health-menu .adm-list-item-content { min-height: 52px; }\n  .health-menu .adm-list-item-content-arrow { color: var(--adm-color-text-secondary); }\n  .health-menu-action { padding-inline: 16px 44px; text-align: start; }\n}\n";
+		var TabMe_default = ".health-panel {\n  .health-menu {\n    --adm-card-padding-inline: 0px;\n    --adm-card-body-padding-block: 0px;\n  }\n\n  .health-menu .adm-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 16px;\n    --padding-right: 16px;\n    --font-size: 16px;\n  }\n\n  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }\n  .health-menu .adm-list-item-content { min-height: 52px; }\n  .health-menu .adm-list-item-content-extra { overflow-wrap: anywhere; }\n  .health-menu .adm-list-item-content-arrow { color: var(--adm-color-text-secondary); }\n  .health-menu-action { padding-inline: 16px 44px; text-align: start; }\n}\n";
 		// src_client/views/TabMe.tsx
 		/** 「我的」页，显示当前患者，并提供患者管理和 GitHub 绑定入口。 */
 		function TabMe({ t }) {
 			const navigate = useNavigate();
 			const { data, failure } = usePatients();
+			const githubLogin = useGithub((state) => state.binding?.user?.login);
+			const githubStatusId = (0, react$1.useId)();
 			(0, react$1.useEffect)(() => {
 				loadPatients();
 			}, []);
@@ -21981,14 +21992,19 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				className: "health-action-overlay health-menu-action",
 				fill: "none",
 				onClick: () => navigate("/me/patients")
-			}, t("patients"))), /* @__PURE__ */ react$1.default.createElement(list_default.Item, { arrow: true }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				className: "health-action-overlay health-menu-action",
+			}, t("patients"))), /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
+				arrow: true,
+				extra: /* @__PURE__ */ react$1.default.createElement("span", { id: githubStatusId }, githubLogin ?? t("githubUnbound"))
+			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, t("githubBinding")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				className: "health-action-overlay",
 				fill: "none",
+				"aria-label": t("githubBinding"),
+				"aria-describedby": githubStatusId,
 				onClick: () => navigate("/github-binding", { state: {
 					fromMe: true,
 					step: 1
 				} })
-			}, t("githubBinding"))))), /* @__PURE__ */ react$1.default.createElement("style", null, TabMe_default));
+			})))), /* @__PURE__ */ react$1.default.createElement("style", null, TabMe_default));
 		}
 		// src_client/views/TabMedInfo.tsx
 		/** 病历页，目前显示病历功能暂未开放的提示。 */
@@ -22421,6 +22437,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				upload: "上传",
 				me: "我的",
 				githubBinding: "GitHub 绑定",
+				githubUnbound: "未绑定",
 				patients: "患者管理",
 				navigation: "Health 导航",
 				back: "返回",
@@ -22507,6 +22524,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				storageUnavailable: "无法读取或保存本地 GitHub 凭据，请重试。",
 				connectionError: "无法连接到 DSH Host，请重试。",
 				bindingRequiresDisconnect: "当前本地仓库需要解除绑定后才能继续。",
+				repoRemoteUrl: "health 远程仓库地址",
+				repoLocalPath: "项目本地地址",
 				repoChecking: "正在检查仓库绑定…",
 				repoFinding: "正在查找 health 仓库…",
 				repoAvailable: "找到 health 仓库，可以下载到本地。",
@@ -22560,6 +22579,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				upload: "Upload",
 				me: "Me",
 				githubBinding: "GitHub binding",
+				githubUnbound: "Not connected",
 				patients: "Manage patients",
 				navigation: "Health navigation",
 				back: "Back",
@@ -22646,6 +22666,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				storageUnavailable: "Could not read or save the local GitHub credentials.",
 				connectionError: "Could not connect to the DSH Host. Try again.",
 				bindingRequiresDisconnect: "Disconnect the existing local repository to continue.",
+				repoRemoteUrl: "Remote health repository URL",
+				repoLocalPath: "Local project path",
 				repoChecking: "Checking repository binding…",
 				repoFinding: "Looking for the health repository…",
 				repoAvailable: "The health repository is available to download.",

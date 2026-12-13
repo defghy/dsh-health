@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useId } from 'react'
 import { useNavigate } from 'react-router'
 import { Progress, RequestError } from '@client/components/Controls'
 import type { Translate } from '@client/components/Controls'
+import { useGithub } from '@client/store/github'
 import { loadPatients, usePatients } from '@client/store/patients'
 import menuCss from './TabMe.css?inline'
 
@@ -9,6 +10,8 @@ import menuCss from './TabMe.css?inline'
 export function TabMe({ t }: { t: Translate }) {
   const navigate = useNavigate()
   const { data, failure } = usePatients()
+  const githubLogin = useGithub(state => state.binding?.user?.login)
+  const githubStatusId = useId()
   useEffect(() => { void loadPatients() }, [])
   return (
     <div className="health-stack">
@@ -24,11 +27,11 @@ export function TabMe({ t }: { t: Translate }) {
               {t('patients')}
             </AntButton>
           </AntList.Item>
-          <AntList.Item arrow>
-            <AntButton className="health-action-overlay health-menu-action" fill="none"
-              onClick={() => navigate('/github-binding', { state: { fromMe: true, step: 1 } })}>
-              {t('githubBinding')}
-            </AntButton>
+          <AntList.Item arrow extra={<span id={githubStatusId}>{githubLogin ?? t('githubUnbound')}</span>}>
+            <span aria-hidden="true">{t('githubBinding')}</span>
+            <AntButton className="health-action-overlay" fill="none"
+              aria-label={t('githubBinding')} aria-describedby={githubStatusId}
+              onClick={() => navigate('/github-binding', { state: { fromMe: true, step: 1 } })} />
           </AntList.Item>
         </AntList>
       </AntCard>
