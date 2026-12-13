@@ -38,7 +38,7 @@ export function stopMedicalQueue(bindingId?: string) {
 // Prepare and recheck under the repository lock. Waiting outside it lets status reads
 // and the worker's final settlement continue while a confirmation is being applied.
 export async function withMedicalQueuePaused<T>(prepare: () => Promise<{
-  run(bindingId: string | null): Promise<T>
+  run(): Promise<T>
   pause?: boolean
 }>) {
   const { bindingId, run, current, release } = await repoQueue.add(async () => {
@@ -62,7 +62,12 @@ export async function withMedicalQueuePaused<T>(prepare: () => Promise<{
   })
   try {
     await current?.wait()
-    return await repoQueue.add(() => run(bindingId))
+    return await repoQueue.add(async () => {
+      if (bindingId !== (getGitHubSettings().binding?.id ?? null)) {
+        return { ok: false, error: 'bindingChanged' } as const
+      }
+      return run()
+    })
   } finally {
     release?.()
   }

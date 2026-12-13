@@ -8,25 +8,19 @@ import type { GitHubRepository, MedicalError, MedicalUploadResult } from '@host/
 import { PatientFailure, parsePatients, readPatientFile } from '@host/routes/patients/state'
 import { selectedPatient } from '@host/routes/patients/utils'
 
-export interface MedicalUploadForm {
-  bindingId: string
-  files: FormDataEntryValue[]
-}
-
 export type MedicalUploadSubmission =
   | { ok: true; files: MedicalUploadResult[] }
   | { ok: false; error: MedicalError }
 
 /** 读取上传表单；批量上传允许多个文件，单次上传只接收一个。 */
-export async function parseUploadForm(request: Request, batch: boolean): Promise<MedicalUploadForm | null> {
+export async function parseUploadForm(request: Request, batch: boolean): Promise<FormDataEntryValue[] | null> {
   const form = await request.formData().catch(() => null)
   const files = form?.getAll('file') ?? []
-  const bindingId = form?.get('bindingId')
-  if (!form || [...form].length !== files.length + 1 || typeof bindingId !== 'string' || !files.length
+  if (!form || [...form].length !== files.length || !files.length
       || (!batch && (files.length !== 1 || !validMedicalFile(files[0])))) {
     return null
   }
-  return { bindingId, files }
+  return files
 }
 
 export function validMedicalFile(file: FormDataEntryValue): file is File {
@@ -38,10 +32,10 @@ export function medicalUploadError(error: unknown): MedicalError {
 }
 
 /** 在仓库锁内校验绑定与患者，然后登记本次选取的文件。 */
-export function submitMedicalFiles(bindingId: string, files: FormDataEntryValue[]): Promise<MedicalUploadSubmission> {
+export function submitMedicalFiles(files: FormDataEntryValue[]): Promise<MedicalUploadSubmission> {
   return repoQueue.add(async () => {
     const repository = await getBinding()
-    if (!repository || bindingId !== repository.id) return { ok: false, error: 'bindingChanged' } as const
+    if (!repository) return { ok: false, error: 'bindingChanged' } as const
     if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) {
       return { ok: false, error: 'medicalPatientRequired' } as const
     }

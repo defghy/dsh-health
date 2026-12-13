@@ -79,10 +79,6 @@ export function cleanupResult(): CleanupResult {
   return cleanup ? { state: cleanup.state, path: cleanup.path } : null
 }
 
-export function matchesBinding(id: unknown) {
-  return id === (getGitHubSettings().binding?.id ?? null)
-}
-
 export async function disconnectBinding(removePat: boolean) {
   const { binding, workspace, cleanup, pat, initializing } = getGitHubSettings()
   const path = binding?.localProjectPath ?? initializing?.localProjectPath

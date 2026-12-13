@@ -4,7 +4,7 @@ export type { Patient }
 
 export type AuthorizationRequest =
   | { action: 'status' }
-  | { action: 'disconnect'; bindingId?: string | null }
+  | { action: 'disconnect' }
   | { action: 'authorize'; pat: string }
 
 export type AuthorizationError =
@@ -38,7 +38,7 @@ export interface GitHubRepository {
 
 export type RepositoryRequest =
   | { action: 'status' | 'find' | 'retryCleanup' }
-  | { action: 'disconnect'; bindingId?: string | null }
+  | { action: 'disconnect' }
   | { action: 'download'; fullName: string }
   | { action: 'create'; fullName?: string }
 
@@ -56,7 +56,7 @@ export type RepositoryError =
   | 'bindingChanged'
 
 export type RepositoryResult =
-  | { ok: true; action: 'status'; repository: GitHubRepository | null; disconnectBindingId: string | null; needsDisconnect: boolean; cleanup: CleanupResult }
+  | { ok: true; action: 'status'; repository: GitHubRepository | null; needsDisconnect: boolean; cleanup: CleanupResult }
   | { ok: true; action: 'find'; fullName: string; available: boolean }
   | { ok: true; action: 'create' | 'download'; repository: GitHubRepository }
   | { ok: true; action: 'disconnect' | 'retryCleanup'; cleanup: CleanupResult }

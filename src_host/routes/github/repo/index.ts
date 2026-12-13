@@ -13,7 +13,7 @@ import { getRepositoryStatus } from './status'
 export async function handleRepository(request: Request) {
   const payload = await parseActionRequest<RepositoryRequest>(request)
   if (payload?.action === 'disconnect') {
-    const result = await disconnectRepository(payload.bindingId)
+    const result = await disconnectRepository()
       .catch((): RepositoryResult => ({ ok: false, error: 'repoLocalError' }))
     return Response.json(result)
   }

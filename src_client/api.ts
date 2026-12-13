@@ -18,8 +18,8 @@ export function reqAuthStatus() {
 }
 
 /** 解除 GitHub 授权。 */
-export function reqDisconnectAuth(bindingId?: string | null) {
-  return postJson<AuthorizationResult>('github/auth?action=disconnect', { bindingId })
+export function reqDisconnectAuth() {
+  return postJson<AuthorizationResult>('github/auth?action=disconnect')
 }
 
 /** 使用 PAT 授权 GitHub。 */
@@ -43,8 +43,8 @@ export function reqRetryRepoCleanup() {
 }
 
 /** 解除仓库绑定。 */
-export function reqDisconnectRepo(bindingId?: string | null) {
-  return postJson<RepositoryResult>('github/repo?action=disconnect', { bindingId })
+export function reqDisconnectRepo() {
+  return postJson<RepositoryResult>('github/repo?action=disconnect')
 }
 
 /** 下载仓库。 */
@@ -98,8 +98,8 @@ export function reqRenamePatient(key: string, name: string, operationId: string)
 }
 
 /** 删除患者。 */
-export function reqDeletePatient(key: string, operationId: string, bindingId: string) {
-  return postJson<PatientResult>('patients?action=delete', { key, operationId, bindingId })
+export function reqDeletePatient(key: string, operationId: string) {
+  return postJson<PatientResult>('patients?action=delete', { key, operationId })
 }
 
 /** 查询 Git 同步状态。 */
@@ -112,13 +112,12 @@ export function reqRetrySync() {
   return postJson<SyncResult>('sync?action=retry')
 }
 
-export function reqMedicalStatus(bindingId: string) {
-  return postJson<MedicalStatusResult>('medical?action=status', { bindingId })
+export function reqMedicalStatus() {
+  return postJson<MedicalStatusResult>('medical?action=status')
 }
 
-export async function reqUploadMedicalFiles(bindingId: string, files: File[]): Promise<MedicalUploadBatchResult> {
+export async function reqUploadMedicalFiles(files: File[]): Promise<MedicalUploadBatchResult> {
   const body = new FormData()
-  body.set('bindingId', bindingId)
   for (const file of files) body.append('file', file)
   const response = await fetch('api/dsh-health/medical?action=upload-batch', { method: 'POST', body })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)

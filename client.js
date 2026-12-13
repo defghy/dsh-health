@@ -20935,8 +20935,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return postJson("github/auth?action=status");
 		}
 		/** 解除 GitHub 授权。 */
-		function reqDisconnectAuth(bindingId) {
-			return postJson("github/auth?action=disconnect", { bindingId });
+		function reqDisconnectAuth() {
+			return postJson("github/auth?action=disconnect");
 		}
 		/** 使用 PAT 授权 GitHub。 */
 		function reqAuthorizePat(pat) {
@@ -20955,8 +20955,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			return postJson("github/repo?action=retryCleanup");
 		}
 		/** 解除仓库绑定。 */
-		function reqDisconnectRepo(bindingId) {
-			return postJson("github/repo?action=disconnect", { bindingId });
+		function reqDisconnectRepo() {
+			return postJson("github/repo?action=disconnect");
 		}
 		/** 下载仓库。 */
 		function reqDownloadRepo(fullName) {
@@ -21007,11 +21007,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			});
 		}
 		/** 删除患者。 */
-		function reqDeletePatient(key, operationId, bindingId) {
+		function reqDeletePatient(key, operationId) {
 			return postJson("patients?action=delete", {
 				key,
-				operationId,
-				bindingId
+				operationId
 			});
 		}
 		/** 查询 Git 同步状态。 */
@@ -21022,12 +21021,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function reqRetrySync() {
 			return postJson("sync?action=retry");
 		}
-		function reqMedicalStatus(bindingId) {
-			return postJson("medical?action=status", { bindingId });
+		function reqMedicalStatus() {
+			return postJson("medical?action=status");
 		}
-		async function reqUploadMedicalFiles(bindingId, files) {
+		async function reqUploadMedicalFiles(files) {
 			const body = new FormData();
-			body.set("bindingId", bindingId);
 			for (const file of files) body.append("file", file);
 			const response = await fetch("api/dsh-health/medical?action=upload-batch", {
 				method: "POST",
@@ -21200,7 +21198,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				repository: result.repository,
 				repositoryChecked: true,
 				needsDisconnect: result.needsDisconnect,
-				disconnectBindingId: result.disconnectBindingId,
 				cleanup: result.cleanup
 			};
 		}
@@ -21257,9 +21254,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				writing = settled;
 				return request;
 			}
-			function disconnect(target, bindingId) {
+			function disconnect(target) {
 				return write(async (save) => {
-					const result = target === "pat" ? await reqDisconnectAuth(bindingId) : await reqDisconnectRepo(bindingId);
+					const result = target === "pat" ? await reqDisconnectAuth() : await reqDisconnectRepo();
 					if (result.ok === false) throw new BindingRequestError(result.error);
 					if ("action" in result && result.action !== "disconnect") throw new Error("Unexpected disconnect result");
 					save({
@@ -21267,7 +21264,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						repository: null,
 						repositoryChecked: true,
 						needsDisconnect: false,
-						disconnectBindingId: null,
 						cleanup: result.cleanup ?? null
 					});
 				});
@@ -21320,12 +21316,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						...binding,
 						repository: result.repository,
 						needsDisconnect: false,
-						disconnectBindingId: result.repository.id,
 						cleanup: null
 					});
 				}),
-				disconnectPat: (bindingId) => disconnect("pat", bindingId),
-				disconnectRepository: (bindingId) => disconnect("repository", bindingId),
+				disconnectPat: () => disconnect("pat"),
+				disconnectRepository: () => disconnect("repository"),
 				retryCleanup: () => write(async (save) => {
 					const result = await reqRetryRepoCleanup();
 					if (result.ok === false) throw new BindingRequestError(result.error);
@@ -21352,14 +21347,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			"patientPathInvalid",
 			"patientConflict"
 		];
-		function requestPatients(request, bindingId) {
+		function requestPatients(request) {
 			switch (request.action) {
 				case "list": return reqListPatients();
 				case "current": return reqCurrentPatient();
 				case "select": return reqSelectPatient(request.key);
 				case "add": return reqAddPatient(request.key, request.name, request.operationId);
 				case "rename": return reqRenamePatient(request.key, request.name, request.operationId);
-				case "delete": return reqDeletePatient(request.key, request.operationId, bindingId);
+				case "delete": return reqDeletePatient(request.key, request.operationId);
 			}
 		}
 		var patientStore = createStore()((set, get) => {
@@ -21371,8 +21366,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			});
 			async function run(request, onSaved) {
 				const state = get();
-				const repository = bindingStore.getState().binding?.repository;
-				if (!repository || state.loading || state.writing) return;
+				if (!bindingStore.getState().binding?.repository || state.loading || state.writing) return;
 				const loading = request.action === "list";
 				if (!loading && !state.data) return;
 				const version = bindingVersion;
@@ -21387,7 +21381,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					failure: void 0
 				});
 				try {
-					const result = await requestPatients(request, repository.id);
+					const result = await requestPatients(request);
 					if (!current()) return;
 					if (result.ok === false) set({ failure: {
 						message: result.error,
@@ -21557,7 +21551,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const [busy, setBusy] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const [confirmation, setConfirmation] = (0, react$1.useState)();
-			const confirmationTitle = confirmation && t(confirmation.target === "create" ? "repoCreate" : confirmation.target === "pat" ? "disconnectPat" : "disconnectRepository");
+			const confirmationTitle = confirmation && t(confirmation === "create" ? "repoCreate" : confirmation === "pat" ? "disconnectPat" : "disconnectRepository");
 			const [requiresDisconnect, setRequiresDisconnect] = (0, react$1.useState)(false);
 			const [discovery, setDiscovery] = (0, react$1.useState)();
 			const lookupVersion = (0, react$1.useRef)(0);
@@ -21619,9 +21613,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					enterStep(3);
 				});
 			}
-			function disconnect({ target, bindingId }) {
+			function disconnect(target) {
 				return run("disconnecting", async () => {
-					await (target === "pat" ? disconnectPat(bindingId) : disconnectRepository(bindingId));
+					await (target === "pat" ? disconnectPat() : disconnectRepository());
 					setRequiresDisconnect(false);
 					if (target === "repository") await lookupRepository(true);
 				});
@@ -21644,10 +21638,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				color: "danger",
 				fill: "outline",
 				disabled: !!busy,
-				onClick: () => setConfirmation({
-					target: "pat",
-					bindingId: binding.disconnectBindingId
-				})
+				onClick: () => setConfirmation("pat")
 			}, t("disconnectPat")), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
@@ -21667,10 +21658,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				color: "danger",
 				fill: "outline",
 				disabled: !!busy,
-				onClick: () => setConfirmation({
-					target: "repository",
-					bindingId: binding.disconnectBindingId
-				})
+				onClick: () => setConfirmation("repository")
 			}, t("disconnectRepository")), repository && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
@@ -21682,7 +21670,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}) : discovery?.available === void 0 ? !busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(repositoryChecked ? "repoFinding" : "repoChecking") }) : /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(discovery.available ? "repoAvailable" : "repoMissing")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
-				onClick: () => discovery.available ? void bind("download") : setConfirmation({ target: "create" })
+				onClick: () => discovery.available ? void bind("download") : setConfirmation("create")
 			}, t(discovery.available ? "repoDownload" : "repoCreate"))))), step === 3 && repository && /* @__PURE__ */ react$1.default.createElement(WorkspaceStep, {
 				key: repository.id,
 				onDone,
@@ -21705,7 +21693,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				visible: true,
 				"aria-label": confirmationTitle,
 				title: confirmationTitle,
-				content: /* @__PURE__ */ react$1.default.createElement("p", null, t(confirmation.target === "create" ? "repoConfirmPrivate" : "disconnectNotice")),
+				content: /* @__PURE__ */ react$1.default.createElement("p", null, t(confirmation === "create" ? "repoConfirmPrivate" : "disconnectNotice")),
 				actions: [[{
 					key: "cancel",
 					text: t("cancel"),
@@ -21713,10 +21701,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					onClick: () => setConfirmation(void 0)
 				}, {
 					key: "confirm",
-					text: t(confirmation.target === "create" ? "repoCreate" : "confirmDisconnect"),
-					danger: confirmation.target !== "create",
+					text: t(confirmation === "create" ? "repoCreate" : "confirmDisconnect"),
+					danger: confirmation !== "create",
 					bold: true,
-					onClick: () => confirmation.target === "create" ? void bind("create") : void disconnect(confirmation)
+					onClick: () => confirmation === "create" ? void bind("create") : void disconnect(confirmation)
 				}]]
 			}), /* @__PURE__ */ react$1.default.createElement("style", null, styles$2));
 		}
@@ -22109,7 +22097,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				"application/pdf": [".pdf"]
 			} }]
 		};
-		function TabUploadMed({ bindingId, t, sessionNavigation }) {
+		function TabUploadMed({ t, sessionNavigation }) {
 			const [status, setStatus] = (0, react$1.useState)();
 			const [statusError, setStatusError] = (0, react$1.useState)();
 			const [uploading, setUploading] = (0, react$1.useState)(false);
@@ -22135,7 +22123,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					reading = true;
 					refreshAgain = false;
 					try {
-						const result = await reqMedicalStatus(bindingId);
+						const result = await reqMedicalStatus();
 						if (!active || refreshAgain) return;
 						if (result.ok === false) {
 							if (result.error === "bindingChanged") {
@@ -22186,7 +22174,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					}
 					setUploading(true);
 					setFeedback(void 0);
-					const result = await reqUploadMedicalFiles(bindingId, files);
+					const result = await reqUploadMedicalFiles(files);
 					if (view.current !== instance) return;
 					setFeedback(result);
 					refresh.current();
@@ -22337,7 +22325,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/upload",
 				element: /* @__PURE__ */ react$1.default.createElement(TabUploadMed, {
-					bindingId: repository?.id,
 					t,
 					sessionNavigation
 				})

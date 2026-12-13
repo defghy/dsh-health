@@ -23,7 +23,7 @@ interface PatientStore {
 const initialState = { data: undefined, failure: undefined, loading: false, writing: false }
 const retryableWrites = ['patientWriteFailed', 'patientPathInvalid', 'patientConflict']
 
-function requestPatients(request: PatientRequest, bindingId: string): Promise<PatientResult> {
+function requestPatients(request: PatientRequest): Promise<PatientResult> {
   switch (request.action) {
     case 'list':
       return reqListPatients()
@@ -36,7 +36,7 @@ function requestPatients(request: PatientRequest, bindingId: string): Promise<Pa
     case 'rename':
       return reqRenamePatient(request.key, request.name, request.operationId)
     case 'delete':
-      return reqDeletePatient(request.key, request.operationId, bindingId)
+      return reqDeletePatient(request.key, request.operationId)
   }
 }
 
@@ -62,7 +62,7 @@ const patientStore = createStore<PatientStore>()((set, get) => {
     let selectAfterAdd: string | undefined
     set({ loading, writing: !loading, failure: undefined })
     try {
-      const result = await requestPatients(request, repository.id)
+      const result = await requestPatients(request)
       if (!current()) return
       if (result.ok === false) {
         set({ failure: { message: result.error, retry: loading || retryableWrites.includes(result.error) ? retry : undefined } })

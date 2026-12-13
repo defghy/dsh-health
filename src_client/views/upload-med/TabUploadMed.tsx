@@ -29,8 +29,8 @@ const medicalFilePickerOptions: OpenFilePickerOptions = {
   }],
 }
 
-export function TabUploadMed({ bindingId, t, sessionNavigation }: {
-  bindingId: string; t: Translate; sessionNavigation: SessionNavigation
+export function TabUploadMed({ t, sessionNavigation }: {
+  t: Translate; sessionNavigation: SessionNavigation
 }) {
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
@@ -60,7 +60,7 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
       reading = true
       refreshAgain = false
       try {
-        const result = await reqMedicalStatus(bindingId)
+        const result = await reqMedicalStatus()
         if (!active || refreshAgain) return
         if (result.ok === false) {
           if (result.error === 'bindingChanged') {
@@ -108,7 +108,7 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
       }
       setUploading(true)
       setFeedback(undefined)
-      const result = await reqUploadMedicalFiles(bindingId, files)
+      const result = await reqUploadMedicalFiles(files)
       if (view.current !== instance) return
       setFeedback(result)
       refresh.current()
