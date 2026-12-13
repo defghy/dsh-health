@@ -75,13 +75,13 @@ export function SyncFeedback({ t }: { t: Translate }) {
           getContainer={() => popoverContainer.current}
           content={failure ? <RequestError message={failure} retry={retryAction} t={t} /> : <span role="status">{label}</span>}
         >
-          <button type="button" className="health-sync-trigger" aria-label={label}>
+          <AntButton fill="none" block className="health-sync-trigger" aria-label={label}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 7v5h-5M4 17v-5h5" />
               <path d="M5 8a8 8 0 0 1 13-2l2 2M4 16l2 2a8 8 0 0 0 13-2" />
             </svg>
-          </button>
+          </AntButton>
         </AntPopover>
       </AntFloatingBubble>
       <style>{styles}</style>
@@ -97,15 +97,12 @@ const styles = `
   }
 
   .health-sync-trigger {
+    --text-color: inherit;
     display: grid;
     place-items: center;
-    width: 100%;
     height: 100%;
     padding: 0;
-    border: 0;
     border-radius: inherit;
-    background: transparent;
-    color: inherit;
   }
 
   .health-sync-trigger:focus-visible { outline-offset: -3px; }

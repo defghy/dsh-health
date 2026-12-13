@@ -173,30 +173,15 @@ export function TabUploadMed({ bindingId, t, sessionNavigation }: {
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">
           <h2>{t('medicalFiles')}</h2>
-          <ul className="health-list">
+          <AntList className="health-inset-list">
             {fileStates.map(state => (
-              <li key={state} className="health-upload-row">
-                <span>{t(fileLabels[state])}</span>
-                <strong>{status.counts[state]}</strong>
-              </li>
+              <AntList.Item key={state} extra={<strong>{status.counts[state]}</strong>}>
+                {t(fileLabels[state])}
+              </AntList.Item>
             ))}
-          </ul>
+          </AntList>
         </AntCard>
       )}
-      <style>{styles}</style>
     </div>
   )
 }
-
-const styles = `
-.health-panel {
-  .health-upload-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    overflow-wrap: anywhere;
-  }
-  .health-upload-row + .health-upload-row { border-top: 1px solid var(--adm-color-border); }
-}
-`

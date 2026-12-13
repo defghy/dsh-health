@@ -34,12 +34,11 @@ export function Patients({ t }: { t: Translate }) {
       {data && (
         <AntCard className="health-card" bodyClassName="health-stack">
           {data.patients.length === 0 ? <p className="health-muted">{t('noPatients')}</p> : (
-            <ul className="health-list">
+            <AntList className="health-inset-list">
               {data.patients.map(patient => {
                 const selected = data.current?.key === patient.key
                 return (
-                  <li key={patient.key} className="health-patient">
-                    <div><strong>{patient.name}</strong><span className="health-muted">{patient.key}</span></div>
+                  <AntList.Item key={patient.key} description={patient.key} extra={
                     <div className="health-actions">
                       <AntButton size="small" disabled={busy || selected} aria-pressed={selected}
                         onClick={() => void mutate({ action: 'select', key: patient.key })}>
@@ -49,10 +48,12 @@ export function Patients({ t }: { t: Translate }) {
                         aria-label={`${t('delete')} ${patient.name}`}
                         onClick={() => setDeleting(patient)}>{t('delete')}</AntButton>
                     </div>
-                  </li>
+                  }>
+                    <strong>{patient.name}</strong>
+                  </AntList.Item>
                 )
               })}
-            </ul>
+            </AntList>
           )}
           {!adding && <div className="health-actions"><AntButton color="primary" disabled={busy}
             onClick={() => { clearFailure(); setAdding(true) }}>{t('addPatient')}</AntButton></div>}
@@ -133,18 +134,5 @@ export function Patients({ t }: { t: Translate }) {
 const styles = `
 .health-panel {
   .health-input-error { border-color: var(--adm-color-danger); }
-
-  .health-patient {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 10px;
-    align-items: center;
-    min-height: 58px;
-    overflow-wrap: anywhere;
-  }
-
-  .health-patient > div:first-child { display: grid; gap: 4px; }
-  .health-patient + .health-patient { border-top: 1px solid var(--adm-color-border); }
 }
 `

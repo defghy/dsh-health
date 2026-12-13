@@ -1,7 +1,15 @@
 import React from 'react'
-import progressCss from './Progress.css?inline'
 
 export type Translate = (key: string) => string
+
+// antd-mobile 的可点击列表项和标签项需要补充键盘激活。
+export function activateKeyboardAction(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  const item = event.target
+  if (!(item instanceof HTMLElement) || !item.classList.contains('health-keyboard-action')) return
+  event.preventDefault()
+  if (!event.repeat) item.click()
+}
 
 export function RequestError({ message, retry, t }: { message: string; retry?: () => void; t: Translate }) {
   return (
@@ -14,9 +22,8 @@ export function RequestError({ message, retry, t }: { message: string; retry?: (
 
 export function Progress({ label }: { label: string }) {
   return (
-    <div role="status">
-      <AntProgressCircle className="health-progress" percent={25}>{label}</AntProgressCircle>
-      <style>{progressCss}</style>
+    <div className="health-loading" role="status">
+      {label} <AntDotLoading className="health-loading-indicator" aria-hidden="true" />
     </div>
   )
 }

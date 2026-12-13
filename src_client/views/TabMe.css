@@ -15,6 +15,4 @@
   .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }
   .health-menu .adm-list-item-content { min-height: 52px; }
   .health-menu .adm-list-item-content-extra { overflow-wrap: anywhere; }
-  .health-menu .adm-list-item-content-arrow { color: var(--adm-color-text-secondary); }
-  .health-menu-action { padding-inline: 16px 44px; text-align: start; }
 }

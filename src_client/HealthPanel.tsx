@@ -2,6 +2,7 @@ import React, { useCallback } from 'react'
 import { MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '@host/types'
+import { activateKeyboardAction } from './components/Controls'
 import type { Translate } from './components/Controls'
 import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'
@@ -88,15 +89,13 @@ function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Transl
       </div>
       <SyncFeedback key={repository.id} t={t} />
       {tabs.some(tab => tab.path === pathname) && (
-        <nav className="health-nav" aria-label={t('navigation')}>
+        <nav className="health-nav" aria-label={t('navigation')} onKeyDown={activateKeyboardAction}>
           <div className="health-width">
             <AntTabBar activeKey={pathname} onChange={path => navigate(path, { replace: true })} safeArea>
               {tabs.map(tab => (
-                <AntTabBar.Item key={tab.path} title={
-                  <AntButton className="health-action-overlay" fill="none" aria-current={pathname === tab.path ? 'page' : undefined}>
-                    {t(tab.title)}
-                  </AntButton>
-                } />
+                <AntTabBar.Item key={tab.path} title={t(tab.title)}
+                  className="health-keyboard-action" tabIndex={0}
+                  aria-current={pathname === tab.path ? 'page' : undefined} />
               ))}
             </AntTabBar>
           </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
+import { activateKeyboardAction } from '@client/components/Controls'
 import type { Translate } from '@client/components/Controls'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
@@ -57,24 +58,19 @@ export function AiSessions({ batches = [], navigation, t }: {
         {latest && `${title} · ${t(batchLabels[latest.state])} · ${fileCount(latest)}`}
       </div>
       {latest && (
-        <AntCard className="health-card health-ai-sessions" bodyClassName="health-stack">
-          <h2>{title}</h2>
-          <ul className="health-list">
-            {recent.map(batch => (
-              <li key={batch.id}>
-                <AntButton className="health-session-action" fill="none" block aria-haspopup="dialog"
-                  onClick={() => setSelected(batch.sessionId)}>
-                  <span className="health-session-summary">
-                    <span>{fileCount(batch)}</span>
-                    <span className="health-upload-state">
-                      {t(batchLabels[batch.state])} <span aria-hidden="true">›</span>
-                    </span>
-                  </span>
-                </AntButton>
-              </li>
-            ))}
-          </ul>
-        </AntCard>
+        <div onKeyDown={activateKeyboardAction}>
+          <AntCard className="health-card" bodyClassName="health-stack">
+            <h2>{title}</h2>
+            <AntList className="health-inset-list">
+              {recent.map(batch => (
+                <AntList.Item key={batch.id} className="health-keyboard-action" tabIndex={0} aria-haspopup="dialog"
+                  extra={t(batchLabels[batch.state])} onClick={() => setSelected(batch.sessionId)}>
+                  {fileCount(batch)}
+                </AntList.Item>
+              ))}
+            </AntList>
+          </AntCard>
+        </div>
       )}
       {selected && (
         <AntDialog
@@ -105,22 +101,5 @@ const styles = `
     clip-path: inset(50%);
     overflow: hidden;
   }
-}
-
-.health-ai-sessions .health-list > li + li {
-  border-top: 1px solid var(--adm-color-border);
-}
-
-.health-ai-sessions .health-session-action {
-  min-height: 44px;
-  padding: 10px 0;
-  font-size: inherit;
-  text-align: start;
-}
-
-.health-ai-sessions .health-session-summary {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
 }
 `
