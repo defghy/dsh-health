@@ -183,7 +183,7 @@ class RepositorySync {
       return candidate
     }
 
-    // 已有仓库可能缺少模板的忽略规则，暂存时也排除待解析原件和旧队列。
+    // 此处提交所有，否则可能和ignore冲突导致add返回错误
     await this.git('add', '--all', '--', '.')
     const tree = await this.git('write-tree')
     const previousTree = base ? (await readCommit({ fs, dir, oid: base })).commit.tree : emptyTree

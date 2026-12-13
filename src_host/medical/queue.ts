@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, readFile, readdir, rm, unlink, writeFile } from 'node:fs/promises'
+import { link, lstat, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, extname, join } from 'node:path'
 import type { Patient } from '@host/types'
 import { validKey } from '@host/routes/patients/utils'
@@ -112,29 +112,18 @@ async function readRawFiles(repository: GitHubRepository): Promise<RawFiles | un
   return Object.assign(Object.create(null), index)
 }
 
-/** 在仓库锁内迁移旧队列、补齐索引并恢复中断的同步交接。 */
+/** 在仓库锁内补齐索引并恢复中断的同步交接。 */
 export async function readMedicalState(repository: GitHubRepository): Promise<MedicalState> {
   const path = await medicalQueuePath(repository.id, true)
-  const legacyPath = join(repository.localProjectPath, 'parse.json')
-  const [stored, legacy, index] = await Promise.all([
-    readLocalState<MedicalQueue>(path), readLocalState<MedicalQueue>(legacyPath), readRawFiles(repository),
+  const [stored, index] = await Promise.all([
+    readLocalState<MedicalQueue>(path), readRawFiles(repository),
   ])
   if (stored !== undefined) validateMedicalQueue(stored)
-  if (legacy !== undefined) validateMedicalQueue(legacy)
-  const queue: MedicalQueue = stored ?? legacy ?? { version: 1, files: [], batches: [] }
-  if (stored && legacy) {
-    // 重试迁移时，已经确认的同步交接可能只存在于旧队列中。
-    const contents = ({ files, batches }: MedicalQueue) => JSON.stringify([files, batches],
-      (key, value) => key === 'syncPending' ? undefined : value)
-    if (contents(stored) !== contents(legacy)) {
-      throw new Error('Conflicting Health parse queues')
-    }
-  }
-
+  const queue: MedicalQueue = stored ?? { version: 1, files: [], batches: [] }
   const rawFiles: RawFiles = index ?? Object.create(null)
   const state = { path, queue, rawFiles }
   const missing = queue.files.filter(file => !Object.hasOwn(rawFiles, file.savedName))
-  if (legacy !== undefined || !index || missing.length) {
+  if (!index || missing.length) {
     queue.pendingRawFiles = {
       ...Object.fromEntries(missing.map(file => [file.savedName, file.state])),
       ...queue.pendingRawFiles,
@@ -142,7 +131,6 @@ export async function readMedicalState(repository: GitHubRepository): Promise<Me
     await writeAtomic(path, JSON.stringify(queue, null, 2))
   }
   await publishRawFiles(repository, state)
-  if (legacy !== undefined) await unlink(legacyPath)
   return state
 }
 

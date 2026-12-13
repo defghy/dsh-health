@@ -53,8 +53,6 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
     binding: repository,
     initializing: null,
     cleanup: null,
-    repositoryUrl: `${githubUrl}${repository.fullName}`,
-    localProjectPath: repository.localProjectPath,
   }).catch(async error => {
     await stopRepositorySync()
     throw error

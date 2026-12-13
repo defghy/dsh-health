@@ -17,8 +17,6 @@ interface Cleanup {
 }
 
 interface GitHubSettings {
-  repositoryUrl: string | null
-  localProjectPath: string | null
   pat: string | null
   binding: GitHubRepository | null
   initializing: { fullName: string; branch: string; localProjectPath: string; id: string } | null
@@ -33,8 +31,6 @@ let githubSettings = readSettings(undefined)
 function readSettings(record: CredentialRecord | undefined): GitHubSettings {
   const payload = (record?.kind === 'grant' ? record.payload : undefined) as Partial<GitHubSettings> | undefined
   return {
-    repositoryUrl: typeof payload?.repositoryUrl === 'string' ? payload.repositoryUrl : null,
-    localProjectPath: typeof payload?.localProjectPath === 'string' ? payload.localProjectPath : null,
     pat: typeof payload?.pat === 'string' ? payload.pat : null,
     binding: payload?.binding ?? null,
     initializing: payload?.initializing ?? null,
