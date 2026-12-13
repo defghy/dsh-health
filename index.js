@@ -11896,7 +11896,7 @@ var RepositorySync = class {
 			await this.updateBranch(candidate);
 			return candidate;
 		}
-		await this.git("add", "--all", "--", ".", ":(top,exclude)raw", ":(top,exclude)parse.json");
+		await this.git("add", "--all", "--", ".");
 		const tree = await this.git("write-tree");
 		if (tree === (base ? (await (0, import_isomorphic_git.readCommit)({
 			fs,
