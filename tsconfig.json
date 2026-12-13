@@ -3,7 +3,14 @@
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
+    "paths": {
+      "@client": ["./src_client/index.tsx"],
+      "@client/*": ["./src_client/*"],
+      "@host": ["./src_host/index.ts"],
+      "@host/*": ["./src_host/*"]
+    },
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "jsx": "react",
     "allowJs": false,
@@ -18,8 +25,8 @@
     "useDefineForClassFields": false,
     "sourceMap": true,
     "lib": ["esnext", "dom", "dom.iterable", "scripthost"],
-    "types": ["node"]
+    "types": ["node", "wicg-file-system-access"]
   },
-  "include": ["src_client", "src_host"],
+  "include": ["src_client", "src_host", "types", "scripts/*.config.ts"],
   "exclude": ["node_modules/**"]
 }

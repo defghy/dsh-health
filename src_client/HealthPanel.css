@@ -1,0 +1,202 @@
+.health-panel {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  background-color: var(--adm-color-background-body);
+  color: var(--adm-color-text);
+  font-size: var(--adm-font-size-main);
+  font-family: var(--adm-font-family);
+
+  a,
+  button {
+    cursor: pointer;
+  }
+  a {
+    color: var(--adm-color-primary);
+    transition: opacity ease-in-out 0.2s;
+  }
+  a:active {
+    opacity: 0.8;
+  }
+}
+
+.health-panel {
+  --adm-button-border-radius: var(--adm-radius-m);
+  --adm-card-border-radius: var(--adm-radius-l);
+  --adm-card-padding-inline: 16px;
+  --adm-card-body-padding-block: 16px;
+  --adm-center-popup-border-radius: var(--adm-radius-l);
+  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));
+  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 640px);
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  padding-top: var(--dsh-frame-top-clearance, 0px);
+  color: var(--adm-color-text);
+  background: var(--adm-color-background);
+  font-size: var(--adm-font-size-6);
+
+  @media (hover: none) and (pointer: coarse) {
+    html:not([data-platform='darwin'], [data-windows-titlebar]) & {
+      width: 100%;
+    }
+  }
+
+  .health-header,
+  .health-main,
+  .health-nav {
+    padding-inline: 16px;
+  }
+
+  .health-header {
+    flex: none;
+    border-bottom: 1px solid var(--adm-color-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+  }
+
+  .health-back {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .health-current-patient {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    max-width: 50%;
+    min-width: 0;
+    margin-inline-start: auto;
+    text-align: end;
+    text-decoration: none;
+  }
+
+  .health-current-patient span {
+    color: var(--adm-color-text-secondary);
+    font-size: var(--adm-font-size-4);
+  }
+
+  .health-current-patient span, .health-current-patient strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  h1, h2, p, ul { margin: 0; }
+  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }
+  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }
+
+  .health-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-block: 16px 24px;
+  }
+
+  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .health-muted { color: var(--adm-color-text-secondary); }
+
+  .health-card {
+    min-width: 0;
+    border: 1px solid var(--adm-color-border);
+  }
+
+  .health-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .adm-button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--adm-color-primary);
+    outline-offset: 2px;
+  }
+
+  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {
+    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));
+  }
+
+  .health-form {
+    --border-inner: 0;
+    --border-top: 0;
+    --border-bottom: 0;
+  }
+
+  .health-form .adm-form-footer { padding: 8px 0 0; }
+
+  .health-input {
+    --font-size: 16px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--adm-color-border);
+    border-radius: var(--adm-radius-m);
+  }
+
+  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }
+  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }
+
+  .health-feedback {
+    color: var(--adm-color-danger);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .health-inset-list {
+    --border-top: 0;
+    --border-bottom: 0;
+    --padding-left: 0px;
+    --padding-right: 0px;
+    --font-size: var(--adm-font-size-6);
+    overflow-wrap: anywhere;
+  }
+
+  .health-loading { color: var(--adm-color-text-secondary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .health-loading-indicator { display: none; }
+  }
+
+  .health-nav {
+    flex: none;
+    border-top: 1px solid var(--adm-color-border);
+  }
+
+  .health-nav .adm-tab-bar-wrap { min-height: 56px; }
+  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }
+  .health-nav .adm-tab-bar-item-title {
+    font-size: var(--adm-font-size-6);
+    line-height: 1.4;
+  }
+
+  .health-nav .adm-tab-bar-item-active {
+    box-shadow: inset 0 2px var(--adm-color-primary);
+    font-weight: 650;
+  }
+
+  .health-keyboard-action:focus-visible {
+    outline: 2px solid var(--adm-color-primary);
+    outline-offset: -3px;
+  }
+
+  .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }
+  .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }
+  .adm-dialog-button:focus-visible { outline-offset: -4px; }
+}
+
+/* DSH Go 的内嵌页面会注入安全区样式。 */
+html:has(> head > #dsh-app-insets) .health-panel {
+  width: 100%;
+}

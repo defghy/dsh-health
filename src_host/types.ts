@@ -1,5 +1,10 @@
+import type { Patient } from '../types/health'
+
+export type { Patient }
+
 export type AuthorizationRequest =
-  | { action: 'status' | 'disconnect' }
+  | { action: 'status' }
+  | { action: 'disconnect'; bindingId?: string | null }
   | { action: 'authorize'; pat: string }
 
 export type AuthorizationError =
@@ -7,6 +12,7 @@ export type AuthorizationError =
   | 'githubDenied'
   | 'githubUnavailable'
   | 'storageUnavailable'
+  | 'bindingChanged'
 
 export interface GitHubUser {
   readonly login: string
@@ -15,32 +21,119 @@ export interface GitHubUser {
   readonly avatarUrl: string | null
 }
 
+export type CleanupResult =
+  | { state: 'workspaceFailed' | 'directoryFailed'; path: string }
+  | null
+
 export type AuthorizationResult =
-  | { ok: true; login: string | null; user: GitHubUser | null }
+  | { ok: true; login: string | null; user: GitHubUser | null; cleanup?: CleanupResult }
   | { ok: false; error: AuthorizationError }
 
 export interface GitHubRepository {
+  id: string
   fullName: string
   localProjectPath: string
+  branch: string
 }
 
 export type RepositoryRequest =
-  | { action: 'status' | 'list' | 'create' }
+  | { action: 'status' | 'find' | 'retryCleanup' }
+  | { action: 'disconnect'; bindingId?: string | null }
   | { action: 'download'; fullName: string }
+  | { action: 'create'; fullName?: string }
 
 export type RepositoryError =
   | 'invalidPat'
   | 'storageUnavailable'
-  | 'repoBusy'
-  | 'repoListFailed'
   | 'repoCreateFailed'
   | 'repoDownloadFailed'
+  | 'repoSkillFailed'
   | 'repoAccessDenied'
   | 'repoInvalid'
   | 'repoLocalError'
+  | 'bindingRequiresDisconnect'
+  | 'cleanupRequired'
+  | 'bindingChanged'
 
 export type RepositoryResult =
-  | { ok: true; action: 'status'; repository: GitHubRepository | null }
-  | { ok: true; action: 'list'; repositories: string[] }
+  | { ok: true; action: 'status'; repository: GitHubRepository | null; disconnectBindingId: string | null; needsDisconnect: boolean; cleanup: CleanupResult }
+  | { ok: true; action: 'find'; fullName: string; available: boolean }
   | { ok: true; action: 'create' | 'download'; repository: GitHubRepository }
-  | { ok: false; error: RepositoryError; createdFullName?: string }
+  | { ok: true; action: 'disconnect' | 'retryCleanup'; cleanup: CleanupResult }
+  | { ok: false; error: RepositoryError; cleanup?: CleanupResult }
+
+export type WorkspaceRequest =
+  | { action: 'status' | 'create'; bindingId?: string }
+  | { action: 'delete'; bindingId?: string; workspaceId: string }
+
+export interface WorkspaceRegistration {
+  id: string
+  title: string
+  canDelete: boolean
+}
+
+export type WorkspaceResult =
+  | { ok: true; workspace: WorkspaceRegistration | null }
+  | { ok: false; error: 'workspaceReadFailed' | 'workspaceCreateFailed' | 'workspaceDeleteFailed' | 'workspaceChanged' | 'bindingChanged' }
+
+export type PatientRequest =
+  | { action: 'list' | 'current' }
+  | { action: 'select'; key: string }
+  | { action: 'add'; operationId: string; key: string; name: string }
+  | { action: 'rename'; operationId: string; key: string; name: string }
+  | { action: 'delete'; operationId: string; key: string }
+
+export type PatientError =
+  | 'bindingChanged'
+  | 'patientReadFailed'
+  | 'patientFileInvalid'
+  | 'patientNameInvalid'
+  | 'patientKeyInvalid'
+  | 'patientKeyExists'
+  | 'patientMissing'
+  | 'patientPathInvalid'
+  | 'patientConflict'
+  | 'patientWriteFailed'
+  | 'operationInvalid'
+
+export type PatientResult =
+  | { ok: true; bindingId: string; patients: Patient[]; current: Patient | null }
+  | { ok: false; error: PatientError }
+
+export type SyncStatus =
+  | { state: 'idle' | 'pending' | 'running' }
+  | { state: 'failed'; error: 'syncCommitFailed' | 'syncPushFailed' | 'syncConflict' | 'syncStorageFailed' }
+
+export type SyncResult =
+  | { ok: true; status: SyncStatus }
+  | { ok: false; error: 'bindingChanged' | 'syncStorageFailed' }
+
+export type MedicalFileState = 'queued' | 'parsing' | 'succeeded' | 'failed'
+export type MedicalBatchState = 'starting' | 'running' | 'completed' | 'interrupted'
+
+export type MedicalError =
+  | PatientError
+  | 'medicalPatientRequired'
+  | 'medicalFileInvalid'
+  | 'medicalFileConflict'
+  | 'medicalStatusFailed'
+  | 'medicalUploadFailed'
+
+type MedicalFailureResult = { ok: false; error: MedicalError }
+
+export type MedicalStatusResult = MedicalFailureResult | {
+  ok: true
+  bindingId: string
+  current: Patient | null
+  counts: Record<MedicalFileState, number>
+  batches: { id: string; sessionId: string; state: MedicalBatchState; count: number }[]
+}
+
+export type MedicalUploadResult = MedicalFailureResult | { ok: true; duplicate: boolean; state: MedicalFileState }
+
+export type MedicalUploadBatchResult = MedicalFailureResult | {
+  ok: true
+  uploaded: number
+  duplicates: number
+  failed: number
+}

@@ -1,0 +1,44 @@
+import { fixedRepositoryName, RepositoryFailure } from '@host/api-github'
+import { getVerifiedUser } from '@host/binding'
+import { repoQueue } from '@host/global'
+import type { RepositoryRequest, RepositoryResult } from '@host/types'
+import { parseActionRequest } from '@host/routes/utils'
+import { createRepository } from './create'
+import { disconnectRepository } from './disconnect'
+import { downloadRepository } from './download'
+import { findRepository } from './find'
+import { retryRepositoryCleanup } from './retryCleanup'
+import { getRepositoryStatus } from './status'
+
+export async function handleRepository(request: Request) {
+  const payload = await parseActionRequest<RepositoryRequest>(request)
+  if (payload?.action === 'disconnect') {
+    const result = await disconnectRepository(payload.bindingId)
+      .catch((): RepositoryResult => ({ ok: false, error: 'repoLocalError' }))
+    return Response.json(result)
+  }
+  const result = await repoQueue.add(async (): Promise<RepositoryResult> => {
+    try {
+      if (payload?.action === 'retryCleanup') return await retryRepositoryCleanup()
+
+      const user = getVerifiedUser()
+      if (!user) return { ok: false, error: 'invalidPat' }
+      const fullName = fixedRepositoryName(user.login)
+      switch (payload?.action) {
+        case 'status':
+          return await getRepositoryStatus()
+        case 'find':
+          return await findRepository(fullName)
+        case 'download':
+          return await downloadRepository(fullName, payload.fullName)
+        case 'create':
+          return await createRepository(fullName, payload.fullName)
+        default:
+          return { ok: false, error: 'repoInvalid' }
+      }
+    } catch (error) {
+      return { ok: false, error: error instanceof RepositoryFailure ? error.error : 'repoLocalError' }
+    }
+  })
+  return Response.json(result)
+}
