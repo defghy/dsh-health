@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Progress, RequestError } from '@client/components/Controls'
+import { useModal } from '@client/components/useModal'
 import type { Translate } from '@client/components/Controls'
 import { bindingErrorMessage, useGithub } from '@client/store/github'
 import { loadPatients } from '@client/store/patients'
 import { GithubAuth } from './GithubAuth'
 import { WorkspaceStep } from './WorkspaceStep'
 
-type Confirmation = 'pat' | 'repository' | 'create'
+type DisconnectTarget = 'pat' | 'repository'
 
 export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   t: Translate
@@ -29,9 +30,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   const mounted = useRef(false)
   const [busy, setBusy] = useState<string>()
   const [error, setError] = useState<string>()
-  const [confirmation, setConfirmation] = useState<Confirmation>()
-  const confirmationTitle = confirmation && t(confirmation === 'create' ? 'repoCreate'
-    : confirmation === 'pat' ? 'disconnectPat' : 'disconnectRepository')
+  const { confirm } = useModal(t)
   const [requiresDisconnect, setRequiresDisconnect] = useState(false)
   const [discovery, setDiscovery] = useState<{ available?: boolean; error?: string }>()
   const lookupVersion = useRef(0)
@@ -80,7 +79,6 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
     if (busy) return
     setBusy(label)
     setError(undefined)
-    setConfirmation(undefined)
     try {
       await operation()
     } catch (failure) {
@@ -100,7 +98,11 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
     })
   }
 
-  function bind(action: 'create' | 'download') {
+  async function bind(action: 'create' | 'download') {
+    if (action === 'create') {
+      const result = await confirm({ title: t('repoCreate'), content: t('repoConfirmPrivate') })
+      if (result === 'cancel') return
+    }
     return run(action === 'create' ? 'repoCreating' : 'repoDownloading', async () => {
       await bindRepository(action)
       void loadPatients()
@@ -108,7 +110,14 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
     })
   }
 
-  function disconnect(target: Exclude<Confirmation, 'create'>) {
+  async function confirmDisconnect(target: DisconnectTarget) {
+    const result = await confirm({
+      title: t(target === 'pat' ? 'disconnectPat' : 'disconnectRepository'),
+      content: t('disconnectNotice'),
+      confirmText: t('confirmDisconnect'),
+      danger: true,
+    })
+    if (result === 'cancel') return
     return run('disconnecting', async () => {
       await (target === 'pat' ? disconnectPat() : disconnectRepository())
       setRequiresDisconnect(false)
@@ -135,7 +144,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
             <>
               <p>{t('authorized')} <strong>@{user.login}</strong></p>
               <div className="health-actions">
-                <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation('pat')}>
+                <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => confirmDisconnect('pat')}>
                   {t('disconnectPat')}
                 </AntButton>
                 <AntButton color="primary" disabled={!!busy} onClick={() => enterStep(2)}>{t('continueBinding')}</AntButton>
@@ -157,7 +166,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
               <>
                 {!repository && !error && <RequestError message="bindingRequiresDisconnect" t={t} />}
                 <div className="health-actions">
-                  <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => setConfirmation('repository')}>
+                  <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => confirmDisconnect('repository')}>
                     {t('disconnectRepository')}
                   </AntButton>
                   {repository && <AntButton color="primary" disabled={!!busy}
@@ -173,7 +182,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                 <p className="health-muted">{t(discovery.available ? 'repoAvailable' : 'repoMissing')}</p>
                 <div className="health-actions">
                   <AntButton color="primary" disabled={!!busy}
-                    onClick={() => discovery.available ? void bind('download') : setConfirmation('create')}>
+                    onClick={() => bind(discovery.available ? 'download' : 'create')}>
                     {t(discovery.available ? 'repoDownload' : 'repoCreate')}
                   </AntButton>
                 </div>
@@ -201,22 +210,6 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
         </AntCard>
       )}
 
-      {confirmation && (
-        <AntDialog
-          visible
-          aria-label={confirmationTitle}
-          title={confirmationTitle}
-          content={<p>{t(confirmation === 'create' ? 'repoConfirmPrivate' : 'disconnectNotice')}</p>}
-          actions={[[
-            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: () => setConfirmation(undefined) },
-            {
-              key: 'confirm', text: t(confirmation === 'create' ? 'repoCreate' : 'confirmDisconnect'),
-              danger: confirmation !== 'create', bold: true,
-              onClick: () => confirmation === 'create' ? void bind('create') : void disconnect(confirmation),
-            },
-          ]]}
-        />
-      )}
       <style>{styles}</style>
     </div>
   )

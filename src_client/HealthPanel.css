@@ -191,9 +191,9 @@
     outline-offset: -3px;
   }
 
-  .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }
-  .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }
-  .adm-dialog-button:focus-visible { outline-offset: -4px; }
+  .adm-modal-title, .adm-modal-content { overflow-wrap: anywhere; }
+  .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }
+  .adm-modal-button:focus-visible { outline-offset: -4px; }
 }
 
 /* DSH Go 的内嵌页面会注入安全区样式。 */

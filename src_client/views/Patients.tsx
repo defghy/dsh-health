@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useState } from 'react'
 import type { Patient } from '@host/types'
 import { Progress, RequestError } from '@client/components/Controls'
+import { useModal } from '@client/components/useModal'
 import type { Translate } from '@client/components/Controls'
 import { loadPatients, usePatients } from '@client/store/patients'
 
@@ -14,12 +15,21 @@ export function Patients({ t }: { t: Translate }) {
   const formName = useId()
   const [form] = AntForm.useForm()
   const [adding, setAdding] = useState(false)
-  const [deleting, setDeleting] = useState<Patient>()
+  const { confirm } = useModal(t)
   const busy = loading || writing
   const nameInvalid = failure?.message === 'patientNameInvalid'
   const keyInvalid = failure?.message === 'patientKeyInvalid' || failure?.message === 'patientKeyExists'
-  const deleteTitle = deleting && `${t('deletePatient')} · ${deleting.name} (${deleting.key})`
   useEffect(() => { void loadPatients() }, [])
+
+  async function confirmDelete(patient: Patient) {
+    const result = await confirm({
+      title: `${t('deletePatient')} · ${patient.name} (${patient.key})`,
+      content: t('patientDeleteNotice'),
+      confirmText: t('delete'),
+      danger: true,
+    })
+    if (result === 'confirm') await mutate({ action: 'delete', key: patient.key, operationId: operationId() })
+  }
 
   function add({ name, key }: Pick<Patient, 'name' | 'key'>) {
     void mutate({ action: 'add', name, key, operationId: operationId() }, () => {
@@ -46,7 +56,7 @@ export function Patients({ t }: { t: Translate }) {
                       </AntButton>
                       <AntButton size="small" color="danger" fill="outline" disabled={busy}
                         aria-label={`${t('delete')} ${patient.name}`}
-                        onClick={() => setDeleting(patient)}>{t('delete')}</AntButton>
+                        onClick={() => confirmDelete(patient)}>{t('delete')}</AntButton>
                     </div>
                   }>
                     <strong>{patient.name}</strong>
@@ -108,24 +118,6 @@ export function Patients({ t }: { t: Translate }) {
       )}
       {failure && (!adding || (!nameInvalid && !keyInvalid)) && <RequestError message={failure.message} retry={busy ? undefined : failure.retry} t={t} />}
       {writing && <Progress label={t('patientsSaving')} />}
-      {deleting && (
-        <AntDialog
-          visible
-          aria-label={deleteTitle}
-          title={deleteTitle}
-          content={<p>{t('patientDeleteNotice')}</p>}
-          actions={[[
-            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: () => setDeleting(undefined) },
-            {
-              key: 'confirm', text: t('delete'), danger: true, bold: true,
-              onClick: () => {
-                void mutate({ action: 'delete', key: deleting.key, operationId: operationId() })
-                setDeleting(undefined)
-              },
-            },
-          ]]}
-        />
-      )}
       <style>{styles}</style>
     </div>
   )

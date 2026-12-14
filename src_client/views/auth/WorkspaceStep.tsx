@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import type { WorkspaceRegistration, WorkspaceResult } from '@host/types'
 import { reqCreateWorkspace, reqDeleteWorkspace, reqWorkspaceStatus } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
+import { useModal } from '@client/components/useModal'
 import type { Translate } from '@client/components/Controls'
 import { BindingRequestError, bindingErrorMessage } from '@client/store/github'
 
@@ -16,7 +17,7 @@ export function WorkspaceStep({ onDone, onBindingChanged, t }: {
   const [workspace, setWorkspace] = useState<WorkspaceRegistration | null>()
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState<string>()
-  const [confirmDelete, setConfirmDelete] = useState(false)
+  const { confirm } = useModal(t)
 
   useEffect(() => { void load() }, [])
 
@@ -36,7 +37,10 @@ export function WorkspaceStep({ onDone, onBindingChanged, t }: {
 
   async function update(action: 'create' | 'delete') {
     if (busy) return
-    setConfirmDelete(false)
+    if (action === 'delete') {
+      const result = await confirm({ title: deleteTitle, content: t('workspaceDeleteNotice'), danger: true })
+      if (result === 'cancel') return
+    }
     setError(undefined)
     setBusy(action === 'create' ? 'workspaceCreating' : 'workspaceDeleting')
     try {
@@ -70,24 +74,13 @@ export function WorkspaceStep({ onDone, onBindingChanged, t }: {
         )}
         {workspace?.canDelete && (
           <AntButton color="danger" fill="outline"
-            disabled={!!busy || error === 'bindingChanged' || error === 'workspaceChanged'} onClick={() => setConfirmDelete(true)}>
+            disabled={!!busy || error === 'bindingChanged' || error === 'workspaceChanged'}
+            onClick={() => update('delete')}>
             {deleteTitle}
           </AntButton>
         )}
         <AntButton color="primary" onClick={onDone}>{t('finishBinding')}</AntButton>
       </div>
-      {confirmDelete && (
-        <AntDialog
-          visible
-          aria-label={deleteTitle}
-          title={deleteTitle}
-          content={<p>{t('workspaceDeleteNotice')}</p>}
-          actions={[[
-            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: () => setConfirmDelete(false) },
-            { key: 'confirm', text: deleteTitle, danger: true, bold: true, onClick: () => update('delete') },
-          ]]}
-        />
-      )}
     </>
   )
 }

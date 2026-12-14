@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
 import { reqMedicalStatus, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
+import { useModal } from '@client/components/useModal'
 import type { Translate } from '@client/components/Controls'
 import { AiSessions } from './AiSessions'
 import type { SessionNavigation } from './AiSessions'
@@ -36,7 +37,6 @@ export function TabUploadMed({ t, sessionNavigation }: {
   const [statusError, setStatusError] = useState<string>()
   const [uploading, setUploading] = useState(false)
   const [feedback, setFeedback] = useState<UploadFeedback>()
-  const [folderDialog, setFolderDialog] = useState(false)
   const view = useRef<object>()
   const upload = useRef(false)
   const refresh = useRef<() => void>(() => {})
@@ -123,7 +123,21 @@ export function TabUploadMed({ t, sessionNavigation }: {
   }
 
   const uploadDisabled = !status?.current || !!statusError || uploading
-  const folderTitle = t('medicalFolderTitle')
+  const { confirm } = useModal(t)
+
+  async function confirmFolder() {
+    const result = await confirm({
+      title: t('medicalFolderTitle'),
+      content: t('medicalFolderNotice'),
+      confirmText: t('medicalChooseFolder'),
+    })
+    if (result === 'cancel') return
+    await uploadFiles(async () => {
+      const files = await chooseDir()
+      return files.filter(file => file.type.startsWith('image/') || file.type === 'application/pdf')
+    }, 'medicalFolderEmpty')
+  }
+
   const [patientPromptBefore, patientPromptAfter] = t('medicalPatientRequired').split('{patients}')
 
   return (
@@ -137,7 +151,7 @@ export function TabUploadMed({ t, sessionNavigation }: {
           <AntButton color="success" size="small" disabled={uploadDisabled}
             onClick={() => void uploadFiles(() => chooseFiles(medicalFilePickerOptions))}>{t('uploadFile')}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
-            onClick={() => setFolderDialog(true)}>{t('uploadFolder')}</AntButton>
+            onClick={confirmFolder}>{t('uploadFolder')}</AntButton>
         </div>
         {uploading && <Progress label={t('medicalUploading')} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} t={t} />
@@ -147,27 +161,6 @@ export function TabUploadMed({ t, sessionNavigation }: {
         {statusError ? <RequestError message={statusError} retry={() => refresh.current()} t={t} />
           : !status && <Progress label={t('medicalStatusLoading')} />}
       </AntCard>
-      {folderDialog && (
-        <AntDialog
-          visible
-          aria-label={folderTitle}
-          title={folderTitle}
-          content={<p>{t('medicalFolderNotice')}</p>}
-          actions={[[
-            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: () => setFolderDialog(false) },
-            {
-              key: 'confirm', text: t('medicalChooseFolder'), bold: true, disabled: uploadDisabled,
-              onClick: () => {
-                setFolderDialog(false)
-                void uploadFiles(async () => {
-                  const files = await chooseDir()
-                  return files.filter(file => file.type.startsWith('image/') || file.type === 'application/pdf')
-                }, 'medicalFolderEmpty')
-              },
-            },
-          ]]}
-        />
-      )}
       <AiSessions batches={status?.batches} navigation={sessionNavigation} t={t} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">

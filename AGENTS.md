@@ -1,6 +1,6 @@
 # 组件库：antd-mobile
 
-组件库`antd-mobile`用法
+当前项目唯一组件库`antd-mobile`，用法如下
 请查询：/home/hy911/project/libs/react/ant-design-mobile/docs
 
 使用 `antd-mobile` 组件时，统一加 `Ant` 前缀，例如 `<AntButton>`、`<AntInput>` 和 `<AntPopup>`。`scripts/vite.client.config.ts` 中的 `AntdMobileResolver` 会自动导入这些组件。
@@ -9,6 +9,13 @@
 
 - 注释：长函数需要给一行简短功能说明注释，中文
 - 本项目使用`KISS`原则，不会特别考虑复杂的边界情况，业务代码尽量简单直接
+
+## KISS 原则
+
+- 优先使用组件库原生 API，避免不必要的二次封装。
+- 不为尚未出现的需求提前设计。
+- 不主动增加防御性逻辑、状态管理和边界处理。
+- 在满足当前业务需求的前提下，优先选择代码量更少、逻辑更直接的实现。
 
 # src_host 
 

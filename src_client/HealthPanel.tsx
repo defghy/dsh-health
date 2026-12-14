@@ -4,6 +4,7 @@ import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '@host/types'
 import { activateKeyboardAction } from './components/Controls'
 import type { Translate } from './components/Controls'
+import { setAppEl } from './global'
 import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'
 import { loadPatients, usePatients } from './store/patients'
@@ -45,7 +46,7 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
     ?? (path === '/me/patients' ? 'patients' : path === '/github-binding' ? 'githubBinding' : 'panel')
 
   return (
-    <section className="health-panel">
+    <section className="health-panel" ref={setAppEl}>
       <style>{antdMobileCss}</style>
       <style>{css}</style>
       <header className="health-header">

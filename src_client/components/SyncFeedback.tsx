@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { SyncStatus } from '@host/types'
+import { appEl } from '@client/global'
 import { reqRetrySync, reqSyncStatus } from '@client/api'
 import { RequestError } from './Controls'
 import type { Translate } from './Controls'
@@ -8,7 +9,6 @@ export function SyncFeedback({ t }: { t: Translate }) {
   const [status, setStatus] = useState<SyncStatus>()
   const [error, setError] = useState<string>()
   const [retrying, setRetrying] = useState(false)
-  const popoverContainer = useRef<HTMLDivElement>(null)
   // Bumped when a fresh answer must win over a poll that is already in flight.
   const freshness = useRef(0)
   const pollNow = useRef<() => void>(() => {})
@@ -67,12 +67,12 @@ export function SyncFeedback({ t }: { t: Translate }) {
   const retryAction = error ? pollNow.current : retrying ? undefined : retry
 
   return (
-    <div ref={popoverContainer}>
+    <>
       <AntFloatingBubble className="health-sync-bubble">
         <AntPopover
           trigger="click"
           placement="top-end"
-          getContainer={() => popoverContainer.current}
+          getContainer={() => appEl}
           content={failure ? <RequestError message={failure} retry={retryAction} t={t} /> : <span role="status">{label}</span>}
         >
           <AntButton fill="none" block className="health-sync-trigger" aria-label={label}>
@@ -85,7 +85,7 @@ export function SyncFeedback({ t }: { t: Translate }) {
         </AntPopover>
       </AntFloatingBubble>
       <style>{styles}</style>
-    </div>
+    </>
   )
 }
 

@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React from 'react'
 import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
 import { activateKeyboardAction } from '@client/components/Controls'
+import { useModal } from '@client/components/useModal'
 import type { Translate } from '@client/components/Controls'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
@@ -22,29 +23,30 @@ export function AiSessions({ batches = [], navigation, t }: {
   batches?: Batch[]; navigation: SessionNavigation; t: Translate
 }) {
   const { has, open } = navigation
-  const [selected, setSelected] = useState<string>()
-  const [openFailed, setOpenFailed] = useState(false)
+  const { confirm } = useModal(t)
   const recent = batches.slice(-3).reverse()
 
   const latest = recent[0]
   const title = t('medicalAiSessions')
-  const confirmTitle = t('medicalOpenSessionConfirm')
 
-  function close() {
-    setSelected(undefined)
-    setOpenFailed(false)
-  }
-
-  function confirmOpen() {
-    if (!selected || !has(selected)) {
-      setOpenFailed(true)
-      return
-    }
-    try {
-      open(selected)
-      close()
-    } catch {
-      setOpenFailed(true)
+  async function confirmOpen(sessionId: string) {
+    let content = t('medicalOpenSessionHelp')
+    while (true) {
+      const result = await confirm({
+        title: t('medicalOpenSessionConfirm'),
+        content,
+        confirmText: t('medicalOpenSession'),
+      })
+      if (result === 'cancel') return
+      if (has(sessionId)) {
+        try {
+          open(sessionId)
+          return
+        } catch {
+          // 会话打开失败时允许重试。
+        }
+      }
+      content = t('medicalOpenSessionFailed')
     }
   }
 
@@ -64,28 +66,13 @@ export function AiSessions({ batches = [], navigation, t }: {
             <AntList className="health-inset-list">
               {recent.map(batch => (
                 <AntList.Item key={batch.id} className="health-keyboard-action" tabIndex={0} aria-haspopup="dialog"
-                  extra={t(batchLabels[batch.state])} onClick={() => setSelected(batch.sessionId)}>
+                  extra={t(batchLabels[batch.state])} onClick={() => confirmOpen(batch.sessionId)}>
                   {fileCount(batch)}
                 </AntList.Item>
               ))}
             </AntList>
           </AntCard>
         </div>
-      )}
-      {selected && (
-        <AntDialog
-          visible
-          aria-label={confirmTitle}
-          title={confirmTitle}
-          content={<>
-            <p>{t('medicalOpenSessionHelp')}</p>
-            {openFailed && <p role="alert">{t('medicalOpenSessionFailed')}</p>}
-          </>}
-          actions={[[
-            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: close },
-            { key: 'confirm', text: t('medicalOpenSession'), bold: true, onClick: confirmOpen },
-          ]]}
-        />
       )}
       <style>{styles}</style>
     </>
