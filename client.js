@@ -22698,7 +22698,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		var dictionaries = {
 			zh: {
-				panel: "医疗报告管理",
+				panel: "Health · 医疗报告",
 				records: "病历",
 				upload: "上传",
 				me: "我的",
