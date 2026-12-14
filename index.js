@@ -12247,6 +12247,9 @@ async function createMedicalSession(ctx, cwd, batch) {
 		cwd,
 		sessionId: batch.sessionId
 	});
+	const agent = ctx.agents.get(session.sessionId);
+	if (!agent) throw new Error("未找到资料解析会话");
+	ctx.permissionPresets.set(agent.session, "danger-full-access");
 	await ctx.sessionController.rename({
 		sessionId: session.sessionId,
 		title: `资料解析json - ${batch.patient.name}（${batch.files.length}份）`
@@ -13535,7 +13538,8 @@ var inject = [
 	"sessionController",
 	"agents",
 	"sessionQuery",
-	"sessions"
+	"sessions",
+	"permissionPresets"
 ];
 function apply(ctx) {
 	ctx.effect(() => initCtx(ctx), "health: Host context");

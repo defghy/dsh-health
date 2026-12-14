@@ -1,5 +1,6 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
+import type {} from '@deepseek-ai/dsh-permission-presets'
 import type {} from '@deepseek-ai/dsh-session-query'
 import type { MedicalBatch } from './queue'
 
@@ -49,6 +50,9 @@ function matchesRequest(source: { kind: string }, requestId: string) {
 
 export async function createMedicalSession(ctx: Context, cwd: string, batch: MedicalBatch) {
   const session = await ctx.sessionController.create({ cwd, sessionId: batch.sessionId as SessionId })
+  const agent = ctx.agents.get(session.sessionId)
+  if (!agent) throw new Error('未找到资料解析会话')
+  ctx.permissionPresets.set(agent.session, 'danger-full-access')
   await ctx.sessionController.rename({
     sessionId: session.sessionId,
     title: `资料解析json - ${batch.patient.name}（${batch.files.length}份）`,

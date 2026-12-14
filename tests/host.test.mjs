@@ -994,7 +994,11 @@ function mockMedicalDsh() {
         dsh.session(sessionId)
         return { sessionId }
       },
+      async rename({ sessionId, title }) {
+        dsh.session(sessionId).title = title
+      },
       async prompt(prompt) {
+        assert.equal(dsh.session(prompt.sessionId).preset, 'danger-full-access')
         dsh.prompts.push(prompt)
         dsh.accept(prompt.sessionId, prompt.requestId)
         await dsh.afterAcceptance?.(prompt)
@@ -1011,6 +1015,9 @@ function mockMedicalDsh() {
         if (!record) throw Object.assign(new Error('missing'), { code: 'SESSION_QUERY_SESSION_NOT_FOUND' })
         return { events: [...record.events], [Symbol.dispose]() {} }
       },
+    },
+    permissionPresets: {
+      set(session, preset) { dsh.session(session.id).preset = preset },
     },
     agents: { get: id => dsh.sessions.get(id)?.agent },
     sessions: { async flush() { return true } },
@@ -1030,6 +1037,8 @@ test('multiple selected documents enter the queue before parsing and report part
   const { id } = await host.start()
   await host.post('patients', { action: 'select', key: 'alice' })
   assert.deepEqual((await medicalStatus(host)).counts, { queued: 0, parsing: 0, succeeded: 0, failed: 0 })
+  const other = dsh.session('other')
+  other.preset = 'workspace-write'
   const form = new FormData()
   form.append('file', new Blob(['first'], { type: 'application/pdf' }), 'first.pdf')
   form.append('file', new Blob(['first'], { type: 'application/pdf' }), 'first.pdf')
@@ -1038,6 +1047,7 @@ test('multiple selected documents enter the queue before parsing and report part
   assert.deepEqual(await host.post(medical, { action: 'upload-batch' }, form), { ok: true, uploaded: 2, duplicates: 1, failed: 1 })
 
   await promptCount(dsh, 1)
+  assert.equal(other.preset, 'workspace-write')
   const { files } = await readQueue(host, id)
   assert.deepEqual(files.map(file => file.originalName), ['first.pdf', 'second.png'])
   assert.deepEqual(getArguments(dsh.prompts[0]).files, files.map(file => file.savedName))
