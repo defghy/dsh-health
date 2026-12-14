@@ -12242,11 +12242,16 @@ async function observeMedicalSession(ctx, batch, signal) {
 function matchesRequest(source, requestId) {
 	return source.kind === "user" && "rpcId" in source && source.rpcId === requestId;
 }
-function createMedicalSession(ctx, cwd, batch) {
-	return ctx.sessionController.create({
+async function createMedicalSession(ctx, cwd, batch) {
+	const session = await ctx.sessionController.create({
 		cwd,
 		sessionId: batch.sessionId
 	});
+	await ctx.sessionController.rename({
+		sessionId: session.sessionId,
+		title: `资料解析json - ${batch.patient.name}（${batch.files.length}份）`
+	}).catch(() => {});
+	return session;
 }
 function submitMedicalPrompt(ctx, batch, signal) {
 	const data = {

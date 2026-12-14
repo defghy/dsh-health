@@ -47,8 +47,13 @@ function matchesRequest(source: { kind: string }, requestId: string) {
   return source.kind === 'user' && 'rpcId' in source && source.rpcId === requestId
 }
 
-export function createMedicalSession(ctx: Context, cwd: string, batch: MedicalBatch) {
-  return ctx.sessionController.create({ cwd, sessionId: batch.sessionId as SessionId })
+export async function createMedicalSession(ctx: Context, cwd: string, batch: MedicalBatch) {
+  const session = await ctx.sessionController.create({ cwd, sessionId: batch.sessionId as SessionId })
+  await ctx.sessionController.rename({
+    sessionId: session.sessionId,
+    title: `资料解析json - ${batch.patient.name}（${batch.files.length}份）`,
+  }).catch(() => {}) // 设置标题失败时仍继续解析文件
+  return session
 }
 
 export function submitMedicalPrompt(ctx: Context, batch: MedicalBatch, signal: AbortSignal) {
