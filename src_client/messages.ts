@@ -18,7 +18,7 @@ const zh = {
   medicalUploadFailed: '上传失败，请检查本地目录后重试。',
   medicalUploading: '正在上传…',
   medicalUploaded: '已提交',
-  medicalQueueNotice: '{count}个报告已加入队列，准备开始解析',
+  medicalQueueNotice: '{count}个原始报告已加入队列，准备开始解析',
   medicalDuplicate: '重复',
   medicalUploadRejected: '失败',
   medicalAiSessions: '医疗报告解析-会话',
