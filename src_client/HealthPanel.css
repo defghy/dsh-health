@@ -122,10 +122,6 @@
     outline-offset: 2px;
   }
 
-  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {
-    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));
-  }
-
   .health-form {
     --border-inner: 0;
     --border-top: 0;
