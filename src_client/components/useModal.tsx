@@ -1,4 +1,6 @@
-import { Modal as AntModal } from 'antd-mobile'
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router'
+import { Modal as AntModal, type ModalShowProps } from 'antd-mobile'
 import { appEl } from '@client/global'
 import type { Translate } from './Controls'
 
@@ -22,18 +24,47 @@ function modalContainer(title: string) {
 }
 
 export function useModal(t: Translate) {
+  const location = useLocation()
+  const closes = useRef(new Set<() => void>())
+
+  useEffect(() => {
+    const active = closes.current
+    return () => {
+      active.forEach(close => close())
+      active.clear()
+    }
+  }, [location.key])
+
+  function show(title: string, options: ModalShowProps) {
+    const { close } = AntModal.show({
+      ...modalContainer(title),
+      title,
+      closeOnAction: true,
+      ...options,
+      onClose: () => {
+        closes.current.delete(close)
+        options.onClose?.()
+      },
+    })
+    closes.current.add(close)
+  }
+
   function alert({ title, content, confirmText = t('ok'), onConfirm }: AlertOptions) {
-    return AntModal.alert({ ...modalContainer(title), title, content, confirmText, onConfirm })
+    return new Promise<void>(resolve => {
+      show(title, {
+        content,
+        actions: [{ key: 'confirm', text: confirmText, primary: true }],
+        onAction: onConfirm,
+        onClose: resolve,
+      })
+    })
   }
 
   function confirm({ title, content, confirmText = title, danger }: ConfirmOptions) {
     return new Promise<ConfirmResult>(resolve => {
       let result: ConfirmResult = 'cancel'
-      AntModal.show({
-        ...modalContainer(title),
-        title,
+      show(title, {
         content,
-        closeOnAction: true,
         actions: [
           { key: 'confirm', text: confirmText, primary: true, danger, onClick: () => { result = 'confirm' } },
           { key: 'cancel', text: t('cancel'), className: 'health-modal-cancel' },

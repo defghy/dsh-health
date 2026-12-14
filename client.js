@@ -10566,7 +10566,7 @@ window.__ModuleLoader__.load({
 			return react.default.cloneElement(element, props);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/mask/mask.js
-		var classPrefix$17 = `adm-mask`;
+		var classPrefix$18 = `adm-mask`;
 		var opacityRecord = {
 			default: .55,
 			thin: .35,
@@ -10576,7 +10576,7 @@ window.__ModuleLoader__.load({
 			black: "0, 0, 0",
 			white: "255, 255, 255"
 		};
-		var defaultProps$12 = {
+		var defaultProps$13 = {
 			visible: true,
 			destroyOnClose: false,
 			forceRender: false,
@@ -10587,7 +10587,7 @@ window.__ModuleLoader__.load({
 			stopPropagation: ["click"]
 		};
 		var Mask = (p) => {
-			const props = mergeProps(defaultProps$12, p);
+			const props = mergeProps(defaultProps$13, p);
 			const { locale } = useConfig();
 			const ref = (0, react.useRef)(null);
 			useLockScroll(ref, props.visible && props.disableBodyScroll);
@@ -10620,7 +10620,7 @@ window.__ModuleLoader__.load({
 				}
 			});
 			const node = withStopPropagation(props.stopPropagation, withNativeProps(props, react.default.createElement(animated.div, {
-				className: classPrefix$17,
+				className: classPrefix$18,
 				ref,
 				"aria-hidden": true,
 				style: Object.assign(Object.assign({}, props.style), {
@@ -10633,11 +10633,11 @@ window.__ModuleLoader__.load({
 					if (e.target === e.currentTarget) (_a = props.onMaskClick) === null || _a === void 0 || _a.call(props, e);
 				}
 			}, props.onMaskClick && react.default.createElement("div", {
-				className: `${classPrefix$17}-aria-button`,
+				className: `${classPrefix$18}-aria-button`,
 				role: "button",
 				"aria-label": locale.Mask.name,
 				onClick: props.onMaskClick
-			}), react.default.createElement("div", { className: `${classPrefix$17}-content` }, props.children))));
+			}), react.default.createElement("div", { className: `${classPrefix$18}-content` }, props.children))));
 			return react.default.createElement(ShouldRender, {
 				active,
 				forceRender: props.forceRender,
@@ -11881,9 +11881,9 @@ window.__ModuleLoader__.load({
 			return useRecognizers({ drag: handler }, config || {}, "drag");
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/safe-area/safe-area.js
-		var classPrefix$16 = "adm-safe-area";
+		var classPrefix$17 = "adm-safe-area";
 		var SafeArea = (props) => {
-			return withNativeProps(props, react.default.createElement("div", { className: (0, import_classnames.default)(classPrefix$16, `${classPrefix$16}-position-${props.position}`) }));
+			return withNativeProps(props, react.default.createElement("div", { className: (0, import_classnames.default)(classPrefix$17, `${classPrefix$17}-position-${props.position}`) }));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/safe-area/index.js
 		var safe_area_default = SafeArea;
@@ -12518,8 +12518,8 @@ window.__ModuleLoader__.load({
 			};
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/auto-center/auto-center.js
-		var classPrefix$15 = "adm-auto-center";
-		var AutoCenter = (props) => withNativeProps(props, react.default.createElement("div", { className: classPrefix$15 }, react.default.createElement("div", { className: `${classPrefix$15}-content` }, props.children)));
+		var classPrefix$16 = "adm-auto-center";
+		var AutoCenter = (props) => withNativeProps(props, react.default.createElement("div", { className: classPrefix$16 }, react.default.createElement("div", { className: `${classPrefix$16}-content` }, props.children)));
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/auto-center/index.js
 		var auto_center_default = AutoCenter;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/to-css-length.js
@@ -12577,17 +12577,17 @@ window.__ModuleLoader__.load({
 			return react.default.createElement("div", { ref });
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/image/image.js
-		var classPrefix$14 = `adm-image`;
-		var defaultProps$11 = {
+		var classPrefix$15 = `adm-image`;
+		var defaultProps$12 = {
 			fit: "fill",
-			placeholder: react.default.createElement("div", { className: `${classPrefix$14}-tip` }, react.default.createElement(ImageIcon, null)),
-			fallback: react.default.createElement("div", { className: `${classPrefix$14}-tip` }, react.default.createElement(BrokenImageIcon, null)),
+			placeholder: react.default.createElement("div", { className: `${classPrefix$15}-tip` }, react.default.createElement(ImageIcon, null)),
+			fallback: react.default.createElement("div", { className: `${classPrefix$15}-tip` }, react.default.createElement(BrokenImageIcon, null)),
 			lazy: false,
 			draggable: false
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/image/index.js
 		var image_default = (0, import_staged_components.staged)((p) => {
-			const props = mergeProps(defaultProps$11, p);
+			const props = mergeProps(defaultProps$12, p);
 			const [loaded, setLoaded] = (0, react.useState)(false);
 			const [failed, setFailed] = (0, react.useState)(false);
 			const ref = (0, react.useRef)(null);
@@ -12610,7 +12610,7 @@ window.__ModuleLoader__.load({
 				const img = react.default.createElement("img", {
 					ref: imgRef,
 					id: props.id,
-					className: `${classPrefix$14}-img`,
+					className: `${classPrefix$15}-img`,
 					src,
 					alt: props.alt,
 					onClick: props.onClick,
@@ -12650,7 +12650,7 @@ window.__ModuleLoader__.load({
 			}
 			return withNativeProps(props, react.default.createElement("div", {
 				ref,
-				className: classPrefix$14,
+				className: classPrefix$15,
 				style,
 				onClick: props.onContainerClick
 			}, props.lazy && !initialized && react.default.createElement(LazyDetector, { onActive: () => {
@@ -12658,42 +12658,42 @@ window.__ModuleLoader__.load({
 			} }), renderInner()));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/badge/badge.js
-		var classPrefix$13 = `adm-badge`;
+		var classPrefix$14 = `adm-badge`;
 		var dot = react.default.createElement(react.default.Fragment, null);
 		var Badge = (props) => {
 			const { content, color, children } = props;
 			const isDot = content === dot;
-			const badgeClass = (0, import_classnames.default)(classPrefix$13, {
-				[`${classPrefix$13}-fixed`]: !!children,
-				[`${classPrefix$13}-dot`]: isDot,
-				[`${classPrefix$13}-bordered`]: props.bordered
+			const badgeClass = (0, import_classnames.default)(classPrefix$14, {
+				[`${classPrefix$14}-fixed`]: !!children,
+				[`${classPrefix$14}-dot`]: isDot,
+				[`${classPrefix$14}-bordered`]: props.bordered
 			});
 			const element = content || content === 0 ? withNativeProps(props, react.default.createElement("div", {
 				className: badgeClass,
 				style: { "--color": color }
-			}, !isDot && react.default.createElement("div", { className: `${classPrefix$13}-content` }, content))) : null;
+			}, !isDot && react.default.createElement("div", { className: `${classPrefix$14}-content` }, content))) : null;
 			return children ? react.default.createElement("div", {
-				className: (0, import_classnames.default)(`${classPrefix$13}-wrapper`, props.wrapperClassName),
+				className: (0, import_classnames.default)(`${classPrefix$14}-wrapper`, props.wrapperClassName),
 				style: props.wrapperStyle
 			}, children, element) : element;
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/badge/index.js
 		var badge_default = attachPropertiesToComponent(Badge, { dot });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dot-loading/dot-loading.js
-		var classPrefix$12 = `adm-dot-loading`;
+		var classPrefix$13 = `adm-dot-loading`;
 		var colorRecord = {
 			default: "var(--adm-color-weak)",
 			primary: "var(--adm-color-primary)",
 			white: "var(--adm-color-white)"
 		};
-		var defaultProps$10 = { color: "default" };
+		var defaultProps$11 = { color: "default" };
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dot-loading/index.js
 		var dot_loading_default = (0, react.memo)((p) => {
 			var _a;
-			const props = mergeProps(defaultProps$10, p);
+			const props = mergeProps(defaultProps$11, p);
 			return withNativeProps(props, react.default.createElement("div", {
 				style: { color: (_a = colorRecord[props.color]) !== null && _a !== void 0 ? _a : props.color },
-				className: (0, import_classnames.default)("adm-loading", classPrefix$12)
+				className: (0, import_classnames.default)("adm-loading", classPrefix$13)
 			}, react.default.createElement("svg", {
 				height: "1em",
 				viewBox: "0 0 100 40",
@@ -12734,8 +12734,8 @@ window.__ModuleLoader__.load({
 			return canUseDom ? /ios|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) : false;
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/button/button.js
-		var classPrefix$11 = `adm-button`;
-		var defaultProps$9 = {
+		var classPrefix$12 = `adm-button`;
+		var defaultProps$10 = {
 			color: "default",
 			fill: "solid",
 			block: false,
@@ -12747,7 +12747,7 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/button/index.js
 		var button_default = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$9, p);
+			const props = mergeProps(defaultProps$10, p);
 			const [innerLoading, setInnerLoading] = (0, react.useState)(false);
 			const nativeButtonRef = (0, react.useRef)(null);
 			const loading = props.loading === "auto" ? innerLoading : props.loading;
@@ -12772,23 +12772,23 @@ window.__ModuleLoader__.load({
 				type: props.type,
 				form: props.form,
 				onClick: handleClick,
-				className: (0, import_classnames.default)(classPrefix$11, {
-					[`${classPrefix$11}-${props.color}`]: props.color,
-					[`${classPrefix$11}-block`]: props.block,
-					[`${classPrefix$11}-disabled`]: disabled,
-					[`${classPrefix$11}-fill-outline`]: props.fill === "outline",
-					[`${classPrefix$11}-fill-none`]: props.fill === "none",
-					[`${classPrefix$11}-mini`]: props.size === "mini",
-					[`${classPrefix$11}-small`]: props.size === "small",
-					[`${classPrefix$11}-large`]: props.size === "large",
-					[`${classPrefix$11}-loading`]: loading
-				}, `${classPrefix$11}-shape-${props.shape}`),
+				className: (0, import_classnames.default)(classPrefix$12, {
+					[`${classPrefix$12}-${props.color}`]: props.color,
+					[`${classPrefix$12}-block`]: props.block,
+					[`${classPrefix$12}-disabled`]: disabled,
+					[`${classPrefix$12}-fill-outline`]: props.fill === "outline",
+					[`${classPrefix$12}-fill-none`]: props.fill === "none",
+					[`${classPrefix$12}-mini`]: props.size === "mini",
+					[`${classPrefix$12}-small`]: props.size === "small",
+					[`${classPrefix$12}-large`]: props.size === "large",
+					[`${classPrefix$12}-loading`]: loading
+				}, `${classPrefix$12}-shape-${props.shape}`),
 				disabled,
 				onMouseDown: props.onMouseDown,
 				onMouseUp: props.onMouseUp,
 				onTouchStart: props.onTouchStart,
 				onTouchEnd: props.onTouchEnd
-			}, loading ? react.default.createElement("div", { className: `${classPrefix$11}-loading-wrapper` }, props.loadingIcon, props.loadingText) : react.default.createElement("span", null, props.children)));
+			}, loading ? react.default.createElement("div", { className: `${classPrefix$12}-loading-wrapper` }, props.loadingIcon, props.loadingText) : react.default.createElement("span", null, props.children)));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/use-props-value.js
 		function usePropsValue(options) {
@@ -13177,44 +13177,44 @@ window.__ModuleLoader__.load({
 			handle(children);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/card/card.js
-		var classPrefix$10 = `adm-card`;
+		var classPrefix$11 = `adm-card`;
 		var Card = (props) => {
 			const renderHeader = () => {
 				if (!(props.title || props.extra)) return null;
 				return react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$10}-header`, props.headerClassName),
+					className: (0, import_classnames.default)(`${classPrefix$11}-header`, props.headerClassName),
 					style: props.headerStyle,
 					onClick: props.onHeaderClick
-				}, props.icon && react.default.createElement("div", { className: `${classPrefix$10}-header-icon` }, props.icon), react.default.createElement("div", { className: `${classPrefix$10}-header-title` }, props.title), props.extra && react.default.createElement("div", { className: `${classPrefix$10}-header-extra` }, props.extra));
+				}, props.icon && react.default.createElement("div", { className: `${classPrefix$11}-header-icon` }, props.icon), react.default.createElement("div", { className: `${classPrefix$11}-header-title` }, props.title), props.extra && react.default.createElement("div", { className: `${classPrefix$11}-header-extra` }, props.extra));
 			};
 			const renderBody = () => {
 				if (!props.children) return null;
 				return react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$10}-body`, props.bodyClassName),
+					className: (0, import_classnames.default)(`${classPrefix$11}-body`, props.bodyClassName),
 					style: props.bodyStyle,
 					onClick: props.onBodyClick
 				}, props.children);
 			};
 			return withNativeProps(props, react.default.createElement("div", {
-				className: classPrefix$10,
+				className: classPrefix$11,
 				onClick: props.onClick
 			}, renderHeader(), renderBody()));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/card/index.js
 		var card_default = Card;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/list/list.js
-		var classPrefix$9 = `adm-list`;
-		var defaultProps$8 = { mode: "default" };
+		var classPrefix$10 = `adm-list`;
+		var defaultProps$9 = { mode: "default" };
 		var List$1 = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$8, p);
+			const props = mergeProps(defaultProps$9, p);
 			const nativeElementRef = (0, react.useRef)(null);
 			(0, react.useImperativeHandle)(ref, () => ({ get nativeElement() {
 				return nativeElementRef.current;
 			} }));
 			return withNativeProps(props, react.default.createElement("div", {
-				className: (0, import_classnames.default)(classPrefix$9, `${classPrefix$9}-${props.mode}`),
+				className: (0, import_classnames.default)(classPrefix$10, `${classPrefix$10}-${props.mode}`),
 				ref: nativeElementRef
-			}, props.header && react.default.createElement("div", { className: `${classPrefix$9}-header` }, props.header), react.default.createElement("div", { className: `${classPrefix$9}-body` }, react.default.createElement("div", { className: `${classPrefix$9}-body-inner` }, props.children))));
+			}, props.header && react.default.createElement("div", { className: `${classPrefix$10}-header` }, props.header), react.default.createElement("div", { className: `${classPrefix$10}-body` }, react.default.createElement("div", { className: `${classPrefix$10}-body-inner` }, props.children))));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/is-node-with-content.js
 		/**
@@ -13224,7 +13224,7 @@ window.__ModuleLoader__.load({
 			return node !== void 0 && node !== null && node !== false;
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/list/list-item.js
-		var classPrefix$8 = `adm-list-item`;
+		var classPrefix$9 = `adm-list-item`;
 		var ListItem = (props) => {
 			var _a, _b;
 			const { arrow, arrowIcon } = props;
@@ -13232,20 +13232,20 @@ window.__ModuleLoader__.load({
 			const clickable = (_a = props.clickable) !== null && _a !== void 0 ? _a : !!props.onClick;
 			const showArrow = (_b = arrow !== null && arrow !== void 0 ? arrow : arrowIcon) !== null && _b !== void 0 ? _b : clickable;
 			const mergedArrowIcon = mergeProp(componentConfig.arrowIcon, arrow !== true ? arrow : void 0, arrowIcon !== true ? arrowIcon : void 0);
-			const content = react.default.createElement("div", { className: `${classPrefix$8}-content` }, isNodeWithContent(props.prefix) && react.default.createElement("div", { className: `${classPrefix$8}-content-prefix` }, props.prefix), react.default.createElement("div", { className: `${classPrefix$8}-content-main` }, isNodeWithContent(props.title) && react.default.createElement("div", { className: `${classPrefix$8}-title` }, props.title), props.children, isNodeWithContent(props.description) && react.default.createElement("div", { className: `${classPrefix$8}-description` }, props.description)), isNodeWithContent(props.extra) && react.default.createElement("div", { className: `${classPrefix$8}-content-extra` }, props.extra), showArrow && react.default.createElement("div", { className: `${classPrefix$8}-content-arrow` }, mergedArrowIcon || react.default.createElement(RightOutline, null)));
+			const content = react.default.createElement("div", { className: `${classPrefix$9}-content` }, isNodeWithContent(props.prefix) && react.default.createElement("div", { className: `${classPrefix$9}-content-prefix` }, props.prefix), react.default.createElement("div", { className: `${classPrefix$9}-content-main` }, isNodeWithContent(props.title) && react.default.createElement("div", { className: `${classPrefix$9}-title` }, props.title), props.children, isNodeWithContent(props.description) && react.default.createElement("div", { className: `${classPrefix$9}-description` }, props.description)), isNodeWithContent(props.extra) && react.default.createElement("div", { className: `${classPrefix$9}-content-extra` }, props.extra), showArrow && react.default.createElement("div", { className: `${classPrefix$9}-content-arrow` }, mergedArrowIcon || react.default.createElement(RightOutline, null)));
 			return withNativeProps(props, react.default.createElement(clickable ? "a" : "div", {
-				className: (0, import_classnames.default)(`${classPrefix$8}`, clickable ? ["adm-plain-anchor"] : [], props.disabled && `${classPrefix$8}-disabled`),
+				className: (0, import_classnames.default)(`${classPrefix$9}`, clickable ? ["adm-plain-anchor"] : [], props.disabled && `${classPrefix$9}-disabled`),
 				onClick: props.disabled ? void 0 : props.onClick
 			}, content));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/list/index.js
 		var list_default = attachPropertiesToComponent(List$1, { Item: ListItem });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/center-popup/center-popup.js
-		var classPrefix$7 = "adm-center-popup";
-		var defaultProps$7 = Object.assign(Object.assign({}, defaultPopupBaseProps), { getContainer: null });
+		var classPrefix$8 = "adm-center-popup";
+		var defaultProps$8 = Object.assign(Object.assign({}, defaultPopupBaseProps), { getContainer: null });
 		var CenterPopup = (props) => {
 			const { popup: componentConfig = {} } = useConfig();
-			const mergedProps = mergeProps(defaultProps$7, componentConfig, props);
+			const mergedProps = mergeProps(defaultProps$8, componentConfig, props);
 			const unmountedRef = useUnmountedRef();
 			const style = useSpring({
 				scale: mergedProps.visible ? 1 : .8,
@@ -13272,11 +13272,11 @@ window.__ModuleLoader__.load({
 			useLockScroll(ref, mergedProps.disableBodyScroll && active);
 			const maskVisible = useInnerVisible(active && mergedProps.visible);
 			const body = react.default.createElement("div", {
-				className: (0, import_classnames.default)(`${classPrefix$7}-body`, mergedProps.bodyClassName),
+				className: (0, import_classnames.default)(`${classPrefix$8}-body`, mergedProps.bodyClassName),
 				style: mergedProps.bodyStyle
 			}, mergedProps.children);
 			const node = withStopPropagation(mergedProps.stopPropagation, withNativeProps(mergedProps, react.default.createElement("div", {
-				className: classPrefix$7,
+				className: classPrefix$8,
 				style: {
 					display: active ? void 0 : "none",
 					pointerEvents: active ? void 0 : "none"
@@ -13291,18 +13291,18 @@ window.__ModuleLoader__.load({
 					if (mergedProps.closeOnMaskClick) (_b = mergedProps.onClose) === null || _b === void 0 || _b.call(mergedProps);
 				},
 				style: mergedProps.maskStyle,
-				className: (0, import_classnames.default)(`${classPrefix$7}-mask`, mergedProps.maskClassName),
+				className: (0, import_classnames.default)(`${classPrefix$8}-mask`, mergedProps.maskClassName),
 				disableBodyScroll: false,
 				stopPropagation: mergedProps.stopPropagation
 			}), react.default.createElement("div", {
-				className: `${classPrefix$7}-wrap`,
+				className: `${classPrefix$8}-wrap`,
 				role: mergedProps.role,
 				"aria-label": mergedProps["aria-label"]
 			}, react.default.createElement(animated.div, {
 				style: Object.assign(Object.assign({}, style), { pointerEvents: style.opacity.to((v) => v === 1 ? "unset" : "none") }),
 				ref
 			}, mergedProps.showCloseButton && react.default.createElement("a", {
-				className: (0, import_classnames.default)(`${classPrefix$7}-close`, "adm-plain-anchor"),
+				className: (0, import_classnames.default)(`${classPrefix$8}-close`, "adm-plain-anchor"),
 				onClick: () => {
 					var _a;
 					(_a = mergedProps.onClose) === null || _a === void 0 || _a.call(mergedProps);
@@ -13316,161 +13316,9 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/center-popup/index.js
 		var center_popup_default = CenterPopup;
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/dialog-action-button.js
-		var DialogActionButton = (props) => {
-			const { action } = props;
-			return withNativeProps(props.action, react.default.createElement(button_default, {
-				key: action.key,
-				onClick: props.onAction,
-				className: (0, import_classnames.default)("adm-dialog-button", { "adm-dialog-button-bold": action.bold }),
-				fill: "none",
-				shape: "rectangular",
-				block: true,
-				color: action.danger ? "danger" : "primary",
-				loading: "auto",
-				disabled: action.disabled
-			}, action.text));
-		};
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/dialog.js
-		var defaultProps$6 = {
-			actions: [],
-			closeOnAction: false,
-			closeOnMaskClick: false,
-			getContainer: null
-		};
-		var Dialog = (p) => {
-			const props = mergeProps(defaultProps$6, p);
-			const element = react.default.createElement(react.default.Fragment, null, !!props.image && react.default.createElement("div", { className: cls("image-container") }, react.default.createElement(image_default, {
-				src: props.image,
-				alt: "dialog header image",
-				width: "100%"
-			})), !!props.header && react.default.createElement("div", { className: cls("header") }, react.default.createElement(auto_center_default, null, props.header)), !!props.title && react.default.createElement("div", { className: cls("title") }, props.title), react.default.createElement("div", { className: (0, import_classnames.default)(cls("content"), !props.content && cls("content-empty")) }, typeof props.content === "string" ? react.default.createElement(auto_center_default, null, props.content) : props.content), react.default.createElement("div", { className: cls("footer") }, props.actions.map((row, index) => {
-				const actions = Array.isArray(row) ? row : [row];
-				return react.default.createElement("div", {
-					className: cls("action-row"),
-					key: index
-				}, actions.map((action, index) => react.default.createElement(DialogActionButton, {
-					key: action.key,
-					action,
-					onAction: () => __awaiter(void 0, void 0, void 0, function* () {
-						var _a, _b, _c;
-						yield Promise.all([(_a = action.onClick) === null || _a === void 0 ? void 0 : _a.call(action), (_b = props.onAction) === null || _b === void 0 ? void 0 : _b.call(props, action, index)]);
-						if (props.closeOnAction) (_c = props.onClose) === null || _c === void 0 || _c.call(props);
-					})
-				})));
-			})));
-			return react.default.createElement(center_popup_default, {
-				className: (0, import_classnames.default)(cls(), props.className),
-				style: props.style,
-				afterClose: props.afterClose,
-				afterShow: props.afterShow,
-				onMaskClick: props.closeOnMaskClick ? () => {
-					var _a;
-					(_a = props.onClose) === null || _a === void 0 || _a.call(props);
-				} : void 0,
-				visible: props.visible,
-				getContainer: props.getContainer,
-				bodyStyle: props.bodyStyle,
-				bodyClassName: (0, import_classnames.default)(cls("body"), props.image && cls("with-image"), props.bodyClassName),
-				maskStyle: props.maskStyle,
-				maskClassName: props.maskClassName,
-				stopPropagation: props.stopPropagation,
-				disableBodyScroll: props.disableBodyScroll,
-				destroyOnClose: props.destroyOnClose,
-				forceRender: props.forceRender,
-				role: "dialog",
-				"aria-label": props["aria-label"]
-			}, element);
-		};
-		function cls(name = "") {
-			return "adm-dialog" + (name && "-") + name;
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/show.js
-		var closeFnSet = /* @__PURE__ */ new Set();
-		function show(props) {
-			const handler = renderImperatively(react.default.createElement(Dialog, Object.assign({}, props, { afterClose: () => {
-				var _a;
-				closeFnSet.delete(handler.close);
-				(_a = props.afterClose) === null || _a === void 0 || _a.call(props);
-			} })));
-			closeFnSet.add(handler.close);
-			return handler;
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/alert.js
-		function alert(p) {
-			const props = mergeProps({ confirmText: getDefaultConfig().locale.Dialog.ok }, p);
-			return new Promise((resolve) => {
-				show(Object.assign(Object.assign({}, props), {
-					closeOnAction: true,
-					actions: [{
-						key: "confirm",
-						text: props.confirmText
-					}],
-					onAction: props.onConfirm,
-					onClose: () => {
-						var _a;
-						(_a = props.onClose) === null || _a === void 0 || _a.call(props);
-						resolve();
-					}
-				}));
-			});
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/confirm.js
-		var defaultProps$5 = {
-			confirmText: "确认",
-			cancelText: "取消"
-		};
-		function confirm(p) {
-			const { locale } = getDefaultConfig();
-			const props = mergeProps(defaultProps$5, {
-				confirmText: locale.common.confirm,
-				cancelText: locale.common.cancel
-			}, p);
-			return new Promise((resolve) => {
-				show(Object.assign(Object.assign({}, props), {
-					closeOnAction: true,
-					onClose: () => {
-						var _a;
-						(_a = props.onClose) === null || _a === void 0 || _a.call(props);
-						resolve(false);
-					},
-					actions: [[{
-						key: "cancel",
-						text: props.cancelText,
-						onClick: () => __awaiter(this, void 0, void 0, function* () {
-							var _a;
-							yield (_a = props.onCancel) === null || _a === void 0 ? void 0 : _a.call(props);
-							resolve(false);
-						})
-					}, {
-						key: "confirm",
-						text: props.confirmText,
-						bold: true,
-						onClick: () => __awaiter(this, void 0, void 0, function* () {
-							var _b;
-							yield (_b = props.onConfirm) === null || _b === void 0 ? void 0 : _b.call(props);
-							resolve(true);
-						})
-					}]]
-				}));
-			});
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/clear.js
-		function clear() {
-			closeFnSet.forEach((close) => {
-				close();
-			});
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/dialog/index.js
-		var dialog_default = attachPropertiesToComponent(Dialog, {
-			show,
-			alert,
-			confirm,
-			clear
-		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/floating-bubble/floating-bubble.js
-		var classPrefix$6 = `adm-floating-bubble`;
-		var defaultProps$4 = {
+		var classPrefix$7 = `adm-floating-bubble`;
+		var defaultProps$7 = {
 			axis: "y",
 			defaultOffset: {
 				x: 0,
@@ -13478,7 +13326,7 @@ window.__ModuleLoader__.load({
 			}
 		};
 		var FloatingBubble = (p) => {
-			const props = mergeProps(defaultProps$4, p);
+			const props = mergeProps(defaultProps$7, p);
 			const boundaryRef = (0, react.useRef)(null);
 			const buttonRef = (0, react.useRef)(null);
 			const [innerValue, setInnerValue] = (0, react.useState)(props.offset === void 0 ? props.defaultOffset : props.offset);
@@ -13538,8 +13386,8 @@ window.__ModuleLoader__.load({
 				bounds: boundaryRef,
 				from: () => [x.get(), y.get()]
 			});
-			return withNativeProps(props, react.default.createElement("div", { className: classPrefix$6 }, react.default.createElement("div", { className: `${classPrefix$6}-boundary-outer` }, react.default.createElement("div", {
-				className: `${classPrefix$6}-boundary`,
+			return withNativeProps(props, react.default.createElement("div", { className: classPrefix$7 }, react.default.createElement("div", { className: `${classPrefix$7}-boundary-outer` }, react.default.createElement("div", {
+				className: `${classPrefix$7}-boundary`,
 				ref: boundaryRef
 			})), react.default.createElement(animated.div, Object.assign({}, bind(), {
 				style: {
@@ -13547,7 +13395,7 @@ window.__ModuleLoader__.load({
 					transform: to([x, y], (x, y) => `translate(${x}px, ${y}px)`)
 				},
 				onClick: props.onClick,
-				className: `${classPrefix$6}-button`,
+				className: `${classPrefix$7}-button`,
 				ref: buttonRef
 			}), props.children)));
 		};
@@ -16717,10 +16565,10 @@ window.__ModuleLoader__.load({
 			});
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/form/form.js
-		var classPrefix$5 = "adm-form";
-		var defaultProps$3 = defaultFormContext;
+		var classPrefix$6 = "adm-form";
+		var defaultProps$6 = defaultFormContext;
 		var Form$1 = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$3, p);
+			const props = mergeProps(defaultProps$6, p);
 			const { className, style, hasFeedback, children, layout, footer, mode, disabled, requiredMarkStyle } = props, formProps = __rest(props, [
 				"className",
 				"style",
@@ -16765,7 +16613,7 @@ window.__ModuleLoader__.load({
 			});
 			collect();
 			return react.default.createElement(RefForm, Object.assign({
-				className: (0, import_classnames.default)(classPrefix$5, className),
+				className: (0, import_classnames.default)(classPrefix$6, className),
 				style,
 				ref
 			}, formProps, { validateMessages }), react.default.createElement(FormContext.Provider, { value: {
@@ -16774,7 +16622,7 @@ window.__ModuleLoader__.load({
 				layout,
 				requiredMarkStyle,
 				disabled
-			} }, lists), footer && react.default.createElement("div", { className: `${classPrefix$5}-footer` }, footer));
+			} }, lists), footer && react.default.createElement("div", { className: `${classPrefix$6}-footer` }, footer));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/utils/undefined-fallback.js
 		var import_FieldContext = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports) => {
@@ -18311,8 +18159,8 @@ window.__ModuleLoader__.load({
 			return canUseRef ? react.cloneElement(child, { ref: composedRef }) : react.createElement(LegacyWrapper, { ref: legacyWrapperRef }, child);
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/popover/popover.js
-		var classPrefix$4 = `adm-popover`;
-		var defaultProps$2 = {
+		var classPrefix$5 = `adm-popover`;
+		var defaultProps$5 = {
 			placement: "top",
 			defaultVisible: false,
 			stopPropagation: ["click"],
@@ -18320,7 +18168,7 @@ window.__ModuleLoader__.load({
 			mode: "light"
 		};
 		var Popover = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$2, p);
+			const props = mergeProps(defaultProps$5, p);
 			const placement = normalizePlacement(props.placement);
 			const [visible, setVisible] = usePropsValue({
 				value: props.visible,
@@ -18340,12 +18188,12 @@ window.__ModuleLoader__.load({
 			const floatingRef = (0, react.useRef)(null);
 			const arrowRef = (0, react.useRef)(null);
 			const floating = withStopPropagation(props.stopPropagation, withNativeProps(props, react.default.createElement("div", {
-				className: (0, import_classnames.default)(classPrefix$4, `${classPrefix$4}-${props.mode}`, { [`${classPrefix$4}-hidden`]: !visible }),
+				className: (0, import_classnames.default)(classPrefix$5, `${classPrefix$5}-${props.mode}`, { [`${classPrefix$5}-hidden`]: !visible }),
 				ref: floatingRef
 			}, react.default.createElement("div", {
-				className: `${classPrefix$4}-arrow`,
+				className: `${classPrefix$5}-arrow`,
 				ref: arrowRef
-			}, react.default.createElement(Arrow, { className: `${classPrefix$4}-arrow-icon` })), react.default.createElement("div", { className: `${classPrefix$4}-inner` }, react.default.createElement("div", { className: `${classPrefix$4}-inner-content` }, props.content)))));
+			}, react.default.createElement(Arrow, { className: `${classPrefix$5}-arrow-icon` })), react.default.createElement("div", { className: `${classPrefix$5}-inner` }, react.default.createElement("div", { className: `${classPrefix$5}-inner-content` }, props.content)))));
 			const [targetElement, setTargetElement] = (0, react.useState)(null);
 			function update() {
 				var _a, _b, _c;
@@ -18431,7 +18279,7 @@ window.__ModuleLoader__.load({
 			return react.default.createElement(react.default.Fragment, null, react.default.createElement(Wrapper, { ref: targetRef }, props.children), shouldRender && renderToContainer(props.getContainer, floating));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/popover/popover-menu.js
-		var classPrefix$3 = `adm-popover-menu`;
+		var classPrefix$4 = `adm-popover-menu`;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/popover/index.js
 		var popover_default = attachPropertiesToComponent(Popover, { Menu: (0, react.forwardRef)((props, ref) => {
 			const innerRef = (0, react.useRef)(null);
@@ -18445,25 +18293,25 @@ window.__ModuleLoader__.load({
 			const overlay = (0, react.useMemo)(() => {
 				const whetherScroll = (props === null || props === void 0 ? void 0 : props.maxCount) && props.actions.length > (props === null || props === void 0 ? void 0 : props.maxCount);
 				const innerHeight = (props === null || props === void 0 ? void 0 : props.maxCount) && (props === null || props === void 0 ? void 0 : props.maxCount) * 48;
-				return react.default.createElement("div", { className: `${classPrefix$3}-list` }, react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$3}-list-inner`, { [`${classPrefix$3}-list-scroll`]: whetherScroll }),
+				return react.default.createElement("div", { className: `${classPrefix$4}-list` }, react.default.createElement("div", {
+					className: (0, import_classnames.default)(`${classPrefix$4}-list-inner`, { [`${classPrefix$4}-list-scroll`]: whetherScroll }),
 					style: { height: innerHeight }
 				}, props.actions.map((action, index) => {
 					var _a;
 					return react.default.createElement("a", {
 						key: (_a = action.key) !== null && _a !== void 0 ? _a : index,
-						className: (0, import_classnames.default)(`${classPrefix$3}-item`, "adm-plain-anchor", { [`${classPrefix$3}-item-disabled`]: action.disabled }),
+						className: (0, import_classnames.default)(`${classPrefix$4}-item`, "adm-plain-anchor", { [`${classPrefix$4}-item-disabled`]: action.disabled }),
 						onClick: () => {
 							var _a;
 							if (action.disabled) return;
 							onClick(action);
 							(_a = action.onClick) === null || _a === void 0 || _a.call(action);
 						}
-					}, action.icon && react.default.createElement("div", { className: `${classPrefix$3}-item-icon` }, action.icon), react.default.createElement("div", { className: `${classPrefix$3}-item-text` }, action.text));
+					}, action.icon && react.default.createElement("div", { className: `${classPrefix$4}-item-icon` }, action.icon), react.default.createElement("div", { className: `${classPrefix$4}-item-text` }, action.text));
 				})));
 			}, [props.actions, onClick]);
 			return react.default.createElement(Popover, Object.assign({ ref: innerRef }, props, {
-				className: (0, import_classnames.default)(classPrefix$3, props.className),
+				className: (0, import_classnames.default)(classPrefix$4, props.className),
 				content: overlay
 			}), props.children);
 		}) });
@@ -18491,7 +18339,7 @@ window.__ModuleLoader__.load({
 			const childList = toArray(children);
 			return childList.length <= 1 ? childList[0] : childList;
 		}
-		var classPrefix$2 = `adm-form-item`;
+		var classPrefix$3 = `adm-form-item`;
 		var MemoInput = react.default.memo(({ children }) => children, (prev, next) => prev.value === next.value && prev.update === next.update);
 		var FormItemLayout = (props) => {
 			var _a;
@@ -18504,22 +18352,22 @@ window.__ModuleLoader__.load({
 			const requiredMark = (() => {
 				const { requiredMarkStyle } = context;
 				switch (requiredMarkStyle) {
-					case "asterisk": return required && react.default.createElement("span", { className: `${classPrefix$2}-required-asterisk` }, "*");
-					case "text-required": return required && react.default.createElement("span", { className: `${classPrefix$2}-required-text` }, "(", locale.Form.required, ")");
-					case "text-optional": return !required && react.default.createElement("span", { className: `${classPrefix$2}-required-text` }, "(", locale.Form.optional, ")");
+					case "asterisk": return required && react.default.createElement("span", { className: `${classPrefix$3}-required-asterisk` }, "*");
+					case "text-required": return required && react.default.createElement("span", { className: `${classPrefix$3}-required-text` }, "(", locale.Form.required, ")");
+					case "text-optional": return !required && react.default.createElement("span", { className: `${classPrefix$3}-required-text` }, "(", locale.Form.optional, ")");
 					case "none": return null;
 					default: return null;
 				}
 			})();
 			const labelElement = !!label && react.default.createElement("label", {
-				className: `${classPrefix$2}-label`,
+				className: `${classPrefix$3}-label`,
 				htmlFor
 			}, label, requiredMark, help && react.default.createElement(popover_default, {
 				content: help,
 				mode: "dark",
 				trigger: "click"
 			}, react.default.createElement("span", {
-				className: `${classPrefix$2}-label-help`,
+				className: `${classPrefix$3}-label-help`,
 				onClick: (e) => {
 					e.stopPropagation();
 					e.preventDefault();
@@ -18527,10 +18375,10 @@ window.__ModuleLoader__.load({
 			}, helpIcon || react.default.createElement(QuestionCircleOutline, null))));
 			const description = (!!props.description || hasFeedback) && react.default.createElement(react.default.Fragment, null, props.description, hasFeedback && react.default.createElement(react.default.Fragment, null, props.errors.map((error, index) => react.default.createElement("div", {
 				key: `error-${index}`,
-				className: `${classPrefix$2}-feedback-error`
+				className: `${classPrefix$3}-feedback-error`
 			}, error)), props.warnings.map((warning, index) => react.default.createElement("div", {
 				key: `warning-${index}`,
-				className: `${classPrefix$2}-feedback-warning`
+				className: `${classPrefix$3}-feedback-warning`
 			}, warning))));
 			return withNativeProps(props, react.default.createElement(list_default.Item, {
 				style,
@@ -18538,15 +18386,15 @@ window.__ModuleLoader__.load({
 				prefix: layout === "horizontal" && labelElement,
 				extra,
 				description,
-				className: (0, import_classnames.default)(classPrefix$2, `${classPrefix$2}-${layout}`, {
-					[`${classPrefix$2}-hidden`]: hidden,
-					[`${classPrefix$2}-has-error`]: props.errors.length
+				className: (0, import_classnames.default)(classPrefix$3, `${classPrefix$3}-${layout}`, {
+					[`${classPrefix$3}-hidden`]: hidden,
+					[`${classPrefix$3}-has-error`]: props.errors.length
 				}),
 				disabled,
 				onClick: props.onClick,
 				clickable: props.clickable,
 				arrowIcon: arrowIcon || arrow
-			}, react.default.createElement("div", { className: (0, import_classnames.default)(`${classPrefix$2}-child`, `${classPrefix$2}-child-position-${childElementPosition}`) }, react.default.createElement("div", { className: (0, import_classnames.default)(`${classPrefix$2}-child-inner`) }, children))));
+			}, react.default.createElement("div", { className: (0, import_classnames.default)(`${classPrefix$3}-child`, `${classPrefix$3}-child-position-${childElementPosition}`) }, react.default.createElement("div", { className: (0, import_classnames.default)(`${classPrefix$3}-child-inner`) }, children))));
 		};
 		var FormItem = (props) => {
 			const { style, label, help, helpIcon, extra, hasFeedback, name, required, noStyle, hidden, layout, childElementPosition, description, disabled, rules, children, messageVariables, trigger = "onChange", validateTrigger = trigger, onClick, shouldUpdate, dependencies, clickable, arrow, arrowIcon } = props, fieldProps = __rest(props, [
@@ -18724,6 +18572,27 @@ window.__ModuleLoader__.load({
 			useForm,
 			useWatch
 		});
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/space/space.js
+		var classPrefix$2 = `adm-space`;
+		var defaultProps$4 = { direction: "horizontal" };
+		var Space = (p) => {
+			const props = mergeProps(defaultProps$4, p);
+			const { direction, onClick } = props;
+			return withNativeProps(props, react.default.createElement("div", {
+				className: (0, import_classnames.default)(classPrefix$2, {
+					[`${classPrefix$2}-wrap`]: props.wrap,
+					[`${classPrefix$2}-block`]: props.block,
+					[`${classPrefix$2}-${direction}`]: true,
+					[`${classPrefix$2}-align-${props.align}`]: !!props.align,
+					[`${classPrefix$2}-justify-${props.justify}`]: !!props.justify
+				}),
+				onClick
+			}, react.default.Children.map(props.children, (child) => {
+				return child !== null && child !== void 0 && react.default.createElement("div", { className: `${classPrefix$2}-item` }, child);
+			})));
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/space/index.js
+		var space_default = Space;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/input/useInputHandleKeyDown.js
 		function useInputHandleKeyDown({ onEnterPress, onKeyDown }) {
 			const handleKeydown = (e) => {
@@ -18734,7 +18603,7 @@ window.__ModuleLoader__.load({
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/input/input.js
 		var classPrefix$1 = `adm-input`;
-		var defaultProps$1 = {
+		var defaultProps$3 = {
 			defaultValue: "",
 			clearIcon: react.default.createElement(CloseCircleFill, null),
 			onlyShowClearWhenFocus: true
@@ -18742,7 +18611,7 @@ window.__ModuleLoader__.load({
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/input/index.js
 		var input_default = (0, react.forwardRef)((props, ref) => {
 			const { locale, input: componentConfig = {} } = useConfig();
-			const mergedProps = mergeProps(defaultProps$1, componentConfig, props);
+			const mergedProps = mergeProps(defaultProps$3, componentConfig, props);
 			const [value, setValue] = usePropsValue(mergedProps);
 			const [hasFocus, setHasFocus] = (0, react.useState)(false);
 			const compositionStartRef = (0, react.useRef)(false);
@@ -18851,6 +18720,154 @@ window.__ModuleLoader__.load({
 				},
 				"aria-label": locale.Input.clear
 			}, mergedProps.clearIcon)));
+		});
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/modal/modal-action-button.js
+		var ModalActionButton = (props) => {
+			const { action } = props;
+			return withNativeProps(props.action, react.default.createElement(button_default, {
+				key: action.key,
+				onClick: props.onAction,
+				className: (0, import_classnames.default)("adm-modal-button", { "adm-modal-button-primary": props.action.primary }),
+				fill: props.action.primary ? "solid" : "none",
+				size: props.action.primary ? "large" : "middle",
+				block: true,
+				color: action.danger ? "danger" : "primary",
+				loading: "auto",
+				disabled: action.disabled
+			}, action.text));
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/modal/modal.js
+		var defaultProps$2 = {
+			actions: [],
+			closeOnAction: false,
+			closeOnMaskClick: false,
+			getContainer: null
+		};
+		var Modal = (p) => {
+			const props = mergeProps(defaultProps$2, p);
+			const element = react.default.createElement(react.default.Fragment, null, !!props.image && react.default.createElement("div", { className: cls("image-container") }, react.default.createElement(image_default, {
+				src: props.image,
+				alt: "modal header image",
+				width: "100%"
+			})), !!props.header && react.default.createElement("div", { className: cls("header") }, react.default.createElement(auto_center_default, null, props.header)), !!props.title && react.default.createElement("div", { className: cls("title") }, props.title), react.default.createElement("div", { className: cls("content") }, typeof props.content === "string" ? react.default.createElement(auto_center_default, null, props.content) : props.content), react.default.createElement(space_default, {
+				direction: "vertical",
+				block: true,
+				className: (0, import_classnames.default)(cls("footer"), props.actions.length === 0 && cls("footer-empty"))
+			}, props.actions.map((action, index) => react.default.createElement(ModalActionButton, {
+				key: action.key,
+				action,
+				onAction: () => __awaiter(void 0, void 0, void 0, function* () {
+					var _a, _b, _c;
+					yield Promise.all([(_a = action.onClick) === null || _a === void 0 ? void 0 : _a.call(action), (_b = props.onAction) === null || _b === void 0 ? void 0 : _b.call(props, action, index)]);
+					if (props.closeOnAction) (_c = props.onClose) === null || _c === void 0 || _c.call(props);
+				})
+			}))));
+			return react.default.createElement(center_popup_default, {
+				className: (0, import_classnames.default)(cls(), props.className),
+				style: props.style,
+				afterClose: props.afterClose,
+				afterShow: props.afterShow,
+				showCloseButton: props.showCloseButton,
+				closeOnMaskClick: props.closeOnMaskClick,
+				onClose: props.onClose,
+				visible: props.visible,
+				getContainer: props.getContainer,
+				bodyStyle: props.bodyStyle,
+				bodyClassName: (0, import_classnames.default)(cls("body"), props.image && cls("with-image"), props.bodyClassName),
+				maskStyle: props.maskStyle,
+				maskClassName: props.maskClassName,
+				stopPropagation: props.stopPropagation,
+				disableBodyScroll: props.disableBodyScroll,
+				destroyOnClose: props.destroyOnClose,
+				forceRender: props.forceRender
+			}, element);
+		};
+		function cls(name = "") {
+			return "adm-modal" + (name && "-") + name;
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/modal/show.js
+		var closeFnSet = /* @__PURE__ */ new Set();
+		function show(props) {
+			const handler = renderImperatively(react.default.createElement(Modal, Object.assign({}, props, { afterClose: () => {
+				var _a;
+				closeFnSet.delete(handler.close);
+				(_a = props.afterClose) === null || _a === void 0 || _a.call(props);
+			} })));
+			closeFnSet.add(handler.close);
+			return handler;
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/modal/alert.js
+		function alert(p) {
+			const props = mergeProps({ confirmText: getDefaultConfig().locale.Modal.ok }, p);
+			return new Promise((resolve) => {
+				show(Object.assign(Object.assign({}, props), {
+					closeOnAction: true,
+					actions: [{
+						key: "confirm",
+						text: props.confirmText,
+						primary: true
+					}],
+					onAction: props.onConfirm,
+					onClose: () => {
+						var _a;
+						(_a = props.onClose) === null || _a === void 0 || _a.call(props);
+						resolve();
+					}
+				}));
+			});
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/modal/confirm.js
+		var defaultProps$1 = {
+			confirmText: "确认",
+			cancelText: "取消"
+		};
+		function confirm(p) {
+			const { locale } = getDefaultConfig();
+			const props = mergeProps(defaultProps$1, {
+				confirmText: locale.common.confirm,
+				cancelText: locale.common.cancel
+			}, p);
+			return new Promise((resolve) => {
+				show(Object.assign(Object.assign({}, props), {
+					closeOnAction: true,
+					onClose: () => {
+						var _a;
+						(_a = props.onClose) === null || _a === void 0 || _a.call(props);
+						resolve(false);
+					},
+					actions: [{
+						key: "confirm",
+						text: props.confirmText,
+						primary: true,
+						onClick: () => __awaiter(this, void 0, void 0, function* () {
+							var _a;
+							yield (_a = props.onConfirm) === null || _a === void 0 ? void 0 : _a.call(props);
+							resolve(true);
+						})
+					}, {
+						key: "cancel",
+						text: props.cancelText,
+						onClick: () => __awaiter(this, void 0, void 0, function* () {
+							var _b;
+							yield (_b = props.onCancel) === null || _b === void 0 ? void 0 : _b.call(props);
+							resolve(false);
+						})
+					}]
+				}));
+			});
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/modal/clear.js
+		function clear() {
+			closeFnSet.forEach((close) => {
+				close();
+			});
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/modal/index.js
+		var modal_default = attachPropertiesToComponent(Modal, {
+			show,
+			alert,
+			confirm,
+			clear
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd-mobile/es/components/tab-bar/tab-bar.js
 		/* istanbul ignore next */
@@ -20920,6 +20937,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				"aria-hidden": "true"
 			}));
 		}
+		// src_client/global.ts
+		var appEl = null;
+		function setAppEl(node) {
+			appEl = node;
+		}
 		// src_client/api.ts
 		async function postJson(path, body = {}) {
 			const response = await fetch(`api/dsh-health/${path}`, {
@@ -21039,7 +21061,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const [status, setStatus] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const [retrying, setRetrying] = (0, react$1.useState)(false);
-			const popoverContainer = (0, react$1.useRef)(null);
 			const freshness = (0, react$1.useRef)(0);
 			const pollNow = (0, react$1.useRef)(() => {});
 			(0, react$1.useEffect)(() => {
@@ -21091,10 +21112,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const failure = error ?? (status?.state === "failed" ? status.error : void 0);
 			const label = t(failure ?? (status?.state === "running" ? "syncRunning" : "syncPending"));
 			const retryAction = error ? pollNow.current : retrying ? void 0 : retry;
-			return /* @__PURE__ */ react$1.default.createElement("div", { ref: popoverContainer }, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
 				trigger: "click",
 				placement: "top-end",
-				getContainer: () => popoverContainer.current,
+				getContainer: () => appEl,
 				content: failure ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 					message: failure,
 					retry: retryAction,
@@ -21420,6 +21441,81 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function usePatients() {
 			return useStore(patientStore);
 		}
+		// src_client/components/useModal.tsx
+		function modalContainer(title) {
+			const container = document.createElement("div");
+			container.setAttribute("role", "dialog");
+			container.setAttribute("aria-label", title);
+			appEl.appendChild(container);
+			return {
+				getContainer: container,
+				afterClose: () => container.remove()
+			};
+		}
+		function useModal(t) {
+			const location = useLocation();
+			const closes = (0, react$1.useRef)(/* @__PURE__ */ new Set());
+			(0, react$1.useEffect)(() => {
+				const active = closes.current;
+				return () => {
+					active.forEach((close) => close());
+					active.clear();
+				};
+			}, [location.key]);
+			function show(title, options) {
+				const { close } = modal_default.show({
+					...modalContainer(title),
+					title,
+					closeOnAction: true,
+					...options,
+					onClose: () => {
+						closes.current.delete(close);
+						options.onClose?.();
+					}
+				});
+				closes.current.add(close);
+			}
+			function alert({ title, content, confirmText = t("ok"), onConfirm }) {
+				return new Promise((resolve) => {
+					show(title, {
+						content,
+						actions: [{
+							key: "confirm",
+							text: confirmText,
+							primary: true
+						}],
+						onAction: onConfirm,
+						onClose: resolve
+					});
+				});
+			}
+			function confirm({ title, content, confirmText = title, danger }) {
+				return new Promise((resolve) => {
+					let result = "cancel";
+					show(title, {
+						content,
+						actions: [{
+							key: "confirm",
+							text: confirmText,
+							primary: true,
+							danger,
+							onClick: () => {
+								result = "confirm";
+							}
+						}, {
+							key: "cancel",
+							text: t("cancel"),
+							className: "health-modal-cancel"
+						}],
+						onClose: () => resolve(result)
+					});
+				});
+			}
+			return {
+				confirm,
+				alert
+			};
+		}
 		// src_client/views/auth/GithubAuth.tsx
 		function GithubAuth({ t, busy, onAuthorize }) {
 			const formName = (0, react$1.useId)();
@@ -21468,7 +21564,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const [workspace, setWorkspace] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const [busy, setBusy] = (0, react$1.useState)();
-			const [confirmDelete, setConfirmDelete] = (0, react$1.useState)(false);
+			const { confirm } = useModal(t);
 			(0, react$1.useEffect)(() => {
 				load();
 			}, []);
@@ -21486,7 +21582,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}
 			async function update(action) {
 				if (busy) return;
-				setConfirmDelete(false);
+				if (action === "delete") {
+					if (await confirm({
+						title: deleteTitle,
+						content: t("workspaceDeleteNotice"),
+						danger: true
+					}) === "cancel") return;
+				}
 				setError(void 0);
 				setBusy(action === "create" ? "workspaceCreating" : "workspaceDeleting");
 				try {
@@ -21511,28 +21613,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				color: "danger",
 				fill: "outline",
 				disabled: !!busy || error === "bindingChanged" || error === "workspaceChanged",
-				onClick: () => setConfirmDelete(true)
+				onClick: () => update("delete")
 			}, deleteTitle), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				onClick: onDone
-			}, t("finishBinding"))), confirmDelete && /* @__PURE__ */ react$1.default.createElement(dialog_default, {
-				visible: true,
-				"aria-label": deleteTitle,
-				title: deleteTitle,
-				content: /* @__PURE__ */ react$1.default.createElement("p", null, t("workspaceDeleteNotice")),
-				actions: [[{
-					key: "cancel",
-					text: t("cancel"),
-					className: "health-dialog-cancel",
-					onClick: () => setConfirmDelete(false)
-				}, {
-					key: "confirm",
-					text: deleteTitle,
-					danger: true,
-					bold: true,
-					onClick: () => update("delete")
-				}]]
-			}));
+			}, t("finishBinding"))));
 		}
 		// src_client/views/auth/GithubBinding.tsx
 		function GithubBinding({ t, initialStep, onDone, onBindingChanged }) {
@@ -21550,8 +21635,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const mounted = (0, react$1.useRef)(false);
 			const [busy, setBusy] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
-			const [confirmation, setConfirmation] = (0, react$1.useState)();
-			const confirmationTitle = confirmation && t(confirmation === "create" ? "repoCreate" : confirmation === "pat" ? "disconnectPat" : "disconnectRepository");
+			const { confirm } = useModal(t);
 			const [requiresDisconnect, setRequiresDisconnect] = (0, react$1.useState)(false);
 			const [discovery, setDiscovery] = (0, react$1.useState)();
 			const lookupVersion = (0, react$1.useRef)(0);
@@ -21589,7 +21673,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				if (busy) return;
 				setBusy(label);
 				setError(void 0);
-				setConfirmation(void 0);
 				try {
 					await operation();
 				} catch (failure) {
@@ -21606,14 +21689,26 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					enterStep(2, true);
 				});
 			}
-			function bind(action) {
+			async function bind(action) {
+				if (action === "create") {
+					if (await confirm({
+						title: t("repoCreate"),
+						content: t("repoConfirmPrivate")
+					}) === "cancel") return;
+				}
 				return run(action === "create" ? "repoCreating" : "repoDownloading", async () => {
 					await bindRepository(action);
 					loadPatients();
 					enterStep(3);
 				});
 			}
-			function disconnect(target) {
+			async function confirmDisconnect(target) {
+				if (await confirm({
+					title: t(target === "pat" ? "disconnectPat" : "disconnectRepository"),
+					content: t("disconnectNotice"),
+					confirmText: t("confirmDisconnect"),
+					danger: true
+				}) === "cancel") return;
 				return run("disconnecting", async () => {
 					await (target === "pat" ? disconnectPat() : disconnectRepository());
 					setRequiresDisconnect(false);
@@ -21638,7 +21733,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				color: "danger",
 				fill: "outline",
 				disabled: !!busy,
-				onClick: () => setConfirmation("pat")
+				onClick: () => confirmDisconnect("pat")
 			}, t("disconnectPat")), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
@@ -21658,7 +21753,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				color: "danger",
 				fill: "outline",
 				disabled: !!busy,
-				onClick: () => setConfirmation("repository")
+				onClick: () => confirmDisconnect("repository")
 			}, t("disconnectRepository")), repository && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
@@ -21670,7 +21765,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}) : discovery?.available === void 0 ? !busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(repositoryChecked ? "repoFinding" : "repoChecking") }) : /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(discovery.available ? "repoAvailable" : "repoMissing")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
-				onClick: () => discovery.available ? void bind("download") : setConfirmation("create")
+				onClick: () => bind(discovery.available ? "download" : "create")
 			}, t(discovery.available ? "repoDownload" : "repoCreate"))))), step === 3 && repository && /* @__PURE__ */ react$1.default.createElement(WorkspaceStep, {
 				key: repository.id,
 				onDone,
@@ -21689,24 +21784,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, /* @__PURE__ */ react$1.default.createElement("p", null, t(cleanup.state === "workspaceFailed" ? "cleanupWorkspaceFailed" : "cleanupDirectoryFailed")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-path" }, cleanup.path)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				disabled: !!busy,
 				onClick: () => run("cleaningUp", retryCleanup)
-			}, t("retryCleanup")))), confirmation && /* @__PURE__ */ react$1.default.createElement(dialog_default, {
-				visible: true,
-				"aria-label": confirmationTitle,
-				title: confirmationTitle,
-				content: /* @__PURE__ */ react$1.default.createElement("p", null, t(confirmation === "create" ? "repoConfirmPrivate" : "disconnectNotice")),
-				actions: [[{
-					key: "cancel",
-					text: t("cancel"),
-					className: "health-dialog-cancel",
-					onClick: () => setConfirmation(void 0)
-				}, {
-					key: "confirm",
-					text: t(confirmation === "create" ? "repoCreate" : "confirmDisconnect"),
-					danger: confirmation !== "create",
-					bold: true,
-					onClick: () => confirmation === "create" ? void bind("create") : void disconnect(confirmation)
-				}]]
-			}), /* @__PURE__ */ react$1.default.createElement("style", null, styles$2));
+			}, t("retryCleanup")))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$2));
 		}
 		var styles$2 = `
 .health-panel {
@@ -21767,14 +21845,25 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const formName = (0, react$1.useId)();
 			const [form] = form_default.useForm();
 			const [adding, setAdding] = (0, react$1.useState)(false);
-			const [deleting, setDeleting] = (0, react$1.useState)();
+			const { confirm } = useModal(t);
 			const busy = loading || writing;
 			const nameInvalid = failure?.message === "patientNameInvalid";
 			const keyInvalid = failure?.message === "patientKeyInvalid" || failure?.message === "patientKeyExists";
-			const deleteTitle = deleting && `${t("deletePatient")} · ${deleting.name} (${deleting.key})`;
 			(0, react$1.useEffect)(() => {
 				loadPatients();
 			}, []);
+			async function confirmDelete(patient) {
+				if (await confirm({
+					title: `${t("deletePatient")} · ${patient.name} (${patient.key})`,
+					content: t("patientDeleteNotice"),
+					confirmText: t("delete"),
+					danger: true
+				}) === "confirm") await mutate({
+					action: "delete",
+					key: patient.key,
+					operationId: operationId()
+				});
+			}
 			function add({ name, key }) {
 				mutate({
 					action: "add",
@@ -21808,7 +21897,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 						fill: "outline",
 						disabled: busy,
 						"aria-label": `${t("delete")} ${patient.name}`,
-						onClick: () => setDeleting(patient)
+						onClick: () => confirmDelete(patient)
 					}, t("delete")))
 				}, /* @__PURE__ */ react$1.default.createElement("strong", null, patient.name));
 			})), !adding && /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -21877,31 +21966,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				message: failure.message,
 				retry: busy ? void 0 : failure.retry,
 				t
-			}), writing && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("patientsSaving") }), deleting && /* @__PURE__ */ react$1.default.createElement(dialog_default, {
-				visible: true,
-				"aria-label": deleteTitle,
-				title: deleteTitle,
-				content: /* @__PURE__ */ react$1.default.createElement("p", null, t("patientDeleteNotice")),
-				actions: [[{
-					key: "cancel",
-					text: t("cancel"),
-					className: "health-dialog-cancel",
-					onClick: () => setDeleting(void 0)
-				}, {
-					key: "confirm",
-					text: t("delete"),
-					danger: true,
-					bold: true,
-					onClick: () => {
-						mutate({
-							action: "delete",
-							key: deleting.key,
-							operationId: operationId()
-						});
-						setDeleting(void 0);
-					}
-				}]]
-			}), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
+			}), writing && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("patientsSaving") }), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
 		}
 		var styles$1 = `
 .health-panel {
@@ -21979,26 +22044,23 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		};
 		function AiSessions({ batches = [], navigation, t }) {
 			const { has, open } = navigation;
-			const [selected, setSelected] = (0, react$1.useState)();
-			const [openFailed, setOpenFailed] = (0, react$1.useState)(false);
+			const { confirm } = useModal(t);
 			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
 			const title = t("medicalAiSessions");
-			const confirmTitle = t("medicalOpenSessionConfirm");
-			function close() {
-				setSelected(void 0);
-				setOpenFailed(false);
-			}
-			function confirmOpen() {
-				if (!selected || !has(selected)) {
-					setOpenFailed(true);
-					return;
-				}
-				try {
-					open(selected);
-					close();
-				} catch {
-					setOpenFailed(true);
+			async function confirmOpen(sessionId) {
+				let content = t("medicalOpenSessionHelp");
+				while (true) {
+					if (await confirm({
+						title: t("medicalOpenSessionConfirm"),
+						content,
+						confirmText: t("medicalOpenSession")
+					}) === "cancel") return;
+					if (has(sessionId)) try {
+						open(sessionId);
+						return;
+					} catch {}
+					content = t("medicalOpenSessionFailed");
 				}
 			}
 			function fileCount(batch) {
@@ -22016,24 +22078,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				tabIndex: 0,
 				"aria-haspopup": "dialog",
 				extra: t(batchLabels[batch.state]),
-				onClick: () => setSelected(batch.sessionId)
-			}, fileCount(batch)))))), selected && /* @__PURE__ */ react$1.default.createElement(dialog_default, {
-				visible: true,
-				"aria-label": confirmTitle,
-				title: confirmTitle,
-				content: /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", null, t("medicalOpenSessionHelp")), openFailed && /* @__PURE__ */ react$1.default.createElement("p", { role: "alert" }, t("medicalOpenSessionFailed"))),
-				actions: [[{
-					key: "cancel",
-					text: t("cancel"),
-					className: "health-dialog-cancel",
-					onClick: close
-				}, {
-					key: "confirm",
-					text: t("medicalOpenSession"),
-					bold: true,
-					onClick: confirmOpen
-				}]]
-			}), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
+				onClick: () => confirmOpen(batch.sessionId)
+			}, fileCount(batch)))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
 		}
 		var styles = `
 .health-panel {
@@ -22102,7 +22148,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const [statusError, setStatusError] = (0, react$1.useState)();
 			const [uploading, setUploading] = (0, react$1.useState)(false);
 			const [feedback, setFeedback] = (0, react$1.useState)();
-			const [folderDialog, setFolderDialog] = (0, react$1.useState)(false);
 			const view = (0, react$1.useRef)();
 			const upload = (0, react$1.useRef)(false);
 			const refresh = (0, react$1.useRef)(() => {});
@@ -22191,7 +22236,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				}
 			}
 			const uploadDisabled = !status?.current || !!statusError || uploading;
-			const folderTitle = t("medicalFolderTitle");
+			const { confirm } = useModal(t);
+			async function confirmFolder() {
+				if (await confirm({
+					title: t("medicalFolderTitle"),
+					content: t("medicalFolderNotice"),
+					confirmText: t("medicalChooseFolder")
+				}) === "cancel") return;
+				await uploadFiles(async () => {
+					return (await chooseDir()).filter((file) => file.type.startsWith("image/") || file.type === "application/pdf");
+				}, "medicalFolderEmpty");
+			}
 			const [patientPromptBefore, patientPromptAfter] = t("medicalPatientRequired").split("{patients}");
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
@@ -22205,7 +22260,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				color: "success",
 				size: "small",
 				disabled: uploadDisabled,
-				onClick: () => setFolderDialog(true)
+				onClick: confirmFolder
 			}, t("uploadFolder"))), uploading && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalUploading") }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: feedback.error,
 				t
@@ -22213,29 +22268,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				message: statusError,
 				retry: () => refresh.current(),
 				t
-			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalStatusLoading") })), folderDialog && /* @__PURE__ */ react$1.default.createElement(dialog_default, {
-				visible: true,
-				"aria-label": folderTitle,
-				title: folderTitle,
-				content: /* @__PURE__ */ react$1.default.createElement("p", null, t("medicalFolderNotice")),
-				actions: [[{
-					key: "cancel",
-					text: t("cancel"),
-					className: "health-dialog-cancel",
-					onClick: () => setFolderDialog(false)
-				}, {
-					key: "confirm",
-					text: t("medicalChooseFolder"),
-					bold: true,
-					disabled: uploadDisabled,
-					onClick: () => {
-						setFolderDialog(false);
-						uploadFiles(async () => {
-							return (await chooseDir()).filter((file) => file.type.startsWith("image/") || file.type === "application/pdf");
-						}, "medicalFolderEmpty");
-					}
-				}]]
-			}), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
+			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalStatusLoading") })), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
 				batches: status?.batches,
 				navigation: sessionNavigation,
 				t
@@ -22248,7 +22281,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			}, t(fileLabels[state]))))));
 		}
 		// src_client/HealthPanel.css?inline
-		var HealthPanel_default = ".health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(100%, 640px);\n  height: 100%;\n  min-height: 0;\n  margin-inline: auto;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  @media (hover: none) and (pointer: coarse) {\n    html:not([data-platform='darwin'], [data-windows-titlebar]) & {\n      width: 100%;\n    }\n  }\n\n  .health-header,\n  .health-main,\n  .health-nav {\n    padding-inline: 16px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-current-patient {\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    min-height: 44px;\n    max-width: 50%;\n    min-width: 0;\n    margin-inline-start: auto;\n    text-align: end;\n    text-decoration: none;\n  }\n\n  .health-current-patient span {\n    color: var(--adm-color-text-secondary);\n    font-size: var(--adm-font-size-4);\n  }\n\n  .health-current-patient span, .health-current-patient strong {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding-block: 16px 24px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {\n    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-dialog-title, .adm-dialog-content { overflow-wrap: anywhere; }\n  .adm-dialog-button.health-dialog-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-dialog-button:focus-visible { outline-offset: -4px; }\n}\n\n/* DSH Go 的内嵌页面会注入安全区样式。 */\nhtml:has(> head > #dsh-app-insets) .health-panel {\n  width: 100%;\n}\n";
+		var HealthPanel_default = ".health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(100%, 640px);\n  height: 100%;\n  min-height: 0;\n  margin-inline: auto;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  @media (hover: none) and (pointer: coarse) {\n    html:not([data-platform='darwin'], [data-windows-titlebar]) & {\n      width: 100%;\n    }\n  }\n\n  .health-header,\n  .health-main,\n  .health-nav {\n    padding-inline: 16px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-current-patient {\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    min-height: 44px;\n    max-width: 50%;\n    min-width: 0;\n    margin-inline-start: auto;\n    text-align: end;\n    text-decoration: none;\n  }\n\n  .health-current-patient span {\n    color: var(--adm-color-text-secondary);\n    font-size: var(--adm-font-size-4);\n  }\n\n  .health-current-patient span, .health-current-patient strong {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding-block: 16px 24px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .adm-button-primary:not(.adm-button-fill-outline, .adm-button-fill-none) {\n    --color: var(--dsw-alias-button-primary-fill, var(--adm-color-primary));\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-modal-title, .adm-modal-content { overflow-wrap: anywhere; }\n  .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-modal-button:focus-visible { outline-offset: -4px; }\n}\n\n/* DSH Go 的内嵌页面会注入安全区样式。 */\nhtml:has(> head > #dsh-app-insets) .health-panel {\n  width: 100%;\n}\n";
 		// src_client/HealthPanel.tsx
 		var initialEntries = [{
 			pathname: "/",
@@ -22285,7 +22318,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				});
 			}, [navigate]);
 			const title = tabs.find((tab) => tab.path === path)?.title ?? (path === "/me/patients" ? "patients" : path === "/github-binding" ? "githubBinding" : "panel");
-			return /* @__PURE__ */ react$1.default.createElement("section", { className: "health-panel" }, /* @__PURE__ */ react$1.default.createElement("style", null, style_default), /* @__PURE__ */ react$1.default.createElement("style", null, HealthPanel_default), /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, (path === "/me/patients" || fromMe) && /* @__PURE__ */ react$1.default.createElement(button_default, {
+			return /* @__PURE__ */ react$1.default.createElement("section", {
+				className: "health-panel",
+				ref: setAppEl
+			}, /* @__PURE__ */ react$1.default.createElement("style", null, style_default), /* @__PURE__ */ react$1.default.createElement("style", null, HealthPanel_default), /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, (path === "/me/patients" || fromMe) && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				className: "health-back",
 				fill: "none",
 				"aria-label": t("back"),
@@ -22453,6 +22489,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				bindingChanged: "GitHub 绑定已变更，请重新检查绑定状态。",
 				save: "保存",
 				delete: "删除",
+				ok: "确定",
 				cancel: "取消",
 				retry: "重试",
 				loading: "正在检查 GitHub 授权和仓库…",
@@ -22595,6 +22632,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				bindingChanged: "The GitHub binding changed. Check the binding again.",
 				save: "Save",
 				delete: "Delete",
+				ok: "OK",
 				cancel: "Cancel",
 				retry: "Retry",
 				loading: "Checking GitHub authorization and repository…",
