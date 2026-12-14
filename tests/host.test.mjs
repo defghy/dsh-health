@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync, spawn } from 'node:child_process'
-import { once } from 'node:events'
+import { EventEmitter, once } from 'node:events'
 import fsPromises, { access, link, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import http from 'node:http'
 import https from 'node:https'
@@ -22,7 +22,7 @@ function git(dir, ...args) {
   return execFileSync('git', ['-C', dir, ...args], { env: gitIdentity, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 }
 
-async function fixture(t, { branch = 'main', empty = true, missing = false, failFirstClone = false, dsh } = {}) {
+async function fixture(t, { branch = 'main', empty = true, withGitignore = false, missing = false, failFirstClone = false, dsh } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'health-host-test-'))
   const stateHome = join(root, 'profile')
   const repositories = join(stateHome, 'health_repo')
@@ -61,6 +61,9 @@ async function fixture(t, { branch = 'main', empty = true, missing = false, fail
     await mkdir(join(seed, 'users', 'alice'), { recursive: true })
     await writeFile(join(seed, 'users', 'alice', 'report.txt'), 'synthetic test report')
     await writeFile(join(seed, 'user.json'), '[{"key":"alice","name":"Alice"}]\n')
+    if (withGitignore) {
+      await fsPromises.copyFile(new URL('../src_host/templates/repo/gitignore.template', import.meta.url), join(seed, '.gitignore'))
+    }
     git(seed, 'add', '.')
     git(seed, 'commit', '-m', 'Initial test data')
     git(seed, 'push', remotePath, branch)
@@ -127,9 +130,19 @@ async function fixture(t, { branch = 'main', empty = true, missing = false, fail
   const previousHome = process.env.DSH_HOME
   process.env.DSH_HOME = stateHome
   const originalRequest = https.request
-  t.mock.method(https, 'request', (options, callback) => options.hostname === 'github.com'
-    ? http.request({ ...options, protocol: 'http:', hostname: '127.0.0.1', port: server.address().port }, callback)
-    : originalRequest(options, callback))
+  let refRequests = 0
+  t.mock.method(https, 'request', (options, callback) => {
+    if (options.hostname !== 'github.com') return originalRequest(options, callback)
+    if (options.path.includes('/info/refs')) refRequests++
+    if (options.path.includes('/info/refs') && mode === 'timeoutRefs') {
+      assert.equal(options.timeout, 5_000)
+      const request = new EventEmitter()
+      request.abort = () => {}
+      request.end = () => queueMicrotask(() => request.emit('timeout'))
+      return request
+    }
+    return http.request({ ...options, protocol: 'http:', hostname: '127.0.0.1', port: server.address().port }, callback)
+  })
   t.mock.method(globalThis, 'fetch', async (input, options) => {
     const url = new URL(input)
     assert.equal(url.hostname, 'api.github.com')
@@ -157,7 +170,7 @@ async function fixture(t, { branch = 'main', empty = true, missing = false, fail
     } else {
       assert.equal(url.pathname, '/repos/tester/health')
     }
-    return remoteExists ? Response.json({ full_name: 'tester/health', default_branch: branch }) : new Response(null, { status: 404 })
+    return remoteExists ? Response.json({ full_name: 'tester/health', default_branch: 'trunk' }) : new Response(null, { status: 404 })
   })
 
   const routes = new Map()
@@ -247,6 +260,7 @@ async function fixture(t, { branch = 'main', empty = true, missing = false, fail
       await rm(remotePath, { recursive: true })
       remoteExists = false
     },
+    refRequests: () => refRequests,
     mode: value => { mode = value }, authUnavailable: value => { authUnavailable = value },
     failRead: value => { readFails = value }, failWorkspaceDelete: value => { workspaceDeleteFails = value },
     failWorkspaceCreate: value => { workspaceCreateFails = value },
@@ -277,7 +291,7 @@ async function syncState(f, bindingId, state) {
 }
 
 test('authorization and fixed binding survive failed reads and restart', async t => {
-  const f = await fixture(t, { empty: false, branch: 'trunk' })
+  const f = await fixture(t, { empty: false })
   await f.start()
   f.failRead(true)
   assert.equal((await f.post(auth, { action: 'status' })).error, 'storageUnavailable')
@@ -287,7 +301,7 @@ test('authorization and fixed binding survive failed reads and restart', async t
   f.authUnavailable(false)
   assert.equal((await f.post(auth, { action: 'status' })).login, 'tester')
   const { repository } = await f.post(repo, { action: 'status' })
-  assert.equal(repository.branch, 'trunk')
+  assert.equal(repository.branch, 'main')
   assert.equal((await f.post(repo, { action: 'download', fullName: 'tester/other' })).error, 'repoInvalid')
   assert.equal((await f.post(repo, { action: 'download', fullName: 'other/health' })).error, 'repoInvalid')
   f.restart()
@@ -502,7 +516,7 @@ test('private initialization, leading and trailing sync, no-op and persisted ret
 })
 
 test('create rechecks a pending repository that disappeared from GitHub', async t => {
-  const f = await fixture(t, { missing: true, branch: 'trunk' })
+  const f = await fixture(t, { missing: true })
   t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 1, 11, 5).getTime() })
   await f.post(auth, { action: 'authorize', pat: 'test_pat' })
   const checkout = join(f.repositories, 'health_2612011105')
@@ -519,8 +533,8 @@ test('create rechecks a pending repository that disappeared from GitHub', async 
   const repository = await f.start('create')
   assert.equal(f.createCount(), 2)
   assert.equal(repository.localProjectPath, checkout)
-  assert.equal(repository.branch, 'trunk')
-  assert.equal(git(checkout, 'symbolic-ref', 'HEAD'), 'refs/heads/trunk')
+  assert.equal(repository.branch, 'main')
+  assert.equal(git(checkout, 'symbolic-ref', 'HEAD'), 'refs/heads/main')
   await access(join(checkout, '.agents/skills/health-parse-files/SKILL.md'))
 })
 
@@ -636,14 +650,40 @@ test('sync finishes an older prepared commit and stages the latest files for the
   assert.equal(git(f.remotePath, 'show', 'main:notes.txt'), 'latest version')
 })
 
+test('download clones main directly even when the API advertises trunk', async t => {
+  const f = await fixture(t, { empty: false })
+  const repository = await f.start()
+  assert.equal(repository.branch, 'main')
+  assert.equal(git(f.local, 'symbolic-ref', 'HEAD'), 'refs/heads/main')
+  assert.equal(f.refRequests(), 1)
+})
+
+test('a populated remote without main cannot be bound as an empty repository', async t => {
+  const f = await fixture(t, { branch: 'trunk', empty: false })
+  await f.post(auth, { action: 'authorize', pat: 'test_pat' })
+  const result = await f.post(repo, { action: 'download', fullName: 'tester/health' })
+  assert.equal(result.error, 'repoDownloadFailed')
+  assert.equal(f.pushCount(), 0)
+})
+
+test('download reports a Git timeout without retrying', async t => {
+  const f = await fixture(t, { empty: false })
+  await f.post(auth, { action: 'authorize', pat: 'test_pat' })
+  f.mode('timeoutRefs')
+  const result = await f.post(repo, { action: 'download', fullName: 'tester/health' })
+  assert.equal(result.error, 'repoDownloadFailed')
+  assert.equal(f.refRequests(), 1)
+  assert.equal(f.pushCount(), 0)
+})
+
 test('patient operations, workspace ownership, cleanup and remote history', async t => {
-  const f = await fixture(t, { branch: 'trunk', empty: false, failFirstClone: true })
+  const f = await fixture(t, { empty: false, failFirstClone: true })
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
   const clock = t.mock.timers
   await f.post(auth, { action: 'authorize', pat: 'test_pat' })
   assert.equal((await f.post(repo, { action: 'download', fullName: 'tester/health' })).error, 'repoDownloadFailed')
   const { id, branch } = await f.start()
-  assert.equal(branch, 'trunk')
+  assert.equal(branch, 'main')
   await assert.rejects(access(join(f.local, '.gitignore')), { code: 'ENOENT' })
   assert.equal((await f.post('workspace', { action: 'status', bindingId: id })).workspace, null)
   f.failWorkspaceCreate(true)
@@ -699,11 +739,11 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
   git(f.local, 'add', 'unrelated.txt')
   clock.tick(20000)
   await syncState(f, id, 'idle')
-  assert.equal(git(f.remotePath, 'rev-list', '--count', 'trunk'), '2')
-  assert.match(git(f.remotePath, 'diff-tree', '--name-status', '--no-commit-id', '-r', 'trunk'), /M\s+user.json/)
-  assert.match(git(f.remotePath, 'diff-tree', '--name-status', '--no-commit-id', '-r', 'trunk'), /D\s+users\/alice\/report.txt/)
+  assert.equal(git(f.remotePath, 'rev-list', '--count', 'main'), '2')
+  assert.match(git(f.remotePath, 'diff-tree', '--name-status', '--no-commit-id', '-r', 'main'), /M\s+user.json/)
+  assert.match(git(f.remotePath, 'diff-tree', '--name-status', '--no-commit-id', '-r', 'main'), /D\s+users\/alice\/report.txt/)
   assert.equal(git(f.local, 'status', '--porcelain'), '')
-  assert.equal(git(f.remotePath, 'show', 'trunk:unrelated.txt'), 'include in the next sync')
+  assert.equal(git(f.remotePath, 'show', 'main:unrelated.txt'), 'include in the next sync')
 
   await f.post('patients', { action: 'add', key: 'cara', name: 'Cara', operationId: 'queued' })
   f.failWorkspaceDelete(true)
@@ -732,7 +772,7 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
   assert.deepEqual(unbound.cleanup, { state: 'directoryFailed', path: f.local })
   assert.equal(f.credentials().pat, null)
   assert.equal(f.workspaces.get(preexisting.id).title, 'User-owned')
-  assert.equal(git(f.remotePath, 'rev-list', '--count', 'trunk'), '2')
+  assert.equal(git(f.remotePath, 'rev-list', '--count', 'main'), '2')
 
   clock.tick(60000)
   const next = await f.start()
@@ -741,11 +781,11 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
 })
 
 test('pending local writes and commit failures can be retried without reapplying an operation', async t => {
-  const f = await fixture(t, { branch: 'trunk' })
+  const f = await fixture(t)
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
   const clock = t.mock.timers
   const { id, branch } = await f.start()
-  assert.equal(branch, 'trunk')
+  assert.equal(branch, 'main')
   const syncPath = join(f.local, '.git', 'dsh-health', 'sync.json')
   await rename(syncPath, `${syncPath}.saved`)
   await mkdir(syncPath)
@@ -771,7 +811,7 @@ test('pending local writes and commit failures can be retried without reapplying
   clock.tick(1)
   await syncState(f, id, 'idle')
   assert.equal(f.pushCount(), 1)
-  assert.equal(git(f.remotePath, 'rev-list', '--count', 'trunk'), '1')
+  assert.equal(git(f.remotePath, 'rev-list', '--count', 'main'), '1')
 })
 
 const medical = 'medical'
@@ -810,7 +850,7 @@ test('medical upload validates the binding, patient and single-file request befo
 })
 
 test('medical upload atomically registers unique names and recovers an orphaned original', async t => {
-  const host = await fixture(t, { empty: false })
+  const host = await fixture(t, { empty: false, withGitignore: true })
   const { id } = await host.start()
   await host.post('patients', { action: 'select', key: 'alice' })
   const savedName = `报告_${createHash('md5').update('report').digest('hex')}.PDF`
@@ -1073,7 +1113,7 @@ test('medical sync recovers the handoff, merges edits and excludes raw queue dat
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
   const clock = t.mock.timers
   const dsh = mockMedicalDsh()
-  const host = await fixture(t, { empty: false, dsh })
+  const host = await fixture(t, { empty: false, withGitignore: true, dsh })
   const { id } = await host.start()
   clock.tick(20000)
   await syncState(host, id, 'idle')

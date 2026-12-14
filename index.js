@@ -11350,6 +11350,7 @@ var PQueue = class extends import_eventemitter3.default {
 	}
 };
 // src_host/global.ts
+var REPO_BRANCH = "main";
 var repoQueue = new PQueue({ concurrency: 1 });
 var ctx;
 function initCtx(newCtx) {
@@ -11485,10 +11486,10 @@ async function requestRepository(path, failure, options) {
 }
 async function parseRepository(response, expectedName, failure) {
 	const data = await response.json().catch(() => null);
-	if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase() || typeof data.default_branch !== "string" || !data.default_branch) throw new RepositoryFailure(failure);
+	if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase()) throw new RepositoryFailure(failure);
 	return {
 		fullName: expectedName,
-		branch: data.default_branch
+		branch: REPO_BRANCH
 	};
 }
 async function createRepository$1(fullName) {
@@ -11519,6 +11520,7 @@ function gitTransport(cancellation) {
 			signal,
 			fetchOptions: {
 				...request.fetchOptions,
+				timeout: 5e3,
 				followRedirects: false
 			}
 		}) },
@@ -12856,21 +12858,10 @@ async function initializeCheckout(root, { localProjectPath: dir, fullName, branc
 			fs,
 			dir: temporary
 		};
-		if (isNewRemote ? null : await getRemoteBranch(fullName, branch).catch((error) => {
-			console.warn("[dsh-health] Could not read the remote Git branch", error instanceof Error ? error.message : error);
-			throw new RepositoryFailure("repoDownloadFailed");
-		})) await cloneRepository(fullName, temporary, branch);
-		else {
+		if (isNewRemote) {
 			await (0, import_isomorphic_git.init)({
 				...options,
 				defaultBranch: branch
-			});
-			await (0, import_isomorphic_git.writeRef)({
-				...options,
-				ref: "HEAD",
-				value: `refs/heads/${branch}`,
-				symbolic: true,
-				force: true
 			});
 			await (0, import_isomorphic_git.setConfig)({
 				...options,
@@ -12881,6 +12872,15 @@ async function initializeCheckout(root, { localProjectPath: dir, fullName, branc
 				...options,
 				path: "remote.origin.fetch",
 				value: "+refs/heads/*:refs/remotes/origin/*"
+			});
+		} else await cloneRepository(fullName, temporary, branch);
+		if (isNewRemote || !await readBranch(temporary, branch)) {
+			await (0, import_isomorphic_git.writeRef)({
+				...options,
+				ref: "HEAD",
+				value: `refs/heads/${branch}`,
+				symbolic: true,
+				force: true
 			});
 			await (0, import_isomorphic_git.setConfig)({
 				...options,

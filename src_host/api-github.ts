@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import { clone as gitClone, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
 import gitHttp from 'isomorphic-git/http/node'
+import { REPO_BRANCH } from './global'
 import { getGitHubSettings } from './store/github'
 import type { AuthorizationError, GitHubUser, RepositoryError } from './types'
 
@@ -98,11 +99,10 @@ async function requestRepository(path: string, failure: RepositoryError, options
 
 async function parseRepository(response: Response, expectedName: string, failure: RepositoryError) {
   const data = await response.json().catch(() => null)
-  if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase()
-    || typeof data.default_branch !== 'string' || !data.default_branch) {
+  if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase()) {
     throw new RepositoryFailure(failure)
   }
-  return { fullName: expectedName, branch: data.default_branch as string }
+  return { fullName: expectedName, branch: REPO_BRANCH }
 }
 
 export async function createRepository(fullName: string) {
@@ -132,7 +132,7 @@ function gitTransport(cancellation?: AbortSignal) {
       request: (request: Parameters<typeof gitHttp.request>[0]) => gitHttp.request({
         ...request,
         signal,
-        fetchOptions: { ...request.fetchOptions, followRedirects: false },
+        fetchOptions: { ...request.fetchOptions, timeout: 5_000, followRedirects: false },
       }),
     },
     onAuth: () => ({ username: 'x-access-token', password: pat }),

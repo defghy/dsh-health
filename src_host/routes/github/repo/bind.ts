@@ -4,7 +4,7 @@ import { lstat, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { init, setConfig, writeRef } from 'isomorphic-git'
 import {
-  cloneRepository, createRepository, getRemoteBranch, getRepository, githubUrl, RepositoryFailure,
+  cloneRepository, createRepository, getRepository, githubUrl, readBranch, RepositoryFailure,
 } from '@host/api-github'
 import { getBinding, hasConfiguredRepository, retryCleanup } from '@host/binding'
 import { getHealthRepositoriesDirectory } from '@host/utils/paths'
@@ -72,17 +72,16 @@ async function initializeCheckout(root: string, { localProjectPath: dir, fullNam
   const temporary = await mkdtemp(join(root, '.health-'))
   try {
     const options = { fs, dir: temporary }
-    // 刚创建的远端没有提交，Git 服务可能还未完成仓库注册。
-    const tip = isNewRemote ? null : await getRemoteBranch(fullName, branch).catch(error => {
-      console.warn('[dsh-health] Could not read the remote Git branch', error instanceof Error ? error.message : error)
-      throw new RepositoryFailure('repoDownloadFailed')
-    })
-    if (tip) await cloneRepository(fullName, temporary, branch)
-    else {
+    if (isNewRemote) {
       await init({ ...options, defaultBranch: branch })
-      await writeRef({ ...options, ref: 'HEAD', value: `refs/heads/${branch}`, symbolic: true, force: true })
       await setConfig({ ...options, path: 'remote.origin.url', value: `${githubUrl}${fullName}.git` })
       await setConfig({ ...options, path: 'remote.origin.fetch', value: '+refs/heads/*:refs/remotes/origin/*' })
+    } else {
+      await cloneRepository(fullName, temporary, branch)
+    }
+    // 空仓库 clone 后没有检出分支，只需在本地补齐 HEAD 和跟踪配置。
+    if (isNewRemote || !await readBranch(temporary, branch)) {
+      await writeRef({ ...options, ref: 'HEAD', value: `refs/heads/${branch}`, symbolic: true, force: true })
       await setConfig({ ...options, path: `branch.${branch}.remote`, value: 'origin' })
       await setConfig({ ...options, path: `branch.${branch}.merge`, value: `refs/heads/${branch}` })
     }
