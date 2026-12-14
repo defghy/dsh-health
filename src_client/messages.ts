@@ -20,7 +20,7 @@ const zh = {
   medicalUploaded: '已提交',
   medicalDuplicate: '重复',
   medicalUploadRejected: '失败',
-  medicalAiSessions: 'ai会话',
+  medicalAiSessions: '医疗报告解析-会话',
   medicalOpenSessionConfirm: '在 DSH 中打开此会话？',
   medicalOpenSessionHelp: '进行中的解析会在后台继续。',
   medicalOpenSession: '打开会话',

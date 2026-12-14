@@ -27,6 +27,7 @@ export function AiSessions({ batches = [], navigation, t }: {
   const recent = batches.slice(-3).reverse()
 
   const latest = recent[0]
+  const active = recent.find(batch => batch.state === 'starting' || batch.state === 'running')
   const title = t('medicalAiSessions')
 
   async function confirmOpen(sessionId: string) {
@@ -62,7 +63,14 @@ export function AiSessions({ batches = [], navigation, t }: {
       {latest && (
         <div onKeyDown={activateKeyboardAction}>
           <AntCard className="health-card" bodyClassName="health-stack">
-            <h2>{title}</h2>
+            <h2 className="health-sessions-title">
+              {title}
+              {active && (
+                <span className="health-session-progress" aria-hidden="true">
+                  {t(batchLabels[active.state])}<AntDotLoading className="health-loading-indicator" color="primary" />
+                </span>
+              )}
+            </h2>
             <AntList className="health-inset-list">
               {recent.map(batch => (
                 <AntList.Item key={batch.id} className="health-keyboard-action" tabIndex={0} aria-haspopup="dialog"
@@ -81,6 +89,17 @@ export function AiSessions({ batches = [], navigation, t }: {
 
 const styles = `
 .health-panel {
+  .health-sessions-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .health-session-progress {
+    color: var(--adm-color-primary);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
   .health-visually-hidden {
     position: absolute;
     width: 1px;
