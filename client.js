@@ -22524,7 +22524,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				repoCreateFailed: "无法创建私有 health。请检查同名仓库和 PAT 权限后重试。",
 				repoCreateAccessDenied: "GitHub 拒绝创建请求。请检查 PAT 的仓库管理权限后重试。",
 				repoDownloadFailed: "连接github失败，检查网络。",
-				repoAccessDenied: "GitHub 拒绝仓库请求。请检查仓库是否可见及 PAT 权限后重试。",
+				repoAccessDenied: "无法访问仓库。请检查 PAT 是否已授权该仓库及所需的 Contents 权限（下载需读取，推送需读写）。",
+				githubRateLimited: "GitHub 请求过于频繁，请稍后重试。",
 				repoSkillFailed: "未能安装仓库的健康管理技能模板。请检查本地目录后重试。",
 				repoInvalid: "仓库信息无效。Health 只绑定当前账号下的 health。",
 				repoLocalError: "无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。",
@@ -22556,7 +22557,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				syncReadFailed: "无法获取同步状态。",
 				syncStorageFailed: "无法读取或保存同步状态。请检查本地目录后重试。",
 				syncCommitFailed: "本地变更已保留，Git 提交失败。",
-				syncPushFailed: "本地变更已保留，GitHub 推送失败。请检查网络和 PAT 的 Contents 读写权限。",
+				syncPushFailed: "本地变更已保留，GitHub 推送失败。请检查网络后重试。",
 				syncConflict: "同步遇到 Git 分支或暂存区冲突，本地变更已保留。"
 			},
 			en: {
@@ -22667,7 +22668,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				repoCreateFailed: "Could not create a private health repository. Check for an existing repository and check PAT permissions.",
 				repoCreateAccessDenied: "GitHub denied the create request. Check the PAT repository administration permission.",
 				repoDownloadFailed: "Failed to connect to GitHub. Check your network connection.",
-				repoAccessDenied: "GitHub denied the repository request. Check repository visibility and PAT permissions.",
+				repoAccessDenied: "Check that your PAT has access to this repository and Contents permissions (read for downloads, read and write for pushes).",
+				githubRateLimited: "GitHub rate limit reached. Try again later.",
 				repoSkillFailed: "Could not install the Health skill. Check the local repository folder and try again.",
 				repoInvalid: "The repository is invalid. Health binds to health under the authorized account.",
 				repoLocalError: "Could not read or set up the local repository. Check DSH directory permissions and available space.",
@@ -22699,7 +22701,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				syncReadFailed: "Could not read sync status.",
 				syncStorageFailed: "Could not read or save sync state. Check the local folder and try again.",
 				syncCommitFailed: "The Git commit failed. Local changes are still available.",
-				syncPushFailed: "The GitHub push failed. Local changes are still available. Check your connection and PAT Contents permissions.",
+				syncPushFailed: "The GitHub push failed. Local changes are still available. Check your connection and try again.",
 				syncConflict: "A Git branch or index conflict prevented syncing. Local changes are still available."
 			}
 		};

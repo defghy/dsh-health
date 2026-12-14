@@ -6978,6 +6978,46 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 	};
 	NoCommitError.code = "NoCommitError";
+	var Errors = /*#__PURE__*/ Object.freeze({
+		__proto__: null,
+		AlreadyExistsError,
+		AmbiguousError,
+		CheckoutConflictError,
+		CherryPickLocalChangesError,
+		CherryPickMergeCommitError,
+		CherryPickRootCommitError,
+		CommitNotFetchedError,
+		DecompressionError,
+		EmptyCommitError,
+		EmptyServerResponseError,
+		FastForwardError,
+		GitPushError,
+		HttpError,
+		InternalError,
+		InvalidFilepathError,
+		InvalidOidError,
+		InvalidRefNameError,
+		MaxDepthError,
+		MergeNotSupportedError,
+		MergeConflictError,
+		MissingNameError,
+		MissingParameterError,
+		MultipleGitError,
+		NoRefspecError,
+		NotFoundError,
+		ObjectTypeError,
+		ParseError,
+		PushRejectedError,
+		RemoteCapabilityError,
+		SmartHttpError,
+		UnknownTransportError,
+		UnsafeFilepathError,
+		UrlParseError,
+		UserCanceledError,
+		UnmergedPathsError,
+		IndexResetError,
+		NoCommitError
+	});
 	function formatAuthor({ name, email, timestamp, timezoneOffset }) {
 		timezoneOffset = formatTimezoneOffset(timezoneOffset);
 		return `${name} <${email}> ${timestamp} ${timezoneOffset}`;
@@ -10177,6 +10217,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			throw err;
 		}
 	}
+	exports.Errors = Errors;
 	exports.clone = clone;
 	exports.currentBranch = currentBranch;
 	exports.deleteRef = deleteRef;
@@ -11472,13 +11513,24 @@ function fixedRepositoryName(login) {
 	if (!isFullName(fullName)) throw new RepositoryFailure("repoInvalid");
 	return fullName;
 }
+function accessError(status) {
+	if (status === 401) return "invalidPat";
+	if (status === 403 || status === 404) return "repoAccessDenied";
+	if (status === 429) return "githubRateLimited";
+}
+function gitAccessError(error) {
+	if (error instanceof import_isomorphic_git.Errors.HttpError) return accessError(error.data.statusCode);
+	if (error instanceof RepositoryFailure) {
+		const code = error.error;
+		if (code === "invalidPat" || code === "repoAccessDenied" || code === "githubRateLimited") return code;
+	}
+}
 async function requestRepository(path, failure, options) {
 	try {
 		const response = await requestGitHub(path, options);
 		if (response.ok || response.status === 404) return response;
 		await response.body?.cancel();
-		if (response.status === 401) throw new RepositoryFailure("invalidPat");
-		if ([403, 429].includes(response.status)) throw new RepositoryFailure("repoAccessDenied");
+		throw new RepositoryFailure(accessError(response.status) ?? failure);
 	} catch (error) {
 		if (error instanceof RepositoryFailure) throw error;
 	}
@@ -11551,17 +11603,13 @@ async function getRemoteBranch(fullName, branch, signal) {
 }
 async function remoteContains(fullName, candidate, tip, signal) {
 	if (candidate === tip) return true;
-	const response = await requestGitHub(`/repos/${fullName}/compare/${candidate}...${tip}`, {
+	const response = await requestRepository(`/repos/${fullName}/compare/${candidate}...${tip}`, "repoDownloadFailed", {
 		method: "GET",
 		signal
 	});
 	if (response.status === 404) {
 		await response.body?.cancel();
 		return false;
-	}
-	if (!response.ok) {
-		await response.body?.cancel();
-		throw new Error("Could not verify remote history");
 	}
 	const { status } = await response.json();
 	return status === "ahead" || status === "identical";
@@ -11578,8 +11626,8 @@ async function cloneRepository(fullName, localProjectPath, branch) {
 			singleBranch: true,
 			noTags: true
 		});
-	} catch {
-		throw new RepositoryFailure("repoDownloadFailed");
+	} catch (error) {
+		throw new RepositoryFailure(gitAccessError(error) ?? "repoDownloadFailed");
 	}
 }
 async function pushRepository(fullName, localProjectPath, branch, ref, signal, expectedTip) {
@@ -11867,9 +11915,10 @@ var RepositorySync = class {
 		} catch (error) {
 			await repoQueue.add(async () => {
 				if (this.controller.signal.aborted) return;
+				const reason = error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? phase;
 				const failed = {
 					...this.state,
-					error: error instanceof SyncConflict ? "syncConflict" : phase
+					error: reason
 				};
 				await this.save(failed).catch(() => {
 					this.state = failed;

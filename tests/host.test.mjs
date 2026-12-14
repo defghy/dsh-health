@@ -70,6 +70,16 @@ async function fixture(t, { branch = 'main', empty = true, withGitignore = false
   }
   const server = http.createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost')
+    if (mode === 'challenge' && !request.headers.authorization) {
+      response.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Git"' }).end()
+      request.resume()
+      return
+    }
+    if (mode.path && url.pathname.endsWith(mode.path)) {
+      response.writeHead(mode.status).end()
+      request.resume()
+      return
+    }
     if (mode === 'rejectRefs' && url.pathname.endsWith('/info/refs')) {
       response.writeHead(503).end()
       request.resume()
@@ -664,6 +674,41 @@ test('a populated remote without main cannot be bound as an empty repository', a
   const result = await f.post(repo, { action: 'download', fullName: 'tester/health' })
   assert.equal(result.error, 'repoDownloadFailed')
   assert.equal(f.pushCount(), 0)
+})
+
+test('Git authenticates after the initial 401 challenge', async t => {
+  const f = await fixture(t, { empty: false })
+  f.mode('challenge')
+  await f.start()
+  assert.equal(f.refRequests(), 2)
+})
+
+test('clone distinguishes rejected credentials, inaccessible repositories and rate limits', async t => {
+  const f = await fixture(t, { empty: false })
+  await f.post(auth, { action: 'authorize', pat: 'test_pat' })
+  for (const [status, error] of [[401, 'invalidPat'], [403, 'repoAccessDenied'], [404, 'repoAccessDenied'], [429, 'githubRateLimited']]) {
+    f.mode({ path: status === 403 ? '/git-upload-pack' : '/info/refs', status })
+    const result = await f.post(repo, { action: 'download', fullName: 'tester/health' })
+    assert.equal(result.error, error, String(status))
+  }
+})
+
+test('sync reports Git access errors during branch lookup and push and can recover', async t => {
+  const f = await fixture(t)
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: initialTime })
+  const { id } = await f.start()
+  f.mode({ path: '/info/refs', status: 401 })
+  t.mock.timers.tick(0)
+  assert.equal((await syncState(f, id, 'failed')).status.error, 'invalidPat')
+  f.mode({ path: '/git-receive-pack', status: 403 })
+  await f.post('sync', { action: 'retry', bindingId: id })
+  t.mock.timers.tick(20000)
+  assert.equal((await syncState(f, id, 'failed')).status.error, 'repoAccessDenied')
+  f.mode('normal')
+  await f.post('sync', { action: 'retry', bindingId: id })
+  t.mock.timers.tick(20000)
+  await syncState(f, id, 'idle')
+  assert.equal(git(f.remotePath, 'rev-list', '--count', 'main'), '1')
 })
 
 test('download reports a Git timeout without retrying', async t => {

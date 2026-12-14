@@ -42,13 +42,14 @@ export type RepositoryRequest =
   | { action: 'download'; fullName: string }
   | { action: 'create'; fullName?: string }
 
+export type RepositoryAccessError = 'invalidPat' | 'repoAccessDenied' | 'githubRateLimited'
+
 export type RepositoryError =
-  | 'invalidPat'
+  | RepositoryAccessError
   | 'storageUnavailable'
   | 'repoCreateFailed'
   | 'repoDownloadFailed'
   | 'repoSkillFailed'
-  | 'repoAccessDenied'
   | 'repoInvalid'
   | 'repoLocalError'
   | 'bindingRequiresDisconnect'
@@ -102,7 +103,7 @@ export type PatientResult =
 
 export type SyncStatus =
   | { state: 'idle' | 'pending' | 'running' }
-  | { state: 'failed'; error: 'syncCommitFailed' | 'syncPushFailed' | 'syncConflict' | 'syncStorageFailed' }
+  | { state: 'failed'; error: RepositoryAccessError | 'syncCommitFailed' | 'syncPushFailed' | 'syncConflict' | 'syncStorageFailed' }
 
 export type SyncResult =
   | { ok: true; status: SyncStatus }

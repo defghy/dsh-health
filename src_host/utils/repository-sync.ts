@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import { promisify } from 'node:util'
 import { currentBranch, deleteRef, readCommit, writeCommit, writeRef } from 'isomorphic-git'
-import { getRemoteBranch, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
+import { getRemoteBranch, gitAccessError, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
 import { repoQueue } from '@host/global'
 import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
 import type { GitHubRepository, SyncStatus } from '@host/types'
@@ -159,7 +159,8 @@ class RepositorySync {
     } catch (error) {
       await repoQueue.add(async () => {
         if (this.controller.signal.aborted) return
-        const failed = { ...this.state, error: error instanceof SyncConflict ? 'syncConflict' as const : phase }
+        const reason: SyncError = error instanceof SyncConflict ? 'syncConflict' : gitAccessError(error) ?? phase
+        const failed = { ...this.state, error: reason }
         await this.save(failed).catch(() => { this.state = failed })
       })
     } finally {

@@ -1,9 +1,9 @@
 import fs from 'node:fs'
-import { clone as gitClone, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
+import { clone as gitClone, Errors, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
 import gitHttp from 'isomorphic-git/http/node'
 import { REPO_BRANCH } from './global'
 import { getGitHubSettings } from './store/github'
-import type { AuthorizationError, GitHubUser, RepositoryError } from './types'
+import type { AuthorizationError, GitHubUser, RepositoryAccessError, RepositoryError } from './types'
 
 type GitHubFailure = { ok: false; error: AuthorizationError }
 type GitHubRequestOptions = { method: 'GET'; signal?: AbortSignal } | { method: 'POST'; body: object; signal?: AbortSignal }
@@ -84,13 +84,27 @@ export function fixedRepositoryName(login: string) {
   return fullName
 }
 
+function accessError(status: number): RepositoryAccessError | undefined {
+  if (status === 401) return 'invalidPat'
+  if (status === 403 || status === 404) return 'repoAccessDenied'
+  if (status === 429) return 'githubRateLimited'
+}
+
+// 等 isomorphic-git 完成首次 401 认证协商后，只处理最终失败。
+export function gitAccessError(error: unknown): RepositoryAccessError | undefined {
+  if (error instanceof Errors.HttpError) return accessError(error.data.statusCode)
+  if (error instanceof RepositoryFailure) {
+    const code = error.error
+    if (code === 'invalidPat' || code === 'repoAccessDenied' || code === 'githubRateLimited') return code
+  }
+}
+
 async function requestRepository(path: string, failure: RepositoryError, options?: GitHubRequestOptions) {
   try {
     const response = await requestGitHub(path, options)
     if (response.ok || response.status === 404) return response
     await response.body?.cancel()
-    if (response.status === 401) throw new RepositoryFailure('invalidPat')
-    if ([403, 429].includes(response.status)) throw new RepositoryFailure('repoAccessDenied')
+    throw new RepositoryFailure(accessError(response.status) ?? failure)
   } catch (error) {
     if (error instanceof RepositoryFailure) throw error
   }
@@ -157,14 +171,10 @@ export async function getRemoteBranch(fullName: string, branch: string, signal?:
 
 export async function remoteContains(fullName: string, candidate: string, tip: string, signal: AbortSignal) {
   if (candidate === tip) return true
-  const response = await requestGitHub(`/repos/${fullName}/compare/${candidate}...${tip}`, { method: 'GET', signal })
+  const response = await requestRepository(`/repos/${fullName}/compare/${candidate}...${tip}`, 'repoDownloadFailed', { method: 'GET', signal })
   if (response.status === 404) {
     await response.body?.cancel()
     return false
-  }
-  if (!response.ok) {
-    await response.body?.cancel()
-    throw new Error('Could not verify remote history')
   }
   const { status } = await response.json()
   return status === 'ahead' || status === 'identical'
@@ -182,8 +192,8 @@ export async function cloneRepository(fullName: string, localProjectPath: string
       singleBranch: true,
       noTags: true,
     })
-  } catch {
-    throw new RepositoryFailure('repoDownloadFailed')
+  } catch (error) {
+    throw new RepositoryFailure(gitAccessError(error) ?? 'repoDownloadFailed')
   }
 }
 
