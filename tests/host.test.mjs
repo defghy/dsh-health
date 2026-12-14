@@ -908,14 +908,18 @@ test('medical upload atomically registers unique names and recovers an orphaned 
   assert.equal(results.filter(result => result.ok && !result.duplicate).length, 1)
   assert.equal(results.filter(result => result.ok && result.duplicate).length, 2)
   const queue = await readQueue(host, id)
+  assert.equal(queue.files.length, 1)
   assert.equal(queue.files[0].savedName, savedName)
   for (const state of ['queued', 'parsing', 'succeeded', 'failed']) {
     await writeFile(join(host.local, 'rawfiles.json'), JSON.stringify({ [savedName]: { state } }))
-    assert.deepEqual(await uploadReport(host, '报告.PDF', 'report'), { ok: true, duplicate: true, state })
+    const duplicate = state === 'succeeded' || state === 'queued'
+    assert.deepEqual(await uploadReport(host, '报告.PDF', 'report'), {
+      ok: true, duplicate, state: duplicate ? state : 'queued',
+    })
   }
   assert.equal((await uploadReport(host, '报告.PDF', 'other')).duplicate, false)
   assert.equal((await uploadReport(host, 'other.PDF', 'report')).duplicate, false)
-  assert.deepEqual((await medicalStatus(host)).counts, { queued: 2, parsing: 0, succeeded: 0, failed: 1 })
+  assert.deepEqual((await medicalStatus(host)).counts, { queued: 3, parsing: 0, succeeded: 0, failed: 0 })
   assert.equal(git(host.local, 'ls-files', 'raw', 'parse.json'), '')
 })
 
@@ -941,8 +945,8 @@ test('medical queue fills missing index entries and preserves existing repositor
     [reportName('remote')]: { state: 'parsing' },
   })
   await host.post('patients', { action: 'select', key: 'alice' })
-  assert.deepEqual(await uploadReport(host, 'remote.pdf', 'remote'), { ok: true, duplicate: true, state: 'parsing' })
-  await assert.rejects(access(join(host.local, 'raw')), { code: 'ENOENT' })
+  assert.deepEqual(await uploadReport(host, 'remote.pdf', 'remote'), { ok: true, duplicate: false, state: 'queued' })
+  assert.equal(await readFile(join(host.local, 'raw', reportName('remote')), 'utf8'), 'remote')
   assert.equal((await host.post('sync', { action: 'status', bindingId: id })).status.state, 'pending')
   t.mock.timers.tick(0)
   await syncState(host, id, 'idle')
@@ -1103,6 +1107,7 @@ test('medical sessions recover before prompt, after acceptance, while running an
   dsh.beforeCreate = () => create.promise
   await uploadReport(host, 'first.pdf', 'one')
   await eventually(() => dsh.creates.length, count => count === 1, 'creation started')
+  assert.equal((await uploadReport(host, 'first.pdf', 'one')).duplicate, true)
   const original = (await readQueue(host, id)).batches[0]
   host.restart()
   dsh.beforeCreate = () => 'resolved-session'
@@ -1136,6 +1141,31 @@ test('medical sessions recover before prompt, after acceptance, while running an
   assert.equal(dsh.prompts.length, 2)
 })
 
+test('reupload retries interrupted parsing but skips files in the active session', async t => {
+  const dsh = mockMedicalDsh()
+  const host = await fixture(t, { empty: false, dsh })
+  const { id } = await host.start()
+  await host.post('patients', { action: 'select', key: 'alice' })
+  const upload = () => uploadReport(host, 'report.pdf', 'report')
+  await upload()
+  await promptCount(dsh, 1)
+  const [name] = getArguments(dsh.prompts[0]).files
+  dsh.end(dsh.prompts[0].sessionId, 'interrupted')
+  assert.equal((await batchState(host, 0, 'interrupted')).counts.parsing, 1)
+  assert.deepEqual(await upload(), { ok: true, duplicate: false, state: 'queued' })
+  await promptCount(dsh, 2)
+  assert.deepEqual(getArguments(dsh.prompts[1]).files, [name])
+  assert.equal((await readQueue(host, id)).files.length, 1)
+
+  assert.deepEqual(await upload(), { ok: true, duplicate: true, state: 'parsing' })
+  assert.equal((await readQueue(host, id)).files[0].state, 'parsing')
+  await uploadReport(host, 'next.pdf', 'next')
+  runMedicalScript(host.local, name, [{ type: 'lab', name: 'Lab', items: [] }])
+  dsh.end(dsh.prompts[1].sessionId, 'completed')
+  await promptCount(dsh, 3)
+  assert.deepEqual(getArguments(dsh.prompts[2]).files, [(await readQueue(host, id)).files[1].savedName])
+})
+
 test('medical settlement preserves script results and recovers from a session query failure', async t => {
   const dsh = mockMedicalDsh()
   const host = await fixture(t, { empty: false, dsh })
@@ -1151,6 +1181,7 @@ test('medical settlement preserves script results and recovers from a session qu
   const [success, failure] = getArguments(dsh.prompts[1]).files
   runMedicalScript(host.local, success, [{ type: 'lab', name: 'Lab', items: [] }])
   runMedicalScript(host.local, failure, [], '无文字')
+  assert.deepEqual(await uploadReport(host, 'third.pdf', 'third'), { ok: true, duplicate: true, state: 'failed' })
   await rename(raw, `${raw}.saved`)
   await writeFile(raw, 'temporary path error')
   dsh.observeErrors = 1
@@ -1160,8 +1191,11 @@ test('medical settlement preserves script results and recovers from a session qu
   assert.deepEqual((await readRawFiles(host))[failure], { state: 'failed', reason: '无文字' })
   await rm(raw)
   await rename(`${raw}.saved`, raw)
-  assert.equal((await uploadReport(host, 'third.pdf', 'third')).state, 'failed')
-  assert.equal(dsh.prompts.length, 2)
+  assert.equal((await uploadReport(host, 'second.pdf', 'second')).duplicate, true)
+  assert.equal((await uploadReport(host, 'third.pdf', 'third')).state, 'queued')
+  await promptCount(dsh, 3)
+  assert.deepEqual(getArguments(dsh.prompts[2]).files, [failure])
+  assert.deepEqual((await readRawFiles(host))[failure], { state: 'parsing' })
 })
 
 test('medical sync recovers the handoff, merges edits and excludes raw queue data', async t => {

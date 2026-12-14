@@ -9,7 +9,7 @@ import { selectedPatient } from '@host/routes/patients/utils'
 import { getGitHubSettings } from '@host/store/github'
 import type { GitHubRepository } from '@host/types'
 import { isMissing } from '@host/utils/paths'
-import { readMedicalState, saveMedicalQueue } from './queue'
+import { activeMedicalBatch, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
 import { createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
 
@@ -137,11 +137,12 @@ class MedicalWorker {
       if (!this.validBinding()) return
       const state = await readMedicalState(this.repository)
       const { queue } = state
-      const active = queue.batches.find(batch => batch.bindingId === this.repository.id
-        && (batch.state === 'starting' || batch.state === 'running'))
+      const active = activeMedicalBatch(queue, this.repository.id)
       if (active || this.pauses) return active
 
-      const pending = queue.files.filter(file => file.state === 'queued').slice(0, 50)
+      // 仓库索引中的成功状态优先于本地排队记录。
+      const pending = queue.files.filter(file => file.state === 'queued'
+        && state.rawFiles[file.savedName]?.state !== 'succeeded').slice(0, 50)
       if (!pending.length || (await getBinding())?.id !== this.repository.id) return
       const patient = selectedPatient(this.repository, parsePatients(await readPatientFile(this.repository)))
       if (!patient) return

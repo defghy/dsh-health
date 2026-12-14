@@ -12006,6 +12006,9 @@ var RepositorySync = class {
 	}
 };
 // src_host/medical/queue.ts
+function activeMedicalBatch(queue, bindingId) {
+	return queue.batches.find((batch) => batch.bindingId === bindingId && (batch.state === "starting" || batch.state === "running"));
+}
 var rawFilesName = "rawfiles.json";
 var fileStates = [
 	"queued",
@@ -12101,7 +12104,7 @@ async function publishRawFiles(repository, { path, queue, rawFiles }) {
 		const latest = await readRawFiles(repository) ?? Object.create(null);
 		for (const [name, state] of Object.entries(pending)) {
 			const previous = latest[name]?.state;
-			if (previous !== "succeeded" && previous !== "failed") latest[name] = { state };
+			if (previous !== "succeeded" && (previous !== "failed" || state === "queued")) latest[name] = { state };
 		}
 		await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + "\n", { temporaryDirectory });
 		Object.assign(rawFiles, latest);
@@ -12389,9 +12392,9 @@ var MedicalWorker = class {
 			if (!this.validBinding()) return;
 			const state = await readMedicalState(this.repository);
 			const { queue } = state;
-			const active = queue.batches.find((batch) => batch.bindingId === this.repository.id && (batch.state === "starting" || batch.state === "running"));
+			const active = activeMedicalBatch(queue, this.repository.id);
 			if (active || this.pauses) return active;
-			const pending = queue.files.filter((file) => file.state === "queued").slice(0, 50);
+			const pending = queue.files.filter((file) => file.state === "queued" && state.rawFiles[file.savedName]?.state !== "succeeded").slice(0, 50);
 			if (!pending.length || (await getBinding())?.id !== this.repository.id) return;
 			const patient = selectedPatient(this.repository, parsePatients(await readPatientFile(this.repository)));
 			if (!patient) return;
@@ -13422,6 +13425,7 @@ function submitMedicalFiles(files) {
 async function uploadMedicalFiles(repository, files) {
 	const state = await readMedicalState(repository);
 	const { queue, rawFiles } = state;
+	const active = activeMedicalBatch(queue, repository.id);
 	const pending = [];
 	const results = [];
 	for (const file of files) try {
@@ -13429,22 +13433,28 @@ async function uploadMedicalFiles(repository, files) {
 		const contents = Buffer.from(await file.arrayBuffer());
 		const savedName = medicalFileName(file, contents);
 		const existing = rawFiles[savedName];
-		if (existing) {
+		let record = queue.files.find((item) => item.savedName === savedName);
+		if (existing?.state === "succeeded" || existing?.state === "queued" && record?.state === "queued" || active?.files.includes(savedName)) {
 			results.push({
 				ok: true,
 				duplicate: true,
-				state: existing.state
+				state: existing?.state ?? "parsing"
 			});
 			continue;
 		}
 		await saveMedicalFile(repository, savedName, contents);
-		const record = {
-			originalName: file.name,
-			savedName,
-			sequence: queue.files.length + 1,
-			state: "queued"
-		};
-		queue.files.push(record);
+		if (record) {
+			record.state = "queued";
+			delete record.batchId;
+		} else {
+			record = {
+				originalName: file.name,
+				savedName,
+				sequence: queue.files.length + 1,
+				state: "queued"
+			};
+			queue.files.push(record);
+		}
 		pending.push(record);
 		rawFiles[savedName] = { state: record.state };
 		results.push({

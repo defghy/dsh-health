@@ -35,6 +35,11 @@ export interface MedicalQueue {
   pendingRawFiles?: Record<string, MedicalFileState>
 }
 
+export function activeMedicalBatch(queue: MedicalQueue, bindingId: string) {
+  return queue.batches.find(batch => batch.bindingId === bindingId
+    && (batch.state === 'starting' || batch.state === 'running'))
+}
+
 type RawFiles = Record<string, { state: MedicalFileState, reason?: string }>
 interface MedicalState {
   path: string
@@ -150,11 +155,11 @@ async function publishRawFiles(repository: GitHubRepository, { path, queue, rawF
   if (pending) {
     const root = repository.localProjectPath
     const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName))
-    // 写入前读取索引，保留会话已落盘的终态。
+    // 保留已成功的结果，重新入队时清除旧的失败原因。
     const latest = await readRawFiles(repository) ?? Object.create(null)
     for (const [name, state] of Object.entries(pending)) {
       const previous = latest[name]?.state
-      if (previous !== 'succeeded' && previous !== 'failed') latest[name] = { state }
+      if (previous !== 'succeeded' && (previous !== 'failed' || state === 'queued')) latest[name] = { state }
     }
     await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + '\n', { temporaryDirectory })
     Object.assign(rawFiles, latest)

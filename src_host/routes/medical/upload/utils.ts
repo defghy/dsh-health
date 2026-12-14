@@ -1,7 +1,7 @@
 import { getBinding } from '@host/binding'
 import { repoQueue } from '@host/global'
 import {
-  MedicalFailure, medicalFileName, readMedicalState, saveMedicalFile, saveMedicalQueue,
+  MedicalFailure, activeMedicalBatch, medicalFileName, readMedicalState, saveMedicalFile, saveMedicalQueue,
 } from '@host/medical/queue'
 import { wakeMedicalQueue } from '@host/medical/worker'
 import type { GitHubRepository, MedicalError, MedicalUploadResult } from '@host/types'
@@ -47,6 +47,7 @@ export function submitMedicalFiles(files: FormDataEntryValue[]): Promise<Medical
 async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataEntryValue[]) {
   const state = await readMedicalState(repository)
   const { queue, rawFiles } = state
+  const active = activeMedicalBatch(queue, repository.id)
   const pending: typeof queue.files = []
   const results: MedicalUploadResult[] = []
   for (const file of files) {
@@ -55,13 +56,20 @@ async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataE
       const contents = Buffer.from(await file.arrayBuffer())
       const savedName = medicalFileName(file, contents)
       const existing = rawFiles[savedName]
-      if (existing) {
-        results.push({ ok: true, duplicate: true, state: existing.state })
+      let record = queue.files.find(item => item.savedName === savedName)
+      if (existing?.state === 'succeeded' || (existing?.state === 'queued' && record?.state === 'queued')
+          || active?.files.includes(savedName)) {
+        results.push({ ok: true, duplicate: true, state: existing?.state ?? 'parsing' })
         continue
       }
       await saveMedicalFile(repository, savedName, contents)
-      const record = { originalName: file.name, savedName, sequence: queue.files.length + 1, state: 'queued' as const }
-      queue.files.push(record)
+      if (record) {
+        record.state = 'queued'
+        delete record.batchId
+      } else {
+        record = { originalName: file.name, savedName, sequence: queue.files.length + 1, state: 'queued' }
+        queue.files.push(record)
+      }
       pending.push(record)
       rawFiles[savedName] = { state: record.state }
       results.push({ ok: true, duplicate: false, state: record.state })
