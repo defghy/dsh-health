@@ -160,6 +160,11 @@
     overflow-wrap: anywhere;
   }
 
+  .health-queue-toast .adm-toast-main {
+    max-width: min(90vw, 360px);
+    text-align: center;
+  }
+
   .health-loading { color: var(--adm-color-text-secondary); }
 
   @media (prefers-reduced-motion: reduce) {

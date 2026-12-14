@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Toast as AntToast } from 'antd-mobile'
 import { Link } from 'react-router'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
 import { reqMedicalStatus, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
+import { appEl } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
 import type { Translate } from '@client/components/Controls'
 import { AiSessions } from './AiSessions'
@@ -111,6 +113,15 @@ export function TabUploadMed({ t, sessionNavigation }: {
       const result = await reqUploadMedicalFiles(files)
       if (view.current !== instance) return
       setFeedback(result)
+      if (result.ok && result.uploaded > 0) {
+        AntToast.show({
+          getContainer: appEl,
+          position: 'center',
+          maskClassName: 'health-queue-toast',
+          content: t('medicalQueueNotice').replace('{count}', String(result.uploaded)),
+          duration: 2500,
+        })
+      }
       refresh.current()
     } catch (error) {
       if (view.current !== instance || (error instanceof DOMException && error.name === 'AbortError')) return
