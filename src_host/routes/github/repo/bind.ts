@@ -13,10 +13,11 @@ import { getGitHubSettings, saveGitHubSettings } from '@host/store/github'
 import { wakeMedicalQueue } from '@host/medical/worker'
 import { copyRepositoryTemplate } from '@host/templates/copy-repo'
 import { installSkills } from '@host/templates/skills/install'
-import type { GitHubRepository, RepositoryResult } from '@host/types'
+import type { CheckoutOptions, DownloadPayload, RepositoryResult } from '@host/types'
 
 // 查找或创建远端仓库，清理本地旧目录后完成绑定。
-export async function bindRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
+export async function bindRepository(fullName: string, payload: DownloadPayload | { action: 'create' }): Promise<RepositoryResult> {
+  const { action } = payload
   const existing = await getBinding()
   if (existing) return { ok: true, action, repository: existing }
   if (hasConfiguredRepository()) return { ok: false, error: 'bindingRequiresDisconnect' }
@@ -41,7 +42,11 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
   const repository = { ...remote, id: randomUUID(), localProjectPath: join(root, `health_${timestamp}`) }
   await saveGitHubSettings({ initializing: repository })
 
-  await initializeCheckout(root, repository, !existingRemote)
+  await initializeCheckout(root, {
+    ...repository,
+    isNewRemote: !existingRemote,
+    onProgress: action === 'download' ? payload.onProgress : undefined,
+  })
   const templateFiles = await copyRepositoryTemplate(repository)
   const skillFiles = await installSkills(repository.localProjectPath).catch(error => {
     console.warn('[dsh-health] Skill installation failed', error)
@@ -68,7 +73,8 @@ async function clearCheckoutDirectories(root: string) {
 }
 
 // 在临时目录初始化 Git，完成后再发布到本地仓库路径。
-async function initializeCheckout(root: string, { localProjectPath: dir, fullName, branch }: GitHubRepository, isNewRemote: boolean) {
+async function initializeCheckout(root: string, checkout: CheckoutOptions & { isNewRemote: boolean }) {
+  const { localProjectPath: dir, fullName, branch, isNewRemote } = checkout
   const temporary = await mkdtemp(join(root, '.health-'))
   try {
     const options = { fs, dir: temporary }
@@ -77,7 +83,7 @@ async function initializeCheckout(root: string, { localProjectPath: dir, fullNam
       await setConfig({ ...options, path: 'remote.origin.url', value: `${githubUrl}${fullName}.git` })
       await setConfig({ ...options, path: 'remote.origin.fetch', value: '+refs/heads/*:refs/remotes/origin/*' })
     } else {
-      await cloneRepository(fullName, temporary, branch)
+      await cloneRepository({ ...checkout, localProjectPath: temporary })
     }
     // 空仓库 clone 后没有检出分支，只需在本地补齐 HEAD 和跟踪配置。
     if (isNewRemote || !await readBranch(temporary, branch)) {

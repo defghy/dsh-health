@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { setTimeout as wait } from 'node:timers/promises'
 import { apply } from '../index.js'
+import { reqDownloadRepo } from '../src_client/api.ts'
 
 const auth = 'github/auth'
 const repo = 'github/repo'
@@ -154,7 +155,8 @@ async function fixture(t, { branch = 'main', empty = true, withGitignore = false
     return http.request({ ...options, protocol: 'http:', hostname: '127.0.0.1', port: server.address().port }, callback)
   })
   t.mock.method(globalThis, 'fetch', async (input, options) => {
-    const url = new URL(input)
+    const url = new URL(input, 'http://dsh.test/')
+    if (url.hostname === 'dsh.test') return routes.get(url.pathname)(new Request(url, options))
     assert.equal(url.hostname, 'api.github.com')
     if (url.pathname === '/user') {
       if (authUnavailable) return new Response(null, { status: 503 })
@@ -249,6 +251,7 @@ async function fixture(t, { branch = 'main', empty = true, withGitignore = false
   })
 
   async function post(path, { action, ...body }, form) {
+    if (path === repo && action === 'download') return reqDownloadRepo(body.fullName, () => {})
     const query = new URLSearchParams({ action })
     const request = new Request(`http://dsh.test/api/dsh-health/${path}?${query}`, {
       method: 'POST',
@@ -658,6 +661,27 @@ test('sync finishes an older prepared commit and stages the latest files for the
   clock.tick(20000)
   await syncState(f, id, 'idle')
   assert.equal(git(f.remotePath, 'show', 'main:notes.txt'), 'latest version')
+})
+
+test('download streams clone progress to the client before publishing the checkout', async t => {
+  const f = await fixture(t, { empty: false })
+  await f.post(auth, { action: 'authorize', pat: 'test_pat' })
+  const progress = []
+  const result = await reqDownloadRepo('tester/health', event => {
+    progress.push(event)
+    if (progress.length === 1) assert.equal(f.refRequests(), 0)
+  })
+  assert.equal(progress[0].message, 'Connecting to GitHub...')
+  assert.ok(progress.some(event => event.message.startsWith('Receiving objects 100%') && event.percent === 100))
+  assert.equal(result.ok, true)
+  assert.equal(result.action, 'download')
+})
+
+test('streamed download preserves clone errors', async t => {
+  const f = await fixture(t, { branch: 'trunk', empty: false })
+  await f.post(auth, { action: 'authorize', pat: 'test_pat' })
+  const result = await reqDownloadRepo('tester/health', () => {})
+  assert.equal(result.error, 'repoDownloadFailed')
 })
 
 test('download clones main directly even when the API advertises trunk', async t => {

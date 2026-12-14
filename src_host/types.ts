@@ -36,10 +36,18 @@ export interface GitHubRepository {
   branch: string
 }
 
+export type DownloadProgress = { message: string; percent?: number }
+export type ReportDownload = (progress: DownloadProgress) => void
+
+export type DownloadPayload = { action: 'download'; fullName: string; onProgress?: ReportDownload }
+export type CheckoutOptions = Pick<GitHubRepository, 'fullName' | 'localProjectPath' | 'branch'> & {
+  onProgress?: ReportDownload
+}
+
 export type RepositoryRequest =
   | { action: 'status' | 'find' | 'retryCleanup' }
   | { action: 'disconnect' }
-  | { action: 'download'; fullName: string }
+  | DownloadPayload
   | { action: 'create'; fullName?: string }
 
 export type RepositoryAccessError = 'invalidPat' | 'repoAccessDenied' | 'githubRateLimited'
@@ -61,7 +69,7 @@ export type RepositoryResult =
   | { ok: true; action: 'find'; fullName: string; available: boolean }
   | { ok: true; action: 'create' | 'download'; repository: GitHubRepository }
   | { ok: true; action: 'disconnect' | 'retryCleanup'; cleanup: CleanupResult }
-  | { ok: false; error: RepositoryError; cleanup?: CleanupResult }
+  | { ok: false; error: RepositoryError }
 
 export type WorkspaceRequest =
   | { action: 'status' | 'create'; bindingId?: string }

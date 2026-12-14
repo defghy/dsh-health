@@ -11614,7 +11614,20 @@ async function remoteContains(fullName, candidate, tip, signal) {
 	const { status } = await response.json();
 	return status === "ahead" || status === "identical";
 }
-async function cloneRepository(fullName, localProjectPath, branch) {
+async function cloneRepository(options) {
+	const { fullName, localProjectPath, branch, onProgress } = options;
+	const prefix = "[dsh-health] git clone";
+	let lastPhase = "";
+	let lastLoaded = -1;
+	let lastLog = 0;
+	function log(message, percent) {
+		console.info(prefix, message);
+		onProgress?.({
+			message,
+			percent
+		});
+	}
+	log("Connecting to GitHub...");
 	try {
 		await (0, import_isomorphic_git.clone)({
 			fs,
@@ -11624,9 +11637,22 @@ async function cloneRepository(fullName, localProjectPath, branch) {
 			ref: branch,
 			depth: 1,
 			singleBranch: true,
-			noTags: true
+			noTags: true,
+			onProgress({ phase, loaded, total }) {
+				const now = Date.now();
+				if (phase === lastPhase) {
+					if (loaded === lastLoaded || loaded !== total && now - lastLog < 1e3) return;
+				}
+				lastPhase = phase;
+				lastLoaded = loaded;
+				lastLog = now;
+				const percent = total ? Math.floor(loaded / total * 100) : void 0;
+				log(total ? `${phase} ${percent}% (${loaded}/${total})` : `${phase} ${loaded}`, percent);
+			}
 		});
+		log("Clone complete. Setting up repository...");
 	} catch (error) {
+		console.warn(prefix, "Failed");
 		throw new RepositoryFailure(gitAccessError(error) ?? "repoDownloadFailed");
 	}
 }
@@ -12840,7 +12866,8 @@ async function copyRepositoryTemplate({ localProjectPath: dir, branch }) {
 	return paths;
 }
 // src_host/routes/github/repo/bind.ts
-async function bindRepository(fullName, action) {
+async function bindRepository(fullName, payload) {
+	const { action } = payload;
 	const existing = await getBinding();
 	if (existing) return {
 		ok: true,
@@ -12882,7 +12909,11 @@ async function bindRepository(fullName, action) {
 		localProjectPath: join(root, `health_${timestamp}`)
 	};
 	await saveGitHubSettings({ initializing: repository });
-	await initializeCheckout(root, repository, !existingRemote);
+	await initializeCheckout(root, {
+		...repository,
+		isNewRemote: !existingRemote,
+		onProgress: action === "download" ? payload.onProgress : void 0
+	});
 	const templateFiles = await copyRepositoryTemplate(repository);
 	const skillFiles = await installSkills(repository.localProjectPath).catch((error) => {
 		console.warn("[dsh-health] Skill installation failed", error);
@@ -12911,7 +12942,8 @@ async function clearCheckoutDirectories(root) {
 		force: true
 	})));
 }
-async function initializeCheckout(root, { localProjectPath: dir, fullName, branch }, isNewRemote) {
+async function initializeCheckout(root, checkout) {
+	const { localProjectPath: dir, fullName, branch, isNewRemote } = checkout;
 	const temporary = await mkdtemp(join(root, ".health-"));
 	try {
 		const options = {
@@ -12933,7 +12965,10 @@ async function initializeCheckout(root, { localProjectPath: dir, fullName, branc
 				path: "remote.origin.fetch",
 				value: "+refs/heads/*:refs/remotes/origin/*"
 			});
-		} else await cloneRepository(fullName, temporary, branch);
+		} else await cloneRepository({
+			...checkout,
+			localProjectPath: temporary
+		});
 		if (isNewRemote || !await readBranch(temporary, branch)) {
 			await (0, import_isomorphic_git.writeRef)({
 				...options,
@@ -12971,7 +13006,7 @@ async function createRepository(fullName, requestedName) {
 		ok: false,
 		error: "repoInvalid"
 	};
-	return bindRepository(fullName, "create");
+	return bindRepository(fullName, { action: "create" });
 }
 // src_host/routes/github/repo/disconnect.ts
 function disconnectRepository() {
@@ -12991,12 +13026,12 @@ function disconnectRepository() {
 	}));
 }
 // src_host/routes/github/repo/download.ts
-async function downloadRepository(fullName, requestedName) {
-	if (!matchesRepositoryName(fullName, requestedName)) return {
+async function downloadRepository(fullName, payload) {
+	if (!matchesRepositoryName(fullName, payload.fullName)) return {
 		ok: false,
 		error: "repoInvalid"
 	};
-	return bindRepository(fullName, "download");
+	return bindRepository(fullName, payload);
 }
 // src_host/routes/github/repo/find.ts
 async function findRepository(fullName) {
@@ -13036,7 +13071,31 @@ async function handleRepository(request) {
 		}));
 		return Response.json(result);
 	}
-	const result = await repoQueue.add(async () => {
+	if (payload?.action === "download") return streamDownload(payload);
+	return Response.json(await runRepositoryAction(payload));
+}
+function streamDownload(payload) {
+	const encoder = new TextEncoder();
+	let cancelled = false;
+	const body = new ReadableStream({
+		async start(controller) {
+			const send = (data) => {
+				if (!cancelled) controller.enqueue(encoder.encode(JSON.stringify(data) + "\n"));
+			};
+			send({ result: await runRepositoryAction({
+				...payload,
+				onProgress: (progress) => send({ progress })
+			}) });
+			if (!cancelled) controller.close();
+		},
+		cancel() {
+			cancelled = true;
+		}
+	});
+	return new Response(body, { headers: { "Content-Type": "application/x-ndjson" } });
+}
+function runRepositoryAction(payload) {
+	return repoQueue.add(async () => {
 		try {
 			if (payload?.action === "retryCleanup") return await retryRepositoryCleanup();
 			const user = getVerifiedUser();
@@ -13048,7 +13107,7 @@ async function handleRepository(request) {
 			switch (payload?.action) {
 				case "status": return await getRepositoryStatus();
 				case "find": return await findRepository(fullName);
-				case "download": return await downloadRepository(fullName, payload.fullName);
+				case "download": return await downloadRepository(fullName, payload);
 				case "create": return await createRepository(fullName, payload.fullName);
 				default: return {
 					ok: false,
@@ -13062,7 +13121,6 @@ async function handleRepository(request) {
 			};
 		}
 	});
-	return Response.json(result);
 }
 // src_host/routes/github/index.ts
 onInitCtx((ctx) => {

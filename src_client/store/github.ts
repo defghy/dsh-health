@@ -1,6 +1,6 @@
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
-import type { CleanupResult, GitHubRepository, GitHubUser } from '@host/types'
+import type { CleanupResult, GitHubRepository, GitHubUser, ReportDownload } from '@host/types'
 import {
   reqAuthStatus, reqAuthorizePat, reqCreateRepo, reqDisconnectAuth, reqDisconnectRepo,
   reqDownloadRepo, reqFindRepo, reqRepoStatus, reqRetryRepoCleanup,
@@ -21,7 +21,7 @@ interface BindingStore {
   readRepositoryBinding: () => Promise<BindingState>
   authorizePat: (pat: string) => Promise<void>
   findRepository: () => Promise<boolean>
-  bindRepository: (action: 'create' | 'download') => Promise<void>
+  bindRepository: (action: 'create' | 'download', report: ReportDownload) => Promise<void>
   disconnectPat: () => Promise<void>
   disconnectRepository: () => Promise<void>
   retryCleanup: () => Promise<void>
@@ -142,13 +142,12 @@ export const bindingStore = createStore<BindingStore>()((set, get) => {
       if (result.action !== 'find') throw new Error('Unexpected repository lookup')
       return result.available
     },
-    bindRepository: action => write(async save => {
+    bindRepository: (action, report) => write(async save => {
       const binding = get().binding
       if (!binding?.user) throw new BindingRequestError('invalidPat')
       const fullName = `${binding.user.login}/health`
-      const result = await (action === 'create' ? reqCreateRepo(fullName) : reqDownloadRepo(fullName))
+      const result = await (action === 'create' ? reqCreateRepo(fullName) : reqDownloadRepo(fullName, report))
       if (result.ok === false) {
-        if (result.cleanup) save({ ...binding, cleanup: result.cleanup })
         throw new BindingRequestError(action === 'create' && result.error === 'repoAccessDenied' ? 'repoCreateAccessDenied' : result.error)
       }
       if (result.action !== action) throw new Error('Unexpected binding result')

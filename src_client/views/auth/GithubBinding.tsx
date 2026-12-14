@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import type { DownloadProgress } from '@host/types'
 import { Progress, RequestError } from '@client/components/Controls'
 import { useModal } from '@client/hooks/useModal'
 import type { Translate } from '@client/components/Controls'
@@ -29,6 +30,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   // Skips the commit for the mount render: entering the page must not steal focus.
   const mounted = useRef(false)
   const [busy, setBusy] = useState<string>()
+  const [download, setDownload] = useState<DownloadProgress>()
   const [error, setError] = useState<string>()
   const { confirm } = useModal(t)
   const [requiresDisconnect, setRequiresDisconnect] = useState(false)
@@ -104,7 +106,8 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
       if (result === 'cancel') return
     }
     return run(action === 'create' ? 'repoCreating' : 'repoDownloading', async () => {
-      await bindRepository(action)
+      setDownload(undefined)
+      await bindRepository(action, setDownload)
       void loadPatients()
       enterStep(3)
     })
@@ -194,7 +197,12 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
           <WorkspaceStep key={repository.id} onDone={onDone}
             onBindingChanged={onBindingChanged} t={t} />
         )}
-        {busy && <Progress label={t(busy)} />}
+        {busy === 'repoDownloading' ? (
+          <div className="health-download">
+            <p role="status">{download?.message ?? t(busy)}</p>
+            <progress aria-label={t(busy)} max={100} value={download?.percent} />
+          </div>
+        ) : busy && <Progress label={t(busy)} />}
         {error && <RequestError message={error} retry={recover(error)} t={t} />}
       </AntCard>
 
@@ -217,6 +225,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
 
 const styles = `
 .health-panel {
+  .health-download progress { width: 100%; accent-color: var(--adm-color-primary); }
   .health-step, .health-path { font-size: .875rem; }
   .health-path { overflow-wrap: anywhere; }
   .health-repository-details { margin: 0; font-size: .875rem; }

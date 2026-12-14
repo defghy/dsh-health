@@ -3,7 +3,7 @@ import { clone as gitClone, Errors, listServerRefs, push as gitPush, resolveRef 
 import gitHttp from 'isomorphic-git/http/node'
 import { REPO_BRANCH } from './global'
 import { getGitHubSettings } from './store/github'
-import type { AuthorizationError, GitHubUser, RepositoryAccessError, RepositoryError } from './types'
+import type { AuthorizationError, CheckoutOptions, GitHubUser, RepositoryAccessError, RepositoryError } from './types'
 
 type GitHubFailure = { ok: false; error: AuthorizationError }
 type GitHubRequestOptions = { method: 'GET'; signal?: AbortSignal } | { method: 'POST'; body: object; signal?: AbortSignal }
@@ -180,7 +180,18 @@ export async function remoteContains(fullName: string, candidate: string, tip: s
   return status === 'ahead' || status === 'identical'
 }
 
-export async function cloneRepository(fullName: string, localProjectPath: string, branch: string) {
+// 浅克隆项目，切换阶段和阶段完成时立即输出进度。
+export async function cloneRepository(options: CheckoutOptions) {
+  const { fullName, localProjectPath, branch, onProgress } = options
+  const prefix = '[dsh-health] git clone'
+  let lastPhase = ''
+  let lastLoaded = -1
+  let lastLog = 0
+  function log(message: string, percent?: number) {
+    console.info(prefix, message)
+    onProgress?.({ message, percent })
+  }
+  log('Connecting to GitHub...')
   try {
     await gitClone({
       fs,
@@ -191,8 +202,21 @@ export async function cloneRepository(fullName: string, localProjectPath: string
       depth: 1,
       singleBranch: true,
       noTags: true,
+      onProgress({ phase, loaded, total }) {
+        const now = Date.now()
+        if (phase === lastPhase) {
+          if (loaded === lastLoaded || (loaded !== total && now - lastLog < 1000)) return
+        }
+        lastPhase = phase
+        lastLoaded = loaded
+        lastLog = now
+        const percent = total ? Math.floor(loaded / total * 100) : undefined
+        log(total ? `${phase} ${percent}% (${loaded}/${total})` : `${phase} ${loaded}`, percent)
+      },
     })
+    log('Clone complete. Setting up repository...')
   } catch (error) {
+    console.warn(prefix, 'Failed')
     throw new RepositoryFailure(gitAccessError(error) ?? 'repoDownloadFailed')
   }
 }

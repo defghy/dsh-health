@@ -1,15 +1,19 @@
 import type {
-  AuthorizationResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, RepositoryResult, SyncResult, WorkspaceResult,
+  AuthorizationResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, ReportDownload, RepositoryResult, SyncResult, WorkspaceResult,
 } from '@host/types'
 
-async function postJson<TResult>(path: string, body: Record<string, unknown> = {}): Promise<TResult> {
+async function post(path: string, body: Record<string, unknown>) {
   const response = await fetch(`api/dsh-health/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)
-  return response.json()
+  return response
+}
+
+async function postJson<TResult>(path: string, body: Record<string, unknown> = {}): Promise<TResult> {
+  return (await post(path, body)).json()
 }
 
 /** 查询 GitHub 授权状态。 */
@@ -47,9 +51,22 @@ export function reqDisconnectRepo() {
   return postJson<RepositoryResult>('github/repo?action=disconnect')
 }
 
-/** 下载仓库。 */
-export function reqDownloadRepo(fullName: string) {
-  return postJson<RepositoryResult>('github/repo?action=download', { fullName })
+// 按行读取下载进度，保留跨网络分块的半行数据。
+export async function reqDownloadRepo(fullName: string, report: ReportDownload): Promise<RepositoryResult> {
+  const response = await post('github/repo?action=download', { fullName })
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let pending = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) throw new Error('Missing download result')
+    const lines = (pending + value).split('\n')
+    pending = lines.pop()
+    for (const line of lines) {
+      const event = JSON.parse(line)
+      if (event.result) return event.result
+      report(event.progress)
+    }
+  }
 }
 
 /** 创建仓库。 */

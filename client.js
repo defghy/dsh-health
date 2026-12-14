@@ -21179,14 +21179,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			appEl = node;
 		}
 		// src_client/api.ts
-		async function postJson(path, body = {}) {
+		async function post(path, body) {
 			const response = await fetch(`api/dsh-health/${path}`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(body)
 			});
 			if (!response.ok) throw new Error(`Health request failed (${response.status})`);
-			return response.json();
+			return response;
+		}
+		async function postJson(path, body = {}) {
+			return (await post(path, body)).json();
 		}
 		/** 查询 GitHub 授权状态。 */
 		function reqAuthStatus() {
@@ -21216,9 +21219,20 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function reqDisconnectRepo() {
 			return postJson("github/repo?action=disconnect");
 		}
-		/** 下载仓库。 */
-		function reqDownloadRepo(fullName) {
-			return postJson("github/repo?action=download", { fullName });
+		async function reqDownloadRepo(fullName, report) {
+			const reader = (await post("github/repo?action=download", { fullName })).body.pipeThrough(new TextDecoderStream()).getReader();
+			let pending = "";
+			while (true) {
+				const { done, value } = await reader.read();
+				if (done) throw new Error("Missing download result");
+				const lines = (pending + value).split("\n");
+				pending = lines.pop();
+				for (const line of lines) {
+					const event = JSON.parse(line);
+					if (event.result) return event.result;
+					report(event.progress);
+				}
+			}
 		}
 		/** 创建仓库。 */
 		function reqCreateRepo(fullName) {
@@ -21556,18 +21570,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					if (result.action !== "find") throw new Error("Unexpected repository lookup");
 					return result.available;
 				},
-				bindRepository: (action) => write(async (save) => {
+				bindRepository: (action, report) => write(async (save) => {
 					const binding = get().binding;
 					if (!binding?.user) throw new BindingRequestError("invalidPat");
 					const fullName = `${binding.user.login}/health`;
-					const result = await (action === "create" ? reqCreateRepo(fullName) : reqDownloadRepo(fullName));
-					if (result.ok === false) {
-						if (result.cleanup) save({
-							...binding,
-							cleanup: result.cleanup
-						});
-						throw new BindingRequestError(action === "create" && result.error === "repoAccessDenied" ? "repoCreateAccessDenied" : result.error);
-					}
+					const result = await (action === "create" ? reqCreateRepo(fullName) : reqDownloadRepo(fullName, report));
+					if (result.ok === false) throw new BindingRequestError(action === "create" && result.error === "repoAccessDenied" ? "repoCreateAccessDenied" : result.error);
 					if (result.action !== action) throw new Error("Unexpected binding result");
 					save({
 						...binding,
@@ -21870,6 +21878,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const stepHeading = (0, react$1.useRef)(null);
 			const mounted = (0, react$1.useRef)(false);
 			const [busy, setBusy] = (0, react$1.useState)();
+			const [download, setDownload] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const { confirm } = useModal(t);
 			const [requiresDisconnect, setRequiresDisconnect] = (0, react$1.useState)(false);
@@ -21933,7 +21942,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 					}) === "cancel") return;
 				}
 				return run(action === "create" ? "repoCreating" : "repoDownloading", async () => {
-					await bindRepository(action);
+					setDownload(void 0);
+					await bindRepository(action, setDownload);
 					loadPatients();
 					enterStep(3);
 				});
@@ -22007,7 +22017,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				onDone,
 				onBindingChanged,
 				t
-			}), busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			}), busy === "repoDownloading" ? /* @__PURE__ */ react$1.default.createElement("div", { className: "health-download" }, /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, download?.message ?? t(busy)), /* @__PURE__ */ react$1.default.createElement("progress", {
+				"aria-label": t(busy),
+				max: 100,
+				value: download?.percent
+			})) : busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: error,
 				retry: recover(error),
 				t
@@ -22024,6 +22038,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		var styles$2 = `
 .health-panel {
+  .health-download progress { width: 100%; accent-color: var(--adm-color-primary); }
   .health-step, .health-path { font-size: .875rem; }
   .health-path { overflow-wrap: anywhere; }
   .health-repository-details { margin: 0; font-size: .875rem; }
