@@ -22417,7 +22417,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		}
 		var dictionaries = {
 			zh: {
-				panel: "Health",
+				panel: "健康-Health",
 				records: "病历",
 				upload: "上传",
 				me: "我的",
@@ -22455,7 +22455,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalFileSucceeded: "已处理文件数",
 				medicalFileFailed: "处理失败文件数",
 				uploadFolder: "文件夹",
-				medicalFolderTitle: "批量导入医学资料",
+				medicalFolderTitle: "批量导入医疗报告",
 				medicalFolderNotice: "将导入所选文件夹及其子文件夹中的图片和 PDF。每份资料优先使用其中的患者信息。资料未注明患者时，使用开始解析时的当前患者。请选择资料尽量属于同一位患者的文件夹。",
 				medicalChooseFolder: "选择文件夹",
 				medicalFolderEmpty: "所选文件夹及其子文件夹中没有找到图片或 PDF。",
