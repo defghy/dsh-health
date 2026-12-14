@@ -6,6 +6,9 @@ import { dictionaries } from './messages'
 import { installParseSessionFilter } from './sessions'
 import type { SessionNavigation } from './views/upload-med/AiSessions'
 import type { SessionService, WorkspaceService } from './sessions'
+import eruda from 'eruda'
+
+eruda.init()
 
 interface ClientContext {
   effect(setup: () => () => void, label: string): () => void
