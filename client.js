@@ -22499,9 +22499,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 			const uploadDisabled = !status?.current || !!statusError || uploading;
 			const { confirm } = useModal(t);
 			async function confirmFolder() {
+				if (!status?.current) return;
+				const { name } = status.current;
 				if (await confirm({
 					title: t("medicalFolderTitle"),
-					content: t("medicalFolderNotice"),
+					content: /* @__PURE__ */ react$1.default.createElement("ul", { style: {
+						paddingLeft: "1.2em",
+						listStyle: "disc"
+					} }, /* @__PURE__ */ react$1.default.createElement("li", null, t("medicalFolderNotice")), /* @__PURE__ */ react$1.default.createElement("li", null, t("medicalFolderPatientNotice").replace("{name}", () => name))),
 					confirmText: t("medicalChooseFolder")
 				}) === "cancel") return;
 				await uploadFiles(async () => {
@@ -22718,7 +22723,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalFileFailed: "处理失败文件数",
 				uploadFolder: "文件夹",
 				medicalFolderTitle: "批量导入医疗报告",
-				medicalFolderNotice: "将导入所选文件夹及其子文件夹中的图片和 PDF。优先使用报告中注明的患者信息。若报告未注明患者，则使用开始解析时的当前患者。请尽量选择只包含同一位患者报告的文件夹。",
+				medicalFolderNotice: "导入文件夹及子文件夹下的：图片，pdf文档",
+				medicalFolderPatientNotice: "保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}",
 				medicalChooseFolder: "选择文件夹",
 				medicalFolderEmpty: "所选文件夹及其子文件夹中没有找到图片或 PDF。",
 				medicalFolderUnsupported: "当前浏览器不支持选择文件夹。请通过「文件」选择报告。",
@@ -22863,7 +22869,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 				medicalFileFailed: "Files failed",
 				uploadFolder: "Folder",
 				medicalFolderTitle: "Import medical reports in bulk",
-				medicalFolderNotice: "Images and PDFs in the selected folder and its subfolders will be imported. If a report does not identify the patient, it will be assigned to the patient selected when processing starts. Whenever possible, choose a folder containing reports for only one patient.",
+				medicalFolderNotice: "Import images and PDFs from the selected folder and its subfolders.",
+				medicalFolderPatientNotice: "Make sure all reports belong to the same patient. If the patient cannot be identified from a report, it will be assigned to {name}.",
 				medicalChooseFolder: "Choose folder",
 				medicalFolderEmpty: "No images or PDFs were found in the selected folder or its subfolders.",
 				medicalFolderUnsupported: "This browser does not support folder selection. Use File to select reports.",

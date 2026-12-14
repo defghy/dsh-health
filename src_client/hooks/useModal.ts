@@ -6,7 +6,7 @@ import type { Translate } from '@client/components/Controls'
 
 type ModalOptions = {
   title: string
-  content: string
+  content: ModalShowProps['content']
   confirmText?: string
 }
 

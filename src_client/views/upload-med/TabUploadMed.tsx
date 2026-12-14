@@ -137,9 +137,16 @@ export function TabUploadMed({ t, sessionNavigation }: {
   const { confirm } = useModal(t)
 
   async function confirmFolder() {
+    if (!status?.current) return
+    const { name } = status.current
     const result = await confirm({
       title: t('medicalFolderTitle'),
-      content: t('medicalFolderNotice'),
+      content: (
+        <ul style={{ paddingLeft: '1.2em', listStyle: 'disc' }}>
+          <li>{t('medicalFolderNotice')}</li>
+          <li>{t('medicalFolderPatientNotice').replace('{name}', () => name)}</li>
+        </ul>
+      ),
       confirmText: t('medicalChooseFolder'),
     })
     if (result === 'cancel') return
