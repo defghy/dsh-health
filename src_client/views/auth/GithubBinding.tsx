@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Progress, RequestError } from '@client/components/Controls'
-import { useModal } from '@client/components/useModal'
+import { useModal } from '@client/hooks/useModal'
 import type { Translate } from '@client/components/Controls'
 import { bindingErrorMessage, useGithub } from '@client/store/github'
 import { loadPatients } from '@client/store/patients'

@@ -1,7 +1,7 @@
 import React from 'react'
 import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
 import { activateKeyboardAction } from '@client/components/Controls'
-import { useModal } from '@client/components/useModal'
+import { useModal } from '@client/hooks/useModal'
 import type { Translate } from '@client/components/Controls'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]

@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useState } from 'react'
 import type { Patient } from '@host/types'
 import { Progress, RequestError } from '@client/components/Controls'
-import { useModal } from '@client/components/useModal'
+import { useModal } from '@client/hooks/useModal'
 import type { Translate } from '@client/components/Controls'
 import { loadPatients, usePatients } from '@client/store/patients'
 

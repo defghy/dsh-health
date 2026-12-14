@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { Modal as AntModal, type ModalShowProps } from 'antd-mobile'
 import { appEl } from '@client/global'
-import type { Translate } from './Controls'
+import type { Translate } from '@client/components/Controls'
 
 type ModalOptions = {
   title: string

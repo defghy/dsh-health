@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import type { WorkspaceRegistration, WorkspaceResult } from '@host/types'
 import { reqCreateWorkspace, reqDeleteWorkspace, reqWorkspaceStatus } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
-import { useModal } from '@client/components/useModal'
+import { useModal } from '@client/hooks/useModal'
 import type { Translate } from '@client/components/Controls'
 import { BindingRequestError, bindingErrorMessage } from '@client/store/github'
 

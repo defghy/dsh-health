@@ -21441,7 +21441,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 		function usePatients() {
 			return useStore(patientStore);
 		}
-		// src_client/components/useModal.tsx
+		// src_client/hooks/useModal.ts
 		function modalContainer(title) {
 			const container = document.createElement("div");
 			container.setAttribute("role", "dialog");
