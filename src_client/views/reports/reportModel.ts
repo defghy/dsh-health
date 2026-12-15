@@ -10,10 +10,10 @@ type ReportMeta = {
 }
 
 export const reportMeta: ReportMeta = {
-  [ReportType.lab]: { label: 'reportLab', color: '#1664C0', times: ['reportedAt', 'testedAt', 'date'] },
-  [ReportType.exam]: { label: 'reportExam', color: '#08786B', times: ['reportedAt', 'examAt', 'date'] },
+  [ReportType.lab]: { label: '检验', color: '#1664C0', times: ['reportedAt', 'testedAt', 'date'] },
+  [ReportType.exam]: { label: '检查', color: '#08786B', times: ['reportedAt', 'examAt', 'date'] },
   [ReportType.record]: { label: '病历', color: '#7546B8', times: ['visitedAt', 'date'] },
-  [ReportType.prescription]: { label: 'reportPrescription', color: '#A45109', times: ['orderedAt', 'date'] },
+  [ReportType.prescription]: { label: '处方', color: '#A45109', times: ['orderedAt', 'date'] },
 }
 
 export const reportTypes = Object.values(ReportType)

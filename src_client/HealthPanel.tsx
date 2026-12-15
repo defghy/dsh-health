@@ -82,7 +82,7 @@ function CurrentPatientLink({ t, active }: { t: Translate; active: boolean }) {
   const { data, failure } = usePatients()
   useEffect(() => { void loadPatients() }, [])
   const label = t(`当前患者`)
-  const name = data ? data.current?.name ?? t('unboundPatient') : failure ? t(`患者管理`) : t(`正在读取患者档案…`)
+  const name = data ? data.current?.name ?? t(`未选择`) : failure ? t(`患者管理`) : t(`正在读取患者档案…`)
 
   return (
     <Link className="health-current-patient" to="/me/patients" replace={active}

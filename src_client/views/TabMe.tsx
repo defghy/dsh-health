@@ -17,7 +17,7 @@ export function TabMe({ t }: { t: Translate }) {
           <AntList.Item className="health-keyboard-action" tabIndex={0} onClick={() => navigate('/me/patients')}>
             {t(`患者管理`)}
           </AntList.Item>
-          <AntList.Item className="health-keyboard-action" tabIndex={0} extra={githubLogin ?? t('githubUnbound')}
+          <AntList.Item className="health-keyboard-action" tabIndex={0} extra={githubLogin ?? t(`未绑定`)}
             onClick={() => navigate('/github-binding', { state: { fromMe: true, step: 1 } })}>
             {t(`GitHub 绑定`)}
           </AntList.Item>

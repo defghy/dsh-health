@@ -72,8 +72,8 @@ const fieldLabels = {
   drugAllergyHistory: '药物过敏史',
   physicalExamination: '体格检查',
   auxiliaryExaminations: '辅助检查',
-  examinations: 'field_examinations',
-  labTests: 'field_labTests',
+  examinations: '检查项目',
+  labTests: '检验项目',
   treatment: '治疗',
   instructions: '嘱托',
   specification: '规格',
@@ -143,7 +143,7 @@ function RecordDetail({ report, t }: Props<MedicalRecord>) {
     {!!(before.length || prescriptions?.length || after.length) && <section>
       <h3>{t(`处理意见`)}</h3>
       {before}
-      {!!prescriptions?.length && <section><h3>{t('field_prescriptions')}</h3>
+      {!!prescriptions?.length && <section><h3>{t(`处方明细`)}</h3>
         <Medicines items={prescriptions} t={t} />
       </section>}
       {after}

@@ -45,37 +45,29 @@ export const errorMessages = {
   syncConflict: '同步遇到 Git 分支或暂存区冲突，本地变更已保留。',
 } satisfies Record<string, keyof typeof translations>
 
-// 语言标识和同一中文在不同语境下有不同译法的文案保留独立 key。
+// 语言标识和报告数量的英文单复数保留独立 key。
 const zh = {
-  githubUnbound: '未绑定',
-  reportLab: '检验',
-  reportExam: '检查',
-  reportPrescription: '处方',
   reportLocale: 'zh',
-  field_examinations: '检查',
-  field_labTests: '检验',
-  field_prescriptions: '处方',
   medicalSingleFile: '份报告',
   medicalMultipleFiles: '份报告',
-  unboundPatient: '未绑定',
 }
 
 const en: Record<keyof typeof zh, string> = {
-  githubUnbound: 'Not connected',
-  reportLab: 'Lab',
-  reportExam: 'Exam',
-  reportPrescription: 'Prescription',
   reportLocale: 'en',
-  field_examinations: 'Examinations',
-  field_labTests: 'Lab tests',
-  field_prescriptions: 'Prescriptions',
   medicalSingleFile: 'report',
   medicalMultipleFiles: 'reports',
-  unboundPatient: 'No patient selected',
 }
 
 // 中文文案直接作为 key，中文环境显示原文。
 const translations = {
+  '未绑定': 'Not connected',
+  '未选择': 'No patient selected',
+  '检验': 'Lab',
+  '检查': 'Exam',
+  '处方': 'Prescription',
+  '检查项目': 'Examinations',
+  '检验项目': 'Lab tests',
+  '处方明细': 'Prescriptions',
   'Health · 医疗报告': 'Manage Medical Reports',
   '报告': 'Reports',
   '上传': 'Upload',
