@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Toast as AntToast } from 'antd-mobile'
 import { Link } from 'react-router'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
-import { reqMedicalStatus, reqUploadMedicalFiles } from '@client/api'
+import { reqMedicalStatus, reqPreviewMedicalFiles, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
 import { appEl } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
@@ -12,7 +12,7 @@ import type { SessionNavigation } from './AiSessions'
 import { useMedFiles } from './useMedFiles'
 
 type Status = Extract<MedicalStatusResult, { ok: true }>
-type UploadFeedback = MedicalUploadBatchResult | { ok: false; error: 'medicalFolderEmpty' | 'medicalFolderUnsupported' }
+type UploadFeedback = MedicalUploadBatchResult | { ok: false; error: 'medicalFolderUnsupported' }
 
 const fileLabels = {
   queued: '待梳理文件数',
@@ -37,7 +37,7 @@ export function TabUploadMed({ t, sessionNavigation }: {
 }) {
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
-  const [uploading, setUploading] = useState(false)
+  const [progress, setProgress] = useState<string>()
   const [feedback, setFeedback] = useState<UploadFeedback>()
   const view = useRef<object>(undefined)
   const upload = useRef(false)
@@ -97,22 +97,40 @@ export function TabUploadMed({ t, sessionNavigation }: {
   }, [])
 
   /** 读取所选资料，批量提交并显示结果。 */
-  async function uploadFiles(select: () => Promise<File[]>, emptyError?: 'medicalFolderEmpty') {
+  async function uploadFiles(folder: boolean) {
     const instance = view.current
     if (!instance || !status?.current || statusError || upload.current) return
     upload.current = true
     try {
-      const files = await select()
+      let files = folder
+        ? (await chooseDir()).filter(file => file.type.startsWith('image/') || file.type === 'application/pdf')
+        : await chooseFiles(medicalFilePickerOptions)
       if (view.current !== instance) return
-      if (!files.length) {
-        if (emptyError) setFeedback({ ok: false, error: emptyError })
-        return
-      }
-      setUploading(true)
+      if (!folder && !files.length) return
       setFeedback(undefined)
+      let duplicates = 0
+      let failed = 0
+      if (folder) {
+        if (!files.length) {
+          await confirmFolder(0, 0, status.current.name)
+          return
+        }
+        setProgress(t(`正在检查文件…`))
+        const preview = await reqPreviewMedicalFiles(files)
+        if (view.current !== instance) return
+        if (preview.ok === false) return setFeedback(preview)
+        duplicates = preview.duplicates
+        failed = preview.failed
+        files = preview.files.map(({ index }) => files[index])
+        setProgress(undefined)
+        if (!files.length) setFeedback({ ok: true, uploaded: 0, duplicates, failed })
+        const decision = await confirmFolder(files.length, duplicates, status.current.name)
+        if (decision !== 'confirm' || view.current !== instance) return
+      }
+      setProgress(t(`正在上传…`))
       const result = await reqUploadMedicalFiles(files)
       if (view.current !== instance) return
-      setFeedback(result)
+      setFeedback(result.ok ? { ...result, duplicates: result.duplicates + duplicates, failed: result.failed + failed } : result)
       if (result.ok && result.uploaded > 0) {
         AntToast.show({
           getContainer: appEl,
@@ -129,31 +147,33 @@ export function TabUploadMed({ t, sessionNavigation }: {
       setFeedback({ ok: false, error: unsupported ? 'medicalFolderUnsupported' : 'medicalUploadFailed' })
     } finally {
       upload.current = false
-      if (view.current === instance) setUploading(false)
+      if (view.current === instance) setProgress(undefined)
     }
   }
 
-  const uploadDisabled = !status?.current || !!statusError || uploading
-  const { confirm } = useModal(t)
+  const uploadDisabled = !status?.current || !!statusError || !!progress
+  const { confirm, alert } = useModal(t)
 
-  async function confirmFolder() {
-    if (!status?.current) return
-    const { name } = status.current
-    const result = await confirm({
-      title: t(`批量导入医疗报告`),
+  function confirmFolder(count: number, duplicates: number, name: string) {
+    const title = t(`批量导入医疗报告`)
+    const summary = t(`待处理文件 {count} 个，重复文件 {duplicates} 个。`)
+      .replace('{count}', String(count))
+      .replace('{duplicates}', String(duplicates))
+    if (!count) return alert({ title, content: summary + t(`无需处理`) })
+
+    return confirm({
+      title,
       content: (
-        <ul style={{ paddingLeft: '1.2em', listStyle: 'disc' }}>
-          <li>{t(`导入文件夹及子文件夹下的：图片，pdf文档`)}</li>
-          <li>{t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace('{name}', () => name)}</li>
-        </ul>
+        <>
+          <strong>{summary}{t(`将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？`)}</strong>
+          <ul style={{ paddingLeft: '1.2em', listStyle: 'disc' }}>
+            <li>{t(`导入文件夹及子文件夹下的：图片，pdf文档`)}</li>
+            <li>{t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace('{name}', () => name)}</li>
+          </ul>
+        </>
       ),
-      confirmText: t(`选择文件夹`),
+      confirmText: t(`继续`),
     })
-    if (result === 'cancel') return
-    await uploadFiles(async () => {
-      const files = await chooseDir()
-      return files.filter(file => file.type.startsWith('image/') || file.type === 'application/pdf')
-    }, 'medicalFolderEmpty')
   }
 
   const [patientPromptBefore, patientPromptAfter] = t(`请先在「{patients}」中选择当前患者。`).split('{patients}')
@@ -167,11 +187,11 @@ export function TabUploadMed({ t, sessionNavigation }: {
           </p>}
         <div className="health-actions">
           <AntButton color="success" size="small" disabled={uploadDisabled}
-            onClick={() => void uploadFiles(() => chooseFiles(medicalFilePickerOptions))}>{t(`文件`)}</AntButton>
+            onClick={() => void uploadFiles(false)}>{t(`文件`)}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
-            onClick={confirmFolder}>{t(`文件夹`)}</AntButton>
+            onClick={() => void uploadFiles(true)}>{t(`文件夹`)}</AntButton>
         </div>
-        {uploading && <Progress label={t(`正在上传…`)} />}
+        {progress && <Progress label={progress} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} t={t} />
           : feedback && <p role="status">
             {t(`已提交`)} {feedback.uploaded} · {t(`重复`)} {feedback.duplicates} · {t(`失败`)} {feedback.failed}
