@@ -13,7 +13,7 @@ export function TabMedInfo({ t }: { t: Translate }) {
   if (loading || !data) return <Progress label={t('patientsLoading')} />
   if (!data.current) {
     const [before, after] = t('medicalPatientRequired').split('{patients}')
-    return <AntCard className="health-card">{before}<Link to="/me/patients">{t('patients')}</Link>{after}</AntCard>
+    return <AntCard className="health-card">{before}<Link to="/me/patients">{t(`患者管理`)}</Link>{after}</AntCard>
   }
   return <PatientReports key={data.bindingId + '/' + data.current.key}
     bindingId={data.bindingId} patientKey={data.current.key} t={t} />

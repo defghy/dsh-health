@@ -13,10 +13,10 @@ export type SessionNavigation = {
 }
 
 const batchLabels: Record<MedicalBatchState, string> = {
-  starting: 'medicalBatchStarting',
-  running: 'medicalBatchRunning',
-  completed: 'medicalBatchCompleted',
-  interrupted: 'medicalBatchInterrupted',
+  starting: '正在启动',
+  running: '运行中',
+  completed: '已结束',
+  interrupted: '异常结束',
 }
 
 export function AiSessions({ batches = [], navigation, t }: {
@@ -28,15 +28,15 @@ export function AiSessions({ batches = [], navigation, t }: {
 
   const latest = recent[0]
   const active = recent.find(batch => batch.state === 'starting' || batch.state === 'running')
-  const title = t('medicalAiSessions')
+  const title = t(`医疗报告解析-会话`)
 
   async function confirmOpen(sessionId: string) {
-    let content = t('medicalOpenSessionHelp')
+    let content = t(`进行中的解析会在后台继续。`)
     while (true) {
       const result = await confirm({
-        title: t('medicalOpenSessionConfirm'),
+        title: t(`在 DSH 中打开此会话？`),
         content,
-        confirmText: t('medicalOpenSession'),
+        confirmText: t(`打开会话`),
       })
       if (result === 'cancel') return
       if (has(sessionId)) {
@@ -47,7 +47,7 @@ export function AiSessions({ batches = [], navigation, t }: {
           // 会话打开失败时允许重试。
         }
       }
-      content = t('medicalOpenSessionFailed')
+      content = t(`无法打开此会话。请确认会话仍可用。`)
     }
   }
 

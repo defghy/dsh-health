@@ -81,7 +81,7 @@ export function Patients({ t }: { t: Translate }) {
             footer={(
               <div className="health-actions">
                 <AntButton type="submit" color="primary" disabled={busy || !!failure?.retry}>{t('save')}</AntButton>
-                <AntButton disabled={writing} onClick={() => { setAdding(false); clearFailure() }}>{t('cancel')}</AntButton>
+                <AntButton disabled={writing} onClick={() => { setAdding(false); clearFailure() }}>{t(`取消`)}</AntButton>
               </div>
             )}
           >

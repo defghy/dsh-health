@@ -15,10 +15,10 @@ type Status = Extract<MedicalStatusResult, { ok: true }>
 type UploadFeedback = MedicalUploadBatchResult | { ok: false; error: 'medicalFolderEmpty' | 'medicalFolderUnsupported' }
 
 const fileLabels = {
-  queued: 'medicalFileQueued',
-  parsing: 'medicalFileParsing',
-  succeeded: 'medicalFileSucceeded',
-  failed: 'medicalFileFailed',
+  queued: '待梳理文件数',
+  parsing: '梳理中文件数',
+  succeeded: '已处理文件数',
+  failed: '处理失败文件数',
 } satisfies Record<MedicalFileState, string>
 const fileStates = Object.keys(fileLabels) as MedicalFileState[]
 
@@ -118,7 +118,7 @@ export function TabUploadMed({ t, sessionNavigation }: {
           getContainer: appEl,
           position: 'center',
           maskClassName: 'health-queue-toast',
-          content: t('medicalQueueNotice').replace('{count}', String(result.uploaded)),
+          content: t(`{count}个原始报告已加入队列，准备开始解析`).replace('{count}', String(result.uploaded)),
           duration: 2500,
         })
       }
@@ -140,14 +140,14 @@ export function TabUploadMed({ t, sessionNavigation }: {
     if (!status?.current) return
     const { name } = status.current
     const result = await confirm({
-      title: t('medicalFolderTitle'),
+      title: t(`批量导入医疗报告`),
       content: (
         <ul style={{ paddingLeft: '1.2em', listStyle: 'disc' }}>
-          <li>{t('medicalFolderNotice')}</li>
-          <li>{t('medicalFolderPatientNotice').replace('{name}', () => name)}</li>
+          <li>{t(`导入文件夹及子文件夹下的：图片，pdf文档`)}</li>
+          <li>{t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace('{name}', () => name)}</li>
         </ul>
       ),
-      confirmText: t('medicalChooseFolder'),
+      confirmText: t(`选择文件夹`),
     })
     if (result === 'cancel') return
     await uploadFiles(async () => {
@@ -161,28 +161,28 @@ export function TabUploadMed({ t, sessionNavigation }: {
   return (
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
-        <p className="health-muted">{t('uploadFileHelp')}</p>
+        <p className="health-muted">{t(`支持图片和pdf`)}</p>
         {status && !status.current && <p className="health-muted">
-            {patientPromptBefore}<Link to="/me/patients">{t('patients')}</Link>{patientPromptAfter}
+            {patientPromptBefore}<Link to="/me/patients">{t(`患者管理`)}</Link>{patientPromptAfter}
           </p>}
         <div className="health-actions">
           <AntButton color="success" size="small" disabled={uploadDisabled}
-            onClick={() => void uploadFiles(() => chooseFiles(medicalFilePickerOptions))}>{t('uploadFile')}</AntButton>
+            onClick={() => void uploadFiles(() => chooseFiles(medicalFilePickerOptions))}>{t(`文件`)}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
-            onClick={confirmFolder}>{t('uploadFolder')}</AntButton>
+            onClick={confirmFolder}>{t(`文件夹`)}</AntButton>
         </div>
-        {uploading && <Progress label={t('medicalUploading')} />}
+        {uploading && <Progress label={t(`正在上传…`)} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} t={t} />
           : feedback && <p role="status">
-            {t('medicalUploaded')} {feedback.uploaded} · {t('medicalDuplicate')} {feedback.duplicates} · {t('medicalUploadRejected')} {feedback.failed}
+            {t(`已提交`)} {feedback.uploaded} · {t(`重复`)} {feedback.duplicates} · {t(`失败`)} {feedback.failed}
           </p>}
         {statusError ? <RequestError message={statusError} retry={() => refresh.current()} t={t} />
-          : !status && <Progress label={t('medicalStatusLoading')} />}
+          : !status && <Progress label={t(`正在读取解析状态…`)} />}
       </AntCard>
       <AiSessions batches={status?.batches} navigation={sessionNavigation} t={t} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">
-          <h2>{t('medicalFiles')}</h2>
+          <h2>{t(`报告解析结果`)}</h2>
           <AntList className="health-inset-list">
             {fileStates.map(state => (
               <AntList.Item key={state} extra={<strong>{status.counts[state]}</strong>}>

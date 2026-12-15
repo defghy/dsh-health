@@ -49,7 +49,7 @@ export function useModal(t: Translate) {
     closes.current.add(close)
   }
 
-  function alert({ title, content, confirmText = t('ok'), onConfirm }: AlertOptions) {
+  function alert({ title, content, confirmText = t(`确定`), onConfirm }: AlertOptions) {
     return new Promise<void>(resolve => {
       show(title, {
         content,
@@ -67,7 +67,7 @@ export function useModal(t: Translate) {
         content,
         actions: [
           { key: 'confirm', text: confirmText, primary: true, danger, onClick: () => { result = 'confirm' } },
-          { key: 'cancel', text: t('cancel'), className: 'health-modal-cancel' },
+          { key: 'cancel', text: t(`取消`), className: 'health-modal-cancel' },
         ],
         onClose: () => resolve(result),
       })

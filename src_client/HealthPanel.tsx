@@ -43,7 +43,7 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
   }, [navigate])
 
   const title = tabs.find(tab => tab.path === path)?.title
-    ?? (path === '/me/patients' ? 'patients' : path === '/github-binding' ? 'githubBinding' : 'panel')
+    ?? (path === '/me/patients' ? '患者管理' : path === '/github-binding' ? 'githubBinding' : 'panel')
 
   return (
     <section className="health-panel" ref={setAppEl}>
@@ -82,7 +82,7 @@ function CurrentPatientLink({ t, active }: { t: Translate; active: boolean }) {
   const { data, failure } = usePatients()
   useEffect(() => { void loadPatients() }, [])
   const label = t('currentPatient')
-  const name = data ? data.current?.name ?? t('unboundPatient') : failure ? t('patients') : t('patientsLoading')
+  const name = data ? data.current?.name ?? t('unboundPatient') : failure ? t(`患者管理`) : t('patientsLoading')
 
   return (
     <Link className="health-current-patient" to="/me/patients" replace={active}
