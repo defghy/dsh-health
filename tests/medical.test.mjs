@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
+import { reqPreviewMedicalFiles, reqUploadMedicalFiles } from '../src_client/api.ts'
 import { vi } from 'vitest'
 import { auth, repo, uploadReport } from './helpers/host.mjs'
 import { git } from './helpers/git.mjs'
@@ -99,6 +100,24 @@ const batches = (host, count) => eventually(() => medicalStatus(host), value => 
 const promptCount = (dsh, count) => eventually(() => dsh.prompts.length, value => value === count, 'prompts')
 const batchState = (host, index, state) => eventually(() => medicalStatus(host),
   value => value.batches?.[index]?.state === state, state)
+
+testParsing('folder preview filters duplicates without starting parsing or saving originals', async ({ dsh, host, patient }) => {
+  const pdf = content => new File([content], '报告.pdf', { type: 'application/pdf' })
+  const files = [pdf('one'), pdf('one'), pdf('two'), pdf('')]
+  const preview = await reqPreviewMedicalFiles(files)
+  assert.deepEqual(preview, {
+    ok: true, duplicates: 1, failed: 1,
+    files: [{ name: '报告.pdf', index: 0 }, { name: '报告.pdf', index: 2 }],
+  })
+  assert.deepEqual((await medicalStatus(host)).counts, { queued: 0, parsing: 0, succeeded: 0, failed: 0 })
+  await assert.rejects(access(join(host.local, 'raw')), { code: 'ENOENT' })
+  assert.equal(dsh.prompts.length, 0)
+
+  const selected = preview.files.map(({ index }) => files[index])
+  assert.deepEqual(await reqUploadMedicalFiles(selected), { ok: true, uploaded: 2, duplicates: 0, failed: 0 })
+  await promptCount(dsh, 1)
+  assert.deepEqual(await reqPreviewMedicalFiles(files), { ok: true, files: [], duplicates: 3, failed: 1 })
+})
 
 testParsing('multiple selected documents enter the queue before parsing and report partial failures', async ({ dsh, host, patient }) => {
   const { id } = patient.repository

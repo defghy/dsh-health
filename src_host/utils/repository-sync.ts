@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import { promisify } from 'node:util'
-import { currentBranch, deleteRef, readCommit, writeCommit, writeRef } from 'isomorphic-git'
+import { currentBranch, writeCommit } from 'isomorphic-git'
 import { getRemoteBranch, gitAccessError, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
 import { repoQueue } from '@host/global'
 import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
@@ -9,11 +9,8 @@ import type { GitHubRepository, SyncStatus } from '@host/types'
 
 const exec = promisify(execFile)
 const interval = 20_000
-const candidateRef = 'refs/dsh-health/sync'
-const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
-type Candidate = { base: string | null; oid: string; needsIndexUpdate?: boolean }
-type Batch = { due: number; candidate?: Candidate }
+type Batch = { due: number }
 interface State {
   bindingId: string
   lastStart: number
@@ -22,7 +19,6 @@ interface State {
   active?: Batch
   error?: SyncError
 }
-type SavedState = Omit<State, 'active'> & { active?: Batch & { edits?: unknown } }
 
 let worker: RepositorySync | undefined
 
@@ -36,17 +32,14 @@ export async function repositorySync(repository: GitHubRepository) {
   if (worker?.repository.id === repository.id) return worker
   if (worker) await stopRepositorySync()
   const path = await repositoryStatePath(repository.localProjectPath, 'sync.json')
-  const saved = await readLocalState<SavedState>(path)
+  const saved = await readLocalState<State>(path)
   const state: State = { bindingId: repository.id, lastStart: 0 }
   if (saved?.bindingId === repository.id) {
     state.lastStart = saved.lastStart
     state.medicalBatchId = saved.medicalBatchId
     state.error = saved.error
     if (saved.pending) state.pending = { due: saved.pending.due }
-    if (saved.active) {
-      const { due, candidate, edits } = saved.active
-      state.active = { due, candidate: candidate && edits ? { ...candidate, needsIndexUpdate: true } : candidate }
-    }
+    if (saved.active) state.active = { due: saved.active.due }
   }
   worker = new RepositorySync(repository, path, state)
   worker.schedule()
@@ -130,7 +123,7 @@ class RepositorySync {
     let phase: SyncError = 'syncCommitFailed'
     this.running = true
     try {
-      const prepared = await repoQueue.add(async () => {
+      await repoQueue.add(async () => {
         if (this.controller.signal.aborted || this.state.error) return
         const batch = this.state.active ?? this.state.pending
         if (!batch) return
@@ -142,19 +135,16 @@ class RepositorySync {
           lastStart: Date.now(),
         })
         phase = 'syncCommitFailed'
-        return { candidate: await this.prepare() }
+        await this.prepare()
       })
-      if (!prepared || this.controller.signal.aborted) return
-      if (prepared.candidate) {
-        phase = 'syncPushFailed'
-        this.network = this.send(prepared.candidate)
-        await this.network
-      }
+      if (this.controller.signal.aborted || this.state.error) return
+      phase = 'syncPushFailed'
+      this.network = this.send()
+      await this.network
       await repoQueue.add(async () => {
         if (this.controller.signal.aborted) return
         phase = 'syncStorageFailed'
         await this.save({ ...this.state, active: undefined })
-        if (prepared.candidate) await deleteRef({ fs, dir: this.repository.localProjectPath, ref: candidateRef }).catch(() => undefined)
       })
     } catch (error) {
       await repoQueue.add(async () => {
@@ -170,50 +160,43 @@ class RepositorySync {
     }
   }
 
-  // 暂存工作区的最新内容，失败重试时沿用已生成的本地 commit。
+  // 暂存工作区当前所有未提交内容，生成一次新的本地提交。
   private async prepare() {
     const { localProjectPath: dir, branch } = this.repository
-    const { candidate, due } = this.state.active
     if (await currentBranch({ fs, dir }) !== branch) throw new SyncConflict('Local branch changed')
-    const base = await readBranch(dir, branch)
-    if (candidate) {
-      if (base === candidate.oid) return candidate
-      if (base !== candidate.base) throw new SyncConflict('Local branch changed')
-      if (candidate.needsIndexUpdate) await this.git('read-tree', '-m', base ?? emptyTree, candidate.oid)
-      await this.updateBranch(candidate)
-      return candidate
-    }
-
+    if (!await this.git('status', '--porcelain', '--untracked-files=all')) return
     // 此处提交所有，否则可能和ignore冲突导致add返回错误
     await this.git('add', '--all', '--', '.')
     const tree = await this.git('write-tree')
-    const previousTree = base ? (await readCommit({ fs, dir, oid: base })).commit.tree : emptyTree
-    if (tree === previousTree) return
+    const base = await readBranch(dir, branch)
+    const due = this.state.active?.due ?? Date.now()
     const timestamp = Math.floor(Math.min(due, this.state.lastStart) / 1000)
     const author = { name: 'DSH Health', email: 'dsh-health@localhost', timestamp, timezoneOffset: 0 }
     const oid = await writeCommit({
       fs, dir, commit: { tree, parent: base ? [base] : [], author, committer: author, message: 'Update Health repository' },
     })
-    await writeRef({ fs, dir, ref: candidateRef, value: oid, force: true })
-    const prepared = { base, oid }
-    await this.save({ ...this.state, active: { ...this.state.active, candidate: prepared } })
-    await this.updateBranch(prepared)
-    return prepared
+    await this.updateBranch(oid, base)
   }
 
-  private async updateBranch({ base, oid }: Candidate) {
+  private async updateBranch(oid: string, base: string | null) {
     await this.git('update-ref', `refs/heads/${this.repository.branch}`, oid, base ?? '0'.repeat(40))
   }
 
-  private async send(candidate: Candidate) {
+  private isAncestor(ancestor: string, descendant: string) {
+    return this.git('merge-base', '--is-ancestor', ancestor, descendant).then(() => true, () => false)
+  }
+
+  private async send() {
     const { fullName, localProjectPath, branch } = this.repository
     const { signal } = this.controller
+    const local = await readBranch(localProjectPath, branch)
     const tip = await getRemoteBranch(fullName, branch, signal)
-    if (tip !== candidate.base) {
-      if (tip && await remoteContains(fullName, candidate.oid, tip, signal)) return
+    if (!local || local === tip) return
+    if (tip && !await this.isAncestor(tip, local)) {
+      if (await remoteContains(fullName, local, tip, signal)) return
       throw new SyncConflict('Remote branch moved')
     }
     signal.throwIfAborted()
-    await pushRepository(fullName, localProjectPath, branch, candidateRef, signal, candidate.base)
+    await pushRepository(fullName, localProjectPath, branch, `refs/heads/${branch}`, signal, tip)
   }
 }

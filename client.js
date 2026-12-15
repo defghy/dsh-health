@@ -15268,6 +15268,311 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/bundle/style.css?inline
 		var style_default = ".health-panel {\n  --adm-radius-s: 4px;\n  --adm-radius-m: 8px;\n  --adm-radius-l: 12px;\n  --adm-font-size-1: 9px;\n  --adm-font-size-2: 10px;\n  --adm-font-size-3: 11px;\n  --adm-font-size-4: 12px;\n  --adm-font-size-5: 13px;\n  --adm-font-size-6: 14px;\n  --adm-font-size-7: 15px;\n  --adm-font-size-8: 16px;\n  --adm-font-size-9: 17px;\n  --adm-font-size-10: 18px;\n  --adm-color-primary: #1677ff;\n  --adm-color-success: #00b578;\n  --adm-color-warning: #ff8f1f;\n  --adm-color-danger: #ff3141;\n  --adm-color-yellow: #ff9f18;\n  --adm-color-orange: #ff6430;\n  --adm-color-wathet: #e7f1ff;\n  --adm-color-text: #333333;\n  --adm-color-text-secondary: #666666;\n  --adm-color-weak: #999999;\n  --adm-color-light: #cccccc;\n  --adm-color-border: #eeeeee;\n  --adm-color-background: #ffffff;\n  --adm-color-highlight: var(--adm-color-danger);\n  --adm-color-white: #ffffff;\n  --adm-color-box: #f5f5f5;\n  --adm-color-text-light-solid: var(--adm-color-white);\n  --adm-color-text-dark-solid: #000000;\n  --adm-color-fill-content: var(--adm-color-box);\n  --adm-font-size-main: var(--adm-font-size-5);\n  --adm-font-family: -apple-system, blinkmacsystemfont, 'Helvetica Neue',\n    helvetica, segoe ui, arial, roboto, 'PingFang SC', 'miui',\n    'Hiragino Sans GB', 'Microsoft Yahei', sans-serif;\n  --adm-border-color: var(--adm-color-border);\n}\nbody[data-ds-dark-theme] .health-panel,\nhtml[data-prefers-color-scheme=\"dark\"] .health-panel {\n  --adm-color-primary: #3086ff;\n  --adm-color-success: #34b368;\n  --adm-color-warning: #ffa930;\n  --adm-color-danger: #ff4a58;\n  --adm-color-yellow: #ffa930;\n  --adm-color-orange: #e65a2b;\n  --adm-color-wathet: #0d2543;\n  --adm-color-text: #e6e6e6;\n  --adm-color-text-secondary: #b3b3b3;\n  --adm-color-weak: #808080;\n  --adm-color-light: #4d4d4d;\n  --adm-color-border: #2b2b2b;\n  --adm-color-box: #0a0a0a;\n  --adm-color-background: #1a1a1a;\n  --adm-color-background-body: var(--adm-color-background);\n  --adm-border-color: var(--adm-color-border);\n}\n\n.adm-plain-anchor {\n  color: unset;\n  transition: none;\n}\n.adm-plain-anchor:active {\n  opacity: unset;\n}\nbody.adm-overflow-hidden {\n  overflow: hidden !important;\n}\ndiv.adm-px-tester {\n  --size: 1;\n  height: calc(var(--size) / 2 * 2px);\n  width: 0;\n  position: fixed;\n  left: -100vw;\n  top: -100vh;\n  -webkit-user-select: none;\n          user-select: none;\n  pointer-events: none;\n}.adm-action-sheet-popup>.adm-popup-body{border-top-left-radius:8px;border-top-right-radius:8px;overflow:hidden}.adm-action-sheet-extra{display:flex;justify-content:center;color:var(--adm-color-weak);font-size:var(--adm-font-size-7);padding:18px 12px;border-bottom:1px solid var(--adm-color-border)}.adm-action-sheet-button-list,.adm-action-sheet-button-item-wrapper{border-bottom:1px solid var(--adm-color-border)}.adm-action-sheet-button-item-wrapper:last-child{border-bottom:none}.adm-action-sheet-button-item{text-align:center;display:block;background-color:var(--adm-color-background);padding:16px}.adm-action-sheet-button-item:active{background-color:var(--adm-color-border)}.adm-action-sheet-button-item-disabled{cursor:not-allowed;pointer-events:none;opacity:.4}.adm-action-sheet-button-item-name{color:var(--adm-color-text);font-size:var(--adm-font-size-10)}.adm-action-sheet-button-item-description{font-size:var(--adm-font-size-6);color:var(--adm-color-weak);padding-top:4px}.adm-action-sheet-button-item-danger .adm-action-sheet-button-item-name{color:var(--adm-color-danger)}.adm-action-sheet-button-item-bold .adm-action-sheet-button-item-name{font-weight:700}.adm-action-sheet-cancel{background-color:var(--adm-color-fill-content);padding-top:8px}.adm-popup{--z-index: var(--adm-popup-z-index, 1000);position:fixed;z-index:var(--z-index)}.adm-popup-body{position:fixed;background-color:var(--adm-color-background);z-index:calc(var(--z-index) + 10)}.adm-popup-body .adm-popup-close-icon{position:absolute;z-index:100}.adm-popup-body-position-bottom{width:100%;bottom:0;left:0}.adm-popup-body-position-bottom .adm-popup-close-icon{right:8px;top:8px}.adm-popup-body-position-top{width:100%;top:0;left:0}.adm-popup-body-position-top .adm-popup-close-icon{right:8px;bottom:8px}.adm-popup-body-position-left{height:100%;top:0;left:0}.adm-popup-body-position-left .adm-popup-close-icon{right:8px;top:8px}.adm-popup-body-position-right{height:100%;top:0;right:0}.adm-popup-body-position-right .adm-popup-close-icon{left:8px;top:8px}.adm-popup-close-icon{cursor:pointer;padding:4px;font-size:18px;line-height:1;color:var(--adm-color-weak)}.adm-mask{--z-index: var(--adm-mask-z-index, 1000);position:fixed;top:0;left:0;z-index:var(--z-index);display:block;width:100%;height:100%}.adm-mask-aria-button{position:absolute;top:0;left:0;z-index:0;width:100%;height:100%;pointer-events:none}.adm-mask-content{z-index:1}.adm-safe-area{--multiple: var(--adm-safe-area-multiple, 1);display:block;width:100%}.adm-safe-area-position-top{padding-top:calc(env(safe-area-inset-top) * var(--multiple))}.adm-safe-area-position-bottom{padding-bottom:calc(env(safe-area-inset-bottom) * var(--multiple))}.adm-auto-center{display:flex;justify-content:center}.adm-auto-center-content{flex:0 1 auto}.adm-avatar{--size: var(--adm-avatar-size, 44px);--border-radius: var(--adm-avatar-border-radius, 4px);border-radius:var(--border-radius)}.adm-avatar.adm-image{--width: var(--size);--height: var(--size)}.adm-avatar-fallback{height:100%;width:100%;display:block}.adm-image{--width: var(--adm-image-width, auto);--height: var(--adm-image-height, auto);width:var(--width);height:var(--height);display:block;overflow:hidden}.adm-image-img{width:100%;height:100%}.adm-image-tip{position:relative;background-color:var(--adm-color-fill-content);height:100%;min-height:24px;min-width:24px}.adm-image-tip>svg{width:24px;height:24px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--adm-color-weak)}.adm-badge-wrapper{display:inline-block;position:relative}.adm-badge{display:inline-flex;vertical-align:middle;box-sizing:content-box;border-radius:100px;background-color:var(--color);--right: 0;--top: 0;--color: var(--adm-badge-color, var(--adm-color-highlight))}.adm-badge-content{color:var(--adm-color-text-light-solid);box-sizing:border-box;min-width:8px;padding:1px 4px;font-size:var(--adm-font-size-1);line-height:12px;white-space:nowrap;font-weight:400;text-align:center}.adm-badge-fixed{position:absolute;right:var(--right);top:var(--top);transform:translate(50%,-50%)}.adm-badge-dot{min-width:10px;width:10px;height:10px;border-radius:5px}.adm-badge-bordered{border:solid 1px var(--adm-color-text-light-solid)}.adm-button{--color: var(--adm-color-text-light-solid);--text-color: var(--adm-button-text-color, var(--adm-color-text));--background-color: var(--adm-button-background-color, var(--adm-color-background));--border-radius: var(--adm-button-border-radius, 4px);--border-width: var(--adm-button-border-width, 1px);--border-style: var(--adm-button-border-style, solid);--border-color: var(--adm-button-border-color, var(--adm-color-border));color:var(--text-color);background-color:var(--background-color);position:relative;display:inline-block;box-sizing:border-box;height:auto;padding:7px 12px;margin:0;font-size:var(--adm-font-size-9);line-height:1.4;text-align:center;border:var(--border-width) var(--border-style) var(--border-color);border-radius:var(--border-radius);cursor:pointer;transition:opacity ease .15s;-webkit-user-select:none;user-select:none}.adm-button:focus{outline:none}.adm-button:before{position:absolute;top:0;left:0;transform:translate(calc(var(--border-width) * -1),calc(var(--border-width) * -1));width:100%;height:100%;background-color:var(--adm-color-text-dark-solid);border:var(--border-width) var(--border-style) var(--adm-color-text-dark-solid);border-radius:var(--border-radius);opacity:0;content:\" \";box-sizing:content-box}.adm-button:active:before{opacity:.08}.adm-button-default.adm-button-fill-outline{--background-color: transparent;--border-color: var(--adm-color-text)}.adm-button-default.adm-button-fill-none{--background-color: transparent;--border-width: 0px}.adm-button:not(.adm-button-default){--text-color: var(--adm-color-text-light-solid);--background-color: var(--color);--border-color: var(--color)}.adm-button:not(.adm-button-default).adm-button-fill-outline{--text-color: var(--color);--background-color: transparent}.adm-button:not(.adm-button-default).adm-button-fill-none{--text-color: var(--color);--background-color: transparent;--border-width: 0px}.adm-button-primary{--color: var(--adm-color-primary)}.adm-button-success{--color: var(--adm-color-success)}.adm-button-danger{--color: var(--adm-color-danger)}.adm-button-warning{--color: var(--adm-color-warning)}.adm-button-block{display:block;width:100%}.adm-button-disabled{cursor:not-allowed;opacity:.4}.adm-button-disabled:active:before{display:none}.adm-button.adm-button-mini{padding-top:3px;padding-bottom:3px;font-size:var(--adm-font-size-main)}.adm-button.adm-button-mini.adm-button-shape-rounded{padding-left:9px;padding-right:9px}.adm-button.adm-button-small{padding-top:3px;padding-bottom:3px;font-size:var(--adm-font-size-7)}.adm-button.adm-button-large{padding-top:11px;padding-bottom:11px;font-size:var(--adm-font-size-10)}.adm-button.adm-button-shape-rounded{--border-radius: 1000px}.adm-button.adm-button-shape-rectangular{--border-radius: 0}.adm-button-loading{vertical-align:bottom}.adm-button-loading-wrapper{display:flex;height:1.4em;align-items:center;justify-content:center}.adm-button-loading-wrapper>.adm-loading{opacity:.6}.adm-dot-loading{display:inline-block}.adm-calendar .adm-calendar-header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding-top:4px}.adm-calendar .adm-calendar-header a.adm-calendar-arrow-button{padding:4px 8px;display:block;flex:none}.adm-calendar .adm-calendar-header a.adm-calendar-arrow-button svg{height:22px}.adm-calendar .adm-calendar-header a.adm-calendar-arrow-button.adm-calendar-arrow-button-right svg{transform:rotate(180deg)}.adm-calendar .adm-calendar-header .adm-calendar-title{font-size:var(--adm-font-size-10);flex:auto;text-align:center}.adm-calendar .adm-calendar-body{display:flex;flex-wrap:wrap}.adm-calendar-cells{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;padding:8px 8px 4px}.adm-calendar-cell{flex:none;box-sizing:border-box;width:calc(100% / 7);height:48px;margin-bottom:4px;padding:2px;color:var(--adm-color-text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.adm-calendar-cell.adm-calendar-cell-today{color:var(--adm-color-primary)}.adm-calendar-cell.adm-calendar-cell-disabled,.adm-calendar-cell.adm-calendar-cell-disabled .adm-calendar-cell-bottom{color:var(--adm-color-light)}.adm-calendar-cell.adm-calendar-cell-selected.adm-calendar-cell.adm-calendar-cell-selected{background:var(--adm-color-primary);color:var(--adm-color-white)}.adm-calendar-cell.adm-calendar-cell-selected .adm-calendar-cell-bottom{color:var(--adm-color-white)}.adm-calendar-cell.adm-calendar-cell-selected.adm-calendar-cell.adm-calendar-cell-selected-begin{border-top-left-radius:4px;border-bottom-left-radius:4px}.adm-calendar-cell.adm-calendar-cell-selected.adm-calendar-cell.adm-calendar-cell-selected-end{border-top-right-radius:4px;border-bottom-right-radius:4px}.adm-calendar-cell.adm-calendar-cell-disabled.adm-calendar-cell.adm-calendar-cell-selected{color:var(--adm-color-light)}.adm-calendar-cell .adm-calendar-cell-top{flex:none;font-size:var(--adm-font-size-10)}.adm-calendar-cell .adm-calendar-cell-bottom{flex:none;font-size:var(--adm-font-size-4);height:12px;line-height:12px;color:var(--adm-color-weak)}.adm-calendar-mark{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;border-bottom:solid 1px var(--adm-color-border);height:45px;box-sizing:border-box;font-size:var(--adm-font-size-7);padding:0 8px}.adm-calendar-mark .adm-calendar-mark-cell{flex:1;text-align:center}.adm-calendar-picker .adm-calendar-picker-title,.adm-calendar-picker .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-popup-title,.adm-calendar-picker-view .adm-calendar-picker-title,.adm-calendar-picker-view .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-popup-title,.adm-calendar-picker-popup .adm-calendar-picker-title,.adm-calendar-picker-popup .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-popup-title{flex:auto;font-size:var(--adm-font-size-10)}.adm-calendar-picker .adm-calendar-picker-header,.adm-calendar-picker .adm-calendar-picker-view-header,.adm-calendar-picker .adm-calendar-picker-popup-header,.adm-calendar-picker-view .adm-calendar-picker-header,.adm-calendar-picker-view .adm-calendar-picker-view-header,.adm-calendar-picker-view .adm-calendar-picker-popup-header,.adm-calendar-picker-popup .adm-calendar-picker-header,.adm-calendar-picker-popup .adm-calendar-picker-view-header,.adm-calendar-picker-popup .adm-calendar-picker-popup-header{padding:12px;border-bottom:1px solid var(--adm-color-border)}.adm-calendar-picker .adm-calendar-picker-header .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-view-header .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-popup-header .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-header .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-view-header .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-popup-header .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-header .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-view-header .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-popup-header .adm-calendar-picker-view-title{text-align:center}.adm-calendar-picker .adm-calendar-picker-body,.adm-calendar-picker .adm-calendar-picker-view-body,.adm-calendar-picker .adm-calendar-picker-popup-body,.adm-calendar-picker-view .adm-calendar-picker-body,.adm-calendar-picker-view .adm-calendar-picker-view-body,.adm-calendar-picker-view .adm-calendar-picker-popup-body,.adm-calendar-picker-popup .adm-calendar-picker-body,.adm-calendar-picker-popup .adm-calendar-picker-view-body,.adm-calendar-picker-popup .adm-calendar-picker-popup-body{height:64vh;overflow:auto}.adm-calendar-picker .adm-calendar-picker-body::-webkit-scrollbar,.adm-calendar-picker .adm-calendar-picker-view-body::-webkit-scrollbar,.adm-calendar-picker .adm-calendar-picker-popup-body::-webkit-scrollbar,.adm-calendar-picker-view .adm-calendar-picker-body::-webkit-scrollbar,.adm-calendar-picker-view .adm-calendar-picker-view-body::-webkit-scrollbar,.adm-calendar-picker-view .adm-calendar-picker-popup-body::-webkit-scrollbar,.adm-calendar-picker-popup .adm-calendar-picker-body::-webkit-scrollbar,.adm-calendar-picker-popup .adm-calendar-picker-view-body::-webkit-scrollbar,.adm-calendar-picker-popup .adm-calendar-picker-popup-body::-webkit-scrollbar{display:none}.adm-calendar-picker .adm-calendar-picker-body .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-view-body .adm-calendar-picker-view-title,.adm-calendar-picker .adm-calendar-picker-popup-body .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-body .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-view-body .adm-calendar-picker-view-title,.adm-calendar-picker-view .adm-calendar-picker-popup-body .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-body .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-view-body .adm-calendar-picker-view-title,.adm-calendar-picker-popup .adm-calendar-picker-popup-body .adm-calendar-picker-view-title{position:-webkit-sticky;position:sticky;top:0;padding:8px 20px;background-color:var(--adm-color-box)}.adm-calendar-picker .adm-calendar-picker-footer-bottom,.adm-calendar-picker .adm-calendar-picker-view-footer-bottom,.adm-calendar-picker .adm-calendar-picker-popup-footer-bottom,.adm-calendar-picker-view .adm-calendar-picker-footer-bottom,.adm-calendar-picker-view .adm-calendar-picker-view-footer-bottom,.adm-calendar-picker-view .adm-calendar-picker-popup-footer-bottom,.adm-calendar-picker-popup .adm-calendar-picker-footer-bottom,.adm-calendar-picker-popup .adm-calendar-picker-view-footer-bottom,.adm-calendar-picker-popup .adm-calendar-picker-popup-footer-bottom{padding:0 20px 16px}.adm-calendar-picker .adm-calendar-picker-footer .adm-divider,.adm-calendar-picker .adm-calendar-picker-view-footer .adm-divider,.adm-calendar-picker .adm-calendar-picker-popup-footer .adm-divider,.adm-calendar-picker-view .adm-calendar-picker-footer .adm-divider,.adm-calendar-picker-view .adm-calendar-picker-view-footer .adm-divider,.adm-calendar-picker-view .adm-calendar-picker-popup-footer .adm-divider,.adm-calendar-picker-popup .adm-calendar-picker-footer .adm-divider,.adm-calendar-picker-popup .adm-calendar-picker-view-footer .adm-divider,.adm-calendar-picker-popup .adm-calendar-picker-popup-footer .adm-divider{margin-top:0}.adm-calendar-picker .adm-calendar-picker-footer .adm-button,.adm-calendar-picker .adm-calendar-picker-view-footer .adm-button,.adm-calendar-picker .adm-calendar-picker-popup-footer .adm-button,.adm-calendar-picker-view .adm-calendar-picker-footer .adm-button,.adm-calendar-picker-view .adm-calendar-picker-view-footer .adm-button,.adm-calendar-picker-view .adm-calendar-picker-popup-footer .adm-button,.adm-calendar-picker-popup .adm-calendar-picker-footer .adm-button,.adm-calendar-picker-popup .adm-calendar-picker-view-footer .adm-button,.adm-calendar-picker-popup .adm-calendar-picker-popup-footer .adm-button{width:100%}.adm-calendar-picker-cells,.adm-calendar-picker-view-cells,.adm-calendar-picker-popup-cells{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;padding:4px 8px}.adm-calendar-picker-cell,.adm-calendar-picker-view-cell,.adm-calendar-picker-popup-cell{flex:none;box-sizing:border-box;width:calc(100% / 7);min-height:55px;margin-bottom:4px;padding:2px;color:var(--adm-color-text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}.adm-calendar-picker-cell.adm-calendar-picker-cell-today,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-today,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-today,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-today,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-today,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-today,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-today,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-today,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-today{color:var(--adm-color-primary)}.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled .adm-calendar-picker-view-cell-bottom{color:var(--adm-color-light)}.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected{background:rgba(22,119,255,.1);color:var(--adm-color-text)}.adm-calendar-picker-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected .adm-calendar-picker-view-cell-bottom{color:var(--adm-color-white)}.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-begin,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-begin{background:var(--adm-color-primary);color:var(--adm-color-white);border-top-left-radius:4px;border-bottom-left-radius:4px}.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected-end,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected-end{background:var(--adm-color-primary);color:var(--adm-color-white);border-top-right-radius:4px;border-bottom-right-radius:4px}.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-view-cell.adm-calendar-picker-popup-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-view-cell-selected,.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-disabled.adm-calendar-picker-popup-cell.adm-calendar-picker-popup-cell-selected{color:var(--adm-color-light)}.adm-calendar-picker-cell .adm-calendar-picker-cell-date,.adm-calendar-picker-cell .adm-calendar-picker-view-cell-date,.adm-calendar-picker-cell .adm-calendar-picker-popup-cell-date,.adm-calendar-picker-view-cell .adm-calendar-picker-cell-date,.adm-calendar-picker-view-cell .adm-calendar-picker-view-cell-date,.adm-calendar-picker-view-cell .adm-calendar-picker-popup-cell-date,.adm-calendar-picker-popup-cell .adm-calendar-picker-cell-date,.adm-calendar-picker-popup-cell .adm-calendar-picker-view-cell-date,.adm-calendar-picker-popup-cell .adm-calendar-picker-popup-cell-date{flex:none;line-height:22px;font-size:var(--adm-font-size-8)}.adm-calendar-picker-cell .adm-calendar-picker-cell-top,.adm-calendar-picker-cell .adm-calendar-picker-view-cell-top,.adm-calendar-picker-cell .adm-calendar-picker-popup-cell-top,.adm-calendar-picker-view-cell .adm-calendar-picker-cell-top,.adm-calendar-picker-view-cell .adm-calendar-picker-view-cell-top,.adm-calendar-picker-view-cell .adm-calendar-picker-popup-cell-top,.adm-calendar-picker-popup-cell .adm-calendar-picker-cell-top,.adm-calendar-picker-popup-cell .adm-calendar-picker-view-cell-top,.adm-calendar-picker-popup-cell .adm-calendar-picker-popup-cell-top,.adm-calendar-picker-cell .adm-calendar-picker-cell-bottom,.adm-calendar-picker-cell .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-cell .adm-calendar-picker-popup-cell-bottom,.adm-calendar-picker-view-cell .adm-calendar-picker-cell-bottom,.adm-calendar-picker-view-cell .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-view-cell .adm-calendar-picker-popup-cell-bottom,.adm-calendar-picker-popup-cell .adm-calendar-picker-cell-bottom,.adm-calendar-picker-popup-cell .adm-calendar-picker-view-cell-bottom,.adm-calendar-picker-popup-cell .adm-calendar-picker-popup-cell-bottom{flex:none;font-size:var(--adm-font-size-1);height:14px;line-height:14px;color:var(--adm-color-weak)}.adm-calendar-picker-mark,.adm-calendar-picker-view-mark,.adm-calendar-picker-popup-mark{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;border-bottom:solid 1px var(--adm-color-border);height:45px;box-sizing:border-box;font-size:var(--adm-font-size-6);padding:0 8px}.adm-calendar-picker-mark .adm-calendar-picker-mark-cell,.adm-calendar-picker-mark .adm-calendar-picker-view-mark-cell,.adm-calendar-picker-mark .adm-calendar-picker-popup-mark-cell,.adm-calendar-picker-view-mark .adm-calendar-picker-mark-cell,.adm-calendar-picker-view-mark .adm-calendar-picker-view-mark-cell,.adm-calendar-picker-view-mark .adm-calendar-picker-popup-mark-cell,.adm-calendar-picker-popup-mark .adm-calendar-picker-mark-cell,.adm-calendar-picker-popup-mark .adm-calendar-picker-view-mark-cell,.adm-calendar-picker-popup-mark .adm-calendar-picker-popup-mark-cell{flex:1;text-align:center}.adm-divider-horizontal{display:flex;align-items:center;margin:16px 0;border-width:0;border-color:var(--adm-color-border);border-style:solid;color:var(--adm-color-weak);font-size:14px}.adm-divider-left.adm-divider-horizontal:before{max-width:10%}.adm-divider-right.adm-divider-horizontal:after{max-width:10%}.adm-divider-horizontal:after,.adm-divider-horizontal:before{flex:auto;display:block;content:\"\";border-style:inherit;border-color:inherit;border-width:1px 0 0}.adm-divider-horizontal .adm-divider-content{flex:none;padding:0 16px}.adm-divider-vertical{position:relative;top:-.06em;display:inline-block;height:.9em;margin:0 16px;vertical-align:middle;border-top:0;border-left:1px solid var(--adm-color-border)}.adm-capsule-tabs{position:relative;min-width:0}.adm-capsule-tabs-header{position:relative;padding:12px 6px;border-bottom:solid 1px var(--adm-color-border)}.adm-capsule-tabs-tab-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;position:relative;overflow-x:scroll;scrollbar-width:none}.adm-capsule-tabs-tab-list::-webkit-scrollbar{display:none}.adm-capsule-tabs-tab-wrapper{flex:auto;padding:0 6px}.adm-capsule-tabs-tab{position:relative;padding:8px 20px;margin:0 auto;border-radius:20px;cursor:pointer;font-size:var(--adm-font-size-7);text-align:center;white-space:nowrap;background-color:var(--adm-color-fill-content)}.adm-capsule-tabs-tab-active{color:var(--adm-color-text-light-solid);background-color:var(--adm-color-primary)}.adm-capsule-tabs-tab-disabled{opacity:.5;cursor:not-allowed}.adm-capsule-tabs-content{padding:12px}.adm-scroll-mask{position:absolute;top:0;bottom:0;z-index:1;width:30px;height:100%;pointer-events:none}.adm-scroll-mask-left{left:0;background:linear-gradient(to right,var(--adm-color-background),rgba(255,255,255,0))}.adm-scroll-mask-right{right:0;background:linear-gradient(to left,var(--adm-color-background),rgba(255,255,255,0))}.adm-card{background:var(--adm-color-background);border-radius:var(--adm-card-border-radius, 8px);padding:0 var(--adm-card-padding-inline, 12px)}.adm-card-header{position:relative;display:flex;justify-content:space-between;align-items:center;gap:var(--adm-card-header-gap, 8px);box-sizing:border-box;padding:var(--adm-card-header-padding-block, 12px) 0}.adm-card-header:not(:last-child){border-bottom:solid var(--adm-card-header-border-width, .5px) var(--adm-card-header-border-color, var(--adm-color-border))}.adm-card-header-title{font-size:var(--adm-font-size-7);line-height:1.4;font-weight:700}.adm-card-body{padding:var(--adm-card-body-padding-block, 12px) 0}.adm-picker{--header-button-font-size: var(--adm-font-size-7);--title-font-size: var(--adm-font-size-7);--item-font-size: var(--adm-font-size-8);--item-height: 34px;width:100%;height:300px;overflow:hidden;position:relative;display:flex;flex-direction:column;---item-font-size: var(--item-font-size);---item-height: var(--item-height)}.adm-picker .adm-picker-view.adm-picker-view{--item-font-size: var(---item-font-size);--item-height: var(---item-height)}.adm-picker-header{flex-shrink:0;border-bottom:solid 1px var(--adm-color-border);display:flex;justify-content:space-between;align-items:center;padding:4px}.adm-picker-header-button{font-size:var(--header-button-font-size);display:inline-block;padding:8px}.adm-picker-header-button-disabled,.adm-picker-header-button-disabled:active{opacity:.4;cursor:not-allowed}.adm-picker-header-title{padding:4px;font-size:var(--title-font-size);color:var(--adm-color-text);text-align:center;flex:1}.adm-picker-body{flex:1;width:100%;height:100%}.adm-picker-body>.adm-picker-view{--height: 100%}.adm-picker-popup .adm-popup-body{border-top-left-radius:8px;border-top-right-radius:8px}.adm-spin-loading{--color: var(--adm-color-weak);--size: 32px;width:var(--size);height:var(--size)}.adm-spin-loading-svg{width:100%;height:100%;animation:adm-spin-loading-rotate .8s infinite linear}.adm-spin-loading-svg>.adm-spin-loading-fill{stroke:var(--color)}@keyframes adm-spin-loading-rotate{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.adm-picker-view{--height: 240px;--item-height: 34px;--item-font-size: var(--adm-font-size-8);height:var(--height);width:100%;display:flex;position:relative;overflow:hidden;background:var(--adm-color-background)}.adm-picker-view-column{height:100%;flex:1;-webkit-user-select:none;user-select:none;touch-action:none;position:relative;z-index:0}.adm-picker-view-column-wheel{width:100%;cursor:-webkit-grab;cursor:grab;position:absolute;top:calc(50% - var(--item-height) / 2);left:0}.adm-picker-view-column-wheel:before{content:\" \";display:block;position:absolute;width:100%;height:100vh;top:-100vh}.adm-picker-view-column-wheel:after{content:\" \";display:block;position:absolute;width:100%;height:100vh;bottom:-100vh}.adm-picker-view-column-item{font-size:var(--item-font-size);padding:0 6px;height:var(--item-height);display:flex;justify-content:center;align-items:center}.adm-picker-view-column-item-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm-picker-view-column-accessible{width:100%;height:100%;pointer-events:none;opacity:0;display:flex;flex-direction:column;position:relative;top:calc(var(--item-height) * -1);z-index:0;padding-bottom:1px}.adm-picker-view-column-accessible>*{flex:1;text-overflow:ellipsis}.adm-picker-view-column-accessible-current{position:absolute;width:100%;height:100%}.adm-picker-view-column-accessible-button{width:100%;height:100%}.adm-picker-view-mask{position:absolute;z-index:10000;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;pointer-events:none}.adm-picker-view-mask-top,.adm-picker-view-mask-bottom{flex:auto}.adm-picker-view-mask-middle{height:var(--item-height);box-sizing:border-box;flex:none;border-top:solid 1px var(--adm-color-border);border-bottom:solid 1px var(--adm-color-border)}.adm-picker-view-mask-top{background:var(--adm-color-background);-webkit-mask:linear-gradient(0deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.8) 50%,#000000 100%);mask:linear-gradient(0deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.8) 50%,#000000 100%)}.adm-picker-view-mask-bottom{background:var(--adm-color-background);-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.8) 50%,#000000 100%);mask:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.8) 50%,#000000 100%)}.adm-picker-view-loading-content{width:100%;height:100%;display:flex;justify-content:center;align-items:center}.adm-picker-view-item-height-measure{position:relative;left:0;top:0;height:var(--item-height);width:0;pointer-events:none}.adm-cascader-view{--height: auto}.adm-cascader-view-tabs.adm-tabs{--title-font-size: var(--adm-font-size-6);--content-padding: none}.adm-cascader-view-header-title{max-width:84px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.adm-cascader-view-content{height:var(--height);overflow-y:auto}.adm-cascader-view-content>.adm-check-list{--border-inner: none;--border-bottom: none;--border-top: none}.adm-cascader-view-item{font-size:var(--adm-font-size-6)}.adm-cascader-view-item-active{color:var(--adm-color-primary)}.adm-cascader-view .adm-list-inner{margin-bottom:0}.adm-cascader-view-skeleton{padding:16px 12px}.adm-cascader-view-skeleton .adm-skeleton{margin-bottom:16px;--height: 18px;--width: 80%;--border-radius: 2px}.adm-cascader-view-skeleton .adm-skeleton.adm-cascader-view-skeleton-line-3{--width: 90%}.adm-cascader-view-skeleton .adm-skeleton.adm-cascader-view-skeleton-line-4{--width: 60%}.adm-check-list-item-extra{font-size:var(--adm-font-size-10);line-height:1;color:var(--adm-color-primary)}.adm-check-list-item-readonly{cursor:unset}.adm-list{--header-font-size: var(--adm-font-size-7);--prefix-width: \"auto\";--prefix-padding-right: 12px;--align-items: center;--active-background-color: var(--adm-color-border);--border-inner: solid 1px var(--adm-color-border);--border-top: solid 1px var(--adm-color-border);--border-bottom: solid 1px var(--adm-color-border);--padding-left: 12px;--padding-right: 12px;--font-size: var(--adm-font-size-9);--extra-max-width: 70%}.adm-list-header{color:var(--adm-color-weak);font-size:var(--header-font-size);padding:8px var(--padding-right) 8px var(--padding-left)}.adm-list-body{background-color:var(--adm-color-background);overflow:hidden;font-size:var(--font-size)}.adm-list-body-inner{margin-top:-1px}.adm-list-default .adm-list-body{border-top:var(--border-top);border-bottom:var(--border-bottom)}.adm-list-card{margin:12px}.adm-list-card .adm-list-body{border-radius:8px}.adm-list-card .adm-list-header{padding-left:0}.adm-list-item{display:block;padding-left:var(--padding-left);position:relative;background-color:var(--adm-color-background);line-height:1.5}.adm-list-item-title,.adm-list-item-description{color:var(--adm-color-weak);font-size:var(--adm-font-size-main)}.adm-list-item-content{display:flex;align-items:var(--align-items);justify-content:flex-start;border-top:var(--border-inner);padding-right:var(--padding-right)}.adm-list-item-content-prefix{width:var(--prefix-width);flex:none;padding-right:var(--prefix-padding-right)}.adm-list-item-content-main{flex:auto;padding:12px 0}.adm-list-item-content-extra{flex:none;padding-left:12px;font-size:var(--adm-font-size-7);color:var(--adm-color-weak);max-width:var(--extra-max-width)}.adm-list-item-content-arrow{flex:none;display:flex;align-items:center;margin-left:4px;color:var(--adm-color-light);font-size:19px}.adm-list-item-disabled{cursor:not-allowed}.adm-list-item-disabled.adm-list-item-disabled>.adm-list-item-content>*{opacity:.4;pointer-events:none}a.adm-list-item:active:not(.adm-list-item-disabled){background-color:var(--active-background-color)}a.adm-list-item:active:not(.adm-list-item-disabled):after{content:\" \";display:block;position:absolute;width:100%;bottom:-1px;left:0;border-bottom:var(--border-inner)}.adm-skeleton{--width: 100%;--height: 0;--border-radius: 0;background-color:rgba(190,190,190,.2);border-radius:var(--border-radius);width:var(--width);height:var(--height);display:block}.adm-skeleton.adm-skeleton-animated{background:linear-gradient(90deg,rgba(190,190,190,.2) 25%,rgba(129,129,129,.24) 37%,rgba(190,190,190,.2) 63%);background-size:400% 100%;animation:adm-skeleton-loading 1.4s ease infinite}.adm-skeleton.adm-skeleton-title{--width: 45%;--height: 32px;--border-radius: 2px;margin-bottom:16px;margin-top:16px}.adm-skeleton.adm-skeleton-paragraph-line{--height: 18px;--border-radius: 2px;margin-top:12px;margin-bottom:12px}.adm-skeleton.adm-skeleton-paragraph-line:last-child{--width: 65%}@keyframes adm-skeleton-loading{0%{background-position:100% 50%}to{background-position:0 50%}}.adm-tabs{--title-font-size: var(--adm-font-size-9);--content-padding: 12px;--active-line-height: 2px;--active-line-border-radius: var(--active-line-height);--active-line-color: var(--adm-color-primary);--active-title-color: var(--adm-color-primary);position:relative;min-width:0}.adm-tabs-header{position:relative;border-bottom:solid 1px var(--adm-color-border)}.adm-tabs-tab-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;position:relative;overflow-x:scroll;scrollbar-width:none}.adm-tabs-tab-list::-webkit-scrollbar{display:none}.adm-tabs-tab-wrapper{padding:0 12px}.adm-tabs-tab-wrapper-stretch{flex:auto}.adm-tabs-tab{white-space:nowrap;padding:8px 0 10px;width:-webkit-min-content;width:min-content;margin:0 auto;font-size:var(--title-font-size);position:relative;cursor:pointer}.adm-tabs-tab-active{color:var(--active-title-color)}.adm-tabs-tab-disabled{opacity:.5;cursor:not-allowed}.adm-tabs-tab-line{position:absolute;bottom:0;height:var(--active-line-height);background:var(--active-line-color);border-radius:var(--active-line-border-radius)}.adm-tabs-content{padding:var(--content-padding)}.adm-tabs-header-mask{position:absolute;top:0;bottom:0;z-index:1;width:30px;height:100%;pointer-events:none}.adm-tabs-header-mask-left{left:0;background:linear-gradient(to right,var(--adm-color-background),rgba(255,255,255,0))}.adm-tabs-header-mask-right{right:0;background:linear-gradient(to left,var(--adm-color-background),rgba(255,255,255,0))}.adm-cascader{width:100%;overflow:hidden;position:relative;display:flex;flex-direction:column}.adm-cascader-header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 8px}.adm-cascader-header-button{font-size:var(--adm-font-size-7);display:inline-block;padding:4px}.adm-cascader-header-title{padding:4px;font-size:var(--adm-font-size-7);color:var(--adm-color-text);text-align:center;flex:1}.adm-cascader-body{flex:auto;height:100%;width:100%}.adm-cascader-body>.adm-cascader-view{--height: 310px}.adm-cascader-popup .adm-popup-body{border-top-left-radius:8px;border-top-right-radius:8px}.adm-center-popup{--background-color: var(--adm-center-popup-background-color, var(--adm-color-background));--border-radius: var(--adm-center-popup-border-radius, 8px);--max-width: var(--adm-center-popup-max-width, 75vw);--min-width: var(--adm-center-popup-min-width, 280px);--z-index: var(--adm-center-popup-z-index, 1000);position:fixed;z-index:var(--z-index)}.adm-center-popup .adm-center-popup-mask{z-index:0}.adm-center-popup-wrap{position:fixed;z-index:1;top:50%;left:50%;width:auto;min-width:var(--min-width);max-width:var(--max-width);transform:translate(-50%,-50%)}.adm-center-popup-body{background-color:var(--background-color);border-radius:var(--border-radius)}.adm-center-popup-close{position:absolute;z-index:100;right:8px;top:8px;cursor:pointer;padding:4px;font-size:18px;color:var(--adm-color-weak)}.adm-checkbox{--icon-size: 22px;--font-size: var(--adm-font-size-9);--gap: 8px;display:inline-flex;vertical-align:text-bottom;justify-content:flex-start;align-items:center;cursor:pointer}.adm-checkbox input{display:none}.adm-checkbox .adm-checkbox-icon{flex:none;border:1px solid var(--adm-color-light);border-radius:var(--icon-size);box-sizing:border-box;width:var(--icon-size);height:var(--icon-size);color:var(--adm-color-text-light-solid)}.adm-checkbox .adm-checkbox-icon>svg{display:block;width:100%;height:100%}.adm-checkbox.adm-checkbox-block{display:flex}.adm-checkbox.adm-checkbox-checked .adm-checkbox-icon{border-color:var(--adm-color-primary);background-color:var(--adm-color-primary)}.adm-checkbox.adm-checkbox-disabled{cursor:not-allowed}.adm-checkbox.adm-checkbox-disabled .adm-checkbox-content{opacity:.4}.adm-checkbox.adm-checkbox-disabled .adm-checkbox-icon.adm-checkbox-icon{color:var(--adm-color-light);border-color:var(--adm-color-light);background-color:var(--adm-color-fill-content)}.adm-checkbox .adm-checkbox-custom-icon{font-size:var(--icon-size)}.adm-checkbox.adm-checkbox-indeterminate .adm-checkbox-icon{background-color:var(--adm-color-background);color:var(--adm-color-primary)}.adm-checkbox-content{flex:0 1 auto;font-size:var(--font-size);padding-left:var(--gap)}.adm-collapse-panel-header .adm-list-item-content-main{padding:12px 0}.adm-collapse-arrow{transform:rotate(0);transition:all ease .3s}.adm-collapse-arrow-active{transform:rotate(-180deg)}.adm-collapse-panel-content{font-size:var(--adm-font-size-main);color:var(--adm-color-weak);overflow:hidden}.adm-dialog{--z-index: var(--adm-dialog-z-index, 1000);---z-index: var(--z-index)}.adm-dialog .adm-center-popup{--z-index: var(---z-index)}.adm-dialog-body{width:100%;max-height:70vh;font-size:var(--adm-font-size-6);overflow:hidden;display:flex;flex-direction:column}.adm-dialog-body>*{flex:none}.adm-dialog-body>.adm-dialog-content{flex:auto}.adm-dialog-body:not(.adm-dialog-with-image){padding-top:20px}.adm-dialog-image-container{margin-bottom:12px;max-height:40vh}.adm-dialog-header{margin-bottom:8px;padding:0 12px}.adm-dialog-title{margin-bottom:8px;padding:0 12px;font-weight:700;font-size:var(--adm-font-size-10);line-height:25px;text-align:center}.adm-dialog-content{padding:0 12px 20px;max-height:70vh;overflow-x:hidden;overflow-y:auto;font-size:var(--adm-font-size-7);line-height:1.4;color:var(--adm-color-text)}.adm-dialog-content-empty{padding:0;height:12px}.adm-dialog-footer{-webkit-user-select:none;user-select:none}.adm-dialog-footer .adm-dialog-action-row{display:flex;align-items:stretch;border-top:.5px solid var(--adm-color-border)}.adm-dialog-footer .adm-dialog-action-row>*{flex:1}.adm-dialog-footer .adm-dialog-action-row>.adm-dialog-button{padding:10px;font-size:var(--adm-font-size-10);line-height:25px;border-radius:0;border-right:solid .5px var(--adm-color-border)}.adm-dialog-footer .adm-dialog-action-row>.adm-dialog-button-bold{font-weight:700}.adm-dialog-footer .adm-dialog-action-row>.adm-dialog-button:last-child{border-right:none}.adm-dialog-image-container{overflow-y:auto}.adm-dropdown{background-color:var(--adm-color-background)}.adm-dropdown .adm-dropdown-nav{display:flex;border-bottom:1px solid transparent}.adm-dropdown-open .adm-dropdown-nav{border-bottom-color:var(--adm-color-border)}.adm-dropdown-item{display:flex;flex:1;justify-content:center;min-width:0;cursor:pointer}.adm-dropdown-item .adm-dropdown-item-title{display:flex;align-items:center;position:relative;max-width:100%;font-size:var(--adm-font-size-main);padding:12px}.adm-dropdown-item .adm-dropdown-item-title-text{margin-right:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.adm-dropdown-item .adm-dropdown-item-title-arrow{color:var(--adm-color-light);font-size:9px;transform:rotate(0) translateY(1px);transition:all ease .2s}.adm-dropdown-item .adm-dropdown-item-title-arrow-active{transform:rotate(-180deg) translateY(-1px)}.adm-dropdown-item .adm-dropdown-item-title:active{opacity:.7}.adm-dropdown-item-highlight{color:var(--adm-color-primary)}.adm-dropdown-item-active .adm-dropdown-item-title:after{margin-top:-1px;transform:rotate(135deg)}.adm-dropdown-item-content{width:100%;background:var(--adm-color-background)}.adm-dropdown-item-content-hidden{display:none}.adm-dropdown-popup{position:fixed;overflow:hidden;width:100%;right:0;bottom:0;left:0}.adm-dropdown-popup .adm-dropdown-popup-mask,.adm-dropdown-popup .adm-dropdown-popup-body{position:absolute}.adm-ellipsis{overflow:hidden;line-height:1.5;word-break:break-word}.adm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0}.adm-empty-image-container{display:flex;justify-content:center}.adm-empty-image-container .adm-empty-image{width:64px;height:intrinsic}.adm-empty-description{margin-top:8px;font-size:var(--adm-font-size-6);color:var(--adm-color-light)}.adm-error-block{--color: var(--adm-color-text);--image-height: var(--adm-error-block-image-height, 100px);--image-height-full-page: var(--adm-error-block-image-height-full-page, 200px);--image-width: var(--adm-error-block-image-width, auto);--image-width-full-page: var(--adm-error-block-image-width-full-page, auto);box-sizing:border-box;text-align:center}.adm-error-block-image{height:var(--image-height);width:var(--image-width);max-width:100%}.adm-error-block-image svg,.adm-error-block-image img{height:100%}.adm-error-block-description{font-size:var(--adm-font-size-4);color:var(--adm-color-weak);line-height:1.4;margin-top:12px}.adm-error-block-description-title{font-size:var(--adm-font-size-7)}.adm-error-block-description-subtitle{margin-top:8px}.adm-error-block-content{margin-top:12px}.adm-error-block-full-page{padding-top:calc(50vh - var(--image-height-full-page))}.adm-error-block-full-page .adm-error-block-image{height:var(--image-height-full-page);width:var(--image-width-full-page)}.adm-error-block-full-page .adm-error-block-description{margin-top:20px;font-size:var(--adm-font-size-main)}.adm-error-block-full-page .adm-error-block-description-title{font-size:20px;color:var(--adm-color-text)}.adm-floating-bubble{--initial-position-left: var(--initial-position-left);--initial-position-right: var(--initial-position-right);--initial-position-top: var(--initial-position-top);--initial-position-bottom: var(--initial-position-bottom);--z-index: 1;--edge-distance: 0;--size: 48px;--border-radius: 50%;--background: var(--adm-color-primary)}.adm-floating-bubble-boundary-outer{position:fixed;left:0;top:0;width:100vw;height:100vh;padding:var(--edge-distance);box-sizing:border-box;pointer-events:none}.adm-floating-bubble-boundary{position:relative;width:100%;height:100%}.adm-floating-bubble-button{position:fixed;top:var(--initial-position-top);bottom:var(--initial-position-bottom);left:var(--initial-position-left);right:var(--initial-position-right);box-sizing:border-box;width:var(--size);height:var(--size);display:flex;justify-content:center;align-items:center;overflow:hidden;cursor:pointer;transition:opacity ease .15s;-webkit-user-select:none;user-select:none;touch-action:none;background:var(--background);color:var(--adm-color-white);border-radius:var(--border-radius);z-index:var(--z-index)}.adm-floating-panel{--border-radius: 8px;--header-height: 28px;--z-index: var(--adm-floating-panel-z-index, 900);position:fixed;z-index:var(--z-index);left:0;width:100vw;display:flex;flex-direction:column;touch-action:none}.adm-floating-panel-mask{display:block;width:100%;height:100vh;position:absolute;left:0;top:-100vh;background:transparent}.adm-floating-panel:after{content:\"\";display:block;position:absolute;height:100vh;width:100vw;background:var(--adm-color-background)}.adm-floating-panel .adm-floating-panel-header{flex:none;height:var(--header-height);display:flex;justify-content:center;align-items:center;cursor:-webkit-grab;cursor:grab;-webkit-user-select:none;user-select:none;background-color:var(--adm-color-background);border-top-left-radius:var(--border-radius);border-top-right-radius:var(--border-radius)}.adm-floating-panel .adm-floating-panel-header .adm-floating-panel-bar{height:3px;width:20px;border-radius:10px;background:var(--adm-color-light)}.adm-floating-panel .adm-floating-panel-content{flex:1;overflow-y:scroll;background:var(--adm-color-background)}.adm-floating-panel-top{top:0}.adm-floating-panel-top:after{top:-100vh}.adm-floating-panel-bottom{bottom:0}.adm-floating-panel-bottom:after{bottom:-100vh}.adm-form{--border-inner: solid 1px var(--adm-border-color);--border-top: solid 1px var(--adm-border-color);--border-bottom: solid 1px var(--adm-border-color);--prefix-width: 6.8em;---border-inner: var(--border-inner);---border-top: var(--border-top);---border-bottom: var(--border-bottom);---prefix-width: var(--prefix-width)}.adm-form .adm-list.adm-list{--padding-left: 16px;--padding-right: 12px;--border-inner: var(---border-inner);--border-top: var(---border-top);--border-bottom: var(---border-bottom)}.adm-form .adm-form-footer{padding:20px 12px}.adm-form .adm-form-item-horizontal.adm-list-item{--prefix-width: var(---prefix-width)}.adm-form-list-operation{text-align:center;color:var(--adm-color-primary)}.adm-form-item+.adm-form-item{border-top:none}.adm-form-item-label{display:block;height:100%;line-height:1.5;box-sizing:border-box;position:relative;color:var(--adm-color-text-secondary)}.adm-form-item-label .adm-form-item-required-asterisk{position:absolute;left:-.6em;top:0;font-family:SimSun,sans-serif;color:var(--adm-color-danger);-webkit-user-select:none;user-select:none}.adm-form-item-label .adm-form-item-required-text{margin-left:4px;color:var(--adm-color-weak)}.adm-form-item-label-help{margin-left:4px;cursor:pointer}.adm-form-item-child{display:flex}.adm-form-item-child-position-normal{justify-content:normal}.adm-form-item-child-position-normal>*{flex:auto}.adm-form-item-child-position-right{justify-content:flex-end}.adm-form-item-child-position-right>*{flex:none}.adm-form-item-feedback-error{color:var(--adm-color-danger);margin-top:4px}.adm-form-item-feedback-warning{color:var(--adm-color-warning);margin-top:4px}.adm-form-item.adm-form-item-hidden{display:none}.adm-form-item.adm-form-item-horizontal.adm-list-item{--align-items: stretch}.adm-form-item.adm-form-item-horizontal .adm-list-item-content-prefix{padding-top:12px;padding-bottom:12px}.adm-form-item.adm-form-item-horizontal .adm-list-item-content-extra{align-self:center}.adm-form-item.adm-form-item-vertical .adm-form-item-label{font-size:var(--adm-font-size-7);margin-bottom:4px}.adm-popover{--z-index: var(--adm-popover-z-index, 1030);--background: #ffffff;--arrow-size: 8px;--content-padding: 8px 12px;color:var(--adm-color-text);position:absolute;top:0;left:0;z-index:var(--z-index);white-space:normal;text-align:left;cursor:auto;-webkit-user-select:text;user-select:text;animation:none}.adm-popover.adm-popover-dark{--background: rgba(0, 0, 0, .75);--adm-color-text: #ffffff;color:#fff}.adm-popover.adm-popover-dark .adm-popover-inner{box-shadow:none}.adm-popover:after{position:absolute;background:rgba(255,255,255,.01);content:\"\"}.adm-popover-hidden{display:none}.adm-popover-inner{background-color:var(--background);background-clip:padding-box;border-radius:8px;box-shadow:0 0 30px rgba(51,51,51,.2);font-size:var(--adm-font-size-7);width:-webkit-max-content;width:max-content;min-width:32px;max-width:calc(100vw - 24px);overflow-y:hidden}.adm-popover-inner-content{padding:var(--content-padding)}.adm-popover-arrow{position:absolute;display:block;height:var(--arrow-size);width:var(--arrow-size);overflow:visible;background:transparent}.adm-popover-arrow-icon{display:block;height:var(--arrow-size);width:calc(var(--arrow-size) / 8 * 15);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(var(--arrow-icon-rotate))}.adm-popover .adm-popover-arrow{color:var(--background)}.adm-popover-menu{--border-color: var(--adm-color-border)}.adm-popover-menu.adm-popover{--content-padding: 0}.adm-popover-menu-list{overflow:hidden;min-width:120px}.adm-popover-menu-list-inner{margin-top:-1px}.adm-popover-menu-list-scroll{padding-right:2px;overflow-y:scroll;-webkit-overflow-scrolling:auto}.adm-popover-menu-list-scroll::-webkit-scrollbar{-webkit-appearance:none;width:4px}.adm-popover-menu-list-scroll::-webkit-scrollbar-thumb{border-radius:4px;background-color:#ddd}.adm-popover-menu-item{display:flex;padding-left:20px;justify-content:flex-start;align-items:center;position:relative}.adm-popover-menu-item-icon{flex:none;padding-right:8px;font-size:20px}.adm-popover-menu-item-text{flex:auto;padding:14px 20px 14px 0;border-top:solid 1px var(--border-color)}.adm-popover-menu-item-disabled{cursor:not-allowed}.adm-popover-menu-item-disabled>*{opacity:.4}.adm-popover-menu-item:active:not(.adm-popover-menu-item-disabled){background-color:var(--border-color)}.adm-popover-menu-item:active:not(.adm-popover-menu-item-disabled):after{content:\" \";display:block;position:absolute;width:100%;bottom:-1px;left:0;border-bottom:solid 1px var(--border-color)}.adm-popover.adm-popover-dark.adm-popover-menu{--border-color: var(--adm-color-text);--background: rgba(0, 0, 0, .9)}.adm-grid{--gap: 0;--gap-horizontal: var(--gap);--gap-vertical: var(--gap);display:grid;grid-gap:10px;-webkit-column-gap:var(--gap-horizontal);column-gap:var(--gap-horizontal);row-gap:var(--gap-vertical);grid-template-columns:repeat(var(--columns),minmax(0,1fr));align-items:stretch}.adm-grid-item{grid-column-end:span var(--item-span)}.adm-image-viewer-content{width:100vw;height:100vh;touch-action:none;-webkit-user-select:none;user-select:none}.adm-image-viewer-footer{position:absolute;width:100%;bottom:0;z-index:1}.adm-image-viewer-slides{height:100%;position:relative;z-index:1;cursor:-webkit-grab;cursor:grab;touch-action:none}.adm-image-viewer-slides-inner{height:100%;white-space:nowrap}.adm-image-viewer-slides-inner>*{margin-right:16px}.adm-image-viewer-slide{position:relative;width:100%;height:100%;display:inline-block}.adm-image-viewer-control{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;cursor:-webkit-grab;cursor:grab;touch-action:none}.adm-image-viewer-image-wrapper{width:100%;height:100%;display:flex;justify-content:center;align-items:center}.adm-image-viewer-image-wrapper img{display:block;max-width:100%;max-height:100%}.adm-image-viewer-indicator{position:absolute;z-index:2;left:50%;top:12px;transform:translate(-50%);color:var(--adm-color-border);font-size:var(--adm-font-size-6)}.adm-space-item{flex:none}.adm-space{display:inline-flex;--gap: 8px;--gap-vertical: var(--gap);--gap-horizontal: var(--gap)}.adm-space-vertical{flex-direction:column}.adm-space-vertical>.adm-space-item{margin-bottom:var(--gap-vertical)}.adm-space-vertical>.adm-space-item:last-child{margin-bottom:0}.adm-space-horizontal{flex-direction:row}.adm-space-horizontal>.adm-space-item{margin-right:var(--gap-horizontal)}.adm-space-horizontal>.adm-space-item:last-child{margin-right:0}.adm-space-horizontal.adm-space-wrap{flex-wrap:wrap;margin-bottom:calc(var(--gap-vertical) * -1)}.adm-space-horizontal.adm-space-wrap>.adm-space-item{padding-bottom:var(--gap-vertical)}.adm-space.adm-space-block{display:flex}.adm-space-align-center{align-items:center}.adm-space-align-start{align-items:flex-start}.adm-space-align-end{align-items:flex-end}.adm-space-align-baseline{align-items:baseline}.adm-space-justify-center{justify-content:center}.adm-space-justify-start{justify-content:flex-start}.adm-space-justify-end{justify-content:flex-end}.adm-space-justify-between{justify-content:space-between}.adm-space-justify-around{justify-content:space-around}.adm-space-justify-evenly{justify-content:space-evenly}.adm-space-justify-stretch{justify-content:stretch}.adm-image-uploader{--cell-size: 80px;--gap: 12px;---gap: var(--gap);---gap-horizontal: var(--gap-horizontal, var(--gap));---gap-vertical: var(--gap-vertical, var(--gap))}.adm-image-uploader-grid,.adm-image-uploader-space{--gap: var(---gap);--gap-horizontal: var(---gap-horizontal);--gap-vertical: var(---gap-vertical)}.adm-image-uploader-cell{position:relative;width:var(--cell-size);height:var(--cell-size);border-radius:4px;overflow:hidden}.adm-image-uploader-cell-fail{border:red solid 1px;box-sizing:border-box}.adm-image-uploader-cell-delete{position:absolute;top:0;right:0;width:14px;height:14px;background-color:rgba(0,0,0,.7);border-radius:0 0 0 12px;font-size:8px;color:var(--adm-color-white);cursor:pointer}.adm-image-uploader-cell-delete-icon{position:absolute;left:4px;top:3px}.adm-image-uploader-cell-mask{position:absolute;top:0;right:0;bottom:0;left:0;color:var(--adm-color-white);background-color:rgba(50,50,51,.88)}.adm-image-uploader-cell-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;box-sizing:border-box;padding-top:8px}.adm-image-uploader-cell-mask-message{display:inline-block;padding:6px 4px;font-size:var(--adm-font-size-4)}.adm-image-uploader-cell-image{width:var(--cell-size);height:var(--cell-size)}.adm-image-uploader-upload-button-wrap{position:relative}.adm-image-uploader-upload-button-wrap .adm-image-uploader-upload-button{background-color:var(--adm-color-box);text-align:center;line-height:var(--cell-size);display:block}.adm-image-uploader-upload-button-wrap .adm-image-uploader-upload-button-icon{color:var(--adm-color-weak);font-size:32px}.adm-image-uploader-upload-button-wrap .adm-image-uploader-input{cursor:pointer;position:absolute;opacity:0;left:0;top:0;width:100%;height:100%;border-radius:4px}.adm-image-uploader .adm-image-uploader-gap-measure{position:absolute;left:0;top:0;height:var(--gap-horizontal);width:0}.adm-index-bar{--color: var(--adm-color-text);overflow:hidden;height:100%;position:relative;background-color:var(--adm-color-background);--sticky-offset-top: 0}.adm-index-bar-body{overflow:scroll;height:100%;width:100%}.adm-index-bar-body::-webkit-scrollbar{display:none}.adm-index-bar-anchor-title{display:flex;flex-direction:column;justify-content:center;height:35px;padding:0 12px;color:var(--adm-color-weak);font-size:var(--adm-font-size-main);background-color:var(--adm-color-fill-content)}.adm-index-bar-sidebar{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:910;overflow:visible;color:var(--adm-color-weak);font-size:var(--adm-font-size-4);-webkit-user-select:none;user-select:none;touch-action:none}.adm-index-bar-sidebar-bubble{position:absolute;top:50%;right:60px;width:47px;height:47px;color:var(--adm-color-text-light-solid);font-size:25px;line-height:47px;text-align:center;background:var(--adm-color-light);border-radius:50%;transform:translateY(-50%)}.adm-index-bar-sidebar-row{cursor:pointer;width:auto;text-align:right;position:relative;padding:0 12px}.adm-index-bar-sidebar-row>*{pointer-events:none}.adm-index-bar-sidebar-item{display:inline-flex;width:16px;height:16px;line-height:16px;justify-content:center;align-items:center}.adm-index-bar-sidebar-item-active{color:var(--adm-color-text-light-solid);background-color:var(--adm-color-primary);border-radius:50%}.adm-index-bar-sidebar-interacting{width:100%}.adm-index-bar-sticky .adm-index-bar-anchor-title{position:-webkit-sticky;position:sticky;z-index:900;top:var(--sticky-offset-top);left:0}.adm-infinite-scroll{color:var(--adm-color-weak);padding:18px;display:flex;justify-content:center;align-items:center;font-size:var(--adm-font-size-main)}.adm-infinite-scroll-failed-text{display:inline-block;margin-right:8px}.adm-input{--font-size: var(--adm-font-size-9);--color: var(--adm-color-text);--placeholder-color: var(--adm-color-light);--text-align: left;--background-color: transparent;display:flex;justify-content:flex-start;align-items:center;width:100%;max-width:100%;max-height:100%;min-height:24px;background-color:var(--background-color)}.adm-input-disabled{opacity:.4;cursor:not-allowed}.adm-input-element{flex:auto;display:inline-block;box-sizing:border-box;width:100%;max-width:100%;max-height:100%;padding:0;margin:0;color:var(--color);font-size:var(--font-size);line-height:1.5;background:transparent;border:0;outline:none;-webkit-appearance:none;appearance:none;min-height:1.5em;text-align:var(--text-align)}.adm-input-element::-webkit-input-placeholder{color:var(--placeholder-color);font-family:inherit}.adm-input-element::placeholder{color:var(--placeholder-color);font-family:inherit}.adm-input-element:-webkit-autofill{background-color:transparent}.adm-input-element:read-only{cursor:default}.adm-input-element:invalid{box-shadow:none}.adm-input-element::-ms-clear{display:none}.adm-input-element::-ms-reveal{display:none}.adm-input-element::-webkit-search-cancel-button{display:none}.adm-input-element::-webkit-search-decoration{display:none}.adm-input-element:disabled{opacity:1}.adm-input-element[type=date],.adm-input-element[type=time],.adm-input-element[type=datetime-local]{min-height:1.5em}.adm-input-element[type=search]{-webkit-appearance:none}.adm-input-element[readonly]{pointer-events:none}.adm-input-clear{flex:none;margin-left:8px;color:var(--adm-color-light);padding:4px;cursor:pointer}.adm-input-clear:active{color:var(--adm-color-weak)}.adm-input-clear .antd-mobile-icon{display:block;font-size:var(--adm-font-size-7)}.adm-jumbo-tabs{--gap: 8px;position:relative;min-width:0}.adm-jumbo-tabs-header{position:relative;border-bottom:solid 1px var(--adm-color-border)}.adm-jumbo-tabs-tab-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;position:relative;overflow-x:scroll;padding:0 var(--gap);scrollbar-width:none}.adm-jumbo-tabs-tab-list::-webkit-scrollbar{display:none}.adm-jumbo-tabs-tab-wrapper{flex:auto;padding:0 calc(var(--gap) / 2);text-align:center}.adm-jumbo-tabs-tab{display:flex;flex-direction:column;align-items:center;position:relative;width:-webkit-min-content;width:min-content;margin:0 auto;padding:12px 0;cursor:pointer;font-size:var(--adm-font-size-9);white-space:nowrap}.adm-jumbo-tabs-tab-title{line-height:24px;padding:0 4px}.adm-jumbo-tabs-tab-description{width:-webkit-min-content;width:min-content;padding:0 8px;border-radius:10px;color:var(--adm-color-weak);font-size:var(--adm-font-size-main);background-color:var(--adm-color-fill-content)}.adm-jumbo-tabs-tab-active{color:var(--adm-color-primary)}.adm-jumbo-tabs-tab-active .adm-jumbo-tabs-tab-description{color:var(--adm-color-text-light-solid);background-color:var(--adm-color-primary)}.adm-jumbo-tabs-tab-disabled{opacity:.5;cursor:not-allowed}.adm-jumbo-tabs-content{padding:12px}.adm-modal{--z-index: var(--adm-modal-z-index, 1000);---z-index: var(--z-index)}.adm-modal .adm-center-popup{--z-index: var(---z-index)}.adm-modal-body{width:100%;max-height:70vh;font-size:var(--adm-font-size-6);overflow:hidden;display:flex;flex-direction:column}.adm-modal-body>*{flex:none}.adm-modal-body>.adm-modal-content{flex:auto}.adm-modal-body:not(.adm-modal-with-image){padding-top:20px}.adm-modal-image-container{margin-bottom:12px;max-height:40vh;overflow-y:scroll}.adm-modal-header{margin-bottom:8px;padding:0 12px}.adm-modal-title{margin-bottom:8px;padding:0 12px;font-weight:700;font-size:var(--adm-font-size-10);line-height:25px;text-align:center}.adm-modal-content{padding:0 12px 12px;max-height:70vh;overflow-x:hidden;overflow-y:auto;font-size:var(--adm-font-size-7);line-height:1.4;color:var(--adm-color-text)}.adm-modal-footer{-webkit-user-select:none;user-select:none;padding:8px 12px 12px}.adm-modal-footer-empty{padding:0;height:8px}.adm-modal-footer.adm-space{--gap-vertical: 20px}.adm-modal-footer .adm-modal-button{font-size:var(--adm-font-size-10);line-height:25px}.adm-modal-footer .adm-modal-button:not(.adm-modal-button-primary){padding-top:0;padding-bottom:0}.adm-modal-footer .adm-modal-button:not(.adm-modal-button-primary):before{display:none}.adm-modal-footer .adm-modal-button:not(.adm-modal-button-primary):active{opacity:.7}.adm-nav-bar{--height: 45px;--border-bottom: none;display:flex;align-items:center;height:var(--height);border-bottom:var(--border-bottom);padding:0 12px;white-space:nowrap}.adm-nav-bar-left,.adm-nav-bar-right{flex:1}.adm-nav-bar-title{flex:auto;text-align:center;overflow:hidden;text-overflow:ellipsis}.adm-nav-bar-back{display:flex;align-items:center;margin-right:16px;padding:6px 0;cursor:pointer}.adm-nav-bar-back-arrow{font-size:24px;margin-right:4px}.adm-nav-bar-left{font-size:var(--adm-font-size-7);display:flex;justify-content:flex-start;align-items:center}.adm-nav-bar-title{justify-content:center;white-space:nowrap;font-size:var(--adm-font-size-10);padding:0 12px}.adm-nav-bar-right{text-align:right}.adm-notice-bar{--background-color: var(--adm-color-weak);--border-color: var(--adm-color-weak);--text-color: var(--adm-color-text-light-solid);--font-size: var(--adm-font-size-7);--icon-font-size: var(--adm-font-size-10);--height: 40px;--adm-notice-bar-border-radius: 4px;--adm-notice-bar-border-width: 1px;height:var(--height);box-sizing:border-box;font-size:var(--font-size);padding:0 12px;display:flex;align-items:center;justify-content:space-between;border:solid var(--adm-notice-bar-border-width) var(--border-color);border-left-width:0;border-right-width:0;background-color:var(--background-color);color:var(--text-color)}.adm-notice-bar>span[role=img]{color:var(--text-color)}.adm-notice-bar.adm-notice-bar-alert{--background-color: #fff9ed;--border-color: #fff3e9;--text-color: var(--adm-color-orange)}.adm-notice-bar.adm-notice-bar-error{--background-color: var(--adm-color-danger);--border-color: #d9281e;--text-color: #fff}.adm-notice-bar.adm-notice-bar-info{--background-color: #d0e4ff;--border-color: #bcd8ff;--text-color: var(--adm-color-primary)}.adm-notice-bar.adm-notice-bar-success{--background-color: #d1fff0;--border-color: #a8f0d8;--text-color: var(--adm-color-success)}.adm-notice-bar .adm-notice-bar-left{flex-shrink:0;margin-right:8px;font-size:var(--icon-font-size)}.adm-notice-bar .adm-notice-bar-content{flex:1;overflow:hidden;position:relative;height:100%;display:flex;align-items:center}.adm-notice-bar .adm-notice-bar-content .adm-notice-bar-content-inner{width:auto;transition-timing-function:linear;white-space:nowrap}.adm-notice-bar-wrap.adm-notice-bar .adm-notice-bar-content .adm-notice-bar-content-inner{white-space:normal}.adm-notice-bar .adm-notice-bar-right{display:flex;align-items:center;flex-shrink:0;margin-left:12px}.adm-notice-bar-close{width:24px;height:24px;margin-right:-3px;display:flex;align-items:center;justify-content:center;font-size:var(--adm-font-size-10)}.adm-notice-bar-wrap{height:auto;align-items:flex-start;padding-top:8px;padding-bottom:8px;line-height:22px}.adm-notice-bar-neutral{border-radius:var(--adm-notice-bar-border-radius)}.adm-notice-bar-rounded{border-radius:1000px}.adm-notice-bar-bordered{border-left-width:var(--adm-notice-bar-border-width);border-right-width:var(--adm-notice-bar-border-width)}.adm-notice-bar-without-border{border-top-width:0;border-bottom-width:0}.adm-number-keyboard-main{display:flex;flex-wrap:wrap;flex:1}.adm-number-keyboard-main.adm-number-keyboard-main-confirmed-style .adm-number-keyboard-key-sign{background-color:var(--adm-color-background)}.adm-number-keyboard-popup.adm-popup{width:100%;-webkit-user-select:none;user-select:none;z-index:1050}.adm-number-keyboard-popup.adm-popup .adm-popup-body{background-color:var(--adm-color-box)}.adm-number-keyboard-wrapper{display:flex}.adm-number-keyboard-header{height:34px;line-height:34px;border-top:solid 1px var(--adm-color-border);display:flex;justify-content:center;align-items:center;padding:0 12px;color:var(--adm-color-weak);background-color:var(--adm-color-background)}.adm-number-keyboard-header-close-button{padding:0 12px;font-size:16px}.adm-number-keyboard-header.adm-number-keyboard-header-with-title{justify-content:space-between}.adm-number-keyboard-header.adm-number-keyboard-header-with-title .adm-number-keyboard-header-close-button{padding-right:0}.adm-number-keyboard-footer{background:var(--adm-color-white)}.adm-number-keyboard-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adm-number-keyboard-confirm{width:25%}.adm-number-keyboard-key{flex:1 33.33%;position:relative;display:flex;align-items:center;justify-content:center;height:48px;font-size:22px;box-sizing:border-box;border:solid 1px var(--adm-color-border);border-bottom:none;border-left:none}.adm-number-keyboard-key:nth-child(3n),.adm-number-keyboard-key:last-child{border-right:none}.adm-number-keyboard-key:before{position:absolute;top:50%;left:50%;width:100%;height:100%;background-color:var(--adm-color-text-dark-solid);border:inherit;border-color:var(--adm-color-text-dark-solid);border-radius:inherit;transform:translate(-50%,-50%);opacity:0;content:\" \";box-sizing:content-box}.adm-number-keyboard-key.adm-number-keyboard-key-mid{flex-basis:66.67%}.adm-number-keyboard-key.adm-number-keyboard-key-sign:active:before{opacity:.1}.adm-number-keyboard-key.adm-number-keyboard-key-extra{border-left:solid 1px var(--adm-color-border);border-right:none}.adm-number-keyboard-key.adm-number-keyboard-key-extra,.adm-number-keyboard-key.adm-number-keyboard-key-number{background-color:var(--adm-color-background)}.adm-number-keyboard-key.adm-number-keyboard-key-extra:active:before,.adm-number-keyboard-key.adm-number-keyboard-key-number:active:before{opacity:.1}.adm-number-keyboard-key.adm-number-keyboard-key-ok{background-color:var(--adm-color-primary);color:var(--adm-color-white);height:144px;font-size:16px;border:none}.adm-page-indicator{display:flex;width:auto;--dot-color: var(--adm-color-light);--active-dot-color: var(--adm-color-primary);--dot-size: 3px;--active-dot-size: 13px;--dot-border-radius: 1px;--active-dot-border-radius: var(--dot-border-radius);--dot-spacing: 3px}.adm-page-indicator-dot{display:block;width:var(--dot-size);height:var(--dot-size);border-radius:var(--dot-border-radius);background:var(--dot-color)}.adm-page-indicator-dot:last-child{margin-right:0}.adm-page-indicator-dot-active{border-radius:var(--active-dot-border-radius);background:var(--active-dot-color)}.adm-page-indicator-color-white{--dot-color: rgba(255, 255, 255, .5);--active-dot-color: var(--adm-color-text-light-solid)}.adm-page-indicator-horizontal{flex-direction:row}.adm-page-indicator-horizontal .adm-page-indicator-dot{margin-right:var(--dot-spacing)}.adm-page-indicator-horizontal .adm-page-indicator-dot-active{width:var(--active-dot-size)}.adm-page-indicator-vertical{flex-direction:column}.adm-page-indicator-vertical .adm-page-indicator-dot{margin-bottom:var(--dot-spacing)}.adm-page-indicator-vertical .adm-page-indicator-dot-active{height:var(--active-dot-size)}.adm-passcode-input{position:relative;display:inline-block;--cell-size: 40px;--cell-gap: 6px;--dot-size: 10px;--border-color: var(--adm-color-border);--border-radius: 8px}.adm-passcode-input-cell-container{display:inline-flex;vertical-align:top}.adm-passcode-input.adm-passcode-input-rtl .adm-passcode-input-cell-container{flex-direction:row-reverse}.adm-passcode-input-cell{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:var(--adm-font-size-10);width:var(--cell-size);height:var(--cell-size);background:var(--adm-color-background)}.adm-passcode-input:not(.adm-passcode-input-seperated){border-radius:var(--border-radius);overflow:hidden;border:1px solid var(--border-color)}.adm-passcode-input:not(.adm-passcode-input-seperated) .adm-passcode-input-cell:not(:last-child){border-right:1px solid var(--border-color)}.adm-passcode-input:not(.adm-passcode-input-seperated).adm-passcode-input-focused{border-color:var(--adm-color-primary);box-shadow:0 0 2px 0 var(--adm-color-primary);outline:none}.adm-passcode-input:not(.adm-passcode-input-seperated).adm-passcode-input-error{border-color:var(--adm-color-danger);box-shadow:0 0 2px 0 var(--adm-color-danger);animation:.1s ease-in-out 0s 3 normal none running adm-shake-horizontal}.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell{border-radius:var(--border-radius);border:1px solid var(--border-color)}.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell:not(:last-child){margin-right:var(--cell-gap)}.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell-focused{border-color:var(--adm-color-primary);box-shadow:0 0 2px 0 var(--adm-color-primary)}.adm-passcode-input.adm-passcode-input-rtl:not(.adm-passcode-input-seperated) .adm-passcode-input-cell:first-child{border-right:none}.adm-passcode-input.adm-passcode-input-rtl:not(.adm-passcode-input-seperated) .adm-passcode-input-cell:last-child{border-right:1px solid var(--border-color)}.adm-passcode-input.adm-passcode-input-rtl.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell:first-child{margin-right:0}.adm-passcode-input.adm-passcode-input-rtl.adm-passcode-input.adm-passcode-input-seperated .adm-passcode-input-cell:last-child{margin-right:var(--cell-gap)}.adm-passcode-input-seperated.adm-passcode-input-focused{outline:none}.adm-passcode-input.adm-passcode-input-seperated.adm-passcode-input-error{animation:.1s ease-in-out 0s 3 normal none running adm-shake-horizontal}.adm-passcode-input.adm-passcode-input-seperated.adm-passcode-input-error .adm-passcode-input-cell{border-color:var(--adm-color-danger);box-shadow:0 0 2px 0 var(--adm-color-danger)}.adm-passcode-input-cell-dot:before{content:\"\";width:var(--dot-size);height:var(--dot-size);border-radius:100%;background:var(--adm-color-text)}.adm-passcode-input-cell-caret:after{content:\"\";width:2px;height:1.1em;margin-left:1px;background:var(--adm-color-primary);animation:1s linear infinite adm-caret-blink}.adm-passcode-input>.adm-passcode-input-native-input{position:absolute;left:-200vw;top:0;display:block;width:50px;height:20px;opacity:.5}@keyframes adm-shake-horizontal{0%{transform:translate(0)}10%{transform:translate(-4px)}20%{transform:translate(5px)}30%{transform:translate(-1px)}40%{transform:translate(8px)}50%{transform:translate(0)}60%{transform:translate(-8px)}70%{transform:translate(1px)}80%{transform:translate(-5px)}90%{transform:translate(4px)}to{transform:translate(0)}}.adm-progress-bar{--track-width: var(--adm-progress-bar-track-width, 8px);--track-color: var(--adm-progress-bar-track-color, var(--adm-color-border));--fill-color: var(--adm-progress-bar-fill-color, var(--adm-color-primary));--text-width: var(--adm-progress-bar-text-width, 40px);display:flex;align-items:center}.adm-progress-bar-trail{flex:auto;background:var(--track-color);overflow:hidden;height:var(--track-width)}.adm-progress-bar-fill{transition:width .3s;background:var(--fill-color);height:var(--track-width)}.adm-progress-bar-text{flex:none;width:calc(var(--text-width) + 8px);padding-left:8px;color:var(--adm-color-weak)}.adm-progress-bar-rounded .adm-progress-bar-trail,.adm-progress-bar-rounded .adm-progress-bar-fill{border-radius:var(--track-width)}.adm-progress-circle{--track-width: var(--adm-progress-circle-track-width, 3px);--size: var(--adm-progress-circle-size, 50px);--track-color: var(--adm-progress-circle-track-color, var(--adm-color-border));--fill-color: var(--adm-progress-circle-fill-color, var(--adm-color-primary));--percent: 0;--pi: 3.14159265;--radius: calc(var(--size) / 2 - var(--track-width) / 2);--circumference: calc(var(--radius) * var(--pi) * 2);display:inline-block;width:var(--size);height:var(--size)}.adm-progress-circle-svg{width:100%;height:100%}.adm-progress-circle-svg>.adm-progress-circle-track,.adm-progress-circle-svg .adm-progress-circle-fill{stroke-width:var(--track-width);r:var(--radius);cx:calc(var(--size) / 2);cy:calc(var(--size) / 2);transform:rotate(-90deg);transform-origin:50% 50%}.adm-progress-circle-svg>.adm-progress-circle-track{stroke:var(--track-color)}.adm-progress-circle-svg>.adm-progress-circle-fill{transition:stroke-dashoffset .35s;stroke:var(--fill-color);stroke-dasharray:var(--circumference);stroke-dashoffset:calc(var(--circumference) * (1 - var(--percent) / 100));stroke-linecap:round}.adm-progress-circle-content{position:relative;margin:auto;width:100%;height:100%}.adm-progress-circle-info{position:absolute;width:100%;top:50%;left:50%;text-align:center;transform:translate(-50%,-50%)}.adm-pull-to-refresh-head{overflow:hidden;position:relative}.adm-pull-to-refresh-head-content{position:absolute;bottom:0;left:0;width:100%;color:var(--adm-color-weak);display:flex;justify-content:center;align-items:center}.adm-radio{--icon-size: 22px;--font-size: var(--adm-font-size-9);--gap: 8px;display:inline-flex;vertical-align:text-bottom;justify-content:flex-start;align-items:center;cursor:pointer}.adm-radio input[type=radio]{display:none}.adm-radio .adm-radio-icon{flex:none;border:1px solid var(--adm-color-light);border-radius:var(--icon-size);box-sizing:border-box;width:var(--icon-size);height:var(--icon-size);color:var(--adm-color-text-light-solid)}.adm-radio .adm-radio-icon>svg{display:block;width:100%;height:100%}.adm-radio.adm-radio-block{display:flex}.adm-radio.adm-radio-checked .adm-radio-icon{border-color:var(--adm-color-primary);background-color:var(--adm-color-primary)}.adm-radio.adm-radio-disabled{cursor:not-allowed}.adm-radio.adm-radio-disabled .adm-radio-content{opacity:.4}.adm-radio.adm-radio-disabled .adm-radio-icon{color:var(--adm-color-light);border-color:var(--adm-color-light);background-color:var(--adm-color-fill-content)}.adm-radio .adm-radio-custom-icon{font-size:var(--icon-size)}.adm-radio-content{flex:0 1 auto;font-size:var(--font-size);padding-left:var(--gap)}.adm-rate{--star-size: 24px;--active-color: var(--adm-color-yellow);--inactive-color: var(--adm-color-border);--inactive-color-half: var(--adm-color-border);display:inline-flex;touch-action:pan-y;-webkit-user-select:none;user-select:none}.adm-rate-box{position:relative}.adm-rate-star{padding:.125em;line-height:var(--star-size);font-size:var(--star-size);color:var(--inactive-color);text-align:center;overflow:hidden;cursor:pointer;box-sizing:border-box;transition:all .3s}.adm-rate-star-half{padding-right:0;width:50%;position:absolute;left:0;top:0}.adm-rate-star-active{color:var(--active-color)}.adm-rate-star-readonly{cursor:unset}.adm-rate.adm-rate-half .adm-rate-star-half:not(.adm-rate-star-active){color:var(--inactive-color-half)}.adm-result{padding:32px 12px;background-color:var(--adm-color-background)}.adm-result-icon{box-sizing:border-box;width:64px;height:64px;margin:0 auto 20px;padding:6px}.adm-result-icon .antd-mobile-icon{font-size:52px}.adm-result-title{color:var(--adm-color-text);font-size:var(--adm-font-size-10);line-height:1.4;text-align:center}.adm-result-description{margin-top:8px;color:var(--adm-color-weak);font-size:var(--adm-font-size-main);line-height:1.4;text-align:center}.adm-result-success .adm-result-icon .antd-mobile-icon{color:var(--adm-color-primary)}.adm-result-error .adm-result-icon .antd-mobile-icon{color:var(--adm-color-danger)}.adm-result-info .adm-result-icon .antd-mobile-icon{color:var(--adm-color-primary)}.adm-result-waiting .adm-result-icon .antd-mobile-icon{color:var(--adm-color-success)}.adm-result-warning .adm-result-icon .antd-mobile-icon{color:var(--adm-color-warning)}.adm-result-page{--background-color: var(--adm-color-primary);position:relative;background-color:var(--adm-color-box);min-height:100vh;width:100%}.adm-result-page-header{display:flex;align-items:center;flex-direction:column;background-color:transparent;position:relative;padding:20px 20px 100px;z-index:1;overflow:hidden}.adm-result-page-icon{color:var(--adm-color-text-light-solid);box-sizing:border-box;padding:2px;margin-bottom:8px}.adm-result-page-icon .antd-mobile-icon{font-size:32px}.adm-result-page-title{font-size:var(--adm-font-size-10);color:var(--adm-color-text-light-solid);line-height:1.4;text-align:center}.adm-result-page-description{margin-top:8px;margin-bottom:24px;font-size:var(--adm-font-size-6);color:rgba(255,255,255,.6);line-height:1.4;text-align:center}.adm-result-page-details{width:100%}.adm-result-page-detail{width:100%;display:flex;flex-direction:row;justify-content:space-between;margin-bottom:5px;color:var(--adm-color-text-light-solid);font-size:var(--adm-font-size-6)}.adm-result-page-detail-bold{font-weight:600}.adm-result-page-collapse{opacity:.6;width:10px;height:10px;margin:auto auto 5px;border-top:2px solid var(--adm-color-text-light-solid);border-right:2px solid var(--adm-color-text-light-solid);transform:rotate(135deg)}.adm-result-page-collapse-active{transform:rotate(-45deg)}.adm-result-page-bgWrapper{position:relative;align-self:flex-start;top:54px}.adm-result-page-bg{--width: 440vw;position:absolute;height:var(--width);width:var(--width);left:calc((var(--width) - 100vw) * -1 / 2 - 20px);top:calc(var(--width) * -1 + 1vw);border-radius:50%;background-color:var(--background-color);z-index:-1}.adm-result-page-content{position:relative;padding:12px;top:-104px;z-index:2}.adm-result-page-footer{position:fixed;bottom:0;width:100%;padding:12px 12px 24px;display:flex;justify-content:center;background-color:var(--adm-color-box);z-index:3;box-sizing:border-box}.adm-result-page-footer-btn{flex:1;max-width:calc((100vw - 36px)/2)}.adm-result-page-footer-space{width:12px}.adm-result-page-card{border-radius:8px;background-color:var(--adm-color-background)}.adm-search-bar{--height: 32px;--padding-left: 8px;--background: var(--adm-color-fill-content);--border-radius: 6px;--placeholder-color: var(--adm-color-weak);---placeholder-color: var(--placeholder-color);display:flex;justify-content:center;align-items:center;height:var(--height)}.adm-search-bar .adm-search-bar-input-box{flex:auto;background:var(--background);border-radius:var(--border-radius);border:solid 1px transparent;display:flex;justify-content:center;align-items:center;padding-left:var(--padding-left)}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input-box-icon{flex:none;color:var(--adm-color-light);font-size:var(--adm-font-size-8)}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input{flex:auto;padding:4px 8px 4px 4px;height:calc(var(--height) - 2px);box-sizing:border-box}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input.adm-input{--placeholder-color: var(---placeholder-color);--font-size: var(--adm-font-size-7)}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input .adm-input-element{line-height:19px}.adm-search-bar .adm-search-bar-input-box .adm-search-bar-input.adm-search-bar-input-without-icon{padding-left:8px}.adm-search-bar .adm-search-bar-suffix{flex:none;margin-left:4px}.adm-search-bar .adm-search-bar-cancel-button.adm-button{padding:3px 12px}.adm-search-bar-active .adm-input.adm-input.adm-input{--placeholder-color: var(--adm-color-light)}.adm-search-bar-active .adm-search-bar-input-box{border-color:var(--adm-color-primary);background:var(--adm-color-background)}.adm-segmented{--segmented-background: var(--adm-color-fill-content);--segmented-item-color: var(--adm-color-text-secondary);--segmented-item-selected-background: var(--adm-color-background);--segmented-item-selected-color: var(--adm-color-text);--segmented-item-disabled-color: var(--adm-color-weak);--transition-time-function: cubic-bezier(.645, .045, .355, 1);display:inline-block;padding:2px;color:var(--segmented-item-color);background-color:var(--segmented-background);border-radius:2px;transition:all .3s var(--transition-time-function)}.adm-segmented-group{position:relative;display:flex;align-items:stretch;justify-items:flex-start;width:100%}.adm-segmented.adm-segmented-block{display:flex}.adm-segmented.adm-segmented-block .adm-segmented-item{flex:1;min-width:0}.adm-segmented-item{position:relative;text-align:center;cursor:pointer;transition:color .3s var(--transition-time-function)}.adm-segmented-item-selected{background-color:var(--segmented-item-selected-background);border-radius:2px;box-shadow:0 2px 8px -2px rgba(0,0,0,.05),0 1px 4px -1px rgba(0,0,0,.07),0 0 1px rgba(0,0,0,.08);color:var(--segmented-item-selected-color)}.adm-segmented-item-label{min-height:10px;padding:0 11px;line-height:28px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;word-break:keep-all}.adm-segmented-item-icon+*{margin-left:6px}.adm-segmented-item-input{position:absolute;top:0;left:0;width:0;height:0;opacity:0;pointer-events:none}.adm-segmented-item-disabled{color:var(--segmented-item-disabled-color);cursor:not-allowed}.adm-segmented-thumb{background-color:var(--segmented-item-selected-background);border-radius:2px;box-shadow:0 2px 8px -2px rgba(0,0,0,.05),0 1px 4px -1px rgba(0,0,0,.07),0 0 1px rgba(0,0,0,.08);position:absolute;top:0;left:0;width:0;height:100%;padding:4px 0;box-sizing:border-box}.adm-segmented-thumb-motion-appear-active{transition:transform .3s var(--transition-time-function),width .3s var(--transition-time-function);will-change:transform,width}.segmented-disabled-item{color:var(--segmented-item-disabled-color);cursor:not-allowed}.segmented-item-selected{background-color:var(--segmented-item-selected-background);border-radius:2px;box-shadow:0 2px 8px -2px rgba(0,0,0,.05),0 1px 4px -1px rgba(0,0,0,.07),0 0 1px rgba(0,0,0,.08)}.segmented-text-ellipsis{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;word-break:keep-all}.adm-selector{--color: var(--adm-color-fill-content);--checked-color: var(--adm-color-wathet);--text-color: var(--adm-color-text);--checked-text-color: var(--adm-color-primary);--border: none;--checked-border: none;--border-radius: 2px;--padding: 8px 16px;--gap: 8px;---gap: var(--gap);---gap-horizontal: var(--gap-horizontal, var(--gap));---gap-vertical: var(--gap-vertical, var(--gap));overflow:hidden;font-size:var(--adm-font-size-7);line-height:1.4}.adm-selector .adm-space.adm-space{--gap: 12px}.adm-selector .adm-grid{--gap: var(---gap);--gap-horizontal: var(---gap-horizontal);--gap-vertical: var(---gap-vertical)}.adm-selector-item{padding:var(--padding);position:relative;background-color:var(--color);border:var(--border);border-radius:var(--border-radius);color:var(--text-color);opacity:1;cursor:pointer;display:inline-block;text-align:center;overflow:hidden;vertical-align:top}.adm-selector-item-description{font-size:var(--adm-font-size-main);color:var(--adm-color-weak)}.adm-selector-item-active,.adm-selector-item-multiple-active{color:var(--checked-text-color);background-color:var(--checked-color);border:var(--checked-border)}.adm-selector-item .adm-selector-check-mark-wrapper{position:absolute;right:0;bottom:0;width:0;height:0;border-top:solid 8px transparent;border-bottom:solid 8px var(--adm-color-primary);border-left:solid 10px transparent;border-right:solid 10px var(--adm-color-primary)}.adm-selector-item .adm-selector-check-mark-wrapper>svg{position:absolute;left:0;top:0;height:6px;width:8px}.adm-selector-item-disabled{cursor:not-allowed;opacity:.4}.adm-side-bar{--height: 100%;--width: 105px;--item-border-radius: 8px;--background-color: var(--adm-color-fill-content);width:var(--width);height:var(--height);box-sizing:border-box;font-size:var(--adm-font-size-main);overflow-y:auto;transform:translateZ(0);-webkit-transform:translateZ(0);background-color:var(--background-color);display:flex;flex-direction:column}.adm-side-bar-items{flex:none;overflow:hidden}.adm-side-bar-extra-space{flex:auto;overflow:hidden;position:relative}.adm-side-bar-item{display:flex;align-items:center;box-sizing:border-box;padding:16px 12px;position:relative;cursor:pointer;background-color:var(--background-color);overflow:visible}.adm-side-bar-item-highlight{position:absolute;height:100%;width:2px;left:-12px;top:0;background:var(--adm-color-primary);border-radius:2px}.adm-side-bar-item-active{color:var(--adm-color-primary);background-color:var(--adm-color-background);position:relative}.adm-side-bar-item-corner{width:var(--item-border-radius);height:var(--item-border-radius);position:absolute;z-index:100;right:0;-webkit-user-select:none;user-select:none;pointer-events:none}.adm-side-bar-item-corner-top{top:0;transform:rotate(-90deg)}.adm-side-bar-item-corner-bottom{bottom:0}.adm-side-bar-item-disabled{cursor:not-allowed}.adm-side-bar-item-disabled .adm-side-bar-item-title{opacity:.4}.adm-side-bar-badge.adm-badge{--right: -4px}.adm-slider{--fill-color: var(--adm-color-primary);padding:5px 14px;list-style:none;-webkit-user-select:none;user-select:none}.adm-slider-track-container{padding:8px 0}.adm-slider-track{position:relative;width:100%;height:3px;background-color:var(--adm-color-fill-content);border-radius:3px}.adm-slider-fill{position:absolute;z-index:1;height:3px;border-radius:3px;background-color:var(--fill-color)}.adm-slider-ticks{position:absolute;width:100%;height:3px;background:transparent}.adm-slider-tick{position:absolute;top:-2px;width:7px;height:7px;margin-left:-3px;background-color:var(--adm-color-fill-content);border-radius:50%}.adm-slider-tick-active{background-color:var(--fill-color)}.adm-slider-thumb{width:28px;height:28px;margin:2px;border-radius:50%;text-align:center;line-height:28px;background:var(--adm-color-text-light-solid);box-shadow:0 2px 5px rgba(0,0,0,.12);color:var(--fill-color)}.adm-slider-thumb:focus{outline:none}.adm-slider-thumb-icon{width:12px;height:12px;margin:8px;-webkit-user-select:none;user-select:none}.adm-slider-thumb-container{cursor:-webkit-grab;cursor:grab;touch-action:none;position:absolute;z-index:2;width:32px;height:32px;border-radius:50%;top:50%;transform:translate(-50%,-50%)}.adm-slider-mark{position:relative;width:100%;overflow:visible;font-size:var(--adm-font-size-3);height:11px;margin-top:10px}.adm-slider-mark-text{position:absolute;display:inline-block;line-height:1;color:var(--adm-color-text);text-align:center;word-break:keep-all;-webkit-user-select:none;user-select:none;transform:translate(-50%)}.adm-slider-disabled .adm-slider-mark,.adm-slider-disabled .adm-slider-thumb-icon{opacity:.4}.adm-slider-disabled .adm-slider-tick-active:after,.adm-slider-disabled .adm-slider-fill:after{content:\"\";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;background-color:rgba(255,255,255,.6)}.adm-slider-disabled .adm-slider-thumb{cursor:not-allowed;box-shadow:0 2px 5px rgba(0,0,0,.06)}.adm-slider-disabled .adm-slider-mark-text,.adm-slider-disabled .adm-slider-tick{cursor:not-allowed;box-shadow:none}.adm-stepper{--height: 28px;--input-width: 44px;--input-font-size: var(--adm-font-size-main);--input-font-color: var(--adm-color-text);--input-background-color: var(--adm-color-fill-content);--border-radius: 2px;--border: none;--border-inner: solid 2px transparent;--active-border: var(--border);--button-font-size: var(--adm-font-size-7);--button-text-color: var(--adm-color-primary);--button-background-color: var(--adm-color-fill-content);--button-width: var(--height);display:flex;align-items:center;box-sizing:border-box;position:relative;overflow:hidden;width:calc(var(--input-width) + 2 * var(--button-width));border:var(--border);border-radius:var(--border-radius)}.adm-stepper-active{border:var(--active-border)}.adm-stepper-middle{flex:1;border-left:var(--border-inner);border-right:var(--border-inner)}.adm-stepper .adm-stepper-input{height:var(--height);--background-color: var(--input-background-color);--font-size: var(--input-font-size);--color: var(--input-font-color);--text-align: center}.adm-stepper-minus,.adm-stepper-plus{width:var(--button-width);height:var(--height);padding:0;color:var(--button-text-color);background-color:var(--button-background-color);font-size:var(--button-font-size);--border-width: 0}.adm-stepper-minus:disabled,.adm-stepper-plus:disabled{color:var(--adm-color-weak)}.adm-stepper-minus svg,.adm-stepper-plus svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}.adm-stepper-minus,.adm-stepper-plus{border-radius:0}.adm-step{--line-to-next-color: var(--adm-color-border);--icon-color: var(--adm-color-border);position:relative;z-index:0}.adm-step .adm-step-indicator{position:relative}.adm-step .adm-step-indicator:after{content:\"\";position:absolute;z-index:0;background-color:var(--line-to-next-color)}.adm-step .adm-step-indicator .adm-step-icon-container{position:absolute;z-index:1;color:var(--icon-color)}.adm-step .adm-step-indicator .adm-step-icon-container>.antd-mobile-icon{display:block}.adm-step:last-child .adm-step-indicator:after{display:none}.adm-step-status-finish{--line-to-next-color: var(--adm-color-primary)}.adm-step-status-wait{--icon-color: var(--adm-color-border)}.adm-step-status-wait .adm-step-title{color:var(--adm-color-weak)}.adm-step-status-process{--icon-color: var(--adm-color-primary)}.adm-step-status-process .adm-step-title{color:var(--adm-color-primary)}.adm-step-status-finish{--icon-color: var(--adm-color-primary)}.adm-step-status-error{--icon-color: var(--adm-color-danger)}.adm-step-status-error .adm-step-title{color:var(--adm-color-danger)}.adm-steps{--title-font-size: var(--adm-font-size-main);--description-font-size: var(--adm-font-size-4);--indicator-margin-right: 0;--icon-size: 18px;width:100%;box-sizing:border-box}.adm-steps-horizontal{display:flex;justify-content:space-around;padding:8px 0}.adm-steps-horizontal .adm-step{flex:1}.adm-steps-horizontal .adm-step .adm-step-indicator{width:100%;height:24px}.adm-steps-horizontal .adm-step .adm-step-indicator:after{left:50%;top:50%;height:1px;transform:translateY(-50%);width:100%}.adm-steps-horizontal .adm-step .adm-step-indicator .adm-step-icon-container{left:50%;top:50%;transform:translate(-50%,-50%)}.adm-steps-horizontal .adm-step-content{text-align:center;font-size:var(--description-font-size);padding:2px 8px 0}.adm-steps-horizontal .adm-step-content .adm-step-title{font-size:var(--title-font-size)}.adm-steps-horizontal .adm-step-content .adm-step-description{margin-top:4px;color:var(--adm-color-weak)}.adm-steps-vertical{padding:8px 16px}.adm-steps-vertical .adm-step{display:flex;align-items:stretch}.adm-steps-vertical .adm-step .adm-step-indicator{flex:none;width:24px;margin-right:var(--indicator-margin-right)}.adm-steps-vertical .adm-step .adm-step-indicator:after{left:50%;top:calc(var(--title-font-size) * 1.5 / 2);width:1px;transform:translate(-50%);height:100%}.adm-steps-vertical .adm-step .adm-step-indicator .adm-step-icon-container{top:calc(var(--title-font-size) * 1.5 / 2);left:50%;transform:translate(-50%,-50%)}.adm-steps-vertical .adm-step:last-child .adm-step-content{padding-bottom:0}.adm-steps-vertical .adm-step .adm-step-content{flex:auto;padding-bottom:24px}.adm-steps-vertical .adm-step .adm-step-content .adm-step-title{font-size:var(--title-font-size);line-height:1.5}.adm-steps-vertical .adm-step .adm-step-content .adm-step-description{padding-top:4px;font-size:var(--description-font-size);color:var(--adm-color-weak)}.adm-step-icon-container{font-size:var(--icon-size)}.adm-step-icon-dot{display:block;width:8px;height:8px;background:currentColor;border-radius:4px}.adm-swipe-action{--background: var(--adm-color-background);background:var(--background);cursor:-webkit-grab;cursor:grab;overflow:hidden;touch-action:pan-y}.adm-swipe-action-track{position:relative;overflow:visible}.adm-swipe-action-actions{position:absolute;display:flex;justify-content:center;align-items:stretch;width:auto;white-space:nowrap}.adm-swipe-action-actions-right{left:100%;top:0;height:100%}.adm-swipe-action-actions-left{right:100%;top:0;height:100%}.adm-swipe-action-action-button.adm-button{--border-radius: 0;--border-width: 0;--text-color: var(--adm-color-text-light-solid);padding-left:20px;padding-right:20px}.adm-swiper{--height: auto;--width: 100%;--border-radius: 0;--track-padding: 0;--slide-size: 100%;--track-offset: 0%;display:block;width:var(--width);height:var(--height);position:relative;border-radius:var(--border-radius);z-index:0;overflow:hidden}.adm-swiper-track{width:100%;height:100%;white-space:nowrap;padding:var(--track-padding)}.adm-swiper-track-allow-touch-move{cursor:-webkit-grab;cursor:grab}.adm-swiper-track-inner{width:100%;height:100%;overflow:visible;position:relative;display:flex;flex-wrap:nowrap}.adm-swiper-slide,.adm-swiper-slide-placeholder{width:100%;height:100%;display:block;position:relative;white-space:unset;flex:none}.adm-swiper-item{display:block;width:100%;height:100%;white-space:normal}.adm-swiper-horizontal .adm-swiper-track-allow-touch-move{touch-action:pan-y}.adm-swiper-horizontal .adm-swiper-indicator{position:absolute;bottom:6px;left:50%;transform:translate(-50%)}.adm-swiper-horizontal .adm-swiper-track{transform:translate(var(--track-offset))}.adm-swiper-horizontal .adm-swiper-track-inner{flex-direction:row;width:var(--slide-size)}.adm-swiper-vertical .adm-swiper-track-allow-touch-move{touch-action:pan-x}.adm-swiper-vertical .adm-swiper-indicator{position:absolute;right:6px;top:50%;transform:translateY(-50%)}.adm-swiper-vertical .adm-swiper-track{transform:translateY(var(--track-offset))}.adm-swiper-vertical .adm-swiper-track-inner{flex-direction:column;height:var(--slide-size)}@keyframes loading-rotate{to{transform:rotate(1turn)}}.adm-switch{--checked-color: var(--adm-color-primary);--height: 31px;--width: 51px;--border-width: 2px;display:inline-block;vertical-align:middle;box-sizing:border-box;position:relative;align-self:center;cursor:pointer}.adm-switch input{display:none}.adm-switch-checkbox{min-width:var(--width);height:var(--height);box-sizing:border-box;border-radius:31px;background:var(--adm-color-border);z-index:0;overflow:hidden;line-height:var(--height)}.adm-switch-checkbox:before{content:\" \";position:absolute;left:var(--border-width);top:var(--border-width);width:calc(100% - 2 * var(--border-width));height:calc(var(--height) - 2 * var(--border-width));border-radius:calc(var(--height) - 2 * var(--border-width));box-sizing:border-box;background:var(--adm-color-background);z-index:1;transition:all .2s;transform:scale(1)}.adm-switch-handle{display:flex;justify-content:center;align-items:center;width:calc(var(--height) - 2 * var(--border-width));height:calc(var(--height) - 2 * var(--border-width));border-radius:calc(var(--height) - 2 * var(--border-width));background:var(--adm-color-text-light-solid);position:absolute;z-index:2;top:var(--border-width);left:var(--border-width);transition:all .2s;box-shadow:0 0 2px rgba(0,0,0,.2),0 2px 11.5px rgba(0,0,0,.08),-1px 2px 2px rgba(0,0,0,.1)}.adm-switch-inner{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;margin:0 8px 0 calc(var(--height) - var(--border-width) + 5px);height:100%;color:var(--adm-color-weak);transition:margin .2s;font-size:var(--adm-font-size-7)}.adm-switch.adm-switch-checked .adm-switch-checkbox{background:var(--checked-color)}.adm-switch.adm-switch-checked .adm-switch-checkbox:before{transform:scale(0)}.adm-switch.adm-switch-checked .adm-switch-handle{left:calc(100% - (var(--height) - var(--border-width)))}.adm-switch.adm-switch-checked .adm-switch-inner{margin:0 calc(var(--height) - var(--border-width) + 5px) 0 8px;color:var(--adm-color-text-light-solid)}.adm-switch.adm-switch-disabled{cursor:not-allowed;opacity:.4}.adm-switch-spin-icon{width:14px;height:14px;animation:loading-rotate 1s linear infinite}.adm-tab-bar-wrap{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;overflow:hidden;min-height:48px}.adm-tab-bar-item{flex:1;color:var(--adm-color-text-secondary);white-space:nowrap;padding:4px 8px;width:-webkit-min-content;width:min-content;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column}.adm-tab-bar-item-icon{font-size:24px;height:24px;line-height:1}.adm-tab-bar-item-title{font-size:var(--adm-font-size-2);line-height:15px}.adm-tab-bar-item-title-with-icon{margin-top:2px}.adm-tab-bar-item-active{color:var(--adm-color-primary)}.adm-tab-bar-icon-badge{--top: 6px}.adm-tab-bar-title-badge{--right: -2px;--top: -2px}.adm-tag{--border-radius: var(--adm-tag-border-radius, 2px);padding:2px 4px;font-size:var(--adm-font-size-3);line-height:1;font-weight:400;background:var(--background-color);color:var(--text-color);display:inline-block;white-space:nowrap;border-radius:var(--border-radius);border:1px solid var(--border-color);box-sizing:border-box}.adm-tag-round{border-radius:100px}.adm-text-area{--font-size: var(--adm-font-size-9);--color: var(--adm-color-text);--placeholder-color: var(--adm-color-light);--disabled-color: var(--adm-color-weak);--text-align: left;--count-text-align: right;position:relative;width:100%;max-width:100%;max-height:100%}.adm-text-area-element{font-family:var(--adm-font-family);resize:none;flex:auto;display:block;box-sizing:border-box;width:100%;max-width:100%;max-height:100%;padding:0;margin:0;color:var(--color);font-size:var(--font-size);line-height:1.5;background:transparent;border:0;outline:none;-webkit-appearance:none;appearance:none;min-height:1.5em;text-align:var(--text-align)}.adm-text-area-element::-webkit-input-placeholder{color:var(--placeholder-color);font-family:inherit}.adm-text-area-element::placeholder{color:var(--placeholder-color);font-family:inherit}.adm-text-area-element:-webkit-autofill{background-color:transparent}.adm-text-area-element:disabled{color:var(--disabled-color);cursor:not-allowed;opacity:1;-webkit-text-fill-color:var(--disabled-color)}.adm-text-area-element:read-only{cursor:default}.adm-text-area-element:invalid{box-shadow:none}.adm-text-area-element::-ms-clear{display:none}.adm-text-area-element-hidden{visibility:hidden;position:absolute;top:0;left:0;z-index:-1000}.adm-text-area-count{text-align:var(--count-text-align);color:var(--adm-color-weak);font-size:var(--adm-font-size-9);padding-top:8px}.adm-toast-mask .adm-toast-wrap{position:fixed;top:0;left:0;width:100%;height:100%;text-align:center}.adm-toast-mask .adm-toast-main{display:inline-block;position:relative;top:50%;transform:translateY(-50%);width:auto;max-width:204px;max-height:70%;overflow:auto;color:#fff;word-break:break-all;background-color:rgba(0,0,0,.7);border-radius:8px;pointer-events:all;font-size:var(--adm-font-size-7);line-height:1.5;box-sizing:border-box;text-align:initial}.adm-toast-mask .adm-toast-main-text{padding:12px;min-width:0}.adm-toast-mask .adm-toast-main-icon{padding:35px 12px;min-width:150px}.adm-toast-mask .adm-toast-main-icon .adm-toast-icon{text-align:center;margin-bottom:8px;font-size:36px;line-height:1}.adm-toast-loading{--size: 48px;margin:0 auto 8px}.adm-tree-select,.adm-tree-select-multiple{display:flex;height:100%;font-size:var(--adm-font-size-main);background-color:var(--adm-color-white)}.adm-tree-select-column,.adm-tree-select-multiple-column{overflow-y:auto;transform:translateZ(0);-webkit-transform:translateZ(0)}.adm-tree-select-column:first-child,.adm-tree-select-multiple-column:first-child{background-color:var(--adm-color-box)}.adm-tree-select-column:nth-child(2),.adm-tree-select-multiple-column:nth-child(2){background-color:var(--adm-color-box)}.adm-tree-select-item,.adm-tree-select-multiple-item{display:flex;align-items:center;min-height:50px;box-sizing:border-box;padding:6px 12px;position:relative}.adm-tree-select-item-active,.adm-tree-select-multiple-item-expand{color:var(--adm-color-primary);font-weight:700;background-color:#fff}.adm-tree-select-multiple-item-checkbox{margin-right:8px}.adm-tree-select-multiple-dot{position:absolute;top:50%;margin-top:-3px;right:8px;width:6px;height:6px;background:var(--adm-color-primary);border-radius:3px}.adm-virtual-input{--font-size: var(--adm-font-size-9);--color: var(--adm-color-text);--placeholder-color: var(--adm-color-light);--disabled-color: var(--adm-color-weak);--text-align: left;--caret-width: var(--adm-virtual-input-caret-width, 2px);--caret-color: var(--adm-virtual-input-caret-color, var(--adm-color-primary));display:flex;justify-content:flex-start;align-items:center;position:relative;text-align:var(--text-align);font-size:var(--font-size);line-height:1.5;white-space:nowrap;color:var(--color)}.adm-virtual-input>*{vertical-align:top}.adm-virtual-input-content{flex:auto;display:inline-block;position:relative;z-index:1;width:100%;max-width:100%;overflow-y:hidden;overflow-x:scroll;letter-spacing:1px;padding-right:var(--caret-width);outline:none;scrollbar-width:none}.adm-virtual-input-content::-webkit-scrollbar{display:none}.adm-virtual-input-trap{width:10px;height:10px;position:absolute;opacity:0;left:0}.adm-virtual-input-placeholder{display:block;position:absolute;z-index:0;left:0;top:0;width:100%;overflow:hidden;text-align:var(--text-align);color:var(--placeholder-color)}.adm-virtual-input-caret-container{display:inline-block;width:0;margin:0;padding:0;overflow:visible;height:1.3em;vertical-align:top;position:relative}.adm-virtual-input-caret{width:var(--caret-width);height:95%;background-color:var(--caret-color);position:absolute;top:5%;left:0;z-index:1}.adm-virtual-input-focused{outline:none}.adm-virtual-input-focused .adm-virtual-input-caret{animation-name:adm-caret-blink;animation-duration:1s;animation-timing-function:linear;animation-iteration-count:infinite}.adm-virtual-input-disabled{color:var(--disabled-color)}.adm-virtual-input-caret-dragging .adm-virtual-input-caret{animation:none!important}@keyframes adm-caret-blink{0%{opacity:1}60%{opacity:1}80%{opacity:0}to{opacity:0}}.adm-virtual-input-clear{flex:none;margin-left:8px;color:var(--placeholder-color);padding:3px;cursor:pointer}.adm-virtual-input-clear .antd-mobile-icon{display:block;font-size:var(--adm-font-size-6)}.adm-water-mark{--z-index: var(--adm-water-mark-z-index, 2000);position:absolute;z-index:var(--z-index);left:0;right:0;top:0;bottom:0;pointer-events:none;background-repeat:repeat}.adm-water-mark-full-page{position:fixed}.adm-footer{--background-color: var(--adm-color-background);color:var(--adm-color-text);display:flex;flex-direction:column;align-items:center;background-color:var(--background-color)}.adm-footer-label{width:100%}.adm-footer-label .adm-divider.adm-divider{color:var(--adm-color-light)}.adm-footer-links{margin:8px 0;color:var(--adm-color-primary);white-space:nowrap}.adm-footer-links a{text-decoration:none}.adm-footer-content{display:flex;align-items:center;margin:8px 0;color:var(--adm-color-light)}.adm-footer-chips{display:flex;align-items:center;white-space:nowrap;margin:8px 0}.adm-footer-chip{white-space:nowrap;margin-right:20px;font-size:12px;background-color:var(--adm-color-fill-content);color:var(--adm-color-weak);padding:4px 12px;border-radius:100px}.adm-footer-chip-link{cursor:pointer;background-color:var(--adm-color-wathet);color:var(--adm-color-primary)}.adm-footer-chip:last-child{margin-right:0}\n";
+		// src_client/messages.ts
+		var errorMessages = {
+			reportsReadFailed: "报告读取失败",
+			medicalPatientRequired: "请先在「{patients}」中选择当前患者。",
+			medicalFileInvalid: "请选择图片或 PDF，并检查文件名。",
+			medicalFileConflict: "本地已有同名原件，请检查文件名后重试。",
+			medicalStatusFailed: "无法读取解析状态，请重试。",
+			medicalUploadFailed: "上传失败，请检查本地目录后重试。",
+			medicalFolderUnsupported: "当前浏览器不支持选择文件夹。请通过「文件」选择报告。",
+			patientReadFailed: "无法读取 user.json，请检查文件权限后重试。",
+			patientFileInvalid: "user.json 内容无效，请检查患者姓名、英文标识和重复记录后重试。",
+			patientNameInvalid: "姓名不能为空。",
+			patientKeyInvalid: "英文标识格式不正确。",
+			patientKeyExists: "该英文标识已存在。",
+			patientMissing: "该患者已不存在。",
+			patientPathInvalid: "患者资料目录无法安全删除，请检查路径后重试。",
+			patientConflict: "本地档案或资料存在冲突，请检查相关文件和 Git 暂存区后重试。",
+			patientWriteFailed: "无法完成本地变更，请检查目录权限和磁盘空间后重试。",
+			operationInvalid: "该操作无法继续，请刷新患者档案后重试。",
+			bindingChanged: "GitHub 绑定已变更，请重新检查绑定状态。",
+			invalidPat: "PAT 无效或已过期，请检查后重新输入。",
+			githubDenied: "GitHub 拒绝了请求或触发限流。请检查令牌设置或稍后重试。",
+			githubUnavailable: "无法验证 GitHub 账号，请检查网络后重试。",
+			storageUnavailable: "无法读取或保存本地 GitHub 凭据，请重试。",
+			connectionError: "无法连接到 DSH Host，请重试。",
+			bindingRequiresDisconnect: "当前本地仓库需要解除绑定后才能继续。",
+			repoCreateFailed: "无法创建私有 health。请检查同名仓库和 PAT 权限后重试。",
+			repoCreateAccessDenied: "GitHub 拒绝创建请求。请检查 PAT 的仓库管理权限后重试。",
+			repoDownloadFailed: "连接github失败，检查网络。",
+			repoAccessDenied: "无法访问仓库。请检查 PAT 是否已授权该仓库及所需的 Contents 权限（下载需读取，推送需读写）。",
+			githubRateLimited: "GitHub 请求过于频繁，请稍后重试。",
+			repoSkillFailed: "未能安装仓库的健康管理技能模板。请检查本地目录后重试。",
+			repoInvalid: "仓库信息无效。只能绑定当前账号下的 health 仓库。",
+			repoLocalError: "无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。",
+			workspaceReadFailed: "无法读取工作区登记。",
+			workspaceCreateFailed: "无法登记「健康管理」工作区。可重试或直接完成。",
+			workspaceDeleteFailed: "无法删除工作区登记，请重试。",
+			workspaceChanged: "工作区登记已变更，请重新读取。",
+			cleanupRequired: "请先清理上次解绑留下的本地目录。",
+			syncReadFailed: "无法获取同步状态。",
+			syncStorageFailed: "无法读取或保存同步状态。请检查本地目录后重试。",
+			syncCommitFailed: "本地变更已保留，Git 提交失败。",
+			syncPushFailed: "本地变更已保留，GitHub 推送失败。请检查网络后重试。",
+			syncConflict: "同步遇到 Git 分支或暂存区冲突，本地变更已保留。"
+		};
+		var zh = {
+			reportLocale: "zh",
+			medicalSingleFile: "份报告",
+			medicalMultipleFiles: "份报告"
+		};
+		var en = {
+			reportLocale: "en",
+			medicalSingleFile: "report",
+			medicalMultipleFiles: "reports"
+		};
+		var translations = {
+			"未绑定": "Not connected",
+			"未选择": "No patient selected",
+			"检验": "Lab",
+			"检查": "Exam",
+			"处方": "Prescription",
+			"检查项目": "Examinations",
+			"检验项目": "Lab tests",
+			"处方明细": "Prescriptions",
+			"Health · 医疗报告": "Manage Medical Reports",
+			"报告": "Reports",
+			"上传": "Upload",
+			"我的": "Me",
+			"GitHub 绑定": "GitHub binding",
+			"医疗报告管理导航": "Medical reports navigation",
+			"返回": "Back",
+			"正在读取报告…": "Loading reports…",
+			"报告读取失败": "Failed to read reports",
+			"暂无报告": "No reports yet",
+			"病历": "Record",
+			"至": "to",
+			"选择日期范围": "Select date range",
+			"最近 90 天": "Last 90 days",
+			"全部时间": "All time",
+			"没有符合条件的报告": "No matching reports",
+			"重置筛选": "Reset filters",
+			"时间未知": "Unknown date",
+			"查看原件": "Original",
+			"查看详情": "Details",
+			"关闭": "Close",
+			"基础信息": "Basic information",
+			"是": "Yes",
+			"否": "No",
+			"类型": "Type",
+			"归档日期": "Archive date",
+			"报告编号": "Report number",
+			"申请单号": "Order number",
+			"医院": "Hospital",
+			"患者姓名": "Patient name",
+			"患者编号": "Patient ID",
+			"性别": "Sex",
+			"年龄": "Age",
+			"就诊类型": "Visit type",
+			"病历号": "Record number",
+			"门诊号": "Outpatient number",
+			"住院号": "Inpatient number",
+			"病区": "Ward",
+			"床号": "Bed number",
+			"开单科室": "Ordering department",
+			"开单医师": "Ordering physician",
+			"执行或就诊科室": "Department",
+			"报告人": "Reported by",
+			"审核人": "Reviewed by",
+			"开单诊断": "Clinical diagnosis",
+			"是否加急": "Urgent",
+			"方法": "Method",
+			"开单时间": "Ordered at",
+			"报告时间": "Reported at",
+			"审核时间": "Reviewed at",
+			"发布时间": "Published at",
+			"备注": "Notes",
+			"标本": "Specimen",
+			"标本编号": "Specimen number",
+			"标本状态": "Specimen status",
+			"采集时间": "Collected at",
+			"接收时间": "Received at",
+			"检测时间": "Tested at",
+			"检测人": "Tested by",
+			"检查时间": "Exam time",
+			"检查执行人": "Examiner",
+			"就诊时间": "Visit time",
+			"签名医师": "Signing physician",
+			"处方类别": "Prescription category",
+			"联别": "Copy type",
+			"定点医疗机构编码": "Institution code",
+			"取药码": "Pickup code",
+			"费别": "Payment type",
+			"过敏试验": "Allergy test",
+			"药房": "Pharmacy",
+			"发药人": "Dispensed by",
+			"参考金额": "Reference amount",
+			"名称": "Name",
+			"缩写": "Abbr.",
+			"结果": "Result",
+			"单位": "Unit",
+			"异常": "Flag",
+			"参考范围": "Reference range",
+			"检出下限": "Detection limit",
+			"定量下限": "Quantitation limit",
+			"检查部位": "Exam site",
+			"检查所见": "Findings",
+			"诊断意见": "Impression",
+			"后续建议": "Recommendations",
+			"主诉": "Chief complaint",
+			"现病史": "History of present illness",
+			"既往史": "Past medical history",
+			"药物过敏史": "Drug allergy history",
+			"体格检查": "Physical examination",
+			"辅助检查": "Additional tests",
+			"诊断": "Diagnoses",
+			"处理意见": "Plan",
+			"治疗": "Treatment",
+			"嘱托": "Instructions",
+			"规格": "Strength and form",
+			"数量": "Quantity",
+			"药师提示": "Pharmacist advice",
+			"请先在「{patients}」中选择当前患者。": "Select a current patient in {patients} first.",
+			"请选择图片或 PDF，并检查文件名。": "Choose images or PDFs and check their filenames.",
+			"本地已有同名原件，请检查文件名后重试。": "A local original has the same name. Check the filename and try again.",
+			"无法读取解析状态，请重试。": "Could not load parsing status. Try again.",
+			"上传失败，请检查本地目录后重试。": "Upload failed. Check the local folder and try again.",
+			"当前浏览器不支持选择文件夹。请通过「文件」选择报告。": "This browser does not support folder selection. Use File to select reports.",
+			"当前患者": "Current patient",
+			"无患者": "No patients",
+			"新增患者": "Add patient",
+			"删除患者": "Delete patient",
+			"设为当前": "Make current",
+			"姓名": "Name",
+			"请填写患者的真实姓名，用于和化验单上的姓名比对。": "Enter the patient’s real name so it can be matched against the name on lab reports.",
+			"英文标识": "Identifier",
+			"用于患者目录命名和唯一标识患者。以小写英文字母开头，可包含小写英文字母、数字、下划线和连字符。保存后固定。": "This value names the patient’s directory and uniquely identifies the patient. Start with a lowercase letter. Use lowercase letters, digits, underscores or hyphens. The identifier is permanent.",
+			"Host 会先停止当前解析。随后删除该患者的档案条目、原始资料和结构化病历。操作会在本地立即生效，随后同步到 GitHub。": "The Host first stops active parsing, then deletes the patient profile, original files and structured records. The local change takes effect immediately and syncs to GitHub later.",
+			"正在读取患者档案…": "Loading patients…",
+			"正在保存本地变更…": "Saving local changes…",
+			"无法读取 user.json，请检查文件权限后重试。": "Could not read user.json. Check file permissions and try again.",
+			"user.json 内容无效，请检查患者姓名、英文标识和重复记录后重试。": "user.json is invalid. Check patient names, identifiers and duplicate entries.",
+			"姓名不能为空。": "Enter a patient name.",
+			"请输入英文标识。": "Enter a patient identifier.",
+			"英文标识格式不正确。": "Enter a valid patient identifier.",
+			"该英文标识已存在。": "This patient identifier already exists.",
+			"该患者已不存在。": "This patient no longer exists.",
+			"患者资料目录无法安全删除，请检查路径后重试。": "Could not safely delete this patient folder. Check the path and try again.",
+			"本地档案或资料存在冲突，请检查相关文件和 Git 暂存区后重试。": "A local file or Git index conflict prevented this change.",
+			"无法完成本地变更，请检查目录权限和磁盘空间后重试。": "Could not finish this local change. Check directory permissions and available disk space.",
+			"该操作无法继续，请刷新患者档案后重试。": "This operation could not continue. Reload the patient list and try again.",
+			"GitHub 绑定已变更，请重新检查绑定状态。": "The GitHub binding changed. Check the binding again.",
+			"保存": "Save",
+			"删除": "Delete",
+			"重试": "Retry",
+			"正在检查 GitHub 授权和仓库…": "Checking GitHub authorization and repository…",
+			"第 1 步 · PAT 授权": "Step 1 · PAT authorization",
+			"第 2 步 · 绑定仓库": "Step 2 · Bind repository",
+			"第 3 步 · 工作区登记（可选）": "Step 3 · Workspace registration (optional)",
+			"GitHub 个人访问令牌（PAT）": "GitHub personal access token (PAT)",
+			"绑定": "Bind",
+			"继续": "Continue",
+			"正在验证 PAT…": "Verifying PAT…",
+			"已授权": "Authorized",
+			"没有？创建PAT": "Create a PAT",
+			"Host 会在验证通过后在本机保存 PAT。仓库同步需要 Contents 读写权限。": "The Host saves the PAT locally after verification. Repository sync requires read and write access to Contents.",
+			"请输入个人访问令牌。": "Enter a personal access token.",
+			"PAT 无效或已过期，请检查后重新输入。": "The PAT is invalid or expired. Check it and try again.",
+			"GitHub 拒绝了请求或触发限流。请检查令牌设置或稍后重试。": "GitHub denied or rate-limited the request. Check the token or try again later.",
+			"无法验证 GitHub 账号，请检查网络后重试。": "Could not verify the GitHub account. Check your connection and try again.",
+			"无法读取或保存本地 GitHub 凭据，请重试。": "Could not read or save the local GitHub credentials.",
+			"无法连接到 DSH Host，请重试。": "Could not connect to the DSH Host. Try again.",
+			"当前本地仓库需要解除绑定后才能继续。": "Disconnect the existing local repository to continue.",
+			"health 远程仓库地址": "Remote health repository URL",
+			"项目本地地址": "Local project path",
+			"正在检查仓库绑定…": "Checking repository binding…",
+			"正在查找 health 仓库…": "Looking for the health repository…",
+			"找到 health 仓库，可以下载到本地。": "The health repository is available to download.",
+			"未找到可访问的 health 仓库。可以检查 PAT 的仓库访问权限，或创建私有仓库。": "No accessible health repository was found. Check the PAT permissions or create a private repository.",
+			"选择": "Select",
+			"新建": "Create",
+			"将在当前 GitHub 账号下创建私有 health 仓库。创建需要 PAT 的仓库管理权限。": "This creates a private health repository under your GitHub account. The PAT needs repository administration permission.",
+			"正在创建并初始化仓库…": "Creating and initializing the repository…",
+			"正在下载并配置仓库…": "Downloading and setting up the repository…",
+			"无法创建私有 health。请检查同名仓库和 PAT 权限后重试。": "Could not create a private health repository. Check for an existing repository and check PAT permissions.",
+			"GitHub 拒绝创建请求。请检查 PAT 的仓库管理权限后重试。": "GitHub denied the create request. Check the PAT repository administration permission.",
+			"连接github失败，检查网络。": "Failed to connect to GitHub. Check your network connection.",
+			"无法访问仓库。请检查 PAT 是否已授权该仓库及所需的 Contents 权限（下载需读取，推送需读写）。": "Check that your PAT has access to this repository and Contents permissions (read for downloads, read and write for pushes).",
+			"GitHub 请求过于频繁，请稍后重试。": "GitHub rate limit reached. Try again later.",
+			"未能安装仓库的健康管理技能模板。请检查本地目录后重试。": "Could not install the Health skill. Check the local repository folder and try again.",
+			"仓库信息无效。只能绑定当前账号下的 health 仓库。": "The repository is invalid. Only the health repository under the authorized account can be linked.",
+			"无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。": "Could not read or set up the local repository. Check DSH directory permissions and available space.",
+			"正在读取工作区登记…": "Checking workspace registration…",
+			"无法读取工作区登记。": "Could not read workspace registration.",
+			"无法登记「健康管理」工作区。可重试或直接完成。": "Could not register the Health workspace. Retry or finish setup.",
+			"正在登记工作区…": "Registering workspace…",
+			"正在删除工作区登记…": "Removing the workspace registration…",
+			"无法删除工作区登记，请重试。": "Could not remove the workspace registration. Try again.",
+			"工作区登记已变更，请重新读取。": "The workspace registration changed. Check it again.",
+			"登记后可在 DSH 工作区内使用健康管理技能。": "Register a workspace to use the Health skill in DSH.",
+			"已登记工作区": "Registered workspace",
+			"新建工作区": "Create workspace",
+			"删除工作区": "Delete workspace",
+			"将移除 DSH 工作区登记。仓库、本地资料和 DSH 会话历史会保留。": "This removes the DSH workspace registration. The repository, local files and DSH conversation history will be kept.",
+			"完成": "Finish",
+			"换 repo": "Change repository",
+			"解除绑定": "Disconnect PAT",
+			"确认解绑": "Disconnect",
+			"正在解除绑定…": "Disconnecting…",
+			"Host 会先停止当前解析，再尝试删除本地仓库，包括尚未同步的变更。GitHub 提交历史和 DSH 会话历史会保留。": "The Host first stops active parsing, then tries to delete the local repository, including unsynced changes. GitHub commits and DSH conversation history will be kept.",
+			"已解除绑定，工作区登记暂时无法移除。请重试清理。": "The binding was removed. The workspace registration could not be removed. Retry cleanup.",
+			"已解除绑定，本地仓库目录清理失败。": "The binding was removed. The local repository folder could not be deleted.",
+			"请先清理上次解绑留下的本地目录。": "Finish cleaning up the local folder from the previous binding.",
+			"重试本地清理": "Retry local cleanup",
+			"正在清理本地仓库…": "Cleaning up the local repository…",
+			"本地变更等待同步到 GitHub": "Local changes are waiting to sync to GitHub",
+			"正在同步到 GitHub…": "Syncing to GitHub…",
+			"无法获取同步状态。": "Could not read sync status.",
+			"无法读取或保存同步状态。请检查本地目录后重试。": "Could not read or save sync state. Check the local folder and try again.",
+			"本地变更已保留，Git 提交失败。": "The Git commit failed. Local changes are still available.",
+			"本地变更已保留，GitHub 推送失败。请检查网络后重试。": "The GitHub push failed. Local changes are still available. Check your connection and try again.",
+			"同步遇到 Git 分支或暂存区冲突，本地变更已保留。": "A Git branch or index conflict prevented syncing. Local changes are still available.",
+			"确定": "OK",
+			"取消": "Cancel",
+			"患者管理": "Manage patients",
+			"文件": "File",
+			"文件夹": "Folder",
+			"支持图片和pdf": "For images and PDFs.",
+			"正在读取解析状态…": "Loading parsing status…",
+			"正在上传…": "Uploading…",
+			"已提交": "Submitted",
+			"{count}个原始报告已加入队列，准备开始解析": "Reports queued: {count}. Preparing to start analysis.",
+			"重复": "Duplicates",
+			"失败": "Failed",
+			"报告解析结果": "Processing status",
+			"待梳理文件数": "Files queued",
+			"梳理中文件数": "Files processing",
+			"已处理文件数": "Files processed",
+			"处理失败文件数": "Files failed",
+			"批量导入医疗报告": "Import medical reports in bulk",
+			"导入文件夹及子文件夹下的：图片，pdf文档": "Import images and PDFs from the selected folder and its subfolders.",
+			"保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}": "Make sure all reports belong to the same patient. If the patient cannot be identified from a report, it will be assigned to {name}.",
+			"待处理文件 {count} 个，重复文件 {duplicates} 个。": "Files to process: {count}. Duplicates: {duplicates}. ",
+			"无需处理": "No processing needed.",
+			"将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？": "The agent will parse the pending files into JSON. This uses tokens. Continue?",
+			"正在检查文件…": "Checking files…",
+			"医疗报告解析-会话": "AI sessions",
+			"在 DSH 中打开此会话？": "Open this session in DSH?",
+			"进行中的解析会在后台继续。": "Any ongoing parsing will continue in the background.",
+			"打开会话": "Open session",
+			"无法打开此会话。请确认会话仍可用。": "Could not open this session. Check whether it is still available.",
+			"正在启动": "Starting",
+			"运行中": "Running",
+			"已结束": "Finished",
+			"异常结束": "Ended unexpectedly"
+		};
+		var dictionaries = {
+			zh: {
+				...zh,
+				...Object.fromEntries(Object.keys(translations).map((text) => [text, text]))
+			},
+			en: {
+				...en,
+				...translations
+			}
+		};
 		// src_client/components/Controls.tsx
 		function activateKeyboardAction(event) {
 			if (event.key !== "Enter" && event.key !== " ") return;
@@ -15280,12 +15585,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "health-feedback",
 				role: "alert"
-			}, /* @__PURE__ */ react$1.default.createElement("span", null, t(message)), retry && /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("span", null, t(errorMessages[message])), retry && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				color: "primary",
 				fill: "outline",
 				onClick: retry
-			}, t("retry")));
+			}, t(`重试`)));
 		}
 		function Progress({ label }) {
 			return /* @__PURE__ */ react$1.default.createElement("div", {
@@ -15419,10 +15724,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function reqMedicalStatus() {
 			return postJson("medical?action=status");
 		}
-		async function reqUploadMedicalFiles(files) {
+		function reqPreviewMedicalFiles(files) {
+			return postMedicalFiles("preview-batch", files);
+		}
+		function reqUploadMedicalFiles(files) {
+			return postMedicalFiles("upload-batch", files);
+		}
+		async function postMedicalFiles(action, files) {
 			const body = new FormData();
 			for (const file of files) body.append("file", file);
-			const response = await fetch("api/dsh-health/medical?action=upload-batch", {
+			const response = await fetch(`api/dsh-health/medical?action=${action}`, {
 				method: "POST",
 				body
 			});
@@ -15486,7 +15797,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}
 			if (!error && (!status || status.state === "idle")) return null;
 			const failure = error ?? (status?.state === "failed" ? status.error : void 0);
-			const label = t(failure ?? (status?.state === "running" ? "syncRunning" : "syncPending"));
+			const label = t(failure ? errorMessages[failure] : status?.state === "running" ? "正在同步到 GitHub…" : "本地变更等待同步到 GitHub");
 			const retryAction = error ? pollNow.current : retrying ? void 0 : retry;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
 				trigger: "click",
@@ -15501,7 +15812,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				fill: "none",
 				block: true,
 				className: "health-sync-trigger",
-				"aria-label": label
+				"aria-label": label,
+				"aria-busy": status?.state === "running"
 			}, /* @__PURE__ */ react$1.default.createElement("svg", {
 				width: "24",
 				height: "24",
@@ -15536,10 +15848,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
     height: 100%;
     padding: 0;
     border-radius: inherit;
+
+    svg { display: block; }
+    &[aria-busy="true"] svg { animation: health-sync-spin 1s linear infinite; }
   }
 
   .health-sync-trigger:focus-visible { outline-offset: -3px; }
 }
+
+@keyframes health-sync-spin { to { transform: rotate(360deg); } }
 `;
 		// node_modules/.pnpm/zustand@5.1.0_@types+react@19.3.4_react@19.3.1_use-sync-external-store@1.7.0_react@19.3.1_/node_modules/zustand/esm/vanilla.mjs
 		var createStoreImpl = (createState) => {
@@ -15845,7 +16162,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				});
 				closes.current.add(close);
 			}
-			function alert({ title, content, confirmText = t("ok"), onConfirm }) {
+			function alert({ title, content, confirmText = t(`确定`), onConfirm }) {
 				return new Promise((resolve) => {
 					show(title, {
 						content,
@@ -15874,7 +16191,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 							}
 						}, {
 							key: "cancel",
-							text: t("cancel"),
+							text: t(`取消`),
 							className: "health-modal-cancel"
 						}],
 						onClose: () => resolve(result)
@@ -15903,20 +16220,20 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					type: "submit",
 					color: "primary",
 					disabled: busy
-				}, t("authorize")), /* @__PURE__ */ react$1.default.createElement("a", {
+				}, t(`绑定`)), /* @__PURE__ */ react$1.default.createElement("a", {
 					href: "https://github.com/settings/personal-access-tokens/new",
 					target: "_blank",
 					rel: "noreferrer"
-				}, t("createPat")))
+				}, t(`没有？创建PAT`)))
 			}, /* @__PURE__ */ react$1.default.createElement(form_default.Item, {
 				name: "pat",
-				label: t("pat"),
+				label: t(`GitHub 个人访问令牌（PAT）`),
 				rules: [{
 					required: true,
 					whitespace: true,
-					message: t("patRequired")
+					message: t(`请输入个人访问令牌。`)
 				}],
-				description: /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("patPermissions"))
+				description: /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`Host 会在验证通过后在本机保存 PAT。仓库同步需要 Contents 读写权限。`))
 			}, /* @__PURE__ */ react$1.default.createElement(input_default, {
 				className: "health-input",
 				name: "pat",
@@ -15955,12 +16272,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				if (action === "delete") {
 					if (await confirm({
 						title: deleteTitle,
-						content: t("workspaceDeleteNotice"),
+						content: t(`将移除 DSH 工作区登记。仓库、本地资料和 DSH 会话历史会保留。`),
 						danger: true
 					}) === "cancel") return;
 				}
 				setError(void 0);
-				setBusy(action === "create" ? "workspaceCreating" : "workspaceDeleting");
+				setBusy(action === "create" ? "正在登记工作区…" : "正在删除工作区登记…");
 				try {
 					const result = await (action === "create" ? reqCreateWorkspace() : reqDeleteWorkspace(workspace.id));
 					setWorkspace(unwrapWorkspace(result));
@@ -15971,15 +16288,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				}
 			}
 			const retry = error === "bindingChanged" ? onBindingChanged : error === "workspaceChanged" || error && workspace === void 0 ? reload : void 0;
-			const deleteTitle = t("workspaceDelete");
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, workspace && /* @__PURE__ */ react$1.default.createElement("p", null, t("workspaceRegistered"), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, workspace.title)), workspace === null && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("workspaceOptional")), busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), workspace === void 0 && !error && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("workspaceLoading") }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			const deleteTitle = t(`删除工作区`);
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, workspace && /* @__PURE__ */ react$1.default.createElement("p", null, t(`已登记工作区`), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, workspace.title)), workspace === null && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`登记后可在 DSH 工作区内使用健康管理技能。`)), busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), workspace === void 0 && !error && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取工作区登记…`) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: error,
 				t,
 				retry
 			}), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, workspace === null && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				disabled: !!busy || error === "bindingChanged",
 				onClick: () => update("create")
-			}, t("workspaceCreate")), workspace?.canDelete && /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, t(`新建工作区`)), workspace?.canDelete && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "danger",
 				fill: "outline",
 				disabled: !!busy || error === "bindingChanged" || error === "workspaceChanged",
@@ -15987,9 +16304,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, deleteTitle), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				onClick: onDone
-			}, t("finishBinding"))));
+			}, t(`完成`))));
 		}
 		// src_client/views/auth/GithubBinding.tsx
+		var downloadLabel = "正在下载并配置仓库…";
+		var stepTitles = {
+			1: "第 1 步 · PAT 授权",
+			2: "第 2 步 · 绑定仓库",
+			3: "第 3 步 · 工作区登记（可选）"
+		};
 		function GithubBinding({ t, initialStep, onDone, onBindingChanged }) {
 			const binding = useGithub((state) => state.binding);
 			const authorizePat = useGithub((state) => state.authorizePat);
@@ -16055,7 +16378,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				}
 			}
 			function authorize(pat) {
-				return run("authorizing", async () => {
+				return run("正在验证 PAT…", async () => {
 					await authorizePat(pat);
 					enterStep(2, true);
 				});
@@ -16063,11 +16386,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			async function bind(action) {
 				if (action === "create") {
 					if (await confirm({
-						title: t("repoCreate"),
-						content: t("repoConfirmPrivate")
+						title: t(`新建`),
+						content: t(`将在当前 GitHub 账号下创建私有 health 仓库。创建需要 PAT 的仓库管理权限。`)
 					}) === "cancel") return;
 				}
-				return run(action === "create" ? "repoCreating" : "repoDownloading", async () => {
+				return run(action === "create" ? "正在创建并初始化仓库…" : downloadLabel, async () => {
 					setDownload(void 0);
 					await bindRepository(action, setDownload);
 					loadPatients();
@@ -16076,12 +16399,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}
 			async function confirmDisconnect(target) {
 				if (await confirm({
-					title: t(target === "pat" ? "disconnectPat" : "disconnectRepository"),
-					content: t("disconnectNotice"),
-					confirmText: t("confirmDisconnect"),
+					title: t(target === "pat" ? "解除绑定" : "换 repo"),
+					content: t(`Host 会先停止当前解析，再尝试删除本地仓库，包括尚未同步的变更。GitHub 提交历史和 DSH 会话历史会保留。`),
+					confirmText: t(`确认解绑`),
 					danger: true
 				}) === "cancel") return;
-				return run("disconnecting", async () => {
+				return run("正在解除绑定…", async () => {
 					await (target === "pat" ? disconnectPat() : disconnectRepository());
 					setRequiresDisconnect(false);
 					if (target === "repository") await lookupRepository(true);
@@ -16101,24 +16424,24 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				ref: stepHeading,
 				className: "health-muted health-step",
 				tabIndex: -1
-			}, t(`bindingStep${step}`)), step === 1 && (user ? /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", null, t("authorized"), " ", /* @__PURE__ */ react$1.default.createElement("strong", null, "@", user.login)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, t(stepTitles[step])), step === 1 && (user ? /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", null, t(`已授权`), " ", /* @__PURE__ */ react$1.default.createElement("strong", null, "@", user.login)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "danger",
 				fill: "outline",
 				disabled: !!busy,
 				onClick: () => confirmDisconnect("pat")
-			}, t("disconnectPat")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, t(`解除绑定`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
 				onClick: () => enterStep(2)
-			}, t("continueBinding")))) : /* @__PURE__ */ react$1.default.createElement(GithubAuth, {
+			}, t(`继续`)))) : /* @__PURE__ */ react$1.default.createElement(GithubAuth, {
 				t,
 				busy: !!busy,
 				onAuthorize: authorize
-			})), step === 2 && /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, repository ? /* @__PURE__ */ react$1.default.createElement("dl", { className: "health-repository-details" }, /* @__PURE__ */ react$1.default.createElement("dt", null, t("repoRemoteUrl")), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement("a", {
+			})), step === 2 && /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, repository ? /* @__PURE__ */ react$1.default.createElement("dl", { className: "health-repository-details" }, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`health 远程仓库地址`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement("a", {
 				href: remoteRepositoryUrl,
 				target: "_blank",
 				rel: "noreferrer"
-			}, remoteRepositoryUrl)), /* @__PURE__ */ react$1.default.createElement("dt", null, t("repoLocalPath")), /* @__PURE__ */ react$1.default.createElement("dd", null, repository.localProjectPath)) : /* @__PURE__ */ react$1.default.createElement("h2", null, fixedRepository), canChangeRepository ? /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, !repository && !error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			}, remoteRepositoryUrl)), /* @__PURE__ */ react$1.default.createElement("dt", null, t(`项目本地地址`)), /* @__PURE__ */ react$1.default.createElement("dd", null, repository.localProjectPath)) : /* @__PURE__ */ react$1.default.createElement("h2", null, fixedRepository), canChangeRepository ? /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, !repository && !error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: "bindingRequiresDisconnect",
 				t
 			}), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -16126,24 +16449,24 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				fill: "outline",
 				disabled: !!busy,
 				onClick: () => confirmDisconnect("repository")
-			}, t("disconnectRepository")), repository && /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, t(`换 repo`)), repository && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
 				onClick: () => enterStep(3)
-			}, t("continueBinding")))) : discovery?.error ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			}, t(`继续`)))) : discovery?.error ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: discovery.error,
 				retry: recover(discovery.error) ?? retryLookup,
 				t
-			}) : discovery?.available === void 0 ? !busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(repositoryChecked ? "repoFinding" : "repoChecking") }) : /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(discovery.available ? "repoAvailable" : "repoMissing")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}) : discovery?.available === void 0 ? !busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(repositoryChecked ? "正在查找 health 仓库…" : "正在检查仓库绑定…") }) : /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(discovery.available ? "找到 health 仓库，可以下载到本地。" : "未找到可访问的 health 仓库。可以检查 PAT 的仓库访问权限，或创建私有仓库。")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
 				onClick: () => bind(discovery.available ? "download" : "create")
-			}, t(discovery.available ? "repoDownload" : "repoCreate"))))), step === 3 && repository && /* @__PURE__ */ react$1.default.createElement(WorkspaceStep, {
+			}, t(discovery.available ? "选择" : "新建"))))), step === 3 && repository && /* @__PURE__ */ react$1.default.createElement(WorkspaceStep, {
 				key: repository.id,
 				onDone,
 				onBindingChanged,
 				t
-			}), busy === "repoDownloading" ? /* @__PURE__ */ react$1.default.createElement("div", { className: "health-download" }, /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, download?.message ?? t(busy)), /* @__PURE__ */ react$1.default.createElement("progress", {
+			}), busy === downloadLabel ? /* @__PURE__ */ react$1.default.createElement("div", { className: "health-download" }, /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, download?.message ?? t(busy)), /* @__PURE__ */ react$1.default.createElement("progress", {
 				"aria-label": t(busy),
 				max: 100,
 				value: download?.percent
@@ -16157,10 +16480,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "health-stack",
 				role: "status"
-			}, /* @__PURE__ */ react$1.default.createElement("p", null, t(cleanup.state === "workspaceFailed" ? "cleanupWorkspaceFailed" : "cleanupDirectoryFailed")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-path" }, cleanup.path)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("p", null, t(cleanup.state === "workspaceFailed" ? "已解除绑定，工作区登记暂时无法移除。请重试清理。" : "已解除绑定，本地仓库目录清理失败。")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-path" }, cleanup.path)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				disabled: !!busy,
-				onClick: () => run("cleaningUp", retryCleanup)
-			}, t("retryCleanup")))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$2));
+				onClick: () => run("正在清理本地仓库…", retryCleanup)
+			}, t(`重试本地清理`)))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$2));
 		}
 		var styles$2 = `
 .health-panel {
@@ -16198,7 +16521,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					retry: () => void load(),
 					t
 				});
-				else if (!checked) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("loading") });
+				else if (!checked) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在检查 GitHub 授权和仓库…`) });
 				else return /* @__PURE__ */ react$1.default.createElement(GithubBinding, {
 					initialStep,
 					onDone,
@@ -16231,9 +16554,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, []);
 			async function confirmDelete(patient) {
 				if (await confirm({
-					title: `${t("deletePatient")} · ${patient.name} (${patient.key})`,
-					content: t("patientDeleteNotice"),
-					confirmText: t("delete"),
+					title: `${t(`删除患者`)} · ${patient.name} (${patient.key})`,
+					content: t(`Host 会先停止当前解析。随后删除该患者的档案条目、原始资料和结构化病历。操作会在本地立即生效，随后同步到 GitHub。`),
+					confirmText: t(`删除`),
 					danger: true
 				}) === "confirm") await mutate({
 					action: "delete",
@@ -16252,10 +16575,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					setAdding(false);
 				});
 			}
-			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, !data && !failure && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("patientsLoading") }), data && /* @__PURE__ */ react$1.default.createElement(card_default, {
+			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, !data && !failure && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取患者档案…`) }), data && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, data.patients.length === 0 ? /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("noPatients")) : /* @__PURE__ */ react$1.default.createElement(list_default, { className: "health-inset-list" }, data.patients.map((patient) => {
+			}, data.patients.length === 0 ? /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`无患者`)) : /* @__PURE__ */ react$1.default.createElement(list_default, { className: "health-inset-list" }, data.patients.map((patient) => {
 				const selected = data.current?.key === patient.key;
 				return /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
 					key: patient.key,
@@ -16268,14 +16591,14 @@ import(${JSON.stringify(manifest.entry.module)});`;
 							action: "select",
 							key: patient.key
 						})
-					}, t(selected ? "selectedPatient" : "selectPatient")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+					}, t(selected ? "当前患者" : "设为当前")), /* @__PURE__ */ react$1.default.createElement(button_default, {
 						size: "small",
 						color: "danger",
 						fill: "outline",
 						disabled: busy,
-						"aria-label": `${t("delete")} ${patient.name}`,
+						"aria-label": `${t(`删除`)} ${patient.name}`,
 						onClick: () => confirmDelete(patient)
-					}, t("delete")))
+					}, t(`删除`)))
 				}, /* @__PURE__ */ react$1.default.createElement("strong", null, patient.name));
 			})), !adding && /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
@@ -16284,10 +16607,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					clearFailure();
 					setAdding(true);
 				}
-			}, t("addPatient")))), adding && /* @__PURE__ */ react$1.default.createElement(card_default, {
+			}, t(`新增患者`)))), adding && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("addPatient")), /* @__PURE__ */ react$1.default.createElement(form_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t(`新增患者`)), /* @__PURE__ */ react$1.default.createElement(form_default, {
 				className: "health-form",
 				name: formName,
 				form,
@@ -16297,25 +16620,25 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					type: "submit",
 					color: "primary",
 					disabled: busy || !!failure?.retry
-				}, t("save")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				}, t(`保存`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 					disabled: writing,
 					onClick: () => {
 						setAdding(false);
 						clearFailure();
 					}
-				}, t("cancel")))
+				}, t(`取消`)))
 			}, /* @__PURE__ */ react$1.default.createElement(form_default.Item, {
 				name: "name",
-				label: t("patientName"),
+				label: t(`姓名`),
 				rules: [{
 					required: true,
 					whitespace: true,
-					message: t("patientNameInvalid")
+					message: t(`姓名不能为空。`)
 				}],
 				description: /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, nameInvalid && /* @__PURE__ */ react$1.default.createElement("p", {
 					className: "health-feedback",
 					role: "alert"
-				}, t(failure.message)), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("patientNameHelp")))
+				}, t(errorMessages[failure.message])), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`请填写患者的真实姓名，用于和化验单上的姓名比对。`)))
 			}, /* @__PURE__ */ react$1.default.createElement(input_default, {
 				className: nameInvalid ? "health-input health-input-error" : "health-input",
 				placeholder: "张三",
@@ -16323,16 +16646,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				disabled: busy
 			})), /* @__PURE__ */ react$1.default.createElement(form_default.Item, {
 				name: "key",
-				label: t("patientKey"),
+				label: t(`英文标识`),
 				rules: [{
 					required: true,
 					whitespace: true,
-					message: t("patientKeyRequired")
+					message: t(`请输入英文标识。`)
 				}],
 				description: /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, keyInvalid && /* @__PURE__ */ react$1.default.createElement("p", {
 					className: "health-feedback",
 					role: "alert"
-				}, t(failure.message)), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("patientKeyHelp")))
+				}, t(errorMessages[failure.message])), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`用于患者目录命名和唯一标识患者。以小写英文字母开头，可包含小写英文字母、数字、下划线和连字符。保存后固定。`)))
 			}, /* @__PURE__ */ react$1.default.createElement(input_default, {
 				className: keyInvalid ? "health-input health-input-error" : "health-input",
 				placeholder: "zhangsan",
@@ -16343,7 +16666,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				message: failure.message,
 				retry: busy ? void 0 : failure.retry,
 				t
-			}), writing && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("patientsSaving") }), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
+			}), writing && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在保存本地变更…`) }), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
 		}
 		var styles$1 = `
 .health-panel {
@@ -16381,7 +16704,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				message: error,
 				retry: () => void start(),
 				t
-			}) : /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("loading") }));
+			}) : /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在检查 GitHub 授权和仓库…`) }));
 		}
 		// src_client/views/TabMe.css?inline
 		var TabMe_default = ".health-panel {\n  .health-menu {\n    --adm-card-padding-inline: 0px;\n    --adm-card-body-padding-block: 0px;\n  }\n\n  .health-menu .adm-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 16px;\n    --padding-right: 16px;\n    --font-size: 16px;\n  }\n\n  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }\n  .health-menu .adm-list-item-content { min-height: 52px; }\n  .health-menu .adm-list-item-content-extra { overflow-wrap: anywhere; }\n}\n";
@@ -16397,15 +16720,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				className: "health-keyboard-action",
 				tabIndex: 0,
 				onClick: () => navigate("/me/patients")
-			}, t("patients")), /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
+			}, t(`患者管理`)), /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
 				className: "health-keyboard-action",
 				tabIndex: 0,
-				extra: githubLogin ?? t("githubUnbound"),
+				extra: githubLogin ?? t(`未绑定`),
 				onClick: () => navigate("/github-binding", { state: {
 					fromMe: true,
 					step: 1
 				} })
-			}, t("githubBinding")))), /* @__PURE__ */ react$1.default.createElement("style", null, TabMe_default));
+			}, t(`GitHub 绑定`)))), /* @__PURE__ */ react$1.default.createElement("style", null, TabMe_default));
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/merge-locale.js
 		function mergeLocale(base, patch) {
@@ -17203,7 +17526,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		// src_client/views/reports/reportModel.ts
 		var reportMeta = {
 			[ReportType.lab]: {
-				label: "reportLab",
+				label: "检验",
 				color: "#1664C0",
 				times: [
 					"reportedAt",
@@ -17212,7 +17535,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				]
 			},
 			[ReportType.exam]: {
-				label: "reportExam",
+				label: "检查",
 				color: "#08786B",
 				times: [
 					"reportedAt",
@@ -17221,12 +17544,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				]
 			},
 			[ReportType.record]: {
-				label: "reportRecord",
+				label: "病历",
 				color: "#7546B8",
 				times: ["visitedAt", "date"]
 			},
 			[ReportType.prescription]: {
-				label: "reportPrescription",
+				label: "处方",
 				color: "#A45109",
 				times: ["orderedAt", "date"]
 			}
@@ -17278,15 +17601,89 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return abnormalFlags.has(flag?.trim().toUpperCase());
 		}
 		// src_client/views/reports/ReportDetail.tsx
+		var fieldLabels = {
+			date: "归档日期",
+			reportNo: "报告编号",
+			orderNo: "申请单号",
+			hospital: "医院",
+			patientName: "患者姓名",
+			patientNo: "患者编号",
+			sex: "性别",
+			age: "年龄",
+			visit: "就诊类型",
+			recordNo: "病历号",
+			outpatientNo: "门诊号",
+			inpatientNo: "住院号",
+			ward: "病区",
+			bedNo: "床号",
+			orderDept: "开单科室",
+			orderDr: "开单医师",
+			dept: "执行或就诊科室",
+			reporter: "报告人",
+			reviewer: "审核人",
+			orderDiag: "开单诊断",
+			urgent: "是否加急",
+			method: "方法",
+			orderedAt: "开单时间",
+			reportedAt: "报告时间",
+			reviewedAt: "审核时间",
+			publishedAt: "发布时间",
+			notes: "备注",
+			sample: "标本",
+			sampleNo: "标本编号",
+			sampleState: "标本状态",
+			collectedAt: "采集时间",
+			receivedAt: "接收时间",
+			testedAt: "检测时间",
+			tester: "检测人",
+			examAt: "检查时间",
+			examiner: "检查执行人",
+			visitedAt: "就诊时间",
+			physician: "签名医师",
+			category: "处方类别",
+			copyType: "联别",
+			institutionCode: "定点医疗机构编码",
+			pickupCode: "取药码",
+			paymentType: "费别",
+			allergyTest: "过敏试验",
+			pharmacy: "药房",
+			dispenser: "发药人",
+			referenceAmount: "参考金额",
+			name: "名称",
+			abbr: "缩写",
+			result: "结果",
+			unit: "单位",
+			flag: "异常",
+			refRange: "参考范围",
+			lod: "检出下限",
+			loq: "定量下限",
+			part: "检查部位",
+			resView: "检查所见",
+			resDiag: "诊断意见",
+			resAdvice: "后续建议",
+			chiefComplaint: "主诉",
+			presentIllness: "现病史",
+			pastMedicalHistory: "既往史",
+			drugAllergyHistory: "药物过敏史",
+			physicalExamination: "体格检查",
+			auxiliaryExaminations: "辅助检查",
+			examinations: "检查项目",
+			labTests: "检验项目",
+			treatment: "治疗",
+			instructions: "嘱托",
+			specification: "规格",
+			quantity: "数量",
+			pharmacistAdvice: "药师提示"
+		};
 		var hasText = (value) => typeof value === "string" && !!value.trim();
 		function sections(data, keys, t) {
-			return keys.filter((key) => hasText(data[key])).map((key) => /* @__PURE__ */ react$1.default.createElement("section", { key }, /* @__PURE__ */ react$1.default.createElement("h3", null, t("field_" + key)), /* @__PURE__ */ react$1.default.createElement("p", null, data[key])));
+			return keys.filter((key) => hasText(data[key])).map((key) => /* @__PURE__ */ react$1.default.createElement("section", { key }, /* @__PURE__ */ react$1.default.createElement("h3", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("p", null, data[key])));
 		}
 		function fields(data, keys, t) {
 			return keys.map((key) => {
 				const value = data[key];
-				const text = typeof value === "boolean" ? t(value ? "reportYes" : "reportNo") : value;
-				return hasText(text) && /* @__PURE__ */ react$1.default.createElement("div", { key }, /* @__PURE__ */ react$1.default.createElement("dt", null, t("field_" + key)), /* @__PURE__ */ react$1.default.createElement("dd", null, text));
+				const text = typeof value === "boolean" ? t(value ? "是" : "否") : value;
+				return hasText(text) && /* @__PURE__ */ react$1.default.createElement("div", { key }, /* @__PURE__ */ react$1.default.createElement("dt", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("dd", null, text));
 			});
 		}
 		var columns = [
@@ -17299,7 +17696,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		];
 		function LabDetail({ report, t }) {
 			if (!report.items?.length) return null;
-			return /* @__PURE__ */ react$1.default.createElement("div", { className: "report-table" }, /* @__PURE__ */ react$1.default.createElement("table", null, /* @__PURE__ */ react$1.default.createElement("thead", null, /* @__PURE__ */ react$1.default.createElement("tr", null, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("th", { key }, t("field_" + key))))), /* @__PURE__ */ react$1.default.createElement("tbody", null, report.items.map((item, index) => /* @__PURE__ */ react$1.default.createElement("tr", {
+			return /* @__PURE__ */ react$1.default.createElement("div", { className: "report-table" }, /* @__PURE__ */ react$1.default.createElement("table", null, /* @__PURE__ */ react$1.default.createElement("thead", null, /* @__PURE__ */ react$1.default.createElement("tr", null, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("th", { key }, t(fieldLabels[key]))))), /* @__PURE__ */ react$1.default.createElement("tbody", null, report.items.map((item, index) => /* @__PURE__ */ react$1.default.createElement("tr", {
 				key: index,
 				className: isAbnormalFlag(item.flag) ? "report-abnormal" : void 0
 			}, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("td", { key }, hasText(item[key]) ? item[key] : "—")))))));
@@ -17340,7 +17737,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"drugAllergyHistory",
 				"physicalExamination",
 				"auxiliaryExaminations"
-			], t), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t("field_diagnoses")), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), !!(before.length || prescriptions?.length || after.length) && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t("field_plan")), before, !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t("field_prescriptions")), /* @__PURE__ */ react$1.default.createElement(Medicines, {
+			], t), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), !!(before.length || prescriptions?.length || after.length) && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), before, !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, {
 				items: prescriptions,
 				t
 			})), after));
@@ -17414,8 +17811,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function BasicInfo({ report, t }) {
 			return /* @__PURE__ */ react$1.default.createElement(collapse_default, null, /* @__PURE__ */ react$1.default.createElement(collapse_default.Panel, {
 				key: "basic",
-				title: t("reportBasic")
-			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t("field_type")), /* @__PURE__ */ react$1.default.createElement("dd", null, t(reportMeta[report.type].label))), fields(report, commonFields, t), fields(report, extraFields[report.type], t)), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields, t))))));
+				title: t(`基础信息`)
+			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`类型`)), /* @__PURE__ */ react$1.default.createElement("dd", null, t(reportMeta[report.type].label))), fields(report, commonFields, t), fields(report, extraFields[report.type], t)), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields, t))))));
 		}
 		function ReportDetail({ report, t, onClose }) {
 			const { color, label } = reportMeta[report.type];
@@ -17431,7 +17828,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				size: "small",
 				ref: (button) => button?.nativeElement?.focus({ preventScroll: true }),
 				onClick: onClose
-			}, t("reportClose"))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, report.type === ReportType.lab && /* @__PURE__ */ react$1.default.createElement(LabDetail, {
+			}, t(`关闭`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, report.type === ReportType.lab && /* @__PURE__ */ react$1.default.createElement(LabDetail, {
 				report,
 				t
 			}), report.type === ReportType.exam && /* @__PURE__ */ react$1.default.createElement(ExamDetail, {
@@ -17464,14 +17861,14 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions report-dates" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				onClick: () => setCalendar(true)
-			}, range ? range.map(shortDate).join(" " + t("reportTo") + " ") : t("reportRange"), " ▾"), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, range ? range.map(shortDate).join(" " + t(`至`) + " ") : t(`选择日期范围`), " ▾"), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				onClick: () => setRange(recentRange())
-			}, t("reportRecent")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, t(`最近 90 天`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				color: !range ? "primary" : "default",
 				onClick: () => setRange(null)
-			}, t("reportAll"))), calendar && /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(calendar_picker_default, {
+			}, t(`全部时间`))), calendar && /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(calendar_picker_default, {
 				visible: true,
 				selectionMode: "range",
 				defaultValue: range,
@@ -17479,7 +17876,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				max: latest > today ? latest : today,
 				getContainer: () => appEl,
 				popupClassName: "report-calendar",
-				title: t("reportRange"),
+				title: t(`选择日期范围`),
 				popupBodyStyle: {
 					minHeight: 0,
 					maxHeight: "100%"
@@ -17501,28 +17898,28 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					},
 					onClick: () => setTypes(checked ? types.filter((item) => item !== type) : [...types, type])
 				}, checked && "✓ ", t(label));
-			})), !visible.length && /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, t("reportNoMatches"), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			})), !visible.length && /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, t(`没有符合条件的报告`), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				onClick: () => {
 					setRange(recentRange());
 					setTypes(reportTypes);
 				}
-			}, t("reportReset"))), visible.map(({ id, report, time }) => {
+			}, t(`重置筛选`))), visible.map(({ id, report, time }) => {
 				const { label, color } = reportMeta[report.type];
 				return /* @__PURE__ */ react$1.default.createElement(card_default, {
 					key: id,
 					className: "health-card report-card"
-				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-heading" }, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement("strong", { style: { color } }, t(label))), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, time?.text ?? t("reportUnknown")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-heading" }, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement("strong", { style: { color } }, t(label))), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, time?.text ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 					size: "small",
 					disabled: true
-				}, t("reportOriginal")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 					size: "small",
 					color: "primary",
 					onClick: (event) => {
 						trigger.current = event.currentTarget;
 						setSelected(report);
 					}
-				}, t("reportDetail"))));
+				}, t(`查看详情`))));
 			}), selected && /* @__PURE__ */ react$1.default.createElement(ReportDetail, {
 				report: selected,
 				t,
@@ -17542,10 +17939,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				retry: failure.retry ?? loadPatients,
 				t
 			});
-			if (loading || !data) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("patientsLoading") });
+			if (loading || !data) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取患者档案…`) });
 			if (!data.current) {
-				const [before, after] = t("medicalPatientRequired").split("{patients}");
-				return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card" }, before, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t("patients")), after);
+				const [before, after] = t(`请先在「{patients}」中选择当前患者。`).split("{patients}");
+				return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card" }, before, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t(`患者管理`)), after);
 			}
 			return /* @__PURE__ */ react$1.default.createElement(PatientReports, {
 				key: data.bindingId + "/" + data.current.key,
@@ -17588,8 +17985,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				retry: () => setAttempt(attempt + 1),
 				t
 			});
-			if (!reports) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("reportsLoading") });
-			if (!reports.length) return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card" }, t("reportsEmpty"));
+			if (!reports) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取报告…`) });
+			if (!reports.length) return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card" }, t(`暂无报告`));
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("style", null, TabMedInfo_default), /* @__PURE__ */ react$1.default.createElement(ReportList, {
 				reports,
 				t
@@ -17597,10 +17994,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		// src_client/views/upload-med/AiSessions.tsx
 		var batchLabels = {
-			starting: "medicalBatchStarting",
-			running: "medicalBatchRunning",
-			completed: "medicalBatchCompleted",
-			interrupted: "medicalBatchInterrupted"
+			starting: "正在启动",
+			running: "运行中",
+			completed: "已结束",
+			interrupted: "异常结束"
 		};
 		function AiSessions({ batches = [], navigation, t }) {
 			const { has, open } = navigation;
@@ -17608,20 +18005,20 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
 			const active = recent.find((batch) => batch.state === "starting" || batch.state === "running");
-			const title = t("medicalAiSessions");
+			const title = t(`医疗报告解析-会话`);
 			async function confirmOpen(sessionId) {
-				let content = t("medicalOpenSessionHelp");
+				let content = t(`进行中的解析会在后台继续。`);
 				while (true) {
 					if (await confirm({
-						title: t("medicalOpenSessionConfirm"),
+						title: t(`在 DSH 中打开此会话？`),
 						content,
-						confirmText: t("medicalOpenSession")
+						confirmText: t(`打开会话`)
 					}) === "cancel") return;
 					if (has(sessionId)) try {
 						open(sessionId);
 						return;
 					} catch {}
-					content = t("medicalOpenSessionFailed");
+					content = t(`无法打开此会话。请确认会话仍可用。`);
 				}
 			}
 			function fileCount(batch) {
@@ -17695,10 +18092,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		// src_client/views/upload-med/TabUploadMed.tsx
 		var fileLabels = {
-			queued: "medicalFileQueued",
-			parsing: "medicalFileParsing",
-			succeeded: "medicalFileSucceeded",
-			failed: "medicalFileFailed"
+			queued: "待梳理文件数",
+			parsing: "梳理中文件数",
+			succeeded: "已处理文件数",
+			failed: "处理失败文件数"
 		};
 		var fileStates = Object.keys(fileLabels);
 		var medicalFilePickerOptions = {
@@ -17724,7 +18121,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function TabUploadMed({ t, sessionNavigation }) {
 			const [status, setStatus] = (0, react$1.useState)();
 			const [statusError, setStatusError] = (0, react$1.useState)();
-			const [uploading, setUploading] = (0, react$1.useState)(false);
+			const [progress, setProgress] = (0, react$1.useState)();
 			const [feedback, setFeedback] = (0, react$1.useState)();
 			const view = (0, react$1.useRef)(void 0);
 			const upload = (0, react$1.useRef)(false);
@@ -17781,30 +18178,51 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				};
 			}, []);
 			/** 读取所选资料，批量提交并显示结果。 */
-			async function uploadFiles(select, emptyError) {
+			async function uploadFiles(folder) {
 				const instance = view.current;
 				if (!instance || !status?.current || statusError || upload.current) return;
 				upload.current = true;
 				try {
-					const files = await select();
+					let files = folder ? (await chooseDir()).filter((file) => file.type.startsWith("image/") || file.type === "application/pdf") : await chooseFiles(medicalFilePickerOptions);
 					if (view.current !== instance) return;
-					if (!files.length) {
-						if (emptyError) setFeedback({
-							ok: false,
-							error: emptyError
-						});
-						return;
-					}
-					setUploading(true);
+					if (!folder && !files.length) return;
 					setFeedback(void 0);
+					let duplicates = 0;
+					let failed = 0;
+					if (folder) {
+						if (!files.length) {
+							await confirmFolder(0, 0, status.current.name);
+							return;
+						}
+						setProgress(t(`正在检查文件…`));
+						const preview = await reqPreviewMedicalFiles(files);
+						if (view.current !== instance) return;
+						if (preview.ok === false) return setFeedback(preview);
+						duplicates = preview.duplicates;
+						failed = preview.failed;
+						files = preview.files.map(({ index }) => files[index]);
+						setProgress(void 0);
+						if (!files.length) setFeedback({
+							ok: true,
+							uploaded: 0,
+							duplicates,
+							failed
+						});
+						if (await confirmFolder(files.length, duplicates, status.current.name) !== "confirm" || view.current !== instance) return;
+					}
+					setProgress(t(`正在上传…`));
 					const result = await reqUploadMedicalFiles(files);
 					if (view.current !== instance) return;
-					setFeedback(result);
+					setFeedback(result.ok ? {
+						...result,
+						duplicates: result.duplicates + duplicates,
+						failed: result.failed + failed
+					} : result);
 					if (result.ok && result.uploaded > 0) Toast.show({
 						getContainer: appEl,
 						position: "center",
 						maskClassName: "health-queue-toast",
-						content: t("medicalQueueNotice").replace("{count}", String(result.uploaded)),
+						content: t(`{count}个原始报告已加入队列，准备开始解析`).replace("{count}", String(result.uploaded)),
 						duration: 2500
 					});
 					refresh.current();
@@ -17817,55 +18235,56 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					});
 				} finally {
 					upload.current = false;
-					if (view.current === instance) setUploading(false);
+					if (view.current === instance) setProgress(void 0);
 				}
 			}
-			const uploadDisabled = !status?.current || !!statusError || uploading;
-			const { confirm } = useModal(t);
-			async function confirmFolder() {
-				if (!status?.current) return;
-				const { name } = status.current;
-				if (await confirm({
-					title: t("medicalFolderTitle"),
-					content: /* @__PURE__ */ react$1.default.createElement("ul", { style: {
+			const uploadDisabled = !status?.current || !!statusError || !!progress;
+			const { confirm, alert } = useModal(t);
+			function confirmFolder(count, duplicates, name) {
+				const title = t(`批量导入医疗报告`);
+				const summary = t(`待处理文件 {count} 个，重复文件 {duplicates} 个。`).replace("{count}", String(count)).replace("{duplicates}", String(duplicates));
+				if (!count) return alert({
+					title,
+					content: summary + t(`无需处理`)
+				});
+				return confirm({
+					title,
+					content: /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("strong", null, summary, t(`将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？`)), /* @__PURE__ */ react$1.default.createElement("ul", { style: {
 						paddingLeft: "1.2em",
 						listStyle: "disc"
-					} }, /* @__PURE__ */ react$1.default.createElement("li", null, t("medicalFolderNotice")), /* @__PURE__ */ react$1.default.createElement("li", null, t("medicalFolderPatientNotice").replace("{name}", () => name))),
-					confirmText: t("medicalChooseFolder")
-				}) === "cancel") return;
-				await uploadFiles(async () => {
-					return (await chooseDir()).filter((file) => file.type.startsWith("image/") || file.type === "application/pdf");
-				}, "medicalFolderEmpty");
+					} }, /* @__PURE__ */ react$1.default.createElement("li", null, t(`导入文件夹及子文件夹下的：图片，pdf文档`)), /* @__PURE__ */ react$1.default.createElement("li", null, t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace("{name}", () => name)))),
+					confirmText: t(`继续`)
+				});
 			}
-			const [patientPromptBefore, patientPromptAfter] = t("medicalPatientRequired").split("{patients}");
+			const [patientPromptBefore, patientPromptAfter] = t(`请先在「{patients}」中选择当前患者。`).split("{patients}");
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t("uploadFileHelp")), status && !status.current && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, patientPromptBefore, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t("patients")), patientPromptAfter), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`支持图片和pdf`)), status && !status.current && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, patientPromptBefore, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t(`患者管理`)), patientPromptAfter), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
 				disabled: uploadDisabled,
-				onClick: () => void uploadFiles(() => chooseFiles(medicalFilePickerOptions))
-			}, t("uploadFile")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				onClick: () => void uploadFiles(false)
+			}, t(`文件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
 				disabled: uploadDisabled,
-				onClick: confirmFolder
-			}, t("uploadFolder"))), uploading && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalUploading") }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+				onClick: () => void uploadFiles(true)
+			}, t(`文件夹`))), progress && /* @__PURE__ */ react$1.default.createElement(Progress, { label: progress }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: feedback.error,
 				t
-			}) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t("medicalUploaded"), " ", feedback.uploaded, " · ", t("medicalDuplicate"), " ", feedback.duplicates, " · ", t("medicalUploadRejected"), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			}) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t(`已提交`), " ", feedback.uploaded, " · ", t(`重复`), " ", feedback.duplicates, " · ", t(`失败`), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: statusError,
 				retry: () => refresh.current(),
 				t
-			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("medicalStatusLoading") })), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
+			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取解析状态…`) })), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
 				batches: status?.batches,
 				navigation: sessionNavigation,
 				t
 			}), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t("medicalFiles")), /* @__PURE__ */ react$1.default.createElement(list_default, { className: "health-inset-list" }, fileStates.map((state) => /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
+			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t(`报告解析结果`)), /* @__PURE__ */ react$1.default.createElement(list_default, { className: "health-inset-list" }, fileStates.map((state) => /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
 				key: state,
 				extra: /* @__PURE__ */ react$1.default.createElement("strong", null, status.counts[state])
 			}, t(fileLabels[state]))))));
@@ -17880,15 +18299,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		var tabs = [
 			{
 				path: "/records",
-				title: "records"
+				title: "报告"
 			},
 			{
 				path: "/upload",
-				title: "upload"
+				title: "上传"
 			},
 			{
 				path: "/me",
-				title: "me"
+				title: "我的"
 			}
 		];
 		/** 健康管理面板入口，挂载页面路由和共享布局。 */
@@ -17907,14 +18326,14 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					state: { refresh: true }
 				});
 			}, [navigate]);
-			const title = tabs.find((tab) => tab.path === path)?.title ?? (path === "/me/patients" ? "patients" : path === "/github-binding" ? "githubBinding" : "panel");
+			const title = tabs.find((tab) => tab.path === path)?.title ?? (path === "/me/patients" ? "患者管理" : path === "/github-binding" ? "GitHub 绑定" : "Health · 医疗报告");
 			return /* @__PURE__ */ react$1.default.createElement("section", {
 				className: "health-panel",
 				ref: setAppEl
 			}, /* @__PURE__ */ react$1.default.createElement("style", null, style_default), /* @__PURE__ */ react$1.default.createElement("style", null, HealthPanel_default), /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, (path === "/me/patients" || fromMe) && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				className: "health-back",
 				fill: "none",
-				"aria-label": t("back"),
+				"aria-label": t(`返回`),
 				onClick: () => navigate(-1)
 			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", null, t(title)), repository && /* @__PURE__ */ react$1.default.createElement(CurrentPatientLink, {
 				key: repository.id,
@@ -17973,8 +18392,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			(0, react$1.useEffect)(() => {
 				loadPatients();
 			}, []);
-			const label = t("currentPatient");
-			const name = data ? data.current?.name ?? t("unboundPatient") : failure ? t("patients") : t("patientsLoading");
+			const label = t(`当前患者`);
+			const name = data ? data.current?.name ?? t(`未选择`) : failure ? t(`患者管理`) : t(`正在读取患者档案…`);
 			return /* @__PURE__ */ react$1.default.createElement(Link, {
 				className: "health-current-patient",
 				to: "/me/patients",
@@ -17991,7 +18410,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				t
 			}), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react$1.default.createElement("nav", {
 				className: "health-nav",
-				"aria-label": t("navigation"),
+				"aria-label": t(`医疗报告管理导航`),
 				onKeyDown: activateKeyboardAction
 			}, /* @__PURE__ */ react$1.default.createElement(tab_bar_default, {
 				activeKey: pathname,
@@ -18005,495 +18424,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"aria-current": pathname === tab.path ? "page" : void 0
 			})))));
 		}
-		// src_client/messages.ts
-		var zh = {
-			panel: "Health · 医疗报告",
-			records: "报告",
-			upload: "上传",
-			me: "我的",
-			githubBinding: "GitHub 绑定",
-			githubUnbound: "未绑定",
-			patients: "患者管理",
-			navigation: "医疗报告管理导航",
-			back: "返回",
-			reportsLoading: "正在读取报告…",
-			reportsReadFailed: "报告读取失败",
-			reportsEmpty: "暂无报告",
-			reportLab: "检验",
-			reportExam: "检查",
-			reportRecord: "病历",
-			reportPrescription: "处方",
-			reportTo: "至",
-			reportRange: "选择日期范围",
-			reportRecent: "最近 90 天",
-			reportAll: "全部时间",
-			reportLocale: "zh",
-			reportNoMatches: "没有符合条件的报告",
-			reportReset: "重置筛选",
-			reportUnknown: "时间未知",
-			reportOriginal: "查看原件",
-			reportDetail: "查看详情",
-			reportClose: "关闭",
-			reportBasic: "基础信息",
-			reportYes: "是",
-			reportNo: "否",
-			field_type: "类型",
-			field_date: "归档日期",
-			field_reportNo: "报告编号",
-			field_orderNo: "申请单号",
-			field_hospital: "医院",
-			field_patientName: "患者姓名",
-			field_patientNo: "患者编号",
-			field_sex: "性别",
-			field_age: "年龄",
-			field_visit: "就诊类型",
-			field_recordNo: "病历号",
-			field_outpatientNo: "门诊号",
-			field_inpatientNo: "住院号",
-			field_ward: "病区",
-			field_bedNo: "床号",
-			field_orderDept: "开单科室",
-			field_orderDr: "开单医师",
-			field_dept: "执行或就诊科室",
-			field_reporter: "报告人",
-			field_reviewer: "审核人",
-			field_orderDiag: "开单诊断",
-			field_urgent: "是否加急",
-			field_method: "方法",
-			field_orderedAt: "开单时间",
-			field_reportedAt: "报告时间",
-			field_reviewedAt: "审核时间",
-			field_publishedAt: "发布时间",
-			field_notes: "备注",
-			field_sample: "标本",
-			field_sampleNo: "标本编号",
-			field_sampleState: "标本状态",
-			field_collectedAt: "采集时间",
-			field_receivedAt: "接收时间",
-			field_testedAt: "检测时间",
-			field_tester: "检测人",
-			field_examAt: "检查时间",
-			field_examiner: "检查执行人",
-			field_visitedAt: "就诊时间",
-			field_physician: "签名医师",
-			field_category: "处方类别",
-			field_copyType: "联别",
-			field_institutionCode: "定点医疗机构编码",
-			field_pickupCode: "取药码",
-			field_paymentType: "费别",
-			field_allergyTest: "过敏试验",
-			field_pharmacy: "药房",
-			field_dispenser: "发药人",
-			field_referenceAmount: "参考金额",
-			field_name: "名称",
-			field_abbr: "缩写",
-			field_result: "结果",
-			field_unit: "单位",
-			field_flag: "异常",
-			field_refRange: "参考范围",
-			field_lod: "检出下限",
-			field_loq: "定量下限",
-			field_part: "检查部位",
-			field_resView: "检查所见",
-			field_resDiag: "诊断意见",
-			field_resAdvice: "后续建议",
-			field_chiefComplaint: "主诉",
-			field_presentIllness: "现病史",
-			field_pastMedicalHistory: "既往史",
-			field_drugAllergyHistory: "药物过敏史",
-			field_physicalExamination: "体格检查",
-			field_auxiliaryExaminations: "辅助检查",
-			field_diagnoses: "诊断",
-			field_plan: "处理意见",
-			field_examinations: "检查",
-			field_labTests: "检验",
-			field_prescriptions: "处方",
-			field_treatment: "治疗",
-			field_instructions: "嘱托",
-			field_specification: "规格",
-			field_quantity: "数量",
-			field_pharmacistAdvice: "药师提示",
-			uploadFile: "文件",
-			medicalPatientRequired: "请先在「{patients}」中选择当前患者。",
-			medicalFileInvalid: "请选择图片或 PDF，并检查文件名。",
-			medicalFileConflict: "本地已有同名原件，请检查文件名后重试。",
-			medicalStatusLoading: "正在读取解析状态…",
-			medicalStatusFailed: "无法读取解析状态，请重试。",
-			medicalUploadFailed: "上传失败，请检查本地目录后重试。",
-			medicalUploading: "正在上传…",
-			medicalUploaded: "已提交",
-			medicalQueueNotice: "{count}个原始报告已加入队列，准备开始解析",
-			medicalDuplicate: "重复",
-			medicalUploadRejected: "失败",
-			medicalAiSessions: "医疗报告解析-会话",
-			medicalOpenSessionConfirm: "在 DSH 中打开此会话？",
-			medicalOpenSessionHelp: "进行中的解析会在后台继续。",
-			medicalOpenSession: "打开会话",
-			medicalOpenSessionFailed: "无法打开此会话。请确认会话仍可用。",
-			medicalSingleFile: "份报告",
-			medicalMultipleFiles: "份报告",
-			medicalFiles: "报告解析结果",
-			medicalBatchStarting: "正在启动",
-			medicalBatchRunning: "运行中",
-			medicalBatchCompleted: "已结束",
-			medicalBatchInterrupted: "异常结束",
-			medicalFileQueued: "待梳理文件数",
-			medicalFileParsing: "梳理中文件数",
-			medicalFileSucceeded: "已处理文件数",
-			medicalFileFailed: "处理失败文件数",
-			uploadFolder: "文件夹",
-			medicalFolderTitle: "批量导入医疗报告",
-			medicalFolderNotice: "导入文件夹及子文件夹下的：图片，pdf文档",
-			medicalFolderPatientNotice: "保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}",
-			medicalChooseFolder: "选择文件夹",
-			medicalFolderEmpty: "所选文件夹及其子文件夹中没有找到图片或 PDF。",
-			medicalFolderUnsupported: "当前浏览器不支持选择文件夹。请通过「文件」选择报告。",
-			uploadFileHelp: "支持图片和pdf",
-			currentPatient: "当前患者",
-			unboundPatient: "未绑定",
-			noPatients: "无患者",
-			addPatient: "新增患者",
-			deletePatient: "删除患者",
-			selectPatient: "设为当前",
-			selectedPatient: "当前患者",
-			patientName: "姓名",
-			patientNameHelp: "请填写患者的真实姓名，用于和化验单上的姓名比对。",
-			patientKey: "英文标识",
-			patientKeyHelp: "用于患者目录命名和唯一标识患者。以小写英文字母开头，可包含小写英文字母、数字、下划线和连字符。保存后固定。",
-			patientDeleteNotice: "Host 会先停止当前解析。随后删除该患者的档案条目、原始资料和结构化病历。操作会在本地立即生效，随后同步到 GitHub。",
-			patientsLoading: "正在读取患者档案…",
-			patientsSaving: "正在保存本地变更…",
-			patientReadFailed: "无法读取 user.json，请检查文件权限后重试。",
-			patientFileInvalid: "user.json 内容无效，请检查患者姓名、英文标识和重复记录后重试。",
-			patientNameInvalid: "姓名不能为空。",
-			patientKeyRequired: "请输入英文标识。",
-			patientKeyInvalid: "英文标识格式不正确。",
-			patientKeyExists: "该英文标识已存在。",
-			patientMissing: "该患者已不存在。",
-			patientPathInvalid: "患者资料目录无法安全删除，请检查路径后重试。",
-			patientConflict: "本地档案或资料存在冲突，请检查相关文件和 Git 暂存区后重试。",
-			patientWriteFailed: "无法完成本地变更，请检查目录权限和磁盘空间后重试。",
-			operationInvalid: "该操作无法继续，请刷新患者档案后重试。",
-			bindingChanged: "GitHub 绑定已变更，请重新检查绑定状态。",
-			save: "保存",
-			delete: "删除",
-			ok: "确定",
-			cancel: "取消",
-			retry: "重试",
-			loading: "正在检查 GitHub 授权和仓库…",
-			bindingStep1: "第 1 步 · PAT 授权",
-			bindingStep2: "第 2 步 · 绑定仓库",
-			bindingStep3: "第 3 步 · 工作区登记（可选）",
-			pat: "GitHub 个人访问令牌（PAT）",
-			authorize: "绑定",
-			continueBinding: "继续",
-			authorizing: "正在验证 PAT…",
-			authorized: "已授权",
-			createPat: "没有？创建PAT",
-			patPermissions: "Host 会在验证通过后在本机保存 PAT。仓库同步需要 Contents 读写权限。",
-			patRequired: "请输入个人访问令牌。",
-			invalidPat: "PAT 无效或已过期，请检查后重新输入。",
-			githubDenied: "GitHub 拒绝了请求或触发限流。请检查令牌设置或稍后重试。",
-			githubUnavailable: "无法验证 GitHub 账号，请检查网络后重试。",
-			storageUnavailable: "无法读取或保存本地 GitHub 凭据，请重试。",
-			connectionError: "无法连接到 DSH Host，请重试。",
-			bindingRequiresDisconnect: "当前本地仓库需要解除绑定后才能继续。",
-			repoRemoteUrl: "health 远程仓库地址",
-			repoLocalPath: "项目本地地址",
-			repoChecking: "正在检查仓库绑定…",
-			repoFinding: "正在查找 health 仓库…",
-			repoAvailable: "找到 health 仓库，可以下载到本地。",
-			repoMissing: "未找到可访问的 health 仓库。可以检查 PAT 的仓库访问权限，或创建私有仓库。",
-			repoDownload: "选择",
-			repoCreate: "新建",
-			repoConfirmPrivate: "将在当前 GitHub 账号下创建私有 health 仓库。创建需要 PAT 的仓库管理权限。",
-			repoCreating: "正在创建并初始化仓库…",
-			repoDownloading: "正在下载并配置仓库…",
-			repoCreateFailed: "无法创建私有 health。请检查同名仓库和 PAT 权限后重试。",
-			repoCreateAccessDenied: "GitHub 拒绝创建请求。请检查 PAT 的仓库管理权限后重试。",
-			repoDownloadFailed: "连接github失败，检查网络。",
-			repoAccessDenied: "无法访问仓库。请检查 PAT 是否已授权该仓库及所需的 Contents 权限（下载需读取，推送需读写）。",
-			githubRateLimited: "GitHub 请求过于频繁，请稍后重试。",
-			repoSkillFailed: "未能安装仓库的健康管理技能模板。请检查本地目录后重试。",
-			repoInvalid: "仓库信息无效。只能绑定当前账号下的 health 仓库。",
-			repoLocalError: "无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。",
-			workspaceLoading: "正在读取工作区登记…",
-			workspaceReadFailed: "无法读取工作区登记。",
-			workspaceCreateFailed: "无法登记「健康管理」工作区。可重试或直接完成。",
-			workspaceCreating: "正在登记工作区…",
-			workspaceDeleting: "正在删除工作区登记…",
-			workspaceDeleteFailed: "无法删除工作区登记，请重试。",
-			workspaceChanged: "工作区登记已变更，请重新读取。",
-			workspaceOptional: "登记后可在 DSH 工作区内使用健康管理技能。",
-			workspaceRegistered: "已登记工作区",
-			workspaceCreate: "新建工作区",
-			workspaceDelete: "删除工作区",
-			workspaceDeleteNotice: "将移除 DSH 工作区登记。仓库、本地资料和 DSH 会话历史会保留。",
-			finishBinding: "完成",
-			disconnectRepository: "换 repo",
-			disconnectPat: "解除绑定",
-			confirmDisconnect: "确认解绑",
-			disconnecting: "正在解除绑定…",
-			disconnectNotice: "Host 会先停止当前解析，再尝试删除本地仓库，包括尚未同步的变更。GitHub 提交历史和 DSH 会话历史会保留。",
-			cleanupWorkspaceFailed: "已解除绑定，工作区登记暂时无法移除。请重试清理。",
-			cleanupDirectoryFailed: "已解除绑定，本地仓库目录清理失败。",
-			cleanupRequired: "请先清理上次解绑留下的本地目录。",
-			retryCleanup: "重试本地清理",
-			cleaningUp: "正在清理本地仓库…",
-			syncPending: "本地变更等待同步到 GitHub",
-			syncRunning: "正在同步到 GitHub…",
-			syncReadFailed: "无法获取同步状态。",
-			syncStorageFailed: "无法读取或保存同步状态。请检查本地目录后重试。",
-			syncCommitFailed: "本地变更已保留，Git 提交失败。",
-			syncPushFailed: "本地变更已保留，GitHub 推送失败。请检查网络后重试。",
-			syncConflict: "同步遇到 Git 分支或暂存区冲突，本地变更已保留。"
-		};
-		var en = {
-			panel: "Manage Medical Reports",
-			records: "Reports",
-			upload: "Upload",
-			me: "Me",
-			githubBinding: "GitHub binding",
-			githubUnbound: "Not connected",
-			patients: "Manage patients",
-			navigation: "Medical reports navigation",
-			back: "Back",
-			reportsLoading: "Loading reports…",
-			reportsReadFailed: "Failed to read reports",
-			reportsEmpty: "No reports yet",
-			reportLab: "Lab",
-			reportExam: "Exam",
-			reportRecord: "Record",
-			reportPrescription: "Prescription",
-			reportTo: "to",
-			reportRange: "Select date range",
-			reportRecent: "Last 90 days",
-			reportAll: "All time",
-			reportLocale: "en",
-			reportNoMatches: "No matching reports",
-			reportReset: "Reset filters",
-			reportUnknown: "Unknown date",
-			reportOriginal: "Original",
-			reportDetail: "Details",
-			reportClose: "Close",
-			reportBasic: "Basic information",
-			reportYes: "Yes",
-			reportNo: "No",
-			field_type: "Type",
-			field_date: "Archive date",
-			field_reportNo: "Report number",
-			field_orderNo: "Order number",
-			field_hospital: "Hospital",
-			field_patientName: "Patient name",
-			field_patientNo: "Patient ID",
-			field_sex: "Sex",
-			field_age: "Age",
-			field_visit: "Visit type",
-			field_recordNo: "Record number",
-			field_outpatientNo: "Outpatient number",
-			field_inpatientNo: "Inpatient number",
-			field_ward: "Ward",
-			field_bedNo: "Bed number",
-			field_orderDept: "Ordering department",
-			field_orderDr: "Ordering physician",
-			field_dept: "Department",
-			field_reporter: "Reported by",
-			field_reviewer: "Reviewed by",
-			field_orderDiag: "Clinical diagnosis",
-			field_urgent: "Urgent",
-			field_method: "Method",
-			field_orderedAt: "Ordered at",
-			field_reportedAt: "Reported at",
-			field_reviewedAt: "Reviewed at",
-			field_publishedAt: "Published at",
-			field_notes: "Notes",
-			field_sample: "Specimen",
-			field_sampleNo: "Specimen number",
-			field_sampleState: "Specimen status",
-			field_collectedAt: "Collected at",
-			field_receivedAt: "Received at",
-			field_testedAt: "Tested at",
-			field_tester: "Tested by",
-			field_examAt: "Exam time",
-			field_examiner: "Examiner",
-			field_visitedAt: "Visit time",
-			field_physician: "Signing physician",
-			field_category: "Prescription category",
-			field_copyType: "Copy type",
-			field_institutionCode: "Institution code",
-			field_pickupCode: "Pickup code",
-			field_paymentType: "Payment type",
-			field_allergyTest: "Allergy test",
-			field_pharmacy: "Pharmacy",
-			field_dispenser: "Dispensed by",
-			field_referenceAmount: "Reference amount",
-			field_name: "Name",
-			field_abbr: "Abbr.",
-			field_result: "Result",
-			field_unit: "Unit",
-			field_flag: "Flag",
-			field_refRange: "Reference range",
-			field_lod: "Detection limit",
-			field_loq: "Quantitation limit",
-			field_part: "Exam site",
-			field_resView: "Findings",
-			field_resDiag: "Impression",
-			field_resAdvice: "Recommendations",
-			field_chiefComplaint: "Chief complaint",
-			field_presentIllness: "History of present illness",
-			field_pastMedicalHistory: "Past medical history",
-			field_drugAllergyHistory: "Drug allergy history",
-			field_physicalExamination: "Physical examination",
-			field_auxiliaryExaminations: "Additional tests",
-			field_diagnoses: "Diagnoses",
-			field_plan: "Plan",
-			field_examinations: "Examinations",
-			field_labTests: "Lab tests",
-			field_prescriptions: "Prescriptions",
-			field_treatment: "Treatment",
-			field_instructions: "Instructions",
-			field_specification: "Strength and form",
-			field_quantity: "Quantity",
-			field_pharmacistAdvice: "Pharmacist advice",
-			uploadFile: "File",
-			medicalPatientRequired: "Select a current patient in {patients} first.",
-			medicalFileInvalid: "Choose images or PDFs and check their filenames.",
-			medicalFileConflict: "A local original has the same name. Check the filename and try again.",
-			medicalStatusLoading: "Loading parsing status…",
-			medicalStatusFailed: "Could not load parsing status. Try again.",
-			medicalUploadFailed: "Upload failed. Check the local folder and try again.",
-			medicalUploading: "Uploading…",
-			medicalUploaded: "Submitted",
-			medicalQueueNotice: "Reports queued: {count}. Preparing to start analysis.",
-			medicalDuplicate: "Duplicates",
-			medicalUploadRejected: "Failed",
-			medicalAiSessions: "AI sessions",
-			medicalOpenSessionConfirm: "Open this session in DSH?",
-			medicalOpenSessionHelp: "Any ongoing parsing will continue in the background.",
-			medicalOpenSession: "Open session",
-			medicalOpenSessionFailed: "Could not open this session. Check whether it is still available.",
-			medicalSingleFile: "report",
-			medicalMultipleFiles: "reports",
-			medicalFiles: "Processing status",
-			medicalBatchStarting: "Starting",
-			medicalBatchRunning: "Running",
-			medicalBatchCompleted: "Finished",
-			medicalBatchInterrupted: "Ended unexpectedly",
-			medicalFileQueued: "Files queued",
-			medicalFileParsing: "Files processing",
-			medicalFileSucceeded: "Files processed",
-			medicalFileFailed: "Files failed",
-			uploadFolder: "Folder",
-			medicalFolderTitle: "Import medical reports in bulk",
-			medicalFolderNotice: "Import images and PDFs from the selected folder and its subfolders.",
-			medicalFolderPatientNotice: "Make sure all reports belong to the same patient. If the patient cannot be identified from a report, it will be assigned to {name}.",
-			medicalChooseFolder: "Choose folder",
-			medicalFolderEmpty: "No images or PDFs were found in the selected folder or its subfolders.",
-			medicalFolderUnsupported: "This browser does not support folder selection. Use File to select reports.",
-			uploadFileHelp: "For images and PDFs.",
-			currentPatient: "Current patient",
-			unboundPatient: "No patient selected",
-			noPatients: "No patients",
-			addPatient: "Add patient",
-			deletePatient: "Delete patient",
-			selectPatient: "Make current",
-			selectedPatient: "Current patient",
-			patientName: "Name",
-			patientNameHelp: "Enter the patient’s real name so it can be matched against the name on lab reports.",
-			patientKey: "Identifier",
-			patientKeyHelp: "This value names the patient’s directory and uniquely identifies the patient. Start with a lowercase letter. Use lowercase letters, digits, underscores or hyphens. The identifier is permanent.",
-			patientDeleteNotice: "The Host first stops active parsing, then deletes the patient profile, original files and structured records. The local change takes effect immediately and syncs to GitHub later.",
-			patientsLoading: "Loading patients…",
-			patientsSaving: "Saving local changes…",
-			patientReadFailed: "Could not read user.json. Check file permissions and try again.",
-			patientFileInvalid: "user.json is invalid. Check patient names, identifiers and duplicate entries.",
-			patientNameInvalid: "Enter a patient name.",
-			patientKeyRequired: "Enter a patient identifier.",
-			patientKeyInvalid: "Enter a valid patient identifier.",
-			patientKeyExists: "This patient identifier already exists.",
-			patientMissing: "This patient no longer exists.",
-			patientPathInvalid: "Could not safely delete this patient folder. Check the path and try again.",
-			patientConflict: "A local file or Git index conflict prevented this change.",
-			patientWriteFailed: "Could not finish this local change. Check directory permissions and available disk space.",
-			operationInvalid: "This operation could not continue. Reload the patient list and try again.",
-			bindingChanged: "The GitHub binding changed. Check the binding again.",
-			save: "Save",
-			delete: "Delete",
-			ok: "OK",
-			cancel: "Cancel",
-			retry: "Retry",
-			loading: "Checking GitHub authorization and repository…",
-			bindingStep1: "Step 1 · PAT authorization",
-			bindingStep2: "Step 2 · Bind repository",
-			bindingStep3: "Step 3 · Workspace registration (optional)",
-			pat: "GitHub personal access token (PAT)",
-			authorize: "Bind",
-			continueBinding: "Continue",
-			authorizing: "Verifying PAT…",
-			authorized: "Authorized",
-			createPat: "Create a PAT",
-			patPermissions: "The Host saves the PAT locally after verification. Repository sync requires read and write access to Contents.",
-			patRequired: "Enter a personal access token.",
-			invalidPat: "The PAT is invalid or expired. Check it and try again.",
-			githubDenied: "GitHub denied or rate-limited the request. Check the token or try again later.",
-			githubUnavailable: "Could not verify the GitHub account. Check your connection and try again.",
-			storageUnavailable: "Could not read or save the local GitHub credentials.",
-			connectionError: "Could not connect to the DSH Host. Try again.",
-			bindingRequiresDisconnect: "Disconnect the existing local repository to continue.",
-			repoRemoteUrl: "Remote health repository URL",
-			repoLocalPath: "Local project path",
-			repoChecking: "Checking repository binding…",
-			repoFinding: "Looking for the health repository…",
-			repoAvailable: "The health repository is available to download.",
-			repoMissing: "No accessible health repository was found. Check the PAT permissions or create a private repository.",
-			repoDownload: "Select",
-			repoCreate: "Create",
-			repoConfirmPrivate: "This creates a private health repository under your GitHub account. The PAT needs repository administration permission.",
-			repoCreating: "Creating and initializing the repository…",
-			repoDownloading: "Downloading and setting up the repository…",
-			repoCreateFailed: "Could not create a private health repository. Check for an existing repository and check PAT permissions.",
-			repoCreateAccessDenied: "GitHub denied the create request. Check the PAT repository administration permission.",
-			repoDownloadFailed: "Failed to connect to GitHub. Check your network connection.",
-			repoAccessDenied: "Check that your PAT has access to this repository and Contents permissions (read for downloads, read and write for pushes).",
-			githubRateLimited: "GitHub rate limit reached. Try again later.",
-			repoSkillFailed: "Could not install the Health skill. Check the local repository folder and try again.",
-			repoInvalid: "The repository is invalid. Only the health repository under the authorized account can be linked.",
-			repoLocalError: "Could not read or set up the local repository. Check DSH directory permissions and available space.",
-			workspaceLoading: "Checking workspace registration…",
-			workspaceReadFailed: "Could not read workspace registration.",
-			workspaceCreateFailed: "Could not register the Health workspace. Retry or finish setup.",
-			workspaceCreating: "Registering workspace…",
-			workspaceDeleting: "Removing the workspace registration…",
-			workspaceDeleteFailed: "Could not remove the workspace registration. Try again.",
-			workspaceChanged: "The workspace registration changed. Check it again.",
-			workspaceOptional: "Register a workspace to use the Health skill in DSH.",
-			workspaceRegistered: "Registered workspace",
-			workspaceCreate: "Create workspace",
-			workspaceDelete: "Delete workspace",
-			workspaceDeleteNotice: "This removes the DSH workspace registration. The repository, local files and DSH conversation history will be kept.",
-			finishBinding: "Finish",
-			disconnectRepository: "Change repository",
-			disconnectPat: "Disconnect PAT",
-			confirmDisconnect: "Disconnect",
-			disconnecting: "Disconnecting…",
-			disconnectNotice: "The Host first stops active parsing, then tries to delete the local repository, including unsynced changes. GitHub commits and DSH conversation history will be kept.",
-			cleanupWorkspaceFailed: "The binding was removed. The workspace registration could not be removed. Retry cleanup.",
-			cleanupDirectoryFailed: "The binding was removed. The local repository folder could not be deleted.",
-			cleanupRequired: "Finish cleaning up the local folder from the previous binding.",
-			retryCleanup: "Retry local cleanup",
-			cleaningUp: "Cleaning up the local repository…",
-			syncPending: "Local changes are waiting to sync to GitHub",
-			syncRunning: "Syncing to GitHub…",
-			syncReadFailed: "Could not read sync status.",
-			syncStorageFailed: "Could not read or save sync state. Check the local folder and try again.",
-			syncCommitFailed: "The Git commit failed. Local changes are still available.",
-			syncPushFailed: "The GitHub push failed. Local changes are still available. Check your connection and try again.",
-			syncConflict: "A Git branch or index conflict prevented syncing. Local changes are still available."
-		};
-		var dictionaries = {
-			zh,
-			en
-		};
 		// src_client/sessions.ts
 		/**
 		* 隐藏健康仓库里尚未打开过的解析会话。
@@ -34082,7 +34012,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
 				name: "sidebar.panellist",
 				id: panelId,
-				label: () => t("panel"),
+				label: () => t(`Health · 医疗报告`),
 				locale
 			}, HealthIcon));
 		}

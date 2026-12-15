@@ -7999,19 +7999,6 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			oid
 		};
 	}
-	async function _readCommit({ fs, cache, gitdir, oid }) {
-		const { commit, oid: commitOid } = await resolveCommit({
-			fs,
-			cache,
-			gitdir,
-			oid
-		});
-		return {
-			oid: commitOid,
-			commit: commit.parse(),
-			payload: commit.withoutSignature()
-		};
-	}
 	async function _addRemote({ fs, gitdir, remote, url, force }) {
 		if (!isValidRef(remote, true)) throw new InvalidRefNameError(remote, cleanGitRef.clean(remote));
 		const config = await GitConfigManager.get({
@@ -9412,25 +9399,6 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			throw err;
 		}
 	}
-	async function deleteRef({ fs, dir, gitdir = join(dir, ".git"), ref }) {
-		try {
-			assertParameter("fs", fs);
-			assertParameter("ref", ref);
-			const fsp = new FileSystem(fs);
-			const updatedGitdir = await discoverGitdir({
-				fsp,
-				dotgit: gitdir
-			});
-			await GitRefManager.deleteRef({
-				fs: fsp,
-				gitdir: updatedGitdir,
-				ref
-			});
-		} catch (err) {
-			err.caller = "git.deleteRef";
-			throw err;
-		}
-	}
 	async function _findMergeBase({ fs, cache, gitdir, oids }) {
 		const visits = {};
 		const passes = oids.length;
@@ -10081,26 +10049,6 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			throw err;
 		}
 	}
-	async function readCommit({ fs, dir, gitdir = join(dir, ".git"), oid, cache = {} }) {
-		try {
-			assertParameter("fs", fs);
-			assertParameter("gitdir", gitdir);
-			assertParameter("oid", oid);
-			const fsp = new FileSystem(fs);
-			return await _readCommit({
-				fs: fsp,
-				cache,
-				gitdir: await discoverGitdir({
-					fsp,
-					dotgit: gitdir
-				}),
-				oid
-			});
-		} catch (err) {
-			err.caller = "git.readCommit";
-			throw err;
-		}
-	}
 	async function resolveRef({ fs, dir, gitdir = join(dir, ".git"), ref, depth }) {
 		try {
 			assertParameter("fs", fs);
@@ -10220,12 +10168,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 	exports.Errors = Errors;
 	exports.clone = clone;
 	exports.currentBranch = currentBranch;
-	exports.deleteRef = deleteRef;
 	exports.getConfig = getConfig;
 	exports.init = init;
 	exports.listServerRefs = listServerRefs;
 	exports.push = push;
-	exports.readCommit = readCommit;
 	exports.resolveRef = resolveRef;
 	exports.setConfig = setConfig;
 	exports.writeCommit = writeCommit;
@@ -11794,8 +11740,6 @@ async function repositoryStatePath(dir, file) {
 // src_host/utils/repository-sync.ts
 var exec = promisify(execFile);
 var interval = 2e4;
-var candidateRef = "refs/dsh-health/sync";
-var emptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 var worker$1;
 async function sync(repository, medicalBatchId) {
 	await (await repositorySync(repository)).enqueue(medicalBatchId);
@@ -11814,16 +11758,7 @@ async function repositorySync(repository) {
 		state.medicalBatchId = saved.medicalBatchId;
 		state.error = saved.error;
 		if (saved.pending) state.pending = { due: saved.pending.due };
-		if (saved.active) {
-			const { due, candidate, edits } = saved.active;
-			state.active = {
-				due,
-				candidate: candidate && edits ? {
-					...candidate,
-					needsIndexUpdate: true
-				} : candidate
-			};
-		}
+		if (saved.active) state.active = { due: saved.active.due };
 	}
 	worker$1 = new RepositorySync(repository, path, state);
 	worker$1.schedule();
@@ -11905,7 +11840,7 @@ var RepositorySync = class {
 		let phase = "syncCommitFailed";
 		this.running = true;
 		try {
-			const prepared = await repoQueue.add(async () => {
+			await repoQueue.add(async () => {
 				if (this.controller.signal.aborted || this.state.error) return;
 				const batch = this.state.active ?? this.state.pending;
 				if (!batch) return;
@@ -11917,14 +11852,12 @@ var RepositorySync = class {
 					lastStart: Date.now()
 				});
 				phase = "syncCommitFailed";
-				return { candidate: await this.prepare() };
+				await this.prepare();
 			});
-			if (!prepared || this.controller.signal.aborted) return;
-			if (prepared.candidate) {
-				phase = "syncPushFailed";
-				this.network = this.send(prepared.candidate);
-				await this.network;
-			}
+			if (this.controller.signal.aborted || this.state.error) return;
+			phase = "syncPushFailed";
+			this.network = this.send();
+			await this.network;
 			await repoQueue.add(async () => {
 				if (this.controller.signal.aborted) return;
 				phase = "syncStorageFailed";
@@ -11932,11 +11865,6 @@ var RepositorySync = class {
 					...this.state,
 					active: void 0
 				});
-				if (prepared.candidate) await (0, import_isomorphic_git.deleteRef)({
-					fs,
-					dir: this.repository.localProjectPath,
-					ref: candidateRef
-				}).catch(() => void 0);
 			});
 		} catch (error) {
 			await repoQueue.add(async () => {
@@ -11958,26 +11886,15 @@ var RepositorySync = class {
 	}
 	async prepare() {
 		const { localProjectPath: dir, branch } = this.repository;
-		const { candidate, due } = this.state.active;
 		if (await (0, import_isomorphic_git.currentBranch)({
 			fs,
 			dir
 		}) !== branch) throw new SyncConflict("Local branch changed");
-		const base = await readBranch(dir, branch);
-		if (candidate) {
-			if (base === candidate.oid) return candidate;
-			if (base !== candidate.base) throw new SyncConflict("Local branch changed");
-			if (candidate.needsIndexUpdate) await this.git("read-tree", "-m", base ?? emptyTree, candidate.oid);
-			await this.updateBranch(candidate);
-			return candidate;
-		}
+		if (!await this.git("status", "--porcelain", "--untracked-files=all")) return;
 		await this.git("add", "--all", "--", ".");
 		const tree = await this.git("write-tree");
-		if (tree === (base ? (await (0, import_isomorphic_git.readCommit)({
-			fs,
-			dir,
-			oid: base
-		})).commit.tree : emptyTree)) return;
+		const base = await readBranch(dir, branch);
+		const due = this.state.active?.due ?? Date.now();
 		const author = {
 			name: "DSH Health",
 			email: "dsh-health@localhost",
@@ -11995,40 +11912,26 @@ var RepositorySync = class {
 				message: "Update Health repository"
 			}
 		});
-		await (0, import_isomorphic_git.writeRef)({
-			fs,
-			dir,
-			ref: candidateRef,
-			value: oid,
-			force: true
-		});
-		const prepared = {
-			base,
-			oid
-		};
-		await this.save({
-			...this.state,
-			active: {
-				...this.state.active,
-				candidate: prepared
-			}
-		});
-		await this.updateBranch(prepared);
-		return prepared;
+		await this.updateBranch(oid, base);
 	}
-	async updateBranch({ base, oid }) {
+	async updateBranch(oid, base) {
 		await this.git("update-ref", `refs/heads/${this.repository.branch}`, oid, base ?? "0".repeat(40));
 	}
-	async send(candidate) {
+	isAncestor(ancestor, descendant) {
+		return this.git("merge-base", "--is-ancestor", ancestor, descendant).then(() => true, () => false);
+	}
+	async send() {
 		const { fullName, localProjectPath, branch } = this.repository;
 		const { signal } = this.controller;
+		const local = await readBranch(localProjectPath, branch);
 		const tip = await getRemoteBranch(fullName, branch, signal);
-		if (tip !== candidate.base) {
-			if (tip && await remoteContains(fullName, candidate.oid, tip, signal)) return;
+		if (!local || local === tip) return;
+		if (tip && !await this.isAncestor(tip, local)) {
+			if (await remoteContains(fullName, local, tip, signal)) return;
 			throw new SyncConflict("Remote branch moved");
 		}
 		signal.throwIfAborted();
-		await pushRepository(fullName, localProjectPath, branch, candidateRef, signal, candidate.base);
+		await pushRepository(fullName, localProjectPath, branch, `refs/heads/${branch}`, signal, tip);
 	}
 };
 // src_host/medical/queue.ts
@@ -13544,50 +13447,95 @@ function validMedicalFile(file) {
 function medicalUploadError(error) {
 	return error instanceof MedicalFailure || error instanceof PatientFailure ? error.code : "medicalUploadFailed";
 }
+async function uploadRepository() {
+	const repository = await getBinding();
+	if (!repository) throw new MedicalFailure("bindingChanged");
+	if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) throw new MedicalFailure("medicalPatientRequired");
+	return repository;
+}
+async function uploadState(repository) {
+	const state = await readMedicalState(repository);
+	const { queue, rawFiles } = state;
+	const active = activeMedicalBatch(queue, repository.id);
+	function duplicateState(savedName) {
+		const existing = rawFiles[savedName]?.state;
+		if (existing === "succeeded" || active?.files.includes(savedName)) return existing ?? "parsing";
+		if (existing === "queued" && queue.files.some((item) => item.savedName === savedName && item.state === "queued")) return existing;
+	}
+	async function checkFile(file) {
+		if (!validMedicalFile(file)) throw new MedicalFailure("medicalFileInvalid");
+		const contents = Buffer.from(await file.arrayBuffer());
+		const savedName = medicalFileName(file, contents);
+		return {
+			name: file.name,
+			contents,
+			savedName,
+			duplicate: duplicateState(savedName)
+		};
+	}
+	return {
+		state,
+		checkFile
+	};
+}
+function previewMedicalFiles(files) {
+	return repoQueue.add(async () => {
+		const { checkFile } = await uploadState(await uploadRepository());
+		const seen = /* @__PURE__ */ new Set();
+		const result = {
+			ok: true,
+			files: [],
+			duplicates: 0,
+			failed: 0
+		};
+		for (const [index, file] of files.entries()) try {
+			const { name, savedName, duplicate } = await checkFile(file);
+			if (seen.has(savedName) || duplicate) result.duplicates++;
+			else {
+				seen.add(savedName);
+				result.files.push({
+					name,
+					index
+				});
+			}
+		} catch (error) {
+			if (!(error instanceof MedicalFailure)) throw error;
+			result.failed++;
+		}
+		return result;
+	});
+}
 function submitMedicalFiles(files) {
 	return repoQueue.add(async () => {
-		const repository = await getBinding();
-		if (!repository) return {
-			ok: false,
-			error: "bindingChanged"
-		};
-		if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) return {
-			ok: false,
-			error: "medicalPatientRequired"
-		};
 		return {
 			ok: true,
-			files: await uploadMedicalFiles(repository, files)
+			files: await uploadMedicalFiles(await uploadRepository(), files)
 		};
 	});
 }
 async function uploadMedicalFiles(repository, files) {
-	const state = await readMedicalState(repository);
+	const { state, checkFile } = await uploadState(repository);
 	const { queue, rawFiles } = state;
-	const active = activeMedicalBatch(queue, repository.id);
 	const pending = [];
 	const results = [];
 	for (const file of files) try {
-		if (!validMedicalFile(file)) throw new MedicalFailure("medicalFileInvalid");
-		const contents = Buffer.from(await file.arrayBuffer());
-		const savedName = medicalFileName(file, contents);
-		const existing = rawFiles[savedName];
-		let record = queue.files.find((item) => item.savedName === savedName);
-		if (existing?.state === "succeeded" || existing?.state === "queued" && record?.state === "queued" || active?.files.includes(savedName)) {
+		const { name, contents, savedName, duplicate } = await checkFile(file);
+		if (duplicate) {
 			results.push({
 				ok: true,
 				duplicate: true,
-				state: existing?.state ?? "parsing"
+				state: duplicate
 			});
 			continue;
 		}
 		await saveMedicalFile(repository, savedName, contents);
+		let record = queue.files.find((item) => item.savedName === savedName);
 		if (record) {
 			record.state = "queued";
 			delete record.batchId;
 		} else {
 			record = {
-				originalName: file.name,
+				originalName: name,
 				savedName,
 				sequence: queue.files.length + 1,
 				state: "queued"
@@ -13615,13 +13563,14 @@ async function uploadMedicalFiles(repository, files) {
 	return results;
 }
 // src_host/routes/medical/upload/batch.ts
-async function uploadMedicalBatch(request) {
+async function uploadMedicalBatch(request, action) {
 	const files = await parseUploadForm(request, true);
 	if (!files) return Response.json({
 		ok: false,
 		error: "medicalFileInvalid"
 	});
 	try {
+		if (action === "preview-batch") return Response.json(await previewMedicalFiles(files));
 		const submission = await submitMedicalFiles(files);
 		if (!submission.ok) return Response.json(submission);
 		const summary = {
@@ -13661,11 +13610,13 @@ async function uploadMedicalFile(request) {
 }
 // src_host/routes/medical/index.ts
 async function handleMedical(request) {
-	switch (new URL(request.url).searchParams.get("action")) {
+	const action = new URL(request.url).searchParams.get("action");
+	switch (action) {
 		case "reports": return Response.json(await getReports());
 		case "status": return Response.json(await getMedicalStatus());
 		case "upload": return uploadMedicalFile(request);
-		case "upload-batch": return uploadMedicalBatch(request);
+		case "preview-batch":
+		case "upload-batch": return uploadMedicalBatch(request, action);
 		default: return Response.json({
 			ok: false,
 			error: "medicalFileInvalid"
