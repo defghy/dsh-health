@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { access, link, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { test } from './fixtures.mjs'
+
+const medical = 'medical'
+
+test('medical archive resolves the report patient and recovers interrupted writes', async ({ root }) => {
+  const script = new URL('../src_host/templates/skills/health-parse-files/scripts/update_health.mjs', import.meta.url).pathname
+  await mkdir(join(root, 'raw'))
+  await writeFile(join(root, 'user.json'), JSON.stringify([{ key: 'alice', name: 'Alice' }, { key: 'bob', name: 'Bob' }]))
+  function run(raw, reports, ...options) {
+    return execFileSync(process.execPath, [script, '--raw', raw, '--reports', JSON.stringify(reports),
+      '--curr-patient-key', 'alice', '--curr-patient-name', 'Alice', ...options], { cwd: root, stdio: 'pipe' })
+  }
+  const indexPath = join(root, 'rawfiles.json')
+  const readIndex = () => readFile(indexPath, 'utf8').then(JSON.parse)
+  await writeFile(join(root, 'raw', 'identified.pdf'), 'identified')
+  run('identified.pdf', [
+    { type: 'lab', name: 'Blood test', patientName: 'Bob', items: [] },
+    { type: 'lab', name: 'Second test', patientName: 'Alice', items: [] },
+  ])
+  assert.equal(JSON.parse(await readFile(join(root, 'users', 'bob', 'lab.json'), 'utf8'))[0].patientKey, 'bob')
+  assert.equal(await readFile(join(root, 'users', 'bob', 'raw', 'identified.pdf'), 'utf8'), 'identified')
+  await assert.rejects(access(join(root, 'raw', 'identified.pdf')), { code: 'ENOENT' })
+  assert.deepEqual((await readIndex())['identified.pdf'], { state: 'succeeded' })
+
+  await writeFile(join(root, 'raw', 'unreadable.png'), 'unreadable')
+  assert.throws(() => run('unreadable.png', []))
+  await access(join(root, 'raw', 'unreadable.png'))
+  run('unreadable.png', [], '--reason', '无文字')
+  await assert.rejects(access(join(root, 'raw', 'unreadable.png')), { code: 'ENOENT' })
+  assert.deepEqual((await readIndex())['unreadable.png'], { state: 'failed', reason: '无文字' })
+
+  await writeFile(join(root, 'raw', 'unmatched.pdf'), 'unmatched')
+  run('unmatched.pdf', [{ type: 'lab', name: 'Lab', patientName: 'Unknown', items: [] }])
+  await assert.rejects(access(join(root, 'raw', 'unmatched.pdf')), { code: 'ENOENT' })
+  assert.deepEqual((await readIndex())['unmatched.pdf'], { state: 'failed', reason: '患者不匹配' })
+
+  const file = 'resumable.png'
+  const patientFolder = join(root, 'users', 'alice')
+  await mkdir(join(patientFolder, 'raw'), { recursive: true })
+  await writeFile(join(root, 'raw', file), 'resumable')
+  await link(join(root, 'raw', file), join(patientFolder, 'raw', file))
+  const report = { type: 'lab', name: 'Lab', items: [] }
+  await writeFile(join(patientFolder, 'lab.json'), JSON.stringify([{ ...report, patientKey: 'alice', patientName: 'Alice', rawFile: file }]))
+  await writeFile(join(patientFolder, 'exam.json'), 'invalid')
+  const reports = [report, { type: 'exam', name: 'Exam', patientName: 'Bob', resView: 'finding' }]
+  assert.throws(() => run(file, reports))
+  await access(join(root, 'raw', file))
+  await rm(join(patientFolder, 'exam.json'))
+
+  run(file, reports)
+  assert.equal(JSON.parse(await readFile(join(patientFolder, 'lab.json'), 'utf8')).length, 1)
+  assert.equal(JSON.parse(await readFile(join(patientFolder, 'exam.json'), 'utf8'))[0].patientName, 'Alice')
+  await assert.rejects(access(join(root, 'raw', file)), { code: 'ENOENT' })
+  assert.deepEqual((await readIndex())[file], { state: 'succeeded' })
+  run(file, reports)
+  assert.equal(JSON.parse(await readFile(join(patientFolder, 'lab.json'), 'utf8')).length, 1)
+})
+
+test('reports follow the selected patient and preserve archive order and duplicates', async ({ host }) => {
+  const read = () => host.post(medical, { action: 'reports', patientKey: 'bob' })
+  assert.equal((await read()).error, 'bindingChanged')
+  const { id } = await host.start()
+  assert.equal((await read()).error, 'patientMissing')
+  await host.post('patients', { action: 'select', key: 'alice' })
+  const dir = join(host.local, 'users', 'alice')
+  await rm(dir, { recursive: true })
+  const expected = { ok: true, bindingId: id, patientKey: 'alice', reports: [] }
+  assert.deepEqual(await read(), expected)
+  await mkdir(dir)
+  const lab = { type: 'lab', name: 'A', date: '2026-12-15', rawFile: 'a.pdf', items: [] }
+  expected.reports.push(lab, { ...lab, items: [{ name: 'B', result: '<0.01' }] })
+  await writeFile(join(dir, 'lab.json'), JSON.stringify(expected.reports))
+  assert.deepEqual(await read(), expected)
+  for (const type of ['exam', 'record', 'prescription']) {
+    const report = { type, name: type, patientKey: 'alice' }
+    await writeFile(join(dir, type + '.json'), JSON.stringify([report]))
+    expected.reports.push(report)
+  }
+  assert.deepEqual(await read(), expected)
+})
+
+test('reports reject corrupt archives, mismatched patients and symlinks without partial results', async ({ host, patient }) => {
+  const dir = join(host.local, 'users', 'alice')
+  const path = join(dir, 'exam.json')
+  const fails = async () => assert.deepEqual(await host.post(medical, { action: 'reports' }),
+    { ok: false, error: 'reportsReadFailed' })
+  await writeFile(join(dir, 'lab.json'), '[{"type":"lab","items":[]}]')
+  for (const json of ['[', '{}', '[null]', '[{"type":"lab"}]', '[{"type":"exam","patientKey":"bob"}]']) {
+    await writeFile(path, json)
+    await fails()
+  }
+  await rm(path)
+  await symlink(join(host.local, 'missing'), path)
+  await fails()
+  await rm(dir, { recursive: true })
+  await symlink(host.local, dir)
+  await fails()
+})

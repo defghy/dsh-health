@@ -1,0 +1,365 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
+import { vi } from 'vitest'
+import { auth, repo, uploadReport } from './helpers/host.mjs'
+import { git } from './helpers/git.mjs'
+import { test, testParsing, eventually, syncState, initialTime } from './fixtures.mjs'
+
+const medical = 'medical'
+
+const queuePath = (host, id) => join(dirname(host.local), '.state', id, 'parse.json')
+const readQueue = (host, id) => readFile(queuePath(host, id), 'utf8').then(JSON.parse)
+const readRawFiles = host => readFile(join(host.local, 'rawfiles.json'), 'utf8').then(JSON.parse)
+
+function runMedicalScript(root, raw, reports, reason) {
+  const script = join(root, '.agents', 'skills', 'health-parse-files', 'scripts', 'update_health.mjs')
+  const args = [script, '--raw', raw, '--reports', JSON.stringify(reports),
+    '--curr-patient-key', 'alice', '--curr-patient-name', 'Alice']
+  if (reason !== undefined) args.push('--reason', reason)
+  execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' })
+}
+const medicalStatus = host => host.post(medical, { action: 'status' })
+
+test('medical upload validates the binding, patient and single-file request before writing', async ({ host }) => {
+  assert.equal((await medicalStatus(host)).error, 'bindingChanged')
+  assert.equal((await uploadReport(host, 'report.pdf', 'report')).error, 'bindingChanged')
+  await host.start()
+  assert.equal((await uploadReport(host, 'report.pdf', 'report')).error, 'medicalPatientRequired')
+  await host.post('patients', { action: 'select', key: 'alice' })
+  assert.equal((await uploadReport(host, 'report.pdf', 'report', 'application/pdf', true)).error, 'medicalFileInvalid')
+  assert.equal((await uploadReport(host, 'report.txt', 'report', 'text/plain')).error, 'medicalFileInvalid')
+  await assert.rejects(access(join(host.local, 'raw')), { code: 'ENOENT' })
+  await assert.rejects(access(join(host.local, 'parse.json')), { code: 'ENOENT' })
+})
+
+test.extend({ template: 'ignored' })('medical upload atomically registers unique names and recovers an orphaned original', async ({ host, patient }) => {
+  const { id } = patient.repository
+  const savedName = `报告_${createHash('md5').update('report').digest('hex')}.PDF`
+  await mkdir(join(host.local, 'raw'))
+  await writeFile(join(host.local, 'raw', savedName), 'different content')
+  assert.equal((await patient.upload('报告.PDF', 'report')).error, 'medicalFileConflict')
+  assert.equal(await readFile(join(host.local, 'raw', savedName), 'utf8'), 'different content')
+  await writeFile(join(host.local, 'raw', savedName), 'report')
+  const results = await Promise.all(Array.from({ length: 3 }, () => patient.upload('报告.PDF', 'report')))
+  assert.equal(results.filter(result => result.ok && !result.duplicate).length, 1)
+  assert.equal(results.filter(result => result.ok && result.duplicate).length, 2)
+  const queue = await readQueue(host, id)
+  assert.equal(queue.files.length, 1)
+  assert.equal(queue.files[0].savedName, savedName)
+  for (const state of ['queued', 'parsing', 'succeeded', 'failed']) {
+    await writeFile(join(host.local, 'rawfiles.json'), JSON.stringify({ [savedName]: { state } }))
+    const duplicate = state === 'succeeded' || state === 'queued'
+    assert.deepEqual(await patient.upload('报告.PDF', 'report'), {
+      ok: true, duplicate, state: duplicate ? state : 'queued',
+    })
+  }
+  assert.equal((await patient.upload('报告.PDF', 'other')).duplicate, false)
+  assert.equal((await patient.upload('other.PDF', 'report')).duplicate, false)
+  assert.deepEqual((await medicalStatus(host)).counts, { queued: 3, parsing: 0, succeeded: 0, failed: 0 })
+  assert.equal(git(host.local, 'ls-files', 'raw', 'parse.json'), '')
+})
+
+test('medical status fills gaps in memory and upload persists missing index entries', async ({ host, github }) => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
+  const { id } = await host.start()
+  const reportName = name => `${name}_${createHash('md5').update(name).digest('hex')}.pdf`
+  const queue = { version: 1, files: [
+    { originalName: 'old.pdf', savedName: reportName('old'), sequence: 1, state: 'failed' },
+    { originalName: 'overlap.pdf', savedName: reportName('overlap'), sequence: 2, state: 'queued' },
+  ], batches: [] }
+  await mkdir(dirname(queuePath(host, id)), { recursive: true })
+  await writeFile(queuePath(host, id), JSON.stringify(queue))
+  await writeFile(join(host.local, 'rawfiles.json'), JSON.stringify({
+    [reportName('overlap')]: { state: 'succeeded' }, [reportName('remote')]: { state: 'parsing' },
+  }))
+
+  assert.deepEqual((await medicalStatus(host)).counts, { queued: 0, parsing: 1, succeeded: 1, failed: 1 })
+  assert.deepEqual(await readQueue(host, id), queue)
+  assert.deepEqual(await readRawFiles(host), {
+    [reportName('overlap')]: { state: 'succeeded' },
+    [reportName('remote')]: { state: 'parsing' },
+  })
+  await host.post('patients', { action: 'select', key: 'alice' })
+  assert.deepEqual(await uploadReport(host, 'remote.pdf', 'remote'), { ok: true, duplicate: false, state: 'queued' })
+  assert.equal(await readFile(join(host.local, 'raw', reportName('remote')), 'utf8'), 'remote')
+  assert.deepEqual((await readRawFiles(host))[reportName('old')], { state: 'failed' })
+  assert.equal((await host.post('sync', { action: 'status', bindingId: id })).status.state, 'pending')
+  vi.advanceTimersByTime(0)
+  await syncState(host, id, 'idle')
+  assert.deepEqual(JSON.parse(git(github.remotePath, 'show', 'main:rawfiles.json')), await readRawFiles(host))
+})
+
+
+const getArguments = prompt => JSON.parse(prompt.content[0].text.substring('/health-parse-files '.length))
+const batches = (host, count) => eventually(() => medicalStatus(host), value => value.batches?.length === count, 'batches')
+const promptCount = (dsh, count) => eventually(() => dsh.prompts.length, value => value === count, 'prompts')
+const batchState = (host, index, state) => eventually(() => medicalStatus(host),
+  value => value.batches?.[index]?.state === state, state)
+
+testParsing('multiple selected documents enter the queue before parsing and report partial failures', async ({ dsh, host, patient }) => {
+  const { id } = patient.repository
+  assert.deepEqual((await medicalStatus(host)).counts, { queued: 0, parsing: 0, succeeded: 0, failed: 0 })
+  const other = dsh.session('other')
+  other.preset = 'workspace-write'
+  const form = new FormData()
+  form.append('file', new Blob(['first'], { type: 'application/pdf' }), 'first.pdf')
+  form.append('file', new Blob(['first'], { type: 'application/pdf' }), 'first.pdf')
+  form.append('file', new Blob(['invalid'], { type: 'text/plain' }), 'invalid.txt')
+  form.append('file', new Blob(['second'], { type: 'image/png' }), 'second.png')
+  assert.deepEqual(await host.post(medical, { action: 'upload-batch' }, form), { ok: true, uploaded: 2, duplicates: 1, failed: 1 })
+
+  await promptCount(dsh, 1)
+  assert.equal(other.preset, 'workspace-write')
+  const { files } = await readQueue(host, id)
+  assert.deepEqual(files.map(file => file.originalName), ['first.pdf', 'second.png'])
+  assert.deepEqual(getArguments(dsh.prompts[0]).files, files.map(file => file.savedName))
+  assert.deepEqual((await medicalStatus(host)).counts, { queued: 0, parsing: 2, succeeded: 0, failed: 0 })
+})
+
+testParsing('medical queue uses FIFO batches of 50 and the patient selected at each start', async ({ dsh, host, repository }) => {
+  await host.post('patients', { action: 'add', key: 'bob', name: 'Bob', operationId: 'add-bob' })
+  await host.post('patients', { action: 'select', key: 'alice' })
+  await uploadReport(host, 'first.png', 'image', 'image/png')
+  await promptCount(dsh, 1)
+  assert.equal(dsh.creates[0].cwd, host.local)
+  assert.match(dsh.prompts[0].content[0].text, /^\/health-parse-files /)
+  assert.equal(dsh.prompts[0].mode, 'queue')
+  assert.equal(getArguments(dsh.prompts[0]).currPatientName, 'Alice')
+
+  for (let index = 0; index < 51; index++) {
+    assert.equal((await uploadReport(host, `file-${index}.pdf`, 'report')).ok, true)
+  }
+  await host.post('patients', { action: 'select', key: 'bob' })
+  assert.equal(dsh.prompts.length, 1)
+  dsh.end(dsh.prompts[0].sessionId, 'completed')
+  await promptCount(dsh, 2)
+  const payload = getArguments(dsh.prompts[1])
+  assert.equal(payload.currPatientKey, 'bob')
+  assert.equal(payload.currPatientName, 'Bob')
+  assert.deepEqual(payload.files.map(name => Number(name.match(/^file-(\d+)_/)[1])), Array.from({ length: 50 }, (_, index) => index))
+
+  // Simulate the current selection becoming invalid between batches.
+  const users = join(host.local, 'user.json')
+  await writeFile(users, JSON.stringify([{ key: 'alice', name: 'Alice' }]))
+  dsh.end(dsh.prompts[1].sessionId, 'completed')
+  const state = await batchState(host, 1, 'completed')
+  assert.deepEqual(state.batches.map(batch => batch.sessionId), dsh.prompts.map(prompt => prompt.sessionId))
+  assert.equal(state.counts.queued, 1)
+  assert.equal(state.current, null)
+  await host.post('patients', { action: 'select', key: 'alice' })
+  await promptCount(dsh, 3)
+  assert.match(getArguments(dsh.prompts[2]).files[0], /^file-50_/)
+  assert.equal(getArguments(dsh.prompts[2]).currPatientKey, 'alice')
+  assert.equal((await readRawFiles(host))[payload.files[0]].state, 'parsing')
+})
+
+testParsing('medical sessions recover before prompt, after acceptance, while running and after interruption', async ({ dsh, host, patient }) => {
+  const { id } = patient.repository
+  const create = Promise.withResolvers()
+  dsh.beforeCreate = () => create.promise
+  await patient.upload('first.pdf', 'one')
+  await eventually(() => dsh.creates.length, count => count === 1, 'creation started')
+  assert.equal((await patient.upload('first.pdf', 'one')).duplicate, true)
+  const original = (await readQueue(host, id)).batches[0]
+  host.restart()
+  dsh.beforeCreate = () => 'resolved-session'
+  create.resolve()
+  await promptCount(dsh, 1)
+  assert.equal(dsh.creates[1].sessionId, original.sessionId)
+  assert.equal(dsh.prompts[0].sessionId, 'resolved-session')
+  assert.equal(dsh.prompts[0].requestId, original.requestId)
+  await batchState(host, 0, 'running')
+
+  host.restart()
+  await host.post(auth, { action: 'status' })
+  assert.equal((await medicalStatus(host)).batches[0].state, 'running')
+  runMedicalScript(host.local, original.files[0], [{ type: 'lab', name: 'Lab', items: [] }])
+  dsh.end('resolved-session', 'completed')
+  host.restart()
+  assert.equal((await batchState(host, 0, 'completed')).counts.succeeded, 1)
+  assert.equal(dsh.prompts.length, 1)
+
+  const admitted = Promise.withResolvers()
+  dsh.beforeCreate = undefined
+  dsh.afterAcceptance = () => admitted.promise
+  await patient.upload('second.pdf', 'two')
+  await promptCount(dsh, 2)
+  const second = (await readQueue(host, id)).batches[1]
+  assert.equal(second.state, 'starting')
+  host.restart()
+  admitted.resolve()
+  dsh.end(second.sessionId, 'interrupted')
+  assert.equal((await batchState(host, 1, 'interrupted')).counts.parsing, 1)
+  assert.equal(dsh.prompts.length, 2)
+})
+
+testParsing('reupload retries interrupted parsing but skips files in the active session', async ({ dsh, host, patient }) => {
+  const { id } = patient.repository
+  const upload = () => patient.upload('report.pdf', 'report')
+  await upload()
+  await promptCount(dsh, 1)
+  const [name] = getArguments(dsh.prompts[0]).files
+  dsh.end(dsh.prompts[0].sessionId, 'interrupted')
+  assert.equal((await batchState(host, 0, 'interrupted')).counts.parsing, 1)
+  assert.deepEqual(await upload(), { ok: true, duplicate: false, state: 'queued' })
+  await promptCount(dsh, 2)
+  assert.deepEqual(getArguments(dsh.prompts[1]).files, [name])
+  assert.equal((await readQueue(host, id)).files.length, 1)
+
+  assert.deepEqual(await upload(), { ok: true, duplicate: true, state: 'parsing' })
+  assert.equal((await readQueue(host, id)).files[0].state, 'parsing')
+  await patient.upload('next.pdf', 'next')
+  runMedicalScript(host.local, name, [{ type: 'lab', name: 'Lab', items: [] }])
+  dsh.end(dsh.prompts[1].sessionId, 'completed')
+  await promptCount(dsh, 3)
+  assert.deepEqual(getArguments(dsh.prompts[2]).files, [(await readQueue(host, id)).files[1].savedName])
+})
+
+testParsing('medical settlement preserves script results and recovers from a session query failure', async ({ dsh, host, patient }) => {
+  await patient.upload('first.pdf', 'first')
+  await promptCount(dsh, 1)
+  await patient.upload('second.pdf', 'second')
+  await patient.upload('third.pdf', 'third')
+  dsh.end(dsh.prompts[0].sessionId, 'completed')
+  await promptCount(dsh, 2)
+  const raw = join(host.local, 'raw')
+  const [success, failure] = getArguments(dsh.prompts[1]).files
+  runMedicalScript(host.local, success, [{ type: 'lab', name: 'Lab', items: [] }])
+  runMedicalScript(host.local, failure, [], '无文字')
+  assert.deepEqual(await patient.upload('third.pdf', 'third'), { ok: true, duplicate: true, state: 'failed' })
+  await rename(raw, `${raw}.saved`)
+  await writeFile(raw, 'temporary path error')
+  dsh.observeErrors = 1
+  dsh.end(dsh.prompts[1].sessionId, 'error')
+  const state = await batchState(host, 1, 'interrupted')
+  assert.deepEqual(state.counts, { queued: 0, parsing: 1, succeeded: 1, failed: 1 })
+  assert.deepEqual((await readRawFiles(host))[failure], { state: 'failed', reason: '无文字' })
+  await rm(raw)
+  await rename(`${raw}.saved`, raw)
+  assert.equal((await patient.upload('second.pdf', 'second')).duplicate, true)
+  assert.equal((await patient.upload('third.pdf', 'third')).state, 'queued')
+  await promptCount(dsh, 3)
+  assert.deepEqual(getArguments(dsh.prompts[2]).files, [failure])
+  assert.deepEqual((await readRawFiles(host))[failure], { state: 'parsing' })
+})
+
+testParsing.extend({ template: 'ignored' })('medical sync recovers the handoff, merges edits and excludes raw queue data', async ({ dsh, host, github }) => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
+  const { id } = await host.start()
+  vi.advanceTimersByTime(20000)
+  await syncState(host, id, 'idle')
+  const baseline = git(github.remotePath, 'rev-list', '--count', 'main')
+  await host.post('patients', { action: 'select', key: 'alice' })
+
+  await uploadReport(host, 'empty.pdf', 'empty')
+  await promptCount(dsh, 1)
+  dsh.end(dsh.prompts[0].sessionId, 'completed')
+  const syncPath = join(host.local, '.git', 'dsh-health', 'sync.json')
+  const sync = () => readFile(syncPath, 'utf8').then(JSON.parse)
+  await eventually(sync, result => !!result.medicalBatchId, 'empty batch receipt')
+  assert.deepEqual(Object.keys((await sync()).pending), ['due'])
+
+  await uploadReport(host, 'interrupted.pdf', 'interrupted')
+  await promptCount(dsh, 2)
+  await writeFile(join(host.local, 'users', 'alice', 'partial.json'), 'partial')
+  dsh.end(dsh.prompts[1].sessionId, 'aborted')
+  await batchState(host, 1, 'interrupted')
+  assert.deepEqual(Object.keys((await sync()).pending), ['due'])
+
+  await uploadReport(host, 'normal.pdf', 'normal')
+  await promptCount(dsh, 3)
+  const [archivedName] = getArguments(dsh.prompts[2]).files
+  runMedicalScript(host.local, archivedName, [{ type: 'lab', name: 'Lab', items: [] }])
+  await rm(join(host.local, 'users', 'alice', 'report.txt'))
+  await writeFile(join(host.local, 'users', 'alice', 'partial.json'), 'complete')
+  const backup = `${syncPath}.saved`
+  await rename(syncPath, backup)
+  await mkdir(syncPath)
+  dsh.end(dsh.prompts[2].sessionId, 'completed')
+  await eventually(() => readQueue(host, id), queue => queue.batches[2]?.syncPending === true, 'unacknowledged sync handoff')
+  host.stop()
+  await rm(syncPath, { recursive: true })
+  await rename(backup, syncPath)
+  host.restart()
+  await host.post(auth, { action: 'status' })
+  await syncState(host, id, 'pending')
+  assert.deepEqual(Object.keys((await sync()).pending), ['due'])
+
+  await uploadReport(host, 'more.pdf', 'more')
+  await promptCount(dsh, 4)
+  await writeFile(join(host.local, 'users', 'alice', 'more.json'), 'another report')
+  dsh.end(dsh.prompts[3].sessionId, 'completed')
+  await batchState(host, 3, 'completed')
+  const { id: medicalBatchId } = (await readQueue(host, id)).batches[3]
+  await eventually(sync, result => result.medicalBatchId === medicalBatchId, 'medical batch handed off to sync')
+  github.mode('hold')
+  vi.advanceTimersByTime(20000)
+  await eventually(github.pendingResponse, Boolean, 'network push held')
+  await uploadReport(host, 'next.pdf', 'next')
+  await promptCount(dsh, 5)
+  assert.equal((await host.post('sync', { action: 'status', bindingId: id })).status.state, 'running')
+  github.pendingResponse()()
+  await syncState(host, id, 'pending')
+  assert.equal(Number(git(github.remotePath, 'rev-list', '--count', 'main')), Number(baseline) + 1)
+  assert.equal(git(github.remotePath, 'show', 'main:users/alice/partial.json'), 'complete')
+  assert.equal(git(github.remotePath, 'show', 'main:users/alice/more.json'), 'another report')
+  assert.equal(git(github.remotePath, 'show', `main:users/alice/raw/${archivedName}`), 'normal')
+  assert.deepEqual(JSON.parse(git(github.remotePath, 'show', 'main:rawfiles.json'))[archivedName], { state: 'succeeded' })
+  assert.equal(git(github.remotePath, 'ls-tree', '-r', '--name-only', 'main', '--', 'parse.json', 'raw', 'users/alice/report.txt'), '')
+  github.mode('normal')
+  vi.advanceTimersByTime(20000)
+  await syncState(host, id, 'idle')
+  const [nextName] = getArguments(dsh.prompts[4]).files
+  assert.deepEqual(JSON.parse(git(github.remotePath, 'show', 'main:rawfiles.json'))[nextName], { state: 'parsing' })
+})
+
+testParsing('medical queue pauses for patient deletion and both forms of disconnect', async ({ dsh, host, repository }) => {
+  const { id } = repository
+  await host.post('patients', { action: 'add', key: 'bob', name: 'Bob', operationId: 'add-bob' })
+  await host.post('patients', { action: 'select', key: 'alice' })
+  await uploadReport(host, 'first.pdf', 'first')
+  await promptCount(dsh, 1)
+  await uploadReport(host, 'second.pdf', 'second')
+  dsh.holdCancel = true
+  const deleting = host.post('patients', { action: 'delete', key: 'alice', operationId: 'delete-alice' })
+  await eventually(() => dsh.cancellations.length, count => count === 1, 'cancel before deletion')
+  const duringDelete = await medicalStatus(host)
+  assert.equal(duringDelete.current.key, 'alice')
+  assert.equal(duringDelete.counts.queued, 1)
+  dsh.end(dsh.prompts[0].sessionId, 'aborted')
+  assert.equal((await deleting).current, null)
+  assert.equal((await medicalStatus(host)).counts.parsing, 1)
+  await assert.rejects(access(join(host.local, 'users', 'alice')), { code: 'ENOENT' })
+
+  const create = Promise.withResolvers()
+  dsh.beforeCreate = () => create.promise
+  await host.post('patients', { action: 'select', key: 'bob' })
+  const withStarting = await batches(host, 2)
+  assert.equal(withStarting.batches[1].state, 'starting')
+  const disconnecting = host.post(repo, { action: 'disconnect' })
+  // Leave the creation outstanding while a separate status request runs.
+  await wait(30)
+  assert.equal((await medicalStatus(host)).batches[1].state, 'starting')
+  create.resolve()
+  assert.equal((await disconnecting).ok, true)
+  assert.equal(dsh.prompts.length, 1)
+  await assert.rejects(access(host.local), { code: 'ENOENT' })
+  await assert.rejects(access(queuePath(host, id)), { code: 'ENOENT' })
+  assert.equal((await medicalStatus(host)).error, 'bindingChanged')
+
+  dsh.beforeCreate = undefined
+  await host.start()
+  await host.post('patients', { action: 'select', key: 'alice' })
+  await uploadReport(host, 'fresh.pdf', 'fresh')
+  await promptCount(dsh, 2)
+  const removingPat = host.post(auth, { action: 'disconnect' })
+  await eventually(() => dsh.cancellations.length, count => count === 2, 'cancel before PAT removal')
+  assert.equal((await medicalStatus(host)).counts.parsing, 1)
+  dsh.end(dsh.prompts[1].sessionId, 'aborted')
+  assert.equal((await removingPat).login, null)
+  assert.equal(dsh.sessions.size, 3)
+})
