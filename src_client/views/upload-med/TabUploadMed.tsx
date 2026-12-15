@@ -39,7 +39,7 @@ export function TabUploadMed({ t, sessionNavigation }: {
   const [statusError, setStatusError] = useState<string>()
   const [uploading, setUploading] = useState(false)
   const [feedback, setFeedback] = useState<UploadFeedback>()
-  const view = useRef<object>()
+  const view = useRef<object>(undefined)
   const upload = useRef(false)
   const refresh = useRef<() => void>(() => {})
   const { chooseFiles, chooseDir } = useMedFiles()

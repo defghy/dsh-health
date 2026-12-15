@@ -1,4 +1,6 @@
 import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { unstableSetRender } from 'antd-mobile'
 import type { ComponentType } from 'react'
 import type { Translate } from './components/Controls'
 import { HealthPanel } from './HealthPanel'
@@ -9,6 +11,15 @@ import type { SessionService, WorkspaceService } from './sessions'
 import eruda from 'eruda'
 
 eruda.init()
+// React 19 下为 antd-mobile 的 Modal 和 Toast 提供独立渲染入口。
+unstableSetRender((node, container) => {
+  const root = createRoot(container)
+  root.render(node)
+  return async () => {
+    await new Promise(resolve => setTimeout(resolve, 0))
+    root.unmount()
+  }
+})
 
 interface ClientContext {
   effect(setup: () => () => void, label: string): () => void
