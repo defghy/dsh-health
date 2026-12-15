@@ -8,6 +8,13 @@ import { loadPatients } from '@client/store/patients'
 import { GithubAuth } from './GithubAuth'
 import { WorkspaceStep } from './WorkspaceStep'
 
+const downloadLabel = '正在下载并配置仓库…'
+const stepTitles = {
+  1: '第 1 步 · PAT 授权',
+  2: '第 2 步 · 绑定仓库',
+  3: '第 3 步 · 工作区登记（可选）',
+}
+
 type DisconnectTarget = 'pat' | 'repository'
 
 export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
@@ -93,7 +100,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   }
 
   function authorize(pat: string) {
-    return run('authorizing', async () => {
+    return run('正在验证 PAT…', async () => {
       await authorizePat(pat)
       // The PAT write resets repositoryChecked, so step 2 must re-read the binding.
       enterStep(2, true)
@@ -102,10 +109,10 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
 
   async function bind(action: 'create' | 'download') {
     if (action === 'create') {
-      const result = await confirm({ title: t('repoCreate'), content: t('repoConfirmPrivate') })
+      const result = await confirm({ title: t(`新建`), content: t(`将在当前 GitHub 账号下创建私有 health 仓库。创建需要 PAT 的仓库管理权限。`) })
       if (result === 'cancel') return
     }
-    return run(action === 'create' ? 'repoCreating' : 'repoDownloading', async () => {
+    return run(action === 'create' ? '正在创建并初始化仓库…' : downloadLabel, async () => {
       setDownload(undefined)
       await bindRepository(action, setDownload)
       void loadPatients()
@@ -115,13 +122,13 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
 
   async function confirmDisconnect(target: DisconnectTarget) {
     const result = await confirm({
-      title: t(target === 'pat' ? 'disconnectPat' : 'disconnectRepository'),
-      content: t('disconnectNotice'),
-      confirmText: t('confirmDisconnect'),
+      title: t(target === 'pat' ? '解除绑定' : '换 repo'),
+      content: t(`Host 会先停止当前解析，再尝试删除本地仓库，包括尚未同步的变更。GitHub 提交历史和 DSH 会话历史会保留。`),
+      confirmText: t(`确认解绑`),
       danger: true,
     })
     if (result === 'cancel') return
-    return run('disconnecting', async () => {
+    return run('正在解除绑定…', async () => {
       await (target === 'pat' ? disconnectPat() : disconnectRepository())
       setRequiresDisconnect(false)
       // Freeing the conflicting repository reopens step 2 discovery with fresh state.
@@ -141,16 +148,16 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   return (
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
-        <p ref={stepHeading} className="health-muted health-step" tabIndex={-1}>{t(`bindingStep${step}`)}</p>
+        <p ref={stepHeading} className="health-muted health-step" tabIndex={-1}>{t(stepTitles[step])}</p>
         {step === 1 && (
           user ? (
             <>
-              <p>{t('authorized')} <strong>@{user.login}</strong></p>
+              <p>{t(`已授权`)} <strong>@{user.login}</strong></p>
               <div className="health-actions">
                 <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => confirmDisconnect('pat')}>
-                  {t('disconnectPat')}
+                  {t(`解除绑定`)}
                 </AntButton>
-                <AntButton color="primary" disabled={!!busy} onClick={() => enterStep(2)}>{t('continueBinding')}</AntButton>
+                <AntButton color="primary" disabled={!!busy} onClick={() => enterStep(2)}>{t(`继续`)}</AntButton>
               </div>
             </>
           ) : <GithubAuth t={t} busy={!!busy} onAuthorize={authorize} />
@@ -159,9 +166,9 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
           <>
             {repository ? (
               <dl className="health-repository-details">
-                <dt>{t('repoRemoteUrl')}</dt>
+                <dt>{t(`health 远程仓库地址`)}</dt>
                 <dd><a href={remoteRepositoryUrl} target="_blank" rel="noreferrer">{remoteRepositoryUrl}</a></dd>
-                <dt>{t('repoLocalPath')}</dt>
+                <dt>{t(`项目本地地址`)}</dt>
                 <dd>{repository.localProjectPath}</dd>
               </dl>
             ) : <h2>{fixedRepository}</h2>}
@@ -170,23 +177,23 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                 {!repository && !error && <RequestError message="bindingRequiresDisconnect" t={t} />}
                 <div className="health-actions">
                   <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => confirmDisconnect('repository')}>
-                    {t('disconnectRepository')}
+                    {t(`换 repo`)}
                   </AntButton>
                   {repository && <AntButton color="primary" disabled={!!busy}
-                    onClick={() => enterStep(3)}>{t('continueBinding')}</AntButton>}
+                    onClick={() => enterStep(3)}>{t(`继续`)}</AntButton>}
                 </div>
               </>
             ) : discovery?.error ? (
               <RequestError message={discovery.error} retry={recover(discovery.error) ?? retryLookup} t={t} />
             ) : discovery?.available === undefined ? (
-              !busy && <Progress label={t(repositoryChecked ? 'repoFinding' : 'repoChecking')} />
+              !busy && <Progress label={t(repositoryChecked ? '正在查找 health 仓库…' : '正在检查仓库绑定…')} />
             ) : (
               <>
-                <p className="health-muted">{t(discovery.available ? 'repoAvailable' : 'repoMissing')}</p>
+                <p className="health-muted">{t(discovery.available ? '找到 health 仓库，可以下载到本地。' : '未找到可访问的 health 仓库。可以检查 PAT 的仓库访问权限，或创建私有仓库。')}</p>
                 <div className="health-actions">
                   <AntButton color="primary" disabled={!!busy}
                     onClick={() => bind(discovery.available ? 'download' : 'create')}>
-                    {t(discovery.available ? 'repoDownload' : 'repoCreate')}
+                    {t(discovery.available ? '选择' : '新建')}
                   </AntButton>
                 </div>
               </>
@@ -197,7 +204,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
           <WorkspaceStep key={repository.id} onDone={onDone}
             onBindingChanged={onBindingChanged} t={t} />
         )}
-        {busy === 'repoDownloading' ? (
+        {busy === downloadLabel ? (
           <div className="health-download">
             <p role="status">{download?.message ?? t(busy)}</p>
             <progress aria-label={t(busy)} max={100} value={download?.percent} />
@@ -209,11 +216,11 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
       {cleanup && (
         <AntCard className="health-card" bodyClassName="health-stack">
           <div className="health-stack" role="status">
-            <p>{t(cleanup.state === 'workspaceFailed' ? 'cleanupWorkspaceFailed' : 'cleanupDirectoryFailed')}</p>
+            <p>{t(cleanup.state === 'workspaceFailed' ? '已解除绑定，工作区登记暂时无法移除。请重试清理。' : '已解除绑定，本地仓库目录清理失败。')}</p>
             <p className="health-path">{cleanup.path}</p>
           </div>
           <div className="health-actions">
-            <AntButton disabled={!!busy} onClick={() => run('cleaningUp', retryCleanup)}>{t('retryCleanup')}</AntButton>
+            <AntButton disabled={!!busy} onClick={() => run('正在清理本地仓库…', retryCleanup)}>{t(`重试本地清理`)}</AntButton>
           </div>
         </AntCard>
       )}

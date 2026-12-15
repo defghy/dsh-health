@@ -20,9 +20,9 @@ import css from './HealthPanel.css?inline'
 const initialEntries = [{ pathname: '/', state: { enteringPanel: true } }]
 
 const tabs = [
-  { path: '/records', title: 'records' },
-  { path: '/upload', title: 'upload' },
-  { path: '/me', title: 'me' },
+  { path: '/records', title: '报告' },
+  { path: '/upload', title: '上传' },
+  { path: '/me', title: '我的' },
 ]
 
 type HealthPanelProps = { t: Translate; sessionNavigation: SessionNavigation }
@@ -43,7 +43,7 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
   }, [navigate])
 
   const title = tabs.find(tab => tab.path === path)?.title
-    ?? (path === '/me/patients' ? '患者管理' : path === '/github-binding' ? 'githubBinding' : 'panel')
+    ?? (path === '/me/patients' ? '患者管理' : path === '/github-binding' ? 'GitHub 绑定' : 'Health · 医疗报告')
 
   return (
     <section className="health-panel" ref={setAppEl}>
@@ -51,7 +51,7 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
       <style>{css}</style>
       <header className="health-header">
         {(path === '/me/patients' || fromMe) && (
-          <AntButton className="health-back" fill="none" aria-label={t('back')} onClick={() => navigate(-1)}>
+          <AntButton className="health-back" fill="none" aria-label={t(`返回`)} onClick={() => navigate(-1)}>
             <span aria-hidden="true">‹</span>
           </AntButton>
         )}
@@ -81,8 +81,8 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
 function CurrentPatientLink({ t, active }: { t: Translate; active: boolean }) {
   const { data, failure } = usePatients()
   useEffect(() => { void loadPatients() }, [])
-  const label = t('currentPatient')
-  const name = data ? data.current?.name ?? t('unboundPatient') : failure ? t(`患者管理`) : t('patientsLoading')
+  const label = t(`当前患者`)
+  const name = data ? data.current?.name ?? t('unboundPatient') : failure ? t(`患者管理`) : t(`正在读取患者档案…`)
 
   return (
     <Link className="health-current-patient" to="/me/patients" replace={active}
@@ -105,7 +105,7 @@ function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Transl
       </div>
       <SyncFeedback key={repository.id} t={t} />
       {tabs.some(tab => tab.path === pathname) && (
-        <nav className="health-nav" aria-label={t('navigation')} onKeyDown={activateKeyboardAction}>
+        <nav className="health-nav" aria-label={t(`医疗报告管理导航`)} onKeyDown={activateKeyboardAction}>
           <AntTabBar activeKey={pathname} onChange={path => navigate(path, { replace: true })} safeArea>
             {tabs.map(tab => (
               <AntTabBar.Item key={tab.path} title={t(tab.title)}

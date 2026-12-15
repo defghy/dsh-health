@@ -6,18 +6,93 @@ import { ReportType, type HealthReport, type LabReport, type ExaminationReport,
 import { isAbnormalFlag, reportMeta } from './reportModel'
 
 type Props<T> = { report: T; t: Translate }
-const hasText = (value?: string) => typeof value === 'string' && !!value.trim()
-
-function sections(data: object, keys: readonly string[], t: Translate) {
-  return keys.filter(key => hasText(data[key])).map(key =>
-    <section key={key}><h3>{t('field_' + key)}</h3><p>{data[key]}</p></section>)
+const fieldLabels = {
+  date: '归档日期',
+  reportNo: '报告编号',
+  orderNo: '申请单号',
+  hospital: '医院',
+  patientName: '患者姓名',
+  patientNo: '患者编号',
+  sex: '性别',
+  age: '年龄',
+  visit: '就诊类型',
+  recordNo: '病历号',
+  outpatientNo: '门诊号',
+  inpatientNo: '住院号',
+  ward: '病区',
+  bedNo: '床号',
+  orderDept: '开单科室',
+  orderDr: '开单医师',
+  dept: '执行或就诊科室',
+  reporter: '报告人',
+  reviewer: '审核人',
+  orderDiag: '开单诊断',
+  urgent: '是否加急',
+  method: '方法',
+  orderedAt: '开单时间',
+  reportedAt: '报告时间',
+  reviewedAt: '审核时间',
+  publishedAt: '发布时间',
+  notes: '备注',
+  sample: '标本',
+  sampleNo: '标本编号',
+  sampleState: '标本状态',
+  collectedAt: '采集时间',
+  receivedAt: '接收时间',
+  testedAt: '检测时间',
+  tester: '检测人',
+  examAt: '检查时间',
+  examiner: '检查执行人',
+  visitedAt: '就诊时间',
+  physician: '签名医师',
+  category: '处方类别',
+  copyType: '联别',
+  institutionCode: '定点医疗机构编码',
+  pickupCode: '取药码',
+  paymentType: '费别',
+  allergyTest: '过敏试验',
+  pharmacy: '药房',
+  dispenser: '发药人',
+  referenceAmount: '参考金额',
+  name: '名称',
+  abbr: '缩写',
+  result: '结果',
+  unit: '单位',
+  flag: '异常',
+  refRange: '参考范围',
+  lod: '检出下限',
+  loq: '定量下限',
+  part: '检查部位',
+  resView: '检查所见',
+  resDiag: '诊断意见',
+  resAdvice: '后续建议',
+  chiefComplaint: '主诉',
+  presentIllness: '现病史',
+  pastMedicalHistory: '既往史',
+  drugAllergyHistory: '药物过敏史',
+  physicalExamination: '体格检查',
+  auxiliaryExaminations: '辅助检查',
+  examinations: 'field_examinations',
+  labTests: 'field_labTests',
+  treatment: '治疗',
+  instructions: '嘱托',
+  specification: '规格',
+  quantity: '数量',
+  pharmacistAdvice: '药师提示',
 }
 
-function fields(data: object, keys: readonly string[], t: Translate) {
+const hasText = (value?: string) => typeof value === 'string' && !!value.trim()
+
+function sections(data: object, keys: readonly (keyof typeof fieldLabels)[], t: Translate) {
+  return keys.filter(key => hasText(data[key])).map(key =>
+    <section key={key}><h3>{t(fieldLabels[key])}</h3><p>{data[key]}</p></section>)
+}
+
+function fields(data: object, keys: readonly (keyof typeof fieldLabels)[], t: Translate) {
   return keys.map(key => {
     const value = data[key]
-    const text = typeof value === 'boolean' ? t(value ? 'reportYes' : 'reportNo') : value
-    return hasText(text) && <div key={key}><dt>{t('field_' + key)}</dt><dd>{text}</dd></div>
+    const text = typeof value === 'boolean' ? t(value ? '是' : '否') : value
+    return hasText(text) && <div key={key}><dt>{t(fieldLabels[key])}</dt><dd>{text}</dd></div>
   })
 }
 
@@ -27,7 +102,7 @@ function LabDetail({ report, t }: Props<LabReport>) {
   if (!report.items?.length) return null
   return <div className="report-table">
     <table>
-      <thead><tr>{columns.map(key => <th key={key}>{t('field_' + key)}</th>)}</tr></thead>
+      <thead><tr>{columns.map(key => <th key={key}>{t(fieldLabels[key])}</th>)}</tr></thead>
       <tbody>{report.items.map((item, index) =>
         <tr key={index} className={isAbnormalFlag(item.flag) ? 'report-abnormal' : undefined}>
           {columns.map(key => <td key={key}>{hasText(item[key]) ? item[key] : '—'}</td>)}
@@ -62,11 +137,11 @@ function RecordDetail({ report, t }: Props<MedicalRecord>) {
   return <>
     {sections(report, ['chiefComplaint', 'presentIllness', 'pastMedicalHistory', 'drugAllergyHistory',
       'physicalExamination', 'auxiliaryExaminations'], t)}
-    {!!diagnoses?.length && <section><h3>{t('field_diagnoses')}</h3>
+    {!!diagnoses?.length && <section><h3>{t(`诊断`)}</h3>
       {diagnoses.map((value, index) => <p key={index}>{value}</p>)}
     </section>}
     {!!(before.length || prescriptions?.length || after.length) && <section>
-      <h3>{t('field_plan')}</h3>
+      <h3>{t(`处理意见`)}</h3>
       {before}
       {!!prescriptions?.length && <section><h3>{t('field_prescriptions')}</h3>
         <Medicines items={prescriptions} t={t} />
@@ -86,21 +161,21 @@ function PrescriptionDetail({ report, t }: Props<PrescriptionReport>) {
 const commonFields = ['date', 'hospital', 'dept', 'patientName', 'patientNo', 'sex', 'age', 'visit',
   'recordNo', 'outpatientNo', 'inpatientNo', 'ward', 'bedNo', 'reportNo', 'orderNo', 'orderDept',
   'orderDr', 'reporter', 'reviewer', 'orderDiag', 'urgent', 'method', 'orderedAt', 'reportedAt',
-  'reviewedAt', 'publishedAt', 'notes']
+  'reviewedAt', 'publishedAt', 'notes'] as const
 const extraFields = {
   lab: ['sample', 'sampleNo', 'sampleState', 'collectedAt', 'receivedAt', 'testedAt', 'tester'],
   exam: ['examAt', 'examiner'],
   record: ['visitedAt', 'physician'],
   prescription: ['category', 'copyType', 'institutionCode', 'pickupCode', 'paymentType', 'allergyTest',
     'pharmacy', 'dispenser', 'referenceAmount'],
-}
+} as const
 const itemFields = ['method', 'sample', 'lod', 'loq', 'notes'] as const
 
 function BasicInfo({ report, t }: Props<HealthReport>) {
   return <AntCollapse>
-    <AntCollapse.Panel key="basic" title={t('reportBasic')}>
+    <AntCollapse.Panel key="basic" title={t(`基础信息`)}>
       <dl>
-        <div><dt>{t('field_type')}</dt><dd>{t(reportMeta[report.type].label)}</dd></div>
+        <div><dt>{t(`类型`)}</dt><dd>{t(reportMeta[report.type].label)}</dd></div>
         {fields(report, commonFields, t)}
         {fields(report, extraFields[report.type], t)}
       </dl>
@@ -118,7 +193,7 @@ export function ReportDetail({ report, t, onClose }: Props<HealthReport> & { onC
   return <AntPopup visible getContainer={() => appEl} className="report-popup" mask={false}>
     <div className="report-heading" style={{ borderColor: color }}>
       <h2>{report.name}</h2><strong style={{ color }}>{t(label)}</strong>
-      <AntButton size="small" ref={button => button?.nativeElement?.focus({ preventScroll: true })} onClick={onClose}>{t('reportClose')}</AntButton>
+      <AntButton size="small" ref={button => button?.nativeElement?.focus({ preventScroll: true })} onClick={onClose}>{t(`关闭`)}</AntButton>
     </div>
     <div className="report-body">
       {report.type === ReportType.lab && <LabDetail report={report} t={t} />}

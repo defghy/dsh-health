@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { errorMessages } from '@client/messages'
 import type { SyncStatus } from '@host/types'
 import { appEl } from '@client/global'
 import { reqRetrySync, reqSyncStatus } from '@client/api'
@@ -63,7 +64,7 @@ export function SyncFeedback({ t }: { t: Translate }) {
   if (!error && (!status || status.state === 'idle')) return null
 
   const failure = error ?? (status?.state === 'failed' ? status.error : undefined)
-  const label = t(failure ?? (status?.state === 'running' ? 'syncRunning' : 'syncPending'))
+  const label = t(failure ? errorMessages[failure] : status?.state === 'running' ? '正在同步到 GitHub…' : '本地变更等待同步到 GitHub')
   const retryAction = error ? pollNow.current : retrying ? undefined : retry
 
   return (

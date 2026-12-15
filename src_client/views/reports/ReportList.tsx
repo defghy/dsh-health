@@ -24,17 +24,17 @@ export function ReportList({ reports, t }: { reports: HealthReport[]; t: Transla
   return <>
     <div className="health-actions report-dates">
       <AntButton size="small" onClick={() => setCalendar(true)}>
-        {range ? range.map(shortDate).join(' ' + t('reportTo') + ' ') : t('reportRange')} ▾
+        {range ? range.map(shortDate).join(' ' + t(`至`) + ' ') : t(`选择日期范围`)} ▾
       </AntButton>
-      <AntButton size="small" onClick={() => setRange(recentRange())}>{t('reportRecent')}</AntButton>
+      <AntButton size="small" onClick={() => setRange(recentRange())}>{t(`最近 90 天`)}</AntButton>
       <AntButton size="small" color={!range ? 'primary' : 'default'} onClick={() => setRange(null)}>
-        {t('reportAll')}
+        {t(`全部时间`)}
       </AntButton>
     </div>
     {calendar && <AntConfigProvider locale={t('reportLocale') === 'en' ? enUS : zhCN}>
       <AntCalendarPicker visible selectionMode="range" defaultValue={range}
         min={earliest < start ? earliest : start} max={latest > today ? latest : today}
-        getContainer={() => appEl} popupClassName="report-calendar" title={t('reportRange')}
+        getContainer={() => appEl} popupClassName="report-calendar" title={t(`选择日期范围`)}
         popupBodyStyle={{ minHeight: 0, maxHeight: '100%' }}
         onConfirm={value => value && setRange(value)} onClose={() => setCalendar(false)} closeOnMaskClick />
     </AntConfigProvider>}
@@ -51,22 +51,22 @@ export function ReportList({ reports, t }: { reports: HealthReport[]; t: Transla
       })}
     </div>
     {!visible.length && <div className="health-actions">
-      {t('reportNoMatches')}
+      {t(`没有符合条件的报告`)}
       <AntButton size="small" onClick={() => { setRange(recentRange()); setTypes(reportTypes) }}>
-        {t('reportReset')}
+        {t(`重置筛选`)}
       </AntButton>
     </div>}
     {visible.map(({ id, report, time }) => {
       const { label, color } = reportMeta[report.type]
       return <AntCard key={id} className="health-card report-card">
         <div className="report-heading"><h2>{report.name}</h2><strong style={{ color }}>{t(label)}</strong></div>
-        <p className="health-muted">{time?.text ?? t('reportUnknown')}</p>
+        <p className="health-muted">{time?.text ?? t(`时间未知`)}</p>
         <div className="health-actions">
-          <AntButton size="small" disabled>{t('reportOriginal')}</AntButton>
+          <AntButton size="small" disabled>{t(`查看原件`)}</AntButton>
           <AntButton size="small" color="primary" onClick={event => {
             trigger.current = event.currentTarget
             setSelected(report)
-          }}>{t('reportDetail')}</AntButton>
+          }}>{t(`查看详情`)}</AntButton>
         </div>
       </AntCard>
     })}

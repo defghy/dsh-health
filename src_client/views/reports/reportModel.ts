@@ -12,7 +12,7 @@ type ReportMeta = {
 export const reportMeta: ReportMeta = {
   [ReportType.lab]: { label: 'reportLab', color: '#1664C0', times: ['reportedAt', 'testedAt', 'date'] },
   [ReportType.exam]: { label: 'reportExam', color: '#08786B', times: ['reportedAt', 'examAt', 'date'] },
-  [ReportType.record]: { label: 'reportRecord', color: '#7546B8', times: ['visitedAt', 'date'] },
+  [ReportType.record]: { label: '病历', color: '#7546B8', times: ['visitedAt', 'date'] },
   [ReportType.prescription]: { label: 'reportPrescription', color: '#A45109', times: ['orderedAt', 'date'] },
 }
 

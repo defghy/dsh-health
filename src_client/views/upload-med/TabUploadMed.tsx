@@ -156,7 +156,7 @@ export function TabUploadMed({ t, sessionNavigation }: {
     }, 'medicalFolderEmpty')
   }
 
-  const [patientPromptBefore, patientPromptAfter] = t('medicalPatientRequired').split('{patients}')
+  const [patientPromptBefore, patientPromptAfter] = t(`请先在「{patients}」中选择当前患者。`).split('{patients}')
 
   return (
     <div className="health-stack">

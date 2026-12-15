@@ -10,9 +10,9 @@ import reportCss from './TabMedInfo.css?inline'
 export function TabMedInfo({ t }: { t: Translate }) {
   const { data, failure, loading } = usePatients()
   if (failure) return <RequestError {...failure} retry={failure.retry ?? loadPatients} t={t} />
-  if (loading || !data) return <Progress label={t('patientsLoading')} />
+  if (loading || !data) return <Progress label={t(`正在读取患者档案…`)} />
   if (!data.current) {
-    const [before, after] = t('medicalPatientRequired').split('{patients}')
+    const [before, after] = t(`请先在「{patients}」中选择当前患者。`).split('{patients}')
     return <AntCard className="health-card">{before}<Link to="/me/patients">{t(`患者管理`)}</Link>{after}</AntCard>
   }
   return <PatientReports key={data.bindingId + '/' + data.current.key}
@@ -47,8 +47,8 @@ function PatientReports({ bindingId, patientKey, t }: { bindingId: string; patie
   }, [bindingId, patientKey, attempt, navigate])
 
   if (error) return <RequestError message={error} retry={() => setAttempt(attempt + 1)} t={t} />
-  if (!reports) return <Progress label={t('reportsLoading')} />
-  if (!reports.length) return <AntCard className="health-card">{t('reportsEmpty')}</AntCard>
+  if (!reports) return <Progress label={t(`正在读取报告…`)} />
+  if (!reports.length) return <AntCard className="health-card">{t(`暂无报告`)}</AntCard>
   return <>
     <style>{reportCss}</style>
     <ReportList reports={reports} t={t} />

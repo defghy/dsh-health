@@ -34,7 +34,7 @@ export function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean;
 
   return (
     <div className="health-main">
-      {error ? <RequestError message={error} retry={() => void start()} t={t} /> : <Progress label={t('loading')} />}
+      {error ? <RequestError message={error} retry={() => void start()} t={t} /> : <Progress label={t(`正在检查 GitHub 授权和仓库…`)} />}
     </div>
   )
 }

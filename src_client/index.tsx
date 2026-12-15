@@ -84,7 +84,7 @@ export function apply(ctx: ClientContext) {
       {
         name: 'sidebar.panellist',
         id: panelId,
-        label: () => t('panel'),
+        label: () => t(`Health · 医疗报告`),
         locale,
       },
       HealthIcon

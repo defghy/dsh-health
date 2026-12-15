@@ -32,7 +32,7 @@ export function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }
     if (error) {
       return <RequestError message={error} retry={() => void load()} t={t} />
     } else if (!checked) {
-      return <Progress label={t('loading')} />
+      return <Progress label={t(`正在检查 GitHub 授权和仓库…`)} />
     } else {
       return <GithubBinding initialStep={initialStep} onDone={onDone} onBindingChanged={onBindingChanged} t={t} />
     }
