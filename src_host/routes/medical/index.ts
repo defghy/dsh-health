@@ -15,8 +15,9 @@ async function handleMedical(request: Request) {
       return Response.json(await getMedicalStatus())
     case 'upload':
       return uploadMedicalFile(request)
+    case 'preview-batch':
     case 'upload-batch':
-      return uploadMedicalBatch(request)
+      return uploadMedicalBatch(request, action)
     default:
       return Response.json({ ok: false, error: 'medicalFileInvalid' } satisfies MedicalUploadResult)
   }

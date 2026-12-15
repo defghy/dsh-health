@@ -146,6 +146,13 @@ export type MedicalStatusResult = MedicalFailureResult | {
 
 export type MedicalUploadResult = MedicalFailureResult | { ok: true; duplicate: boolean; state: MedicalFileState }
 
+export type MedicalPreviewResult = MedicalFailureResult | {
+  ok: true
+  files: { name: string; index: number }[]
+  duplicates: number
+  failed: number
+}
+
 export type MedicalUploadBatchResult = MedicalFailureResult | {
   ok: true
   uploaded: number

@@ -4,7 +4,7 @@ import {
   MedicalFailure, activeMedicalBatch, medicalFileName, readMedicalState, saveMedicalFile, saveMedicalQueue,
 } from '@host/medical/queue'
 import { wakeMedicalQueue } from '@host/medical/worker'
-import type { GitHubRepository, MedicalError, MedicalUploadResult } from '@host/types'
+import type { GitHubRepository, MedicalError, MedicalPreviewResult, MedicalUploadResult } from '@host/types'
 import { PatientFailure, parsePatients, readPatientFile } from '@host/routes/patients/state'
 import { selectedPatient } from '@host/routes/patients/utils'
 
@@ -31,43 +31,86 @@ export function medicalUploadError(error: unknown): MedicalError {
   return error instanceof MedicalFailure || error instanceof PatientFailure ? error.code : 'medicalUploadFailed'
 }
 
-/** 在仓库锁内校验绑定与患者，然后登记本次选取的文件。 */
+async function uploadRepository() {
+  const repository = await getBinding()
+  if (!repository) throw new MedicalFailure('bindingChanged')
+  if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) {
+    throw new MedicalFailure('medicalPatientRequired')
+  }
+  return repository
+}
+
+/** 预检和正式上传共用去重规则，允许重新提交失败的原件。 */
+async function uploadState(repository: GitHubRepository) {
+  const state = await readMedicalState(repository)
+  const { queue, rawFiles } = state
+  const active = activeMedicalBatch(queue, repository.id)
+  function duplicateState(savedName: string) {
+    const existing = rawFiles[savedName]?.state
+    if (existing === 'succeeded' || active?.files.includes(savedName)) return existing ?? 'parsing'
+    if (existing === 'queued' && queue.files.some(item => item.savedName === savedName && item.state === 'queued')) {
+      return existing
+    }
+  }
+  async function checkFile(file: FormDataEntryValue) {
+    if (!validMedicalFile(file)) throw new MedicalFailure('medicalFileInvalid')
+    const contents = Buffer.from(await file.arrayBuffer())
+    const savedName = medicalFileName(file, contents)
+    return { name: file.name, contents, savedName, duplicate: duplicateState(savedName) }
+  }
+  return { state, checkFile }
+}
+
+/** 仅预检，不保存原件或启动解析，保留原下标以区分不同子目录中的同名文件。 */
+export function previewMedicalFiles(files: FormDataEntryValue[]): Promise<MedicalPreviewResult> {
+  return repoQueue.add(async () => {
+    const { checkFile } = await uploadState(await uploadRepository())
+    const seen = new Set<string>()
+    const result: MedicalPreviewResult = { ok: true, files: [], duplicates: 0, failed: 0 }
+    for (const [index, file] of files.entries()) {
+      try {
+        const { name, savedName, duplicate } = await checkFile(file)
+        if (seen.has(savedName) || duplicate) result.duplicates++
+        else {
+          seen.add(savedName)
+          result.files.push({ name, index })
+        }
+      } catch (error) {
+        if (!(error instanceof MedicalFailure)) throw error
+        result.failed++
+      }
+    }
+    return result
+  })
+}
+
 export function submitMedicalFiles(files: FormDataEntryValue[]): Promise<MedicalUploadSubmission> {
   return repoQueue.add(async () => {
-    const repository = await getBinding()
-    if (!repository) return { ok: false, error: 'bindingChanged' } as const
-    if (!selectedPatient(repository, parsePatients(await readPatientFile(repository)))) {
-      return { ok: false, error: 'medicalPatientRequired' } as const
-    }
+    const repository = await uploadRepository()
     return { ok: true, files: await uploadMedicalFiles(repository, files) } as const
   })
 }
 
 /** 在同一仓库锁内登记一次选取的有效文件，然后唤醒解析。 */
 async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataEntryValue[]) {
-  const state = await readMedicalState(repository)
+  const { state, checkFile } = await uploadState(repository)
   const { queue, rawFiles } = state
-  const active = activeMedicalBatch(queue, repository.id)
   const pending: typeof queue.files = []
   const results: MedicalUploadResult[] = []
   for (const file of files) {
     try {
-      if (!validMedicalFile(file)) throw new MedicalFailure('medicalFileInvalid')
-      const contents = Buffer.from(await file.arrayBuffer())
-      const savedName = medicalFileName(file, contents)
-      const existing = rawFiles[savedName]
-      let record = queue.files.find(item => item.savedName === savedName)
-      if (existing?.state === 'succeeded' || (existing?.state === 'queued' && record?.state === 'queued')
-          || active?.files.includes(savedName)) {
-        results.push({ ok: true, duplicate: true, state: existing?.state ?? 'parsing' })
+      const { name, contents, savedName, duplicate } = await checkFile(file)
+      if (duplicate) {
+        results.push({ ok: true, duplicate: true, state: duplicate })
         continue
       }
       await saveMedicalFile(repository, savedName, contents)
+      let record = queue.files.find(item => item.savedName === savedName)
       if (record) {
         record.state = 'queued'
         delete record.batchId
       } else {
-        record = { originalName: file.name, savedName, sequence: queue.files.length + 1, state: 'queued' }
+        record = { originalName: name, savedName, sequence: queue.files.length + 1, state: 'queued' }
         queue.files.push(record)
       }
       pending.push(record)
