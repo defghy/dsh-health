@@ -16553,6 +16553,653 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			ReportType["prescription"] = "prescription";
 			return ReportType;
 		}({});
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/constants.js
+		/**
+		* @constant
+		* @name maxTime
+		* @summary Maximum allowed time.
+		*
+		* @example
+		* import { maxTime } from "./constants/date-fns/constants";
+		*
+		* const isValid = 8640000000000001 <= maxTime;
+		* //=> false
+		*
+		* new Date(8640000000000001);
+		* //=> Invalid Date
+		*/
+		var maxTime = Math.pow(10, 8) * 24 * 60 * 60 * 1e3;
+		/**
+		* @constant
+		* @name minTime
+		* @summary Minimum allowed time.
+		*
+		* @example
+		* import { minTime } from "./constants/date-fns/constants";
+		*
+		* const isValid = -8640000000000001 >= minTime;
+		* //=> false
+		*
+		* new Date(-8640000000000001)
+		* //=> Invalid Date
+		*/
+		var minTime = -maxTime;
+		/**
+		* @constant
+		* @name millisecondsInMinute
+		* @summary Milliseconds in 1 minute
+		*/
+		var millisecondsInMinute = 6e4;
+		/**
+		* @constant
+		* @name millisecondsInHour
+		* @summary Milliseconds in 1 hour
+		*/
+		var millisecondsInHour = 36e5;
+		/**
+		* @constant
+		* @name constructFromSymbol
+		* @summary Symbol enabling Date extensions to inherit properties from the reference date.
+		*
+		* The symbol is used to enable the `constructFrom` function to construct a date
+		* using a reference date and a value. It allows to transfer extra properties
+		* from the reference date to the new date. It's useful for extensions like
+		* [`TZDate`](https://github.com/date-fns/tz) that accept a time zone as
+		* a constructor argument.
+		*/
+		var constructFromSymbol = Symbol.for("constructDateFrom");
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/constructFrom.js
+		/**
+		* @name constructFrom
+		* @category Generic Helpers
+		* @summary Constructs a date using the reference date and the value
+		*
+		* @description
+		* The function constructs a new date using the constructor from the reference
+		* date and the given value. It helps to build generic functions that accept
+		* date extensions.
+		*
+		* It defaults to `Date` if the passed reference date is a number or a string.
+		*
+		* Starting from v3.7.0, it allows to construct a date using `[Symbol.for("constructDateFrom")]`
+		* enabling to transfer extra properties from the reference date to the new date.
+		* It's useful for extensions like [`TZDate`](https://github.com/date-fns/tz)
+		* that accept a time zone as a constructor argument.
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		*
+		* @param date - The reference date to take constructor from
+		* @param value - The value to create the date
+		*
+		* @returns Date initialized using the given date and value
+		*
+		* @example
+		* import { constructFrom } from "./constructFrom/date-fns";
+		*
+		* // A function that clones a date preserving the original type
+		* function cloneDate<DateType extends Date>(date: DateType): DateType {
+		*   return constructFrom(
+		*     date, // Use constructor from the given date
+		*     date.getTime() // Use the date value to create a new date
+		*   );
+		* }
+		*/
+		function constructFrom(date, value) {
+			if (typeof date === "function") return date(value);
+			if (date && typeof date === "object" && constructFromSymbol in date) return date[constructFromSymbol](value);
+			if (date instanceof Date) return new date.constructor(value);
+			return new Date(value);
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/toDate.js
+		/**
+		* @name toDate
+		* @category Common Helpers
+		* @summary Convert the given argument to an instance of Date.
+		*
+		* @description
+		* Convert the given argument to an instance of Date.
+		*
+		* If the argument is an instance of Date, the function returns its clone.
+		*
+		* If the argument is a number, it is treated as a timestamp.
+		*
+		* If the argument is none of the above, the function returns Invalid Date.
+		*
+		* Starting from v3.7.0, it clones a date using `[Symbol.for("constructDateFrom")]`
+		* enabling to transfer extra properties from the reference date to the new date.
+		* It's useful for extensions like [`TZDate`](https://github.com/date-fns/tz)
+		* that accept a time zone as a constructor argument.
+		*
+		* **Note**: *all* Date arguments passed to any *date-fns* function is processed by `toDate`.
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+		*
+		* @param argument - The value to convert
+		*
+		* @returns The parsed date in the local time zone
+		*
+		* @example
+		* // Clone the date:
+		* const result = toDate(new Date(2014, 1, 11, 11, 30, 30))
+		* //=> Tue Feb 11 2014 11:30:30
+		*
+		* @example
+		* // Convert the timestamp to date:
+		* const result = toDate(1392098430000)
+		* //=> Tue Feb 11 2014 11:30:30
+		*/
+		function toDate(argument, context) {
+			return constructFrom(context || argument, argument);
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/addDays.js
+		/**
+		* The {@link addDays} function options.
+		*/
+		/**
+		* @name addDays
+		* @category Day Helpers
+		* @summary Add the specified number of days to the given date.
+		*
+		* @description
+		* Add the specified number of days to the given date.
+		*
+		* **You don't need date-fns\***:
+		*
+		* Temporal has a built-in `add` method on all its classes:
+		*
+		* - [`Temporal.Instant.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/add)
+		* - [`Temporal.PlainDate.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDate/add)
+		* - [`Temporal.PlainDateTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDateTime/add)
+		* - [`Temporal.PlainTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/add)
+		* - [`Temporal.PlainYearMonth.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/add)
+		* - [`Temporal.ZonedDateTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/add)
+		*
+		* \* **Not really**, see: https://date-fns.org/you-dont-need-date-fns
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+		*
+		* @param date - The date to be changed
+		* @param amount - The amount of days to be added.
+		* @param options - An object with options
+		*
+		* @returns The new date with the days added
+		*
+		* @example
+		* // Add 10 days to 1 September 2014:
+		* const result = addDays(new Date(2014, 8, 1), 10)
+		* //=> Thu Sep 11 2014 00:00:00
+		*
+		* @example
+		* // Using Temporal:
+		* // Add 10 days to 1 September 2014:
+		* Temporal.PlainDate.from("2014-09-01").add({ days: 10 }).toString();
+		* //=> "2014-09-11"
+		*/
+		function addDays(date, amount, options) {
+			const _date = toDate(date, options?.in);
+			if (isNaN(amount)) return constructFrom(options?.in || date, NaN);
+			if (!amount) return _date;
+			_date.setDate(_date.getDate() + amount);
+			return _date;
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/startOfDay.js
+		/**
+		* The {@link startOfDay} function options.
+		*/
+		/**
+		* @name startOfDay
+		* @category Day Helpers
+		* @summary Return the start of a day for the given date.
+		*
+		* @description
+		* Return the start of a day for the given date.
+		* The result will be in the local timezone.
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+		*
+		* @param date - The original date
+		* @param options - The options
+		*
+		* @returns The start of a day
+		*
+		* @example
+		* // The start of a day for 2 September 2014 11:55:00:
+		* const result = startOfDay(new Date(2014, 8, 2, 11, 55, 0))
+		* //=> Tue Sep 02 2014 00:00:00
+		*/
+		function startOfDay(date, options) {
+			const _date = toDate(date, options?.in);
+			_date.setHours(0, 0, 0, 0);
+			return _date;
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/isDate.js
+		/**
+		* @name isDate
+		* @category Common Helpers
+		* @summary Is the given value a date?
+		*
+		* @description
+		* Returns true if the given value is an instance of Date. The function works for dates transferred across iframes.
+		*
+		* @param value - The value to check
+		*
+		* @returns True if the given value is a date
+		*
+		* @example
+		* // For a valid date:
+		* const result = isDate(new Date())
+		* //=> true
+		*
+		* @example
+		* // For an invalid date:
+		* const result = isDate(new Date(NaN))
+		* //=> true
+		*
+		* @example
+		* // For some value:
+		* const result = isDate('2014-02-31')
+		* //=> false
+		*
+		* @example
+		* // For an object:
+		* const result = isDate({})
+		* //=> false
+		*/
+		function isDate(value) {
+			return value instanceof Date || typeof value === "object" && Object.prototype.toString.call(value) === "[object Date]";
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/isValid.js
+		/**
+		* @name isValid
+		* @category Common Helpers
+		* @summary Is the given date valid?
+		*
+		* @description
+		* Returns false if argument is Invalid Date and true otherwise.
+		* Argument is converted to Date using `toDate`. See [toDate](https://date-fns.org/docs/toDate)
+		* Invalid Date is a Date, whose time value is NaN.
+		*
+		* Time value of Date: http://es5.github.io/#x15.9.1.1
+		*
+		* @param date - The date to check
+		*
+		* @returns The date is valid
+		*
+		* @example
+		* // For the valid date:
+		* const result = isValid(new Date(2014, 1, 31))
+		* //=> true
+		*
+		* @example
+		* // For the value, convertible into a date:
+		* const result = isValid(1393804800000)
+		* //=> true
+		*
+		* @example
+		* // For the invalid date:
+		* const result = isValid(new Date(''))
+		* //=> false
+		*/
+		function isValid(date) {
+			return !(!isDate(date) && typeof date !== "number" || isNaN(+toDate(date)));
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/_lib/addLeadingZeros.js
+		function addLeadingZeros(number, targetLength) {
+			return (number < 0 ? "-" : "") + Math.abs(number).toString().padStart(targetLength, "0");
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/_lib/format/lightFormatters.js
+		var lightFormatters = {
+			y(date, token) {
+				const signedYear = date.getFullYear();
+				const year = signedYear > 0 ? signedYear : 1 - signedYear;
+				return addLeadingZeros(token === "yy" ? year % 100 : year, token.length);
+			},
+			M(date, token) {
+				const month = date.getMonth();
+				return token === "M" ? String(month + 1) : addLeadingZeros(month + 1, 2);
+			},
+			d(date, token) {
+				return addLeadingZeros(date.getDate(), token.length);
+			},
+			a(date, token) {
+				const dayPeriodEnumValue = date.getHours() / 12 >= 1 ? "pm" : "am";
+				switch (token) {
+					case "a":
+					case "aa": return dayPeriodEnumValue.toUpperCase();
+					case "aaa": return dayPeriodEnumValue;
+					case "aaaaa": return dayPeriodEnumValue[0];
+					default: return dayPeriodEnumValue === "am" ? "a.m." : "p.m.";
+				}
+			},
+			h(date, token) {
+				return addLeadingZeros(date.getHours() % 12 || 12, token.length);
+			},
+			H(date, token) {
+				return addLeadingZeros(date.getHours(), token.length);
+			},
+			m(date, token) {
+				return addLeadingZeros(date.getMinutes(), token.length);
+			},
+			s(date, token) {
+				return addLeadingZeros(date.getSeconds(), token.length);
+			},
+			S(date, token) {
+				const numberOfDigits = token.length;
+				const milliseconds = date.getMilliseconds();
+				return addLeadingZeros(Math.trunc(milliseconds * Math.pow(10, numberOfDigits - 3)), token.length);
+			}
+		};
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/subDays.js
+		/**
+		* The {@link subDays} function options.
+		*/
+		/**
+		* @name subDays
+		* @category Day Helpers
+		* @summary Subtract the specified number of days from the given date.
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+		*
+		* @param date - The date to be changed
+		* @param amount - The amount of days to be subtracted.
+		* @param options - An object with options
+		*
+		* @returns The new date with the days subtracted
+		*
+		* @example
+		* // Subtract 10 days from 1 September 2014:
+		* const result = subDays(new Date(2014, 8, 1), 10)
+		* //=> Fri Aug 22 2014 00:00:00
+		*/
+		function subDays(date, amount, options) {
+			return addDays(date, -amount, options);
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/lightFormat.js
+		var formattingTokensRegExp = /(\w)\1*|''|'(''|[^'])+('|$)|./g;
+		var escapedStringRegExp = /^'([^]*?)'?$/;
+		var doubleQuoteRegExp = /''/g;
+		var unescapedLatinCharacterRegExp = /[a-zA-Z]/;
+		/**
+		* @private
+		*/
+		/**
+		* @name lightFormat
+		* @category Common Helpers
+		* @summary Format the date.
+		*
+		* @description
+		* Return the formatted date string in the given format. Unlike `format`,
+		* `lightFormat` doesn't use locales and outputs date using the most popular tokens.
+		*
+		* > ⚠️ Please note that the `lightFormat` tokens differ from Moment.js and other libraries.
+		* > See: https://github.com/date-fns/date-fns/blob/master/docs/unicodeTokens.md
+		*
+		* The characters wrapped between two single quotes characters (') are escaped.
+		* Two single quotes in a row, whether inside or outside a quoted sequence, represent a 'real' single quote.
+		*
+		* Format of the string is based on Unicode Technical Standard #35:
+		* https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table
+		*
+		* Accepted patterns:
+		* | Unit                            | Pattern | Result examples                   |
+		* |---------------------------------|---------|-----------------------------------|
+		* | AM, PM                          | a..aaa  | AM, PM                            |
+		* |                                 | aaaa    | a.m., p.m.                        |
+		* |                                 | aaaaa   | a, p                              |
+		* | Calendar year                   | y       | 44, 1, 1900, 2017                 |
+		* |                                 | yy      | 44, 01, 00, 17                    |
+		* |                                 | yyy     | 044, 001, 000, 017                |
+		* |                                 | yyyy    | 0044, 0001, 1900, 2017            |
+		* | Month (formatting)              | M       | 1, 2, ..., 12                     |
+		* |                                 | MM      | 01, 02, ..., 12                   |
+		* | Day of month                    | d       | 1, 2, ..., 31                     |
+		* |                                 | dd      | 01, 02, ..., 31                   |
+		* | Hour [1-12]                     | h       | 1, 2, ..., 11, 12                 |
+		* |                                 | hh      | 01, 02, ..., 11, 12               |
+		* | Hour [0-23]                     | H       | 0, 1, 2, ..., 23                  |
+		* |                                 | HH      | 00, 01, 02, ..., 23               |
+		* | Minute                          | m       | 0, 1, ..., 59                     |
+		* |                                 | mm      | 00, 01, ..., 59                   |
+		* | Second                          | s       | 0, 1, ..., 59                     |
+		* |                                 | ss      | 00, 01, ..., 59                   |
+		* | Fraction of second              | S       | 0, 1, ..., 9                      |
+		* |                                 | SS      | 00, 01, ..., 99                   |
+		* |                                 | SSS     | 000, 001, ..., 999                |
+		* |                                 | SSSS    | ...                               |
+		*
+		* @param date - The original date
+		* @param format - The string of tokens
+		*
+		* @returns The formatted date string
+		*
+		* @throws `Invalid time value` if the date is invalid
+		* @throws format string contains an unescaped latin alphabet character
+		*
+		* @example
+		* const result = lightFormat(new Date(2014, 1, 11), 'yyyy-MM-dd')
+		* //=> '2014-02-11'
+		*/
+		function lightFormat(date, formatStr) {
+			const date_ = toDate(date);
+			if (!isValid(date_)) throw new RangeError("Invalid time value");
+			const tokens = formatStr.match(formattingTokensRegExp);
+			if (!tokens) return "";
+			return tokens.map((substring) => {
+				if (substring === "''") return "'";
+				const firstCharacter = substring[0];
+				if (firstCharacter === "'") return cleanEscapedString(substring);
+				const formatter = lightFormatters[firstCharacter];
+				if (formatter) return formatter(date_, substring);
+				if (firstCharacter.match(unescapedLatinCharacterRegExp)) throw new RangeError("Format string contains an unescaped latin alphabet character `" + firstCharacter + "`");
+				return substring;
+			}).join("");
+		}
+		function cleanEscapedString(input) {
+			const matches = input.match(escapedStringRegExp);
+			if (!matches) return input;
+			return matches[1].replace(doubleQuoteRegExp, "'");
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/parseISO.js
+		/**
+		* The {@link parseISO} function options.
+		*/
+		/**
+		* @name parseISO
+		* @category Common Helpers
+		* @summary Parse ISO string
+		*
+		* @description
+		* Parse the given string in ISO 8601 format and return an instance of Date.
+		*
+		* Function accepts complete ISO 8601 formats as well as partial implementations.
+		* ISO 8601: http://en.wikipedia.org/wiki/ISO_8601
+		*
+		* If the argument isn't a string, the function cannot parse the string or
+		* the values are invalid, it returns Invalid Date.
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+		*
+		* @param argument - The value to convert
+		* @param options - An object with options
+		*
+		* @returns The parsed date in the local time zone
+		*
+		* @example
+		* // Convert string '2014-02-11T11:30:30' to date:
+		* const result = parseISO('2014-02-11T11:30:30')
+		* //=> Tue Feb 11 2014 11:30:30
+		*
+		* @example
+		* // Convert string '+02014101' to date,
+		* // if the additional number of digits in the extended year format is 1:
+		* const result = parseISO('+02014101', { additionalDigits: 1 })
+		* //=> Fri Apr 11 2014 00:00:00
+		*/
+		function parseISO(argument, options) {
+			const invalidDate = () => constructFrom(options?.in, NaN);
+			const additionalDigits = options?.additionalDigits ?? 2;
+			const dateStrings = splitDateString(argument);
+			let date;
+			if (dateStrings.date) {
+				const parseYearResult = parseYear(dateStrings.date, additionalDigits);
+				date = parseDate(parseYearResult.restDateString, parseYearResult.year);
+			}
+			if (!date || isNaN(+date)) return invalidDate();
+			const timestamp = +date;
+			let time = 0;
+			let offset;
+			if (dateStrings.time) {
+				time = parseTime(dateStrings.time);
+				if (isNaN(time)) return invalidDate();
+			}
+			if (dateStrings.timezone) {
+				offset = parseTimezone(dateStrings.timezone);
+				if (isNaN(offset)) return invalidDate();
+			} else {
+				const tmpDate = new Date(timestamp + time);
+				const result = toDate(0, options?.in);
+				result.setFullYear(tmpDate.getUTCFullYear(), tmpDate.getUTCMonth(), tmpDate.getUTCDate());
+				result.setHours(tmpDate.getUTCHours(), tmpDate.getUTCMinutes(), tmpDate.getUTCSeconds(), tmpDate.getUTCMilliseconds());
+				return result;
+			}
+			return toDate(timestamp + time + offset, options?.in);
+		}
+		var patterns = {
+			dateTimeDelimiter: /[T ]/,
+			timeZoneDelimiter: /[Z ]/i,
+			timezone: /([Z+-].*)$/
+		};
+		var dateRegex = /^-?(?:(\d{3})|(\d{2})(?:-?(\d{2}))?|W(\d{2})(?:-?(\d{1}))?|)$/;
+		var timeRegex = /^(\d{2}(?:[.,]\d*)?)(?::?(\d{2}(?:[.,]\d*)?))?(?::?(\d{2}(?:[.,]\d*)?))?$/;
+		var timezoneRegex = /^([+-])(\d{2})(?::?(\d{2}))?$/;
+		function splitDateString(dateString) {
+			const dateStrings = {};
+			const array = dateString.split(patterns.dateTimeDelimiter);
+			let timeString;
+			if (array.length > 2) return dateStrings;
+			if (/:/.test(array[0])) timeString = array[0];
+			else {
+				dateStrings.date = array[0];
+				timeString = array[1];
+				if (patterns.timeZoneDelimiter.test(dateStrings.date)) {
+					dateStrings.date = dateString.split(patterns.timeZoneDelimiter)[0];
+					timeString = dateString.substr(dateStrings.date.length, dateString.length);
+				}
+			}
+			if (timeString) {
+				const token = patterns.timezone.exec(timeString);
+				if (token) {
+					dateStrings.time = timeString.replace(token[1], "");
+					dateStrings.timezone = token[1];
+				} else dateStrings.time = timeString;
+			}
+			return dateStrings;
+		}
+		function parseYear(dateString, additionalDigits) {
+			const regex = new RegExp("^(?:(\\d{4}|[+-]\\d{" + (4 + additionalDigits) + "})|(\\d{2}|[+-]\\d{" + (2 + additionalDigits) + "})$)");
+			const captures = dateString.match(regex);
+			if (!captures) return {
+				year: NaN,
+				restDateString: ""
+			};
+			const year = captures[1] ? parseInt(captures[1]) : null;
+			const century = captures[2] ? parseInt(captures[2]) : null;
+			return {
+				year: century === null ? year : century * 100,
+				restDateString: dateString.slice((captures[1] || captures[2]).length)
+			};
+		}
+		function parseDate(dateString, year) {
+			if (year === null) return /* @__PURE__ */ new Date(NaN);
+			const captures = dateString.match(dateRegex);
+			if (!captures) return /* @__PURE__ */ new Date(NaN);
+			const isWeekDate = !!captures[4];
+			const dayOfYear = parseDateUnit(captures[1]);
+			const month = parseDateUnit(captures[2]) - 1;
+			const day = parseDateUnit(captures[3]);
+			const week = parseDateUnit(captures[4]);
+			const dayOfWeek = parseDateUnit(captures[5]) - 1;
+			if (isWeekDate) {
+				if (!validateWeekDate(year, week, dayOfWeek)) return /* @__PURE__ */ new Date(NaN);
+				return dayOfISOWeekYear(year, week, dayOfWeek);
+			} else {
+				const date = /* @__PURE__ */ new Date(0);
+				if (!validateDate(year, month, day) || !validateDayOfYearDate(year, dayOfYear)) return /* @__PURE__ */ new Date(NaN);
+				date.setUTCFullYear(year, month, Math.max(dayOfYear, day));
+				return date;
+			}
+		}
+		function parseDateUnit(value) {
+			return value ? parseInt(value) : 1;
+		}
+		function parseTime(timeString) {
+			const captures = timeString.match(timeRegex);
+			if (!captures) return NaN;
+			const hours = parseTimeUnit(captures[1]);
+			const minutes = parseTimeUnit(captures[2]);
+			const seconds = parseTimeUnit(captures[3]);
+			if (!validateTime(hours, minutes, seconds)) return NaN;
+			return hours * millisecondsInHour + minutes * millisecondsInMinute + seconds * 1e3;
+		}
+		function parseTimeUnit(value) {
+			return value && parseFloat(value.replace(",", ".")) || 0;
+		}
+		function parseTimezone(timezoneString) {
+			if (timezoneString === "Z") return 0;
+			const captures = timezoneString.match(timezoneRegex);
+			if (!captures) return 0;
+			const sign = captures[1] === "+" ? -1 : 1;
+			const hours = parseInt(captures[2]);
+			const minutes = captures[3] && parseInt(captures[3]) || 0;
+			if (!validateTimezone(hours, minutes)) return NaN;
+			return sign * (hours * millisecondsInHour + minutes * millisecondsInMinute);
+		}
+		function dayOfISOWeekYear(isoWeekYear, week, day) {
+			const date = /* @__PURE__ */ new Date(0);
+			date.setUTCFullYear(isoWeekYear, 0, 4);
+			const fourthOfJanuaryDay = date.getUTCDay() || 7;
+			const diff = (week - 1) * 7 + day + 1 - fourthOfJanuaryDay;
+			date.setUTCDate(date.getUTCDate() + diff);
+			return date;
+		}
+		var daysInMonths = [
+			31,
+			null,
+			31,
+			30,
+			31,
+			30,
+			31,
+			31,
+			30,
+			31,
+			30,
+			31
+		];
+		function isLeapYearIndex(year) {
+			return year % 400 === 0 || year % 4 === 0 && year % 100 !== 0;
+		}
+		function validateDate(year, month, date) {
+			return month >= 0 && month <= 11 && date >= 1 && date <= (daysInMonths[month] || (isLeapYearIndex(year) ? 29 : 28));
+		}
+		function validateDayOfYearDate(year, dayOfYear) {
+			return dayOfYear >= 1 && dayOfYear <= (isLeapYearIndex(year) ? 366 : 365);
+		}
+		function validateWeekDate(_year, week, day) {
+			return week >= 1 && week <= 53 && day >= 0 && day <= 6;
+		}
+		function validateTime(hours, minutes, seconds) {
+			if (hours === 24) return minutes === 0 && seconds === 0;
+			return seconds >= 0 && seconds < 60 && minutes >= 0 && minutes < 60 && hours >= 0 && hours < 25;
+		}
+		function validateTimezone(_hours, minutes) {
+			return minutes >= 0 && minutes <= 59;
+		}
 		// src_client/views/reports/reportModel.ts
 		var reportMeta = {
 			[ReportType.lab]: {
@@ -16586,33 +17233,24 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		};
 		var reportTypes = Object.values(ReportType);
 		function recentRange(today = /* @__PURE__ */ new Date()) {
-			const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-			const start = new Date(end);
-			start.setDate(start.getDate() - 89);
-			return [start, end];
+			const end = startOfDay(today);
+			return [subDays(end, 89), end];
 		}
-		var pad = (value) => String(value).padStart(2, "0");
 		function shortDate(day) {
-			return [
-				day.getFullYear() % 100,
-				day.getMonth() + 1,
-				day.getDate()
-			].map(pad).join("-");
+			return lightFormat(day, "yy-MM-dd");
 		}
 		function reportTime(report) {
 			for (const key of reportMeta[report.type].times) {
 				const raw = report[key];
 				if (typeof raw !== "string") continue;
-				const match = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?$/.exec(raw.trim());
-				if (!match) continue;
-				const [, year, month, date, hour, minute] = match;
-				const day = new Date(+year, +month - 1, +date);
-				if (day.getFullYear() !== +year || day.getMonth() !== +month - 1 || day.getDate() !== +date) continue;
-				const time = hour ? " " + pad(+hour) + ":" + minute : "";
+				const value = raw.trim();
+				const date = parseISO(value);
+				if (!isValid(date)) continue;
+				const hasTime = value.includes(" ");
 				return {
-					day,
-					minutes: hour ? +hour * 60 + +minute : -1,
-					text: shortDate(day) + time
+					day: startOfDay(date),
+					minutes: hasTime ? date.getHours() * 60 + date.getMinutes() : -1,
+					text: hasTime ? lightFormat(date, "yy-MM-dd HH:mm") : shortDate(date)
 				};
 			}
 		}

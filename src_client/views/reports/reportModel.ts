@@ -1,3 +1,4 @@
+import { isValid, lightFormat, parseISO, startOfDay, subDays } from 'date-fns'
 import { ReportType, type HealthReport } from '@host/types'
 
 type ReportMeta = {
@@ -19,30 +20,28 @@ export const reportTypes = Object.values(ReportType)
 export type DateRange = [Date, Date]
 
 export function recentRange(today = new Date()): DateRange {
-  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  const start = new Date(end)
-  start.setDate(start.getDate() - 89)
-  return [start, end]
+  const end = startOfDay(today)
+  return [subDays(end, 89), end]
 }
-
-const pad = (value: number) => String(value).padStart(2, '0')
 
 export function shortDate(day: Date) {
-  return [day.getFullYear() % 100, day.getMonth() + 1, day.getDate()].map(pad).join('-')
+  return lightFormat(day, 'yy-MM-dd')
 }
 
-// 按原件上的本地日期取值，日期和时分分开比较，区分零点和缺少时间。
+// 区分只有日期的报告和明确记录了零点的报告。
 function reportTime(report: HealthReport) {
   for (const key of reportMeta[report.type].times) {
     const raw = report[key]
     if (typeof raw !== 'string') continue
-    const match = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?$/.exec(raw.trim())
-    if (!match) continue
-    const [, year, month, date, hour, minute] = match
-    const day = new Date(+year, +month - 1, +date)
-    if (day.getFullYear() !== +year || day.getMonth() !== +month - 1 || day.getDate() !== +date) continue
-    const time = hour ? ' ' + pad(+hour) + ':' + minute : ''
-    return { day, minutes: hour ? +hour * 60 + +minute : -1, text: shortDate(day) + time }
+    const value = raw.trim()
+    const date = parseISO(value)
+    if (!isValid(date)) continue
+    const hasTime = value.includes(' ')
+    return {
+      day: startOfDay(date),
+      minutes: hasTime ? date.getHours() * 60 + date.getMinutes() : -1,
+      text: hasTime ? lightFormat(date, 'yy-MM-dd HH:mm') : shortDate(date),
+    }
   }
 }
 
