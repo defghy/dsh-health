@@ -4,7 +4,7 @@ import { Progress, RequestError } from '@client/components/Controls'
 import type { Translate } from '@client/components/Controls'
 import { bindingErrorMessage, useGithub } from '@client/store/github'
 
-/** 启动检查页，读取 GitHub 绑定状态并跳转到病历页或对应的绑定步骤。 */
+/** 启动检查页，读取 GitHub 绑定状态并跳转到报告页或对应的绑定步骤。 */
 export function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean; refresh: boolean; t: Translate }) {
   const navigate = useNavigate()
   const initialize = useGithub(state => state.initialize)

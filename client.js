@@ -46,9 +46,9 @@ window.__ModuleLoader__.load({
 		react = __toESM(react);
 		react_dom = __toESM(react_dom);
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/can-use-dom.js
-		var canUseDom = !!(typeof window !== "undefined" && typeof document !== "undefined" && window.document && window.document.createElement);
+		var canUseDom$1 = !!(typeof window !== "undefined" && typeof document !== "undefined" && window.document && window.document.createElement);
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/global/index.js
-		if (canUseDom) document.addEventListener("touchstart", () => {}, true);
+		if (canUseDom$1) document.addEventListener("touchstart", () => {}, true);
 		// node_modules/.pnpm/tslib@2.9.1/node_modules/tslib/tslib.es6.mjs
 		function __rest(s, e) {
 			var t = {};
@@ -86,7 +86,7 @@ window.__ModuleLoader__.load({
 			});
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/locales/zh-CN.js
-		var typeTemplate$1 = "${label}不是一个有效的${type}";
+		var typeTemplate$2 = "${label}不是一个有效的${type}";
 		var zhCN = {
 			locale: "zh-CH",
 			common: {
@@ -148,19 +148,19 @@ window.__ModuleLoader__.load({
 						invalid: "${label}是一个无效日期"
 					},
 					types: {
-						string: typeTemplate$1,
-						method: typeTemplate$1,
-						array: typeTemplate$1,
-						object: typeTemplate$1,
-						number: typeTemplate$1,
-						date: typeTemplate$1,
-						boolean: typeTemplate$1,
-						integer: typeTemplate$1,
-						float: typeTemplate$1,
-						regexp: typeTemplate$1,
-						email: typeTemplate$1,
-						url: typeTemplate$1,
-						hex: typeTemplate$1
+						string: typeTemplate$2,
+						method: typeTemplate$2,
+						array: typeTemplate$2,
+						object: typeTemplate$2,
+						number: typeTemplate$2,
+						date: typeTemplate$2,
+						boolean: typeTemplate$2,
+						integer: typeTemplate$2,
+						float: typeTemplate$2,
+						regexp: typeTemplate$2,
+						email: typeTemplate$2,
+						url: typeTemplate$2,
+						hex: typeTemplate$2
 					},
 					string: {
 						len: "${label}须为${len}个字符",
@@ -217,10 +217,17 @@ window.__ModuleLoader__.load({
 			return defaultConfigRef.current;
 		}
 		var ConfigContext = react.default.createContext(null);
+		var ConfigProvider = (props) => {
+			const { children } = props, config = __rest(props, ["children"]);
+			const parentConfig = useConfig();
+			return react.default.createElement(ConfigContext.Provider, { value: Object.assign(Object.assign({}, parentConfig), config) }, children);
+		};
 		function useConfig() {
 			var _a;
 			return (_a = (0, react.useContext)(ConfigContext)) !== null && _a !== void 0 ? _a : getDefaultConfig();
 		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/config-provider/index.js
+		var config_provider_default = ConfigProvider;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/attach-properties-to-component.js
 		function attachPropertiesToComponent(component, properties) {
 			const ret = component;
@@ -318,6 +325,12 @@ window.__ModuleLoader__.load({
 		var isFunction = (val) => {
 			return typeof val === "function";
 		};
+		var isNonNullable = (val) => {
+			return val !== void 0 && val !== null;
+		};
+		var isThenable = (val) => {
+			return isNonNullable(val) && isFunction(val.then);
+		};
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useMemoizedFn/index.js
 		var useMemoizedFn = (fn) => {
 			const fnRef = (0, react.useRef)(fn);
@@ -349,6 +362,14 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/utils/isBrowser.js
 		var isBrowser$2 = !!(typeof window !== "undefined" && window.document && window.document.createElement);
+		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useMount/index.js
+		var useMount = (fn) => {
+			(0, react.useEffect)(() => {
+				const result = fn === null || fn === void 0 ? void 0 : fn();
+				if (isThenable(result)) return;
+				return result;
+			}, []);
+		};
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useUpdate/index.js
 		var useUpdate = () => {
 			const [, setState] = (0, react.useState)({});
@@ -459,6 +480,304 @@ window.__ModuleLoader__.load({
 				};
 			}, [...Array.isArray(eventName) ? eventName : [eventName], enabled], target);
 		};
+		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/dayjs.min.js
+		var require_dayjs_min = /* @__PURE__ */ __commonJSMin(((exports, module, this$4) => {
+			var define;
+			(function(t, e) {
+				"object" == typeof exports && "undefined" != typeof module ? module.exports = e() : "function" == typeof define && define.amd ? define(e) : (t = "undefined" != typeof globalThis ? globalThis : t || self).dayjs = e();
+			})(this$4, (function() {
+				"use strict";
+				var t = 1e3, e = 6e4, n = 36e5, r = "millisecond", i = "second", s = "minute", u = "hour", a = "day", o = "week", c = "month", f = "quarter", h = "year", d = "date", l = "Invalid Date", $ = /^(\d{4})[-/]?(\d{1,2})?[-/]?(\d{0,2})[Tt\s]*(\d{1,2})?:?(\d{1,2})?:?(\d{1,2})?[.:]?(\d+)?$/, y = /\[([^\]]+)]|YYYY|YY|M{1,4}|D{1,2}|d{1,4}|H{1,2}|h{1,2}|a|A|m{1,2}|s{1,2}|Z{1,2}|SSS/g, M = {
+					name: "en",
+					weekdays: "Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday".split("_"),
+					months: "January_February_March_April_May_June_July_August_September_October_November_December".split("_"),
+					ordinal: function(t) {
+						var e = [
+							"th",
+							"st",
+							"nd",
+							"rd"
+						], n = t % 100;
+						return "[" + t + (e[(n - 20) % 10] || e[n] || e[0]) + "]";
+					}
+				}, m = function(t, e, n) {
+					var r = String(t);
+					return !r || r.length >= e ? t : "" + Array(e + 1 - r.length).join(n) + t;
+				}, v = {
+					s: m,
+					z: function(t) {
+						var e = -t.utcOffset(), n = Math.abs(e), r = Math.floor(n / 60), i = n % 60;
+						return (e <= 0 ? "+" : "-") + m(r, 2, "0") + ":" + m(i, 2, "0");
+					},
+					m: function t(e, n) {
+						if (e.date() < n.date()) return -t(n, e);
+						var r = 12 * (n.year() - e.year()) + (n.month() - e.month()), i = e.clone().add(r, c), s = n - i < 0, u = e.clone().add(r + (s ? -1 : 1), c);
+						return +(-(r + (n - i) / (s ? i - u : u - i)) || 0);
+					},
+					a: function(t) {
+						return t < 0 ? Math.ceil(t) || 0 : Math.floor(t);
+					},
+					p: function(t) {
+						return {
+							M: c,
+							y: h,
+							w: o,
+							d: a,
+							D: d,
+							h: u,
+							m: s,
+							s: i,
+							ms: r,
+							Q: f
+						}[t] || String(t || "").toLowerCase().replace(/s$/, "");
+					},
+					u: function(t) {
+						return void 0 === t;
+					}
+				}, g = "en", D = {};
+				D[g] = M;
+				var p = "$isDayjsObject", S = function(t) {
+					return t instanceof _ || !(!t || !t[p]);
+				}, w = function t(e, n, r) {
+					var i;
+					if (!e) return g;
+					if ("string" == typeof e) {
+						var s = e.toLowerCase();
+						D[s] && (i = s), n && (D[s] = n, i = s);
+						var u = e.split("-");
+						if (!i && u.length > 1) return t(u[0]);
+					} else {
+						var a = e.name;
+						D[a] = e, i = a;
+					}
+					return !r && i && (g = i), i || !r && g;
+				}, O = function(t, e) {
+					if (S(t)) return t.clone();
+					var n = "object" == typeof e ? e : {};
+					return n.date = t, n.args = arguments, new _(n);
+				}, b = v;
+				b.l = w, b.i = S, b.w = function(t, e) {
+					return O(t, {
+						locale: e.$L,
+						utc: e.$u,
+						x: e.$x,
+						$offset: e.$offset
+					});
+				};
+				var _ = function() {
+					function M(t) {
+						this.$L = w(t.locale, null, !0), this.parse(t), this.$x = this.$x || t.x || {}, this[p] = !0;
+					}
+					var m = M.prototype;
+					return m.parse = function(t) {
+						this.$d = function(t) {
+							var e = t.date, n = t.utc;
+							if (null === e) return /* @__PURE__ */ new Date(NaN);
+							if (b.u(e)) return /* @__PURE__ */ new Date();
+							if (e instanceof Date) return new Date(e);
+							if ("string" == typeof e && !/Z$/i.test(e)) {
+								var r = e.match($);
+								if (r) {
+									var i = r[2] - 1 || 0, s = (r[7] || "0").substring(0, 3);
+									return n ? new Date(Date.UTC(r[1], i, r[3] || 1, r[4] || 0, r[5] || 0, r[6] || 0, s)) : new Date(r[1], i, r[3] || 1, r[4] || 0, r[5] || 0, r[6] || 0, s);
+								}
+							}
+							return new Date(e);
+						}(t), this.init();
+					}, m.init = function() {
+						var t = this.$d;
+						this.$y = t.getFullYear(), this.$M = t.getMonth(), this.$D = t.getDate(), this.$W = t.getDay(), this.$H = t.getHours(), this.$m = t.getMinutes(), this.$s = t.getSeconds(), this.$ms = t.getMilliseconds();
+					}, m.$utils = function() {
+						return b;
+					}, m.isValid = function() {
+						return !(this.$d.toString() === l);
+					}, m.isSame = function(t, e) {
+						var n = O(t);
+						return this.startOf(e) <= n && n <= this.endOf(e);
+					}, m.isAfter = function(t, e) {
+						return O(t) < this.startOf(e);
+					}, m.isBefore = function(t, e) {
+						return this.endOf(e) < O(t);
+					}, m.$g = function(t, e, n) {
+						return b.u(t) ? this[e] : this.set(n, t);
+					}, m.unix = function() {
+						return Math.floor(this.valueOf() / 1e3);
+					}, m.valueOf = function() {
+						return this.$d.getTime();
+					}, m.startOf = function(t, e) {
+						var n = this, r = !!b.u(e) || e, f = b.p(t), l = function(t, e) {
+							var i = b.w(n.$u ? Date.UTC(n.$y, e, t) : new Date(n.$y, e, t), n);
+							return r ? i : i.endOf(a);
+						}, $ = function(t, e) {
+							return b.w(n.toDate()[t].apply(n.toDate("s"), (r ? [
+								0,
+								0,
+								0,
+								0
+							] : [
+								23,
+								59,
+								59,
+								999
+							]).slice(e)), n);
+						}, y = this.$W, M = this.$M, m = this.$D, v = "set" + (this.$u ? "UTC" : "");
+						switch (f) {
+							case h: return r ? l(1, 0) : l(31, 11);
+							case c: return r ? l(1, M) : l(0, M + 1);
+							case o:
+								var g = this.$locale().weekStart || 0, D = (y < g ? y + 7 : y) - g;
+								return l(r ? m - D : m + (6 - D), M);
+							case a:
+							case d: return $(v + "Hours", 0);
+							case u: return $(v + "Minutes", 1);
+							case s: return $(v + "Seconds", 2);
+							case i: return $(v + "Milliseconds", 3);
+							default: return this.clone();
+						}
+					}, m.endOf = function(t) {
+						return this.startOf(t, !1);
+					}, m.$set = function(t, e) {
+						var n, o = b.p(t), f = "set" + (this.$u ? "UTC" : ""), l = (n = {}, n[a] = f + "Date", n[d] = f + "Date", n[c] = f + "Month", n[h] = f + "FullYear", n[u] = f + "Hours", n[s] = f + "Minutes", n[i] = f + "Seconds", n[r] = f + "Milliseconds", n)[o], $ = o === a ? this.$D + (e - this.$W) : e;
+						if (o === c || o === h) {
+							var y = this.clone().set(d, 1);
+							y.$d[l]($), y.init(), this.$d = y.set(d, Math.min(this.$D, y.daysInMonth())).$d;
+						} else l && this.$d[l]($);
+						return this.init(), this;
+					}, m.set = function(t, e) {
+						return this.clone().$set(t, e);
+					}, m.get = function(t) {
+						return this[b.p(t)]();
+					}, m.add = function(r, f) {
+						var d, l = this;
+						r = Number(r);
+						var $ = b.p(f), y = function(t) {
+							var e = O(l);
+							return b.w(e.date(e.date() + Math.round(t * r)), l);
+						};
+						if ($ === c) return this.set(c, this.$M + r);
+						if ($ === h) return this.set(h, this.$y + r);
+						if ($ === a) return y(1);
+						if ($ === o) return y(7);
+						var M = (d = {}, d[s] = e, d[u] = n, d[i] = t, d)[$] || 1, m = this.$d.getTime() + r * M;
+						return b.w(m, this);
+					}, m.subtract = function(t, e) {
+						return this.add(-1 * t, e);
+					}, m.format = function(t) {
+						var e = this, n = this.$locale();
+						if (!this.isValid()) return n.invalidDate || l;
+						var r = t || "YYYY-MM-DDTHH:mm:ssZ", i = b.z(this), s = this.$H, u = this.$m, a = this.$M, o = n.weekdays, c = n.months, f = n.meridiem, h = function(t, n, i, s) {
+							return t && (t[n] || t(e, r)) || i[n].slice(0, s);
+						}, d = function(t) {
+							return b.s(s % 12 || 12, t, "0");
+						}, $ = f || function(t, e, n) {
+							var r = t < 12 ? "AM" : "PM";
+							return n ? r.toLowerCase() : r;
+						};
+						return r.replace(y, (function(t, r) {
+							return r || function(t) {
+								switch (t) {
+									case "YY": return String(e.$y).slice(-2);
+									case "YYYY": return b.s(e.$y, 4, "0");
+									case "M": return a + 1;
+									case "MM": return b.s(a + 1, 2, "0");
+									case "MMM": return h(n.monthsShort, a, c, 3);
+									case "MMMM": return h(c, a);
+									case "D": return e.$D;
+									case "DD": return b.s(e.$D, 2, "0");
+									case "d": return String(e.$W);
+									case "dd": return h(n.weekdaysMin, e.$W, o, 2);
+									case "ddd": return h(n.weekdaysShort, e.$W, o, 3);
+									case "dddd": return o[e.$W];
+									case "H": return String(s);
+									case "HH": return b.s(s, 2, "0");
+									case "h": return d(1);
+									case "hh": return d(2);
+									case "a": return $(s, u, !0);
+									case "A": return $(s, u, !1);
+									case "m": return String(u);
+									case "mm": return b.s(u, 2, "0");
+									case "s": return String(e.$s);
+									case "ss": return b.s(e.$s, 2, "0");
+									case "SSS": return b.s(e.$ms, 3, "0");
+									case "Z": return i;
+								}
+								return null;
+							}(t) || i.replace(":", "");
+						}));
+					}, m.utcOffset = function() {
+						return 15 * -Math.round(this.$d.getTimezoneOffset() / 15);
+					}, m.diff = function(r, d, l) {
+						var $, y = this, M = b.p(d), m = O(r), v = (m.utcOffset() - this.utcOffset()) * e, g = this - m, D = function() {
+							return b.m(y, m);
+						};
+						switch (M) {
+							case h:
+								$ = D() / 12;
+								break;
+							case c:
+								$ = D();
+								break;
+							case f:
+								$ = D() / 3;
+								break;
+							case o:
+								$ = (g - v) / 6048e5;
+								break;
+							case a:
+								$ = (g - v) / 864e5;
+								break;
+							case u:
+								$ = g / n;
+								break;
+							case s:
+								$ = g / e;
+								break;
+							case i:
+								$ = g / t;
+								break;
+							default: $ = g;
+						}
+						return l ? $ : b.a($);
+					}, m.daysInMonth = function() {
+						return this.endOf(c).$D;
+					}, m.$locale = function() {
+						return D[this.$L];
+					}, m.locale = function(t, e) {
+						if (!t) return this.$L;
+						var n = this.clone(), r = w(t, e, !0);
+						return r && (n.$L = r), n;
+					}, m.clone = function() {
+						return b.w(this.$d, this);
+					}, m.toDate = function() {
+						return new Date(this.valueOf());
+					}, m.toJSON = function() {
+						return this.isValid() ? this.toISOString() : null;
+					}, m.toISOString = function() {
+						return this.$d.toISOString();
+					}, m.toString = function() {
+						return this.$d.toUTCString();
+					}, M;
+				}(), Y = _.prototype;
+				return O.prototype = Y, [
+					["$ms", r],
+					["$s", i],
+					["$m", s],
+					["$H", u],
+					["$W", a],
+					["$M", c],
+					["$y", h],
+					["$D", d]
+				].forEach((function(t) {
+					Y[t[1]] = function(e) {
+						return this.$g(e, t[0], t[1]);
+					};
+				})), O.extend = function(t, e) {
+					return t.$i || (t(e, _, O), t.$i = !0), O;
+				}, O.locale = w, O.isDayjs = S, O.unix = function(t) {
+					return O(1e3 * t);
+				}, O.en = D[g], O.Ls = D, O.p = {}, O;
+			}));
+		}));
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useInViewport/index.js
 		function useInViewport(target, options) {
 			const _a = options || {}, { callback } = _a, option = __rest(_a, ["callback"]);
@@ -500,6 +819,8 @@ window.__ModuleLoader__.load({
 			}, []);
 			return unmountedRef;
 		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/mask/mask.css
+		var import_dayjs_min = /* @__PURE__ */ __toESM(require_dayjs_min());
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/use-touch.js
 		var MIN_DISTANCE = 10;
 		function getDirection(x, y) {
@@ -553,7 +874,7 @@ window.__ModuleLoader__.load({
 			};
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/get-scroll-parent.js
-		var defaultRoot = canUseDom ? window : void 0;
+		var defaultRoot = canUseDom$1 ? window : void 0;
 		var overflowStylePatterns = [
 			"scroll",
 			"auto",
@@ -574,7 +895,7 @@ window.__ModuleLoader__.load({
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/supports-passive.js
 		var supportsPassive = false;
-		if (canUseDom) try {
+		if (canUseDom$1) try {
 			const opts = {};
 			Object.defineProperty(opts, "passive", { get() {
 				supportsPassive = true;
@@ -3406,7 +3727,7 @@ window.__ModuleLoader__.load({
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/render-to-container.js
 		function renderToContainer(getContainer, node) {
-			if (canUseDom && getContainer) {
+			if (canUseDom$1 && getContainer) {
 				const container = resolveContainer(getContainer);
 				return (0, react_dom.createPortal)(node, container);
 			}
@@ -3448,7 +3769,7 @@ window.__ModuleLoader__.load({
 			return react.default.cloneElement(element, props);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/mask/mask.js
-		var classPrefix$20 = `adm-mask`;
+		var classPrefix$25 = `adm-mask`;
 		var opacityRecord = {
 			default: .55,
 			thin: .35,
@@ -3458,7 +3779,7 @@ window.__ModuleLoader__.load({
 			black: "0, 0, 0",
 			white: "255, 255, 255"
 		};
-		var defaultProps$16 = {
+		var defaultProps$20 = {
 			visible: true,
 			destroyOnClose: false,
 			forceRender: false,
@@ -3469,7 +3790,7 @@ window.__ModuleLoader__.load({
 			stopPropagation: ["click"]
 		};
 		var Mask = (p) => {
-			const props = mergeProps(defaultProps$16, p);
+			const props = mergeProps(defaultProps$20, p);
 			const { locale } = useConfig();
 			const ref = (0, react.useRef)(null);
 			useLockScroll(ref, props.visible && props.disableBodyScroll);
@@ -3502,7 +3823,7 @@ window.__ModuleLoader__.load({
 				}
 			});
 			const node = withStopPropagation(props.stopPropagation, withNativeProps(props, react.default.createElement(animated.div, {
-				className: classPrefix$20,
+				className: classPrefix$25,
 				ref,
 				"aria-hidden": true,
 				style: Object.assign(Object.assign({}, props.style), {
@@ -3515,11 +3836,11 @@ window.__ModuleLoader__.load({
 					if (e.target === e.currentTarget) (_a = props.onMaskClick) === null || _a === void 0 || _a.call(props, e);
 				}
 			}, props.onMaskClick && react.default.createElement("div", {
-				className: `${classPrefix$20}-aria-button`,
+				className: `${classPrefix$25}-aria-button`,
 				role: "button",
 				"aria-label": locale.Mask.name,
 				onClick: props.onMaskClick
-			}), react.default.createElement("div", { className: `${classPrefix$20}-content` }, props.children))));
+			}), react.default.createElement("div", { className: `${classPrefix$25}-content` }, props.children))));
 			return react.default.createElement(ShouldRender, {
 				active,
 				forceRender: props.forceRender,
@@ -3620,6 +3941,38 @@ window.__ModuleLoader__.load({
 			}), /*#__PURE__*/ react.createElement("path", {
 				d: "M10.6085104,8.11754663 L24.1768397,21.8195031 L24.1768397,21.8195031 L37.7443031,8.1175556 C37.8194278,8.04168616 37.9217669,7.999 38.0285372,7.999 L41.1040268,7.999 C41.3249407,7.999 41.5040268,8.1780861 41.5040268,8.399 C41.5040268,8.50440471 41.4624226,8.60554929 41.3882578,8.68044752 L26.2773302,23.9408235 L26.2773302,23.9408235 L41.5021975,39.3175645 C41.65763,39.4745475 41.6563731,39.7278104 41.4993901,39.8832429 C41.4244929,39.9574004 41.3233534,39.999 41.2179546,39.999 L38.1434012,39.999 C38.0366291,39.999 37.9342885,39.9563124 37.8591634,39.8804408 L24.1768397,26.0621438 L24.1768397,26.0621438 L10.4936501,39.8804497 C10.4185257,39.9563159 10.3161889,39.999 10.2094212,39.999 L7.13584526,39.999 C6.91493136,39.999 6.73584526,39.8199139 6.73584526,39.599 C6.73584526,39.4936017 6.77744443,39.3924627 6.85160121,39.3175656 L22.0763492,23.9408235 L22.0763492,23.9408235 L6.96554081,8.68044639 C6.81010226,8.52346929 6.81134951,8.27020637 6.9683266,8.11476782 C7.04322474,8.04060377 7.14436883,7.999 7.24977299,7.999 L10.3242852,7.999 C10.4310511,7.999 10.5333863,8.04168267 10.6085104,8.11754663 Z",
 				id: "CloseOutline-路径",
+				fill: "currentColor",
+				fillRule: "nonzero"
+			}))));
+		}
+		// node_modules/.pnpm/antd-mobile-icons@0.3.0/node_modules/antd-mobile-icons/es/DownOutline.js
+		function DownOutline(props) {
+			return /*#__PURE__*/ react.createElement("svg", Object.assign({
+				width: "1em",
+				height: "1em",
+				viewBox: "0 0 48 48",
+				xmlns: "http://www.w3.org/2000/svg",
+				xmlnsXlink: "http://www.w3.org/1999/xlink"
+			}, props, {
+				style: Object.assign({ verticalAlign: "-0.125em" }, props.style),
+				className: ["antd-mobile-icon", props.className].filter(Boolean).join(" ")
+			}), /*#__PURE__*/ react.createElement("g", {
+				id: "DownOutline-DownOutline",
+				stroke: "none",
+				strokeWidth: 1,
+				fill: "none",
+				fillRule: "evenodd"
+			}, /*#__PURE__*/ react.createElement("g", null, /*#__PURE__*/ react.createElement("rect", {
+				id: "DownOutline-矩形",
+				fill: "#FFFFFF",
+				opacity: 0,
+				x: 0,
+				y: 0,
+				width: 48,
+				height: 48
+			}), /*#__PURE__*/ react.createElement("path", {
+				d: "M5.11219264,16.3947957 L22.6612572,34.5767382 L22.6612572,34.5767382 C23.2125856,35.1304785 24.0863155,35.1630514 24.6755735,34.6744571 L24.7825775,34.5767382 L42.8834676,16.3956061 C42.9580998,16.320643 43,16.2191697 43,16.1133896 L43,12.9866673 C43,12.7657534 42.8209139,12.5866673 42.6,12.5866673 C42.4936115,12.5866673 42.391606,12.6290496 42.316542,12.7044413 L23.7816937,31.3201933 L23.7816937,31.3201933 L5.6866816,12.7237117 C5.53262122,12.5653818 5.27937888,12.5619207 5.121049,12.7159811 C5.04365775,12.7912854 5,12.8946805 5,13.0026627 L5,16.1170064 C5,16.2206403 5.04022164,16.3202292 5.11219264,16.3947957 Z",
+				id: "DownOutline-down",
 				fill: "currentColor",
 				fillRule: "nonzero"
 			}))));
@@ -4794,10 +5147,102 @@ window.__ModuleLoader__.load({
 			registerAction(dragAction);
 			return useRecognizers({ drag: handler }, config || {}, "drag");
 		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/popup/popup.js
+		var classPrefix$24 = `adm-popup`;
+		var defaultProps$19 = Object.assign(Object.assign({}, defaultPopupBaseProps), {
+			closeOnSwipe: false,
+			position: "bottom"
+		});
+		var Popup = (p) => {
+			const { locale, popup: componentConfig = {} } = useConfig();
+			const props = mergeProps(defaultProps$19, componentConfig, p);
+			const bodyCls = (0, import_classnames.default)(`${classPrefix$24}-body`, props.bodyClassName, `${classPrefix$24}-body-position-${props.position}`);
+			const [active, setActive] = (0, react.useState)(props.visible);
+			const ref = (0, react.useRef)(null);
+			useLockScroll(ref, props.disableBodyScroll && active ? "strict" : false);
+			useIsomorphicLayoutEffect$2(() => {
+				if (props.visible) setActive(true);
+			}, [props.visible]);
+			const unmountedRef = useUnmountedRef();
+			const { percent } = useSpring({
+				percent: props.visible ? 0 : 100,
+				config: {
+					precision: .1,
+					mass: .4,
+					tension: 300,
+					friction: 30
+				},
+				onRest: () => {
+					var _a, _b;
+					if (unmountedRef.current) return;
+					setActive(props.visible);
+					if (props.visible) (_a = props.afterShow) === null || _a === void 0 || _a.call(props);
+					else (_b = props.afterClose) === null || _b === void 0 || _b.call(props);
+				}
+			});
+			const bind = useDrag(({ swipe: [, swipeY] }) => {
+				var _a;
+				if (!props.closeOnSwipe) return;
+				if (swipeY === 1 && props.position === "bottom" || swipeY === -1 && props.position === "top") (_a = props.onClose) === null || _a === void 0 || _a.call(props);
+			}, {
+				axis: "y",
+				enabled: ["top", "bottom"].includes(props.position)
+			});
+			const maskVisible = useInnerVisible(active && props.visible);
+			const node = withStopPropagation(props.stopPropagation, withNativeProps(props, react.default.createElement("div", Object.assign({
+				className: classPrefix$24,
+				onClick: props.onClick,
+				style: {
+					display: active ? void 0 : "none",
+					touchAction: ["top", "bottom"].includes(props.position) ? "none" : "auto"
+				}
+			}, bind()), props.mask && react.default.createElement(mask_default, {
+				visible: maskVisible,
+				forceRender: props.forceRender,
+				destroyOnClose: props.destroyOnClose,
+				onMaskClick: (e) => {
+					var _a, _b;
+					(_a = props.onMaskClick) === null || _a === void 0 || _a.call(props, e);
+					if (props.closeOnMaskClick) (_b = props.onClose) === null || _b === void 0 || _b.call(props);
+				},
+				className: props.maskClassName,
+				style: props.maskStyle,
+				disableBodyScroll: false,
+				stopPropagation: props.stopPropagation
+			}), react.default.createElement(animated.div, {
+				className: bodyCls,
+				style: Object.assign(Object.assign({}, props.bodyStyle), {
+					pointerEvents: percent.to((v) => v === 0 ? "unset" : "none"),
+					transform: percent.to((v) => {
+						if (props.position === "bottom") return `translate(0, ${v}%)`;
+						if (props.position === "top") return `translate(0, -${v}%)`;
+						if (props.position === "left") return `translate(-${v}%, 0)`;
+						if (props.position === "right") return `translate(${v}%, 0)`;
+						return "none";
+					})
+				}),
+				ref
+			}, props.showCloseButton && react.default.createElement("a", {
+				className: (0, import_classnames.default)(`${classPrefix$24}-close-icon`, "adm-plain-anchor"),
+				onClick: () => {
+					var _a;
+					(_a = props.onClose) === null || _a === void 0 || _a.call(props);
+				},
+				role: "button",
+				"aria-label": locale.common.close
+			}, props.closeIcon), props.children))));
+			return react.default.createElement(ShouldRender, {
+				active,
+				forceRender: props.forceRender,
+				destroyOnClose: props.destroyOnClose
+			}, renderToContainer(props.getContainer, node));
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/popup/index.js
+		var popup_default = Popup;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/safe-area/safe-area.js
-		var classPrefix$19 = "adm-safe-area";
+		var classPrefix$23 = "adm-safe-area";
 		var SafeArea = (props) => {
-			return withNativeProps(props, react.default.createElement("div", { className: (0, import_classnames.default)(classPrefix$19, `${classPrefix$19}-position-${props.position}`) }));
+			return withNativeProps(props, react.default.createElement("div", { className: (0, import_classnames.default)(classPrefix$23, `${classPrefix$23}-position-${props.position}`) }));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/safe-area/index.js
 		var safe_area_default = SafeArea;
@@ -5433,13 +5878,13 @@ window.__ModuleLoader__.load({
 			};
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/auto-center/auto-center.js
-		var classPrefix$18 = "adm-auto-center";
-		var AutoCenter = (props) => withNativeProps(props, react.default.createElement("div", { className: classPrefix$18 }, react.default.createElement("div", { className: `${classPrefix$18}-content` }, props.children)));
+		var classPrefix$22 = "adm-auto-center";
+		var AutoCenter = (props) => withNativeProps(props, react.default.createElement("div", { className: classPrefix$22 }, react.default.createElement("div", { className: `${classPrefix$22}-content` }, props.children)));
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/auto-center/index.js
 		var auto_center_default = AutoCenter;
 		// node_modules/.pnpm/staged-components@1.1.3_react@19.3.1/node_modules/staged-components/index.js
-		var require_staged_components = /* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
-			var __importDefault = this$1 && this$1.__importDefault || function(mod) {
+		var require_staged_components = /* @__PURE__ */ __commonJSMin(((exports, module, this$3) => {
+			var __importDefault = this$3 && this$3.__importDefault || function(mod) {
 				return mod && mod.__esModule ? mod : { "default": mod };
 			};
 			Object.defineProperty(exports, "__esModule", { value: true });
@@ -5494,16 +5939,16 @@ window.__ModuleLoader__.load({
 			return react.default.createElement("div", { ref });
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/image/image.js
-		var classPrefix$17 = `adm-image`;
-		var defaultProps$15 = {
+		var classPrefix$21 = `adm-image`;
+		var defaultProps$18 = {
 			fit: "fill",
-			placeholder: react.default.createElement("div", { className: `${classPrefix$17}-tip` }, react.default.createElement(ImageIcon, null)),
-			fallback: react.default.createElement("div", { className: `${classPrefix$17}-tip` }, react.default.createElement(BrokenImageIcon, null)),
+			placeholder: react.default.createElement("div", { className: `${classPrefix$21}-tip` }, react.default.createElement(ImageIcon, null)),
+			fallback: react.default.createElement("div", { className: `${classPrefix$21}-tip` }, react.default.createElement(BrokenImageIcon, null)),
 			lazy: false,
 			draggable: false
 		};
 		var Image$1 = (0, import_staged_components.staged)((p) => {
-			const props = mergeProps(defaultProps$15, p);
+			const props = mergeProps(defaultProps$18, p);
 			const [loaded, setLoaded] = (0, react.useState)(false);
 			const [failed, setFailed] = (0, react.useState)(false);
 			const ref = (0, react.useRef)(null);
@@ -5526,7 +5971,7 @@ window.__ModuleLoader__.load({
 				const img = react.default.createElement("img", {
 					ref: imgRef,
 					id: props.id,
-					className: `${classPrefix$17}-img`,
+					className: `${classPrefix$21}-img`,
 					src,
 					alt: props.alt,
 					onClick: props.onClick,
@@ -5566,7 +6011,7 @@ window.__ModuleLoader__.load({
 			}
 			return withNativeProps(props, react.default.createElement("div", {
 				ref,
-				className: classPrefix$17,
+				className: classPrefix$21,
 				style,
 				onClick: props.onContainerClick
 			}, props.lazy && !initialized && react.default.createElement(LazyDetector, { onActive: () => {
@@ -5576,41 +6021,41 @@ window.__ModuleLoader__.load({
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/image/index.js
 		var image_default = Image$1;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/badge/badge.js
-		var classPrefix$16 = `adm-badge`;
+		var classPrefix$20 = `adm-badge`;
 		var dot = react.default.createElement(react.default.Fragment, null);
 		var Badge = (props) => {
 			const { content, color, children } = props;
 			const isDot = content === dot;
-			const badgeClass = (0, import_classnames.default)(classPrefix$16, {
-				[`${classPrefix$16}-fixed`]: !!children,
-				[`${classPrefix$16}-dot`]: isDot,
-				[`${classPrefix$16}-bordered`]: props.bordered
+			const badgeClass = (0, import_classnames.default)(classPrefix$20, {
+				[`${classPrefix$20}-fixed`]: !!children,
+				[`${classPrefix$20}-dot`]: isDot,
+				[`${classPrefix$20}-bordered`]: props.bordered
 			});
 			const element = content || content === 0 ? withNativeProps(props, react.default.createElement("div", {
 				className: badgeClass,
 				style: { "--color": color }
-			}, !isDot && react.default.createElement("div", { className: `${classPrefix$16}-content` }, content))) : null;
+			}, !isDot && react.default.createElement("div", { className: `${classPrefix$20}-content` }, content))) : null;
 			return children ? react.default.createElement("div", {
-				className: (0, import_classnames.default)(`${classPrefix$16}-wrapper`, props.wrapperClassName),
+				className: (0, import_classnames.default)(`${classPrefix$20}-wrapper`, props.wrapperClassName),
 				style: props.wrapperStyle
 			}, children, element) : element;
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/badge/index.js
 		var badge_default = attachPropertiesToComponent(Badge, { dot });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/dot-loading/dot-loading.js
-		var classPrefix$15 = `adm-dot-loading`;
+		var classPrefix$19 = `adm-dot-loading`;
 		var colorRecord$1 = {
 			default: "var(--adm-color-weak)",
 			primary: "var(--adm-color-primary)",
 			white: "var(--adm-color-white)"
 		};
-		var defaultProps$14 = { color: "default" };
+		var defaultProps$17 = { color: "default" };
 		var DotLoading = (0, react.memo)((p) => {
 			var _a;
-			const props = mergeProps(defaultProps$14, p);
+			const props = mergeProps(defaultProps$17, p);
 			return withNativeProps(props, react.default.createElement("div", {
 				style: { color: (_a = colorRecord$1[props.color]) !== null && _a !== void 0 ? _a : props.color },
-				className: (0, import_classnames.default)("adm-loading", classPrefix$15)
+				className: (0, import_classnames.default)("adm-loading", classPrefix$19)
 			}, react.default.createElement("svg", {
 				height: "1em",
 				viewBox: "0 0 100 40",
@@ -5650,11 +6095,11 @@ window.__ModuleLoader__.load({
 			return !!obj && typeof obj === "object" && typeof obj.then === "function";
 		}
 		function isIOS() {
-			return canUseDom ? /ios|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) : false;
+			return canUseDom$1 ? /ios|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) : false;
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/button/button.js
-		var classPrefix$14 = `adm-button`;
-		var defaultProps$13 = {
+		var classPrefix$18 = `adm-button`;
+		var defaultProps$16 = {
 			color: "default",
 			fill: "solid",
 			block: false,
@@ -5665,7 +6110,7 @@ window.__ModuleLoader__.load({
 			size: "middle"
 		};
 		var Button = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$13, p);
+			const props = mergeProps(defaultProps$16, p);
 			const [innerLoading, setInnerLoading] = (0, react.useState)(false);
 			const nativeButtonRef = (0, react.useRef)(null);
 			const loading = props.loading === "auto" ? innerLoading : props.loading;
@@ -5690,27 +6135,57 @@ window.__ModuleLoader__.load({
 				type: props.type,
 				form: props.form,
 				onClick: handleClick,
-				className: (0, import_classnames.default)(classPrefix$14, {
-					[`${classPrefix$14}-${props.color}`]: props.color,
-					[`${classPrefix$14}-block`]: props.block,
-					[`${classPrefix$14}-disabled`]: disabled,
-					[`${classPrefix$14}-fill-outline`]: props.fill === "outline",
-					[`${classPrefix$14}-fill-none`]: props.fill === "none",
-					[`${classPrefix$14}-mini`]: props.size === "mini",
-					[`${classPrefix$14}-small`]: props.size === "small",
-					[`${classPrefix$14}-large`]: props.size === "large",
-					[`${classPrefix$14}-loading`]: loading
-				}, `${classPrefix$14}-shape-${props.shape}`),
+				className: (0, import_classnames.default)(classPrefix$18, {
+					[`${classPrefix$18}-${props.color}`]: props.color,
+					[`${classPrefix$18}-block`]: props.block,
+					[`${classPrefix$18}-disabled`]: disabled,
+					[`${classPrefix$18}-fill-outline`]: props.fill === "outline",
+					[`${classPrefix$18}-fill-none`]: props.fill === "none",
+					[`${classPrefix$18}-mini`]: props.size === "mini",
+					[`${classPrefix$18}-small`]: props.size === "small",
+					[`${classPrefix$18}-large`]: props.size === "large",
+					[`${classPrefix$18}-loading`]: loading
+				}, `${classPrefix$18}-shape-${props.shape}`),
 				disabled,
 				onMouseDown: props.onMouseDown,
 				onMouseUp: props.onMouseUp,
 				onTouchStart: props.onTouchStart,
 				onTouchEnd: props.onTouchEnd
-			}, loading ? react.default.createElement("div", { className: `${classPrefix$14}-loading-wrapper` }, props.loadingIcon, props.loadingText) : react.default.createElement("span", null, props.children)));
+			}, loading ? react.default.createElement("div", { className: `${classPrefix$18}-loading-wrapper` }, props.loadingIcon, props.loadingText) : react.default.createElement("span", null, props.children)));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/button/index.js
 		var button_default = Button;
+		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/plugin/isoWeek.js
+		var require_isoWeek = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
+			var define;
+			(function(e, t) {
+				"object" == typeof exports && "undefined" != typeof module ? module.exports = t() : "function" == typeof define && define.amd ? define(t) : (e = "undefined" != typeof globalThis ? globalThis : e || self).dayjs_plugin_isoWeek = t();
+			})(this$2, (function() {
+				"use strict";
+				var e = "day";
+				return function(t, i, s) {
+					var a = function(t) {
+						return t.add(4 - t.isoWeekday(), e);
+					}, d = i.prototype;
+					d.isoWeekYear = function() {
+						return a(this).year();
+					}, d.isoWeek = function(t) {
+						if (!this.$utils().u(t)) return this.add(7 * (t - this.isoWeek()), e);
+						var i, d, n, o, r = a(this), u = (i = this.isoWeekYear(), d = this.$u, n = (d ? s.utc : s)().year(i).startOf("year"), o = 4 - n.isoWeekday(), n.isoWeekday() > 4 && (o += 7), n.add(o, e));
+						return r.diff(u, "week") + 1;
+					}, d.isoWeekday = function(e) {
+						return this.$utils().u(e) ? this.day() || 7 : this.day(this.day() % 7 ? e : e - 7);
+					};
+					var n = d.startOf;
+					d.startOf = function(e, t) {
+						var i = this.$utils(), s = !!i.u(t) || t;
+						return "isoweek" === i.p(e) ? s ? this.date(this.date() - (this.isoWeekday() - 1)).startOf("day") : this.date(this.date() - 1 - (this.isoWeekday() - 1) + 7).endOf("day") : n.bind(this)(e, t);
+					};
+				};
+			}));
+		}));
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/dev-log.js
+		var import_isoWeek = /* @__PURE__ */ __toESM(require_isoWeek());
 		function devWarning(component, message) {}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/use-props-value.js
 		function usePropsValue(options) {
@@ -5726,6 +6201,40 @@ window.__ModuleLoader__.load({
 				return onChange === null || onChange === void 0 ? void 0 : onChange(nextValue);
 			});
 			return [stateRef.current, setState];
+		}
+		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/plugin/isSameOrBefore.js
+		var require_isSameOrBefore = /* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
+			var define;
+			(function(e, i) {
+				"object" == typeof exports && "undefined" != typeof module ? module.exports = i() : "function" == typeof define && define.amd ? define(i) : (e = "undefined" != typeof globalThis ? globalThis : e || self).dayjs_plugin_isSameOrBefore = i();
+			})(this$1, (function() {
+				"use strict";
+				return function(e, i) {
+					i.prototype.isSameOrBefore = function(e, i) {
+						return this.isSame(e, i) || this.isBefore(e, i);
+					};
+				};
+			}));
+		}));
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker-view/convert.js
+		var import_isSameOrBefore = /* @__PURE__ */ __toESM(require_isSameOrBefore());
+		function convertValueToRange(selectionMode, value) {
+			if (selectionMode === void 0 || value === null) return null;
+			if (Array.isArray(value)) return value;
+			return [value, value];
+		}
+		function convertPageToDayjs(page) {
+			return (0, import_dayjs_min.default)().year(page.year).month(page.month - 1).date(1);
+		}
+		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/hooks/useEvent.js
+		function useEvent(callback) {
+			var fnRef = react.useRef();
+			fnRef.current = callback;
+			return react.useCallback(function() {
+				var _fnRef$current;
+				for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) args[_key] = arguments[_key];
+				return (_fnRef$current = fnRef.current) === null || _fnRef$current === void 0 ? void 0 : _fnRef$current.call.apply(_fnRef$current, [fnRef].concat(args));
+			}, []);
 		}
 		// node_modules/.pnpm/@babel+runtime@7.29.17/node_modules/@babel/runtime/helpers/esm/iterableToArrayLimit.js
 		function _iterableToArrayLimit(r, t) {
@@ -5772,6 +6281,15 @@ window.__ModuleLoader__.load({
 		function _slicedToArray(r, e) {
 			return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest();
 		}
+		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/Dom/canUseDom.js
+		function canUseDom() {
+			return !!(typeof window !== "undefined" && window.document && window.document.createElement);
+		}
+		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/hooks/useLayoutEffect.js
+		/**
+		* Wrap `React.useLayoutEffect` which will not throw warning message in test env
+		*/
+		var useInternalLayoutEffect = canUseDom() ? react.useLayoutEffect : react.useEffect;
 		// node_modules/.pnpm/@babel+runtime@7.29.17/node_modules/@babel/runtime/helpers/esm/typeof.js
 		function _typeof(o) {
 			"@babel/helpers - typeof";
@@ -5894,6 +6412,8 @@ window.__ModuleLoader__.load({
 		var require_react_is = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			module.exports = require_react_is_production_min();
 		}));
+		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/hooks/useMemo.js
+		var import_react_is = require_react_is();
 		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/React/isFragment.js
 		var REACT_ELEMENT_TYPE_18 = Symbol.for("react.element");
 		var REACT_ELEMENT_TYPE_19 = Symbol.for("react.transitional.element");
@@ -5904,6 +6424,8 @@ window.__ModuleLoader__.load({
 		function isFragment$2(object) {
 			return object && _typeof(object) === "object" && (object.$$typeof === REACT_ELEMENT_TYPE_18 || object.$$typeof === REACT_ELEMENT_TYPE_19) && object.type === REACT_FRAGMENT_TYPE;
 		}
+		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/ref.js
+		var ReactMajorVersion = Number(react.version.split(".")[0]);
 		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/utils/get.js
 		function get(entity, path) {
 			var current = entity;
@@ -6077,8 +6599,318 @@ window.__ModuleLoader__.load({
 		warningOnce$1.preMessage = preMessage;
 		warningOnce$1.resetWarned = resetWarned;
 		warningOnce$1.noteOnce = noteOnce;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker-view/useSyncScroll.js
+		function useSyncScroll(current, visible, bodyRef) {
+			const rafRef = (0, react.useRef)();
+			const clean = () => {
+				if (rafRef.current) cancelAnimationFrame(rafRef.current);
+			};
+			const scrollTo = useEvent((date) => {
+				clean();
+				rafRef.current = requestAnimationFrame(() => {
+					if (bodyRef.current) {
+						const yearMonth = date.format("YYYY-M");
+						const target = bodyRef.current.querySelector(`[data-year-month="${yearMonth}"]`);
+						if (target) target.scrollIntoView({
+							block: "start",
+							inline: "nearest"
+						});
+					}
+				});
+			});
+			(0, react.useEffect)(() => {
+				if (visible && current) {
+					scrollTo(current);
+					return clean;
+				}
+			}, [current, visible]);
+			return scrollTo;
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker-view/calendar-picker-view.js
+		import_dayjs_min.default.extend(import_isoWeek.default);
+		import_dayjs_min.default.extend(import_isSameOrBefore.default);
+		var classPrefix$17 = "adm-calendar-picker-view";
+		var Context$1 = react.default.createContext({ visible: false });
+		var defaultProps$15 = {
+			weekStartsOn: "Sunday",
+			defaultValue: null,
+			allowClear: true,
+			usePopup: true,
+			selectionMode: "single"
+		};
+		var CalendarPickerView = (0, react.forwardRef)((p, ref) => {
+			var _a;
+			const bodyRef = (0, react.useRef)(null);
+			const today = (0, import_dayjs_min.default)();
+			const props = mergeProps(defaultProps$15, p);
+			const { locale } = useConfig();
+			const markItems = [...locale.Calendar.markItems];
+			if (props.weekStartsOn === "Sunday") {
+				const item = markItems.pop();
+				if (item) markItems.unshift(item);
+			}
+			const [dateRange, setDateRange] = usePropsValue({
+				value: props.value === void 0 ? void 0 : convertValueToRange(props.selectionMode, props.value),
+				defaultValue: convertValueToRange(props.selectionMode, props.defaultValue),
+				onChange: (v) => {
+					var _a, _b;
+					if (props.selectionMode === "single") (_a = props.onChange) === null || _a === void 0 || _a.call(props, v ? v[0] : null);
+					else if (props.selectionMode === "range") (_b = props.onChange) === null || _b === void 0 || _b.call(props, v);
+				}
+			});
+			const [intermediate, setIntermediate] = (0, react.useState)(false);
+			const [current, setCurrent] = (0, react.useState)(() => (0, import_dayjs_min.default)(dateRange ? dateRange[0] : today).date(1));
+			const onDateChange = (v) => {
+				if (v) setCurrent((0, import_dayjs_min.default)(v[0]).date(1));
+				setDateRange(v);
+			};
+			const showHeader = props.title !== false;
+			const scrollTo = useSyncScroll(current, (0, react.useContext)(Context$1).visible, bodyRef);
+			const [defaultMin, setDefaultMin] = (0, react.useState)(current);
+			const [defaultMax, setDefaultMax] = (0, react.useState)(() => current.add(6, "month"));
+			(0, react.useEffect)(() => {
+				if (dateRange) {
+					const [startDate, endDate] = dateRange;
+					if (!props.min && startDate && (0, import_dayjs_min.default)(startDate).isBefore(defaultMin)) setDefaultMin((0, import_dayjs_min.default)(startDate).date(1));
+					if (!props.max && endDate && (0, import_dayjs_min.default)(endDate).isAfter(defaultMax)) setDefaultMax((0, import_dayjs_min.default)(endDate).endOf("month"));
+				}
+			}, [dateRange]);
+			const maxDay = (0, react.useMemo)(() => props.max ? (0, import_dayjs_min.default)(props.max) : defaultMax, [props.max, defaultMax]);
+			const minDay = (0, react.useMemo)(() => props.min ? (0, import_dayjs_min.default)(props.min) : defaultMin, [props.min, defaultMin]);
+			(0, react.useImperativeHandle)(ref, () => ({
+				jumpTo: (pageOrPageGenerator) => {
+					let page;
+					if (typeof pageOrPageGenerator === "function") page = pageOrPageGenerator({
+						year: current.year(),
+						month: current.month() + 1
+					});
+					else page = pageOrPageGenerator;
+					const next = convertPageToDayjs(page);
+					setCurrent(next);
+					scrollTo(next);
+				},
+				jumpToToday: () => {
+					const next = (0, import_dayjs_min.default)().date(1);
+					setCurrent(next);
+					scrollTo(next);
+				},
+				getDateRange: () => dateRange
+			}));
+			const header = react.default.createElement("div", { className: `${classPrefix$17}-header` }, react.default.createElement("div", { className: `${classPrefix$17}-title` }, (_a = props.title) !== null && _a !== void 0 ? _a : locale.Calendar.title));
+			function renderBody() {
+				var _a;
+				const cells = [];
+				let monthIterator = minDay;
+				while (monthIterator.isSameOrBefore(maxDay, "month")) {
+					const year = monthIterator.year();
+					const month = monthIterator.month() + 1;
+					const renderMap = {
+						year,
+						month
+					};
+					const yearMonth = `${year}-${month}`;
+					const presetEmptyCellCount = props.weekStartsOn === "Monday" ? monthIterator.date(1).isoWeekday() - 1 : monthIterator.date(1).isoWeekday();
+					const presetEmptyCells = presetEmptyCellCount == 7 ? null : Array(presetEmptyCellCount).fill(null).map((_, index) => react.default.createElement("div", {
+						key: index,
+						className: `${classPrefix$17}-cell`
+					}));
+					cells.push(react.default.createElement("div", {
+						key: yearMonth,
+						"data-year-month": yearMonth
+					}, react.default.createElement("div", { className: `${classPrefix$17}-title` }, (_a = locale.Calendar.yearAndMonth) === null || _a === void 0 ? void 0 : _a.replace(/\${(.*?)}/g, (_, variable) => {
+						var _a;
+						return (_a = renderMap[variable]) === null || _a === void 0 ? void 0 : _a.toString();
+					})), react.default.createElement("div", { className: `${classPrefix$17}-cells` }, presetEmptyCells, Array(monthIterator.daysInMonth()).fill(null).map((_, index) => {
+						const d = monthIterator.date(index + 1);
+						let isSelect = false;
+						let isBegin = false;
+						let isEnd = false;
+						let isSelectRowBegin = false;
+						let isSelectRowEnd = false;
+						if (dateRange) {
+							const [begin, end] = dateRange;
+							isBegin = d.isSame(begin, "day");
+							isEnd = d.isSame(end, "day");
+							isSelect = isBegin || isEnd || d.isAfter(begin, "day") && d.isBefore(end, "day");
+							if (isSelect) {
+								isSelectRowBegin = (cells.length % 7 === 0 || d.isSame(d.startOf("month"), "day")) && !isBegin;
+								isSelectRowEnd = (cells.length % 7 === 6 || d.isSame(d.endOf("month"), "day")) && !isEnd;
+							}
+						}
+						const disabled = props.shouldDisableDate ? props.shouldDisableDate(d.toDate()) : maxDay && d.isAfter(maxDay, "day") || minDay && d.isBefore(minDay, "day");
+						const renderTop = () => {
+							var _a;
+							if (props.renderTop === false) return null;
+							const contentWrapper = (content) => react.default.createElement("div", { className: `${classPrefix$17}-cell-top` }, content);
+							const top = (_a = props.renderTop) === null || _a === void 0 ? void 0 : _a.call(props, d.toDate());
+							if (top) return contentWrapper(top);
+							if (props.selectionMode === "range") {
+								if (isBegin && isEnd) return contentWrapper(locale.Calendar.startAndEnd);
+								if (isBegin) return contentWrapper(locale.Calendar.start);
+								if (isEnd) return contentWrapper(locale.Calendar.end);
+							}
+							if (d.isSame(today, "day") && !isSelect) return contentWrapper(locale.Calendar.today);
+							return contentWrapper(null);
+						};
+						const renderBottom = () => {
+							var _a;
+							if (props.renderBottom === false) return null;
+							return react.default.createElement("div", { className: `${classPrefix$17}-cell-bottom` }, (_a = props.renderBottom) === null || _a === void 0 ? void 0 : _a.call(props, d.toDate()));
+						};
+						return react.default.createElement("div", {
+							key: d.valueOf(),
+							className: (0, import_classnames.default)(`${classPrefix$17}-cell`, {
+								[`${classPrefix$17}-cell-today`]: d.isSame(today, "day"),
+								[`${classPrefix$17}-cell-selected`]: isSelect,
+								[`${classPrefix$17}-cell-selected-begin`]: isBegin,
+								[`${classPrefix$17}-cell-selected-end`]: isEnd,
+								[`${classPrefix$17}-cell-selected-row-begin`]: isSelectRowBegin,
+								[`${classPrefix$17}-cell-selected-row-end`]: isSelectRowEnd,
+								[`${classPrefix$17}-cell-disabled`]: !!disabled
+							}),
+							onClick: () => {
+								if (!props.selectionMode) return;
+								if (disabled) return;
+								const date = d.toDate();
+								function shouldClear() {
+									if (!props.allowClear) return false;
+									if (!dateRange) return false;
+									const [begin, end] = dateRange;
+									return d.isSame(begin, "date") && d.isSame(end, "day");
+								}
+								if (props.selectionMode === "single") {
+									if (props.allowClear && shouldClear()) {
+										onDateChange(null);
+										return;
+									}
+									onDateChange([date, date]);
+								} else if (props.selectionMode === "range") {
+									if (!dateRange) {
+										onDateChange([date, date]);
+										setIntermediate(true);
+										return;
+									}
+									if (shouldClear()) {
+										onDateChange(null);
+										setIntermediate(false);
+										return;
+									}
+									if (intermediate) {
+										const another = dateRange[0];
+										onDateChange(another > date ? [date, another] : [another, date]);
+										setIntermediate(false);
+									} else {
+										onDateChange([date, date]);
+										setIntermediate(true);
+									}
+								}
+							}
+						}, renderTop(), react.default.createElement("div", { className: `${classPrefix$17}-cell-date` }, props.renderDate ? props.renderDate(d.toDate()) : d.date()), renderBottom());
+					}))));
+					monthIterator = monthIterator.add(1, "month");
+				}
+				return cells;
+			}
+			const body = react.default.createElement("div", {
+				className: `${classPrefix$17}-body`,
+				ref: bodyRef
+			}, renderBody());
+			const mark = react.default.createElement("div", { className: `${classPrefix$17}-mark` }, markItems.map((item, index) => react.default.createElement("div", {
+				key: index,
+				className: `${classPrefix$17}-mark-cell`
+			}, item)));
+			return withNativeProps(props, react.default.createElement("div", { className: classPrefix$17 }, showHeader && header, mark, body));
+		});
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker-view/index.js
+		var calendar_picker_view_default = CalendarPickerView;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/divider/divider.js
+		var classPrefix$16 = `adm-divider`;
+		var defaultProps$14 = {
+			contentPosition: "center",
+			direction: "horizontal"
+		};
+		var Divider = (p) => {
+			const props = mergeProps(defaultProps$14, p);
+			return withNativeProps(props, react.default.createElement("div", { className: (0, import_classnames.default)(classPrefix$16, `${classPrefix$16}-${props.direction}`, `${classPrefix$16}-${props.contentPosition}`) }, props.children && react.default.createElement("div", { className: `${classPrefix$16}-content` }, props.children)));
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/divider/index.js
+		var divider_default = Divider;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker/calendar-picker.js
+		var classPrefix$15 = "adm-calendar-picker";
+		var defaultProps$13 = {
+			weekStartsOn: "Sunday",
+			defaultValue: null,
+			allowClear: true,
+			usePopup: true,
+			selectionMode: "single"
+		};
+		var CalendarPicker = (0, react.forwardRef)((p, ref) => {
+			const props = mergeProps(defaultProps$13, p);
+			const { locale } = useConfig();
+			const calendarRef = ref !== null && ref !== void 0 ? ref : (0, react.useRef)(null);
+			const { visible, confirmText, popupClassName, popupStyle, popupBodyStyle, forceRender, closeOnMaskClick, onClose, onConfirm, onMaskClick, getContainer } = props, calendarViewProps = __rest(props, [
+				"visible",
+				"confirmText",
+				"popupClassName",
+				"popupStyle",
+				"popupBodyStyle",
+				"forceRender",
+				"closeOnMaskClick",
+				"onClose",
+				"onConfirm",
+				"onMaskClick",
+				"getContainer"
+			]);
+			const viewContext = react.default.useMemo(() => ({ visible: !!visible }), [visible]);
+			const footer = react.default.createElement("div", { className: `${classPrefix$15}-footer` }, react.default.createElement(divider_default, null), react.default.createElement("div", { className: `${classPrefix$15}-footer-bottom` }, react.default.createElement(button_default, {
+				color: "primary",
+				onClick: () => {
+					var _a, _b, _c, _d;
+					const dateRange = (_b = (_a = calendarRef.current) === null || _a === void 0 ? void 0 : _a.getDateRange()) !== null && _b !== void 0 ? _b : null;
+					if (props.selectionMode === "single") (_c = props.onConfirm) === null || _c === void 0 || _c.call(props, dateRange ? dateRange[0] : null);
+					else if (props.selectionMode === "range") (_d = props.onConfirm) === null || _d === void 0 || _d.call(props, dateRange);
+					onClose === null || onClose === void 0 || onClose();
+				}
+			}, confirmText !== null && confirmText !== void 0 ? confirmText : locale.Calendar.confirm)));
+			return withNativeProps(props, react.default.createElement("div", { className: classPrefix$15 }, react.default.createElement(popup_default, {
+				visible,
+				className: (0, import_classnames.default)(`${classPrefix$15}-popup`, popupClassName),
+				showCloseButton: true,
+				forceRender: ref ? true : forceRender,
+				style: popupStyle,
+				bodyStyle: Object.assign({
+					borderTopLeftRadius: "8px",
+					borderTopRightRadius: "8px",
+					minHeight: "80vh",
+					overflow: "auto"
+				}, popupBodyStyle),
+				onClose,
+				onMaskClick: () => {
+					onMaskClick === null || onMaskClick === void 0 || onMaskClick();
+					if (closeOnMaskClick) onClose === null || onClose === void 0 || onClose();
+				},
+				getContainer
+			}, react.default.createElement(Context$1.Provider, { value: viewContext }, react.default.createElement(calendar_picker_view_default, Object.assign({ ref: calendarRef }, calendarViewProps))), footer)));
+		});
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker/index.js
+		var calendar_picker_default = CalendarPicker;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/use-mutation-effect.js
+		function observe(element, options, callback) {
+			if (element && typeof MutationObserver !== "undefined") {
+				let observer = new MutationObserver(() => {
+					callback();
+				});
+				observer.observe(element, options);
+				return () => {
+					if (observer) {
+						observer.disconnect();
+						observer = null;
+					}
+				};
+			}
+			return () => {};
+		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/bound.js
-		var import_react_is = require_react_is();
 		function bound(position, min, max) {
 			let ret = position;
 			if (min !== void 0) ret = Math.max(position, min);
@@ -6099,26 +6931,26 @@ window.__ModuleLoader__.load({
 			handle(children);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/card/card.js
-		var classPrefix$13 = `adm-card`;
+		var classPrefix$14 = `adm-card`;
 		var Card = (props) => {
 			const renderHeader = () => {
 				if (!(props.title || props.extra)) return null;
 				return react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$13}-header`, props.headerClassName),
+					className: (0, import_classnames.default)(`${classPrefix$14}-header`, props.headerClassName),
 					style: props.headerStyle,
 					onClick: props.onHeaderClick
-				}, props.icon && react.default.createElement("div", { className: `${classPrefix$13}-header-icon` }, props.icon), react.default.createElement("div", { className: `${classPrefix$13}-header-title` }, props.title), props.extra && react.default.createElement("div", { className: `${classPrefix$13}-header-extra` }, props.extra));
+				}, props.icon && react.default.createElement("div", { className: `${classPrefix$14}-header-icon` }, props.icon), react.default.createElement("div", { className: `${classPrefix$14}-header-title` }, props.title), props.extra && react.default.createElement("div", { className: `${classPrefix$14}-header-extra` }, props.extra));
 			};
 			const renderBody = () => {
 				if (!props.children) return null;
 				return react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$13}-body`, props.bodyClassName),
+					className: (0, import_classnames.default)(`${classPrefix$14}-body`, props.bodyClassName),
 					style: props.bodyStyle,
 					onClick: props.onBodyClick
 				}, props.children);
 			};
 			return withNativeProps(props, react.default.createElement("div", {
-				className: classPrefix$13,
+				className: classPrefix$14,
 				onClick: props.onClick
 			}, renderHeader(), renderBody()));
 		};
@@ -6204,7 +7036,7 @@ window.__ModuleLoader__.load({
 			return (0, import_shim.useSyncExternalStore)(subscribe, isMotionReduced, isMotionReduced);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/spin-loading/spin-loading.js
-		var classPrefix$12 = "adm-spin-loading";
+		var classPrefix$13 = "adm-spin-loading";
 		var colorRecord = {
 			default: "var(--adm-color-weak)",
 			primary: "var(--adm-color-primary)",
@@ -6223,16 +7055,16 @@ window.__ModuleLoader__.load({
 				config: { duration: 1200 }
 			});
 			return withNativeProps(props, react.default.createElement(animated.div, {
-				className: classPrefix$12,
+				className: classPrefix$13,
 				style: {
 					"--color": (_a = colorRecord[props.color]) !== null && _a !== void 0 ? _a : props.color,
 					"--percent": percent
 				}
 			}, react.default.createElement("svg", {
-				className: `${classPrefix$12}-svg`,
+				className: `${classPrefix$13}-svg`,
 				viewBox: "0 0 32 32"
 			}, react.default.createElement(animated.circle, {
-				className: `${classPrefix$12}-fill`,
+				className: `${classPrefix$13}-fill`,
 				fill: "transparent",
 				strokeWidth: "2",
 				strokeDasharray: circumference,
@@ -6246,7 +7078,7 @@ window.__ModuleLoader__.load({
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/spin-loading/index.js
 		var spin_loading_default = SpinLoading;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/list/list.js
-		var classPrefix$11 = `adm-list`;
+		var classPrefix$12 = `adm-list`;
 		var defaultProps$11 = { mode: "default" };
 		var List$1 = (0, react.forwardRef)((p, ref) => {
 			const props = mergeProps(defaultProps$11, p);
@@ -6255,9 +7087,9 @@ window.__ModuleLoader__.load({
 				return nativeElementRef.current;
 			} }));
 			return withNativeProps(props, react.default.createElement("div", {
-				className: (0, import_classnames.default)(classPrefix$11, `${classPrefix$11}-${props.mode}`),
+				className: (0, import_classnames.default)(classPrefix$12, `${classPrefix$12}-${props.mode}`),
 				ref: nativeElementRef
-			}, props.header && react.default.createElement("div", { className: `${classPrefix$11}-header` }, props.header), react.default.createElement("div", { className: `${classPrefix$11}-body` }, react.default.createElement("div", { className: `${classPrefix$11}-body-inner` }, props.children))));
+			}, props.header && react.default.createElement("div", { className: `${classPrefix$12}-header` }, props.header), react.default.createElement("div", { className: `${classPrefix$12}-body` }, react.default.createElement("div", { className: `${classPrefix$12}-body-inner` }, props.children))));
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/is-node-with-content.js
 		/**
@@ -6267,7 +7099,7 @@ window.__ModuleLoader__.load({
 			return node !== void 0 && node !== null && node !== false;
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/list/list-item.js
-		var classPrefix$10 = `adm-list-item`;
+		var classPrefix$11 = `adm-list-item`;
 		var ListItem = (props) => {
 			var _a, _b;
 			const { arrow, arrowIcon } = props;
@@ -6275,16 +7107,16 @@ window.__ModuleLoader__.load({
 			const clickable = (_a = props.clickable) !== null && _a !== void 0 ? _a : !!props.onClick;
 			const showArrow = (_b = arrow !== null && arrow !== void 0 ? arrow : arrowIcon) !== null && _b !== void 0 ? _b : clickable;
 			const mergedArrowIcon = mergeProp(componentConfig.arrowIcon, arrow !== true ? arrow : void 0, arrowIcon !== true ? arrowIcon : void 0);
-			const content = react.default.createElement("div", { className: `${classPrefix$10}-content` }, isNodeWithContent(props.prefix) && react.default.createElement("div", { className: `${classPrefix$10}-content-prefix` }, props.prefix), react.default.createElement("div", { className: `${classPrefix$10}-content-main` }, isNodeWithContent(props.title) && react.default.createElement("div", { className: `${classPrefix$10}-title` }, props.title), props.children, isNodeWithContent(props.description) && react.default.createElement("div", { className: `${classPrefix$10}-description` }, props.description)), isNodeWithContent(props.extra) && react.default.createElement("div", { className: `${classPrefix$10}-content-extra` }, props.extra), showArrow && react.default.createElement("div", { className: `${classPrefix$10}-content-arrow` }, mergedArrowIcon || react.default.createElement(RightOutline, null)));
+			const content = react.default.createElement("div", { className: `${classPrefix$11}-content` }, isNodeWithContent(props.prefix) && react.default.createElement("div", { className: `${classPrefix$11}-content-prefix` }, props.prefix), react.default.createElement("div", { className: `${classPrefix$11}-content-main` }, isNodeWithContent(props.title) && react.default.createElement("div", { className: `${classPrefix$11}-title` }, props.title), props.children, isNodeWithContent(props.description) && react.default.createElement("div", { className: `${classPrefix$11}-description` }, props.description)), isNodeWithContent(props.extra) && react.default.createElement("div", { className: `${classPrefix$11}-content-extra` }, props.extra), showArrow && react.default.createElement("div", { className: `${classPrefix$11}-content-arrow` }, mergedArrowIcon || react.default.createElement(RightOutline, null)));
 			return withNativeProps(props, react.default.createElement(clickable ? "a" : "div", {
-				className: (0, import_classnames.default)(`${classPrefix$10}`, clickable ? ["adm-plain-anchor"] : [], props.disabled && `${classPrefix$10}-disabled`),
+				className: (0, import_classnames.default)(`${classPrefix$11}`, clickable ? ["adm-plain-anchor"] : [], props.disabled && `${classPrefix$11}-disabled`),
 				onClick: props.disabled ? void 0 : props.onClick
 			}, content));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/list/index.js
 		var list_default = attachPropertiesToComponent(List$1, { Item: ListItem });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/center-popup/center-popup.js
-		var classPrefix$9 = "adm-center-popup";
+		var classPrefix$10 = "adm-center-popup";
 		var defaultProps$10 = Object.assign(Object.assign({}, defaultPopupBaseProps), { getContainer: null });
 		var CenterPopup = (props) => {
 			const { popup: componentConfig = {} } = useConfig();
@@ -6315,11 +7147,11 @@ window.__ModuleLoader__.load({
 			useLockScroll(ref, mergedProps.disableBodyScroll && active);
 			const maskVisible = useInnerVisible(active && mergedProps.visible);
 			const body = react.default.createElement("div", {
-				className: (0, import_classnames.default)(`${classPrefix$9}-body`, mergedProps.bodyClassName),
+				className: (0, import_classnames.default)(`${classPrefix$10}-body`, mergedProps.bodyClassName),
 				style: mergedProps.bodyStyle
 			}, mergedProps.children);
 			const node = withStopPropagation(mergedProps.stopPropagation, withNativeProps(mergedProps, react.default.createElement("div", {
-				className: classPrefix$9,
+				className: classPrefix$10,
 				style: {
 					display: active ? void 0 : "none",
 					pointerEvents: active ? void 0 : "none"
@@ -6334,18 +7166,18 @@ window.__ModuleLoader__.load({
 					if (mergedProps.closeOnMaskClick) (_b = mergedProps.onClose) === null || _b === void 0 || _b.call(mergedProps);
 				},
 				style: mergedProps.maskStyle,
-				className: (0, import_classnames.default)(`${classPrefix$9}-mask`, mergedProps.maskClassName),
+				className: (0, import_classnames.default)(`${classPrefix$10}-mask`, mergedProps.maskClassName),
 				disableBodyScroll: false,
 				stopPropagation: mergedProps.stopPropagation
 			}), react.default.createElement("div", {
-				className: `${classPrefix$9}-wrap`,
+				className: `${classPrefix$10}-wrap`,
 				role: mergedProps.role,
 				"aria-label": mergedProps["aria-label"]
 			}, react.default.createElement(animated.div, {
 				style: Object.assign(Object.assign({}, style), { pointerEvents: style.opacity.to((v) => v === 1 ? "unset" : "none") }),
 				ref
 			}, mergedProps.showCloseButton && react.default.createElement("a", {
-				className: (0, import_classnames.default)(`${classPrefix$9}-close`, "adm-plain-anchor"),
+				className: (0, import_classnames.default)(`${classPrefix$10}-close`, "adm-plain-anchor"),
 				onClick: () => {
 					var _a;
 					(_a = mergedProps.onClose) === null || _a === void 0 || _a.call(mergedProps);
@@ -6359,6 +7191,131 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/center-popup/index.js
 		var center_popup_default = CenterPopup;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/collapse/collapse.js
+		var classPrefix$9 = `adm-collapse`;
+		var CollapsePanel = () => {
+			return null;
+		};
+		var CollapsePanelContent = (props) => {
+			const { visible } = props;
+			const innerRef = (0, react.useRef)(null);
+			const shouldRender = useShouldRender(visible, props.forceRender, props.destroyOnClose);
+			const [{ height }, api] = useSpring(() => ({
+				from: { height: 0 },
+				config: {
+					precision: .01,
+					mass: 1,
+					tension: 200,
+					friction: 25,
+					clamp: true
+				}
+			}));
+			useMount(() => {
+				if (!visible) return;
+				const inner = innerRef.current;
+				if (!inner) return;
+				api.start({
+					height: inner.offsetHeight,
+					immediate: true
+				});
+			});
+			useIsomorphicUpdateLayoutEffect(() => {
+				const inner = innerRef.current;
+				if (!inner) return;
+				if (visible) {
+					let lastMotionId = 0;
+					let cancelObserve = () => {};
+					const handleMotion = () => {
+						lastMotionId += 1;
+						const motionId = lastMotionId;
+						api.start({ height: inner.offsetHeight })[0].then(() => {
+							if (motionId === lastMotionId) cancelObserve();
+						});
+					};
+					cancelObserve = observe(inner, {
+						childList: true,
+						subtree: true
+					}, handleMotion);
+					handleMotion();
+					return cancelObserve;
+				} else {
+					api.start({
+						height: inner.offsetHeight,
+						immediate: true
+					});
+					api.start({ height: 0 });
+				}
+			}, [visible]);
+			return react.default.createElement(animated.div, {
+				className: (0, import_classnames.default)(`${classPrefix$9}-panel-content`, { [`${classPrefix$9}-panel-content-active`]: visible }),
+				style: { height: height.to((v) => {
+					if (height.idle && visible) return "auto";
+					else return v;
+				}) }
+			}, react.default.createElement("div", {
+				className: `${classPrefix$9}-panel-content-inner`,
+				ref: innerRef
+			}, react.default.createElement(list_default.Item, null, shouldRender && props.children)));
+		};
+		var Collapse = (props) => {
+			const { collapse: componentConfig = {} } = useConfig();
+			const mergedProps = mergeProps(componentConfig, props);
+			const panels = [];
+			traverseReactNode(mergedProps.children, (child) => {
+				if (!(0, react.isValidElement)(child)) return;
+				if (typeof child.key !== "string") return;
+				panels.push(child);
+			});
+			const handlePropsValue = () => {
+				var _a;
+				if (!mergedProps.accordion) return {
+					value: mergedProps.activeKey,
+					defaultValue: (_a = mergedProps.defaultActiveKey) !== null && _a !== void 0 ? _a : [],
+					onChange: mergedProps.onChange
+				};
+				const initValue = {
+					value: [],
+					defaultValue: [],
+					onChange: (v) => {
+						var _a, _b;
+						(_a = mergedProps.onChange) === null || _a === void 0 || _a.call(mergedProps, (_b = v[0]) !== null && _b !== void 0 ? _b : null);
+					}
+				};
+				if (mergedProps.activeKey === void 0) initValue.value = void 0;
+				else if (mergedProps.activeKey !== null) initValue.value = [mergedProps.activeKey];
+				if (![null, void 0].includes(mergedProps.defaultActiveKey)) initValue.defaultValue = [mergedProps.defaultActiveKey];
+				return initValue;
+			};
+			const [activeKey, setActiveKey] = usePropsValue(handlePropsValue());
+			const activeKeyList = activeKey === null ? [] : Array.isArray(activeKey) ? activeKey : [activeKey];
+			return withNativeProps(mergedProps, react.default.createElement("div", { className: classPrefix$9 }, react.default.createElement(list_default, null, panels.map((panel) => {
+				const key = panel.key;
+				const active = activeKeyList.includes(key);
+				function handleClick(event) {
+					var _a, _b;
+					if (mergedProps.accordion) {
+						if (active) setActiveKey([]);
+						else setActiveKey([key]);
+					} else if (active) setActiveKey(activeKeyList.filter((v) => v !== key));
+					else setActiveKey([...activeKeyList, key]);
+					(_b = (_a = panel.props).onClick) === null || _b === void 0 || _b.call(_a, event);
+				}
+				const arrow = mergeProp(react.default.createElement(DownOutline, null), mergedProps.arrow, mergedProps.arrowIcon, panel.props.arrow, panel.props.arrowIcon);
+				const arrowIcon = typeof arrow === "function" ? arrow(active) : react.default.createElement("div", { className: (0, import_classnames.default)(`${classPrefix$9}-arrow`, { [`${classPrefix$9}-arrow-active`]: active }) }, arrow);
+				return react.default.createElement(react.default.Fragment, { key }, withNativeProps(panel.props, react.default.createElement(list_default.Item, {
+					className: `${classPrefix$9}-panel-header`,
+					onClick: handleClick,
+					disabled: panel.props.disabled,
+					arrowIcon
+				}, panel.props.title)), react.default.createElement(CollapsePanelContent, {
+					visible: active,
+					forceRender: !!panel.props.forceRender,
+					destroyOnClose: !!panel.props.destroyOnClose
+				}, panel.props.children));
+			}))));
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/collapse/index.js
+		var collapse_default = attachPropertiesToComponent(Collapse, { Panel: CollapsePanel });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/floating-bubble/floating-bubble.js
 		var classPrefix$8 = `adm-floating-bubble`;
 		var defaultProps$9 = {
@@ -7716,7 +8673,7 @@ window.__ModuleLoader__.load({
 		Schema.messages = messages;
 		Schema.validators = validators;
 		// node_modules/.pnpm/rc-field-form@1.44.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-field-form/es/utils/messages.js
-		var typeTemplate = "'${name}' is not a valid ${type}";
+		var typeTemplate$1 = "'${name}' is not a valid ${type}";
 		var defaultValidateMessages = {
 			default: "Validation error on field '${name}'",
 			required: "'${name}' is required",
@@ -7728,19 +8685,19 @@ window.__ModuleLoader__.load({
 				invalid: "'${name}' is invalid date"
 			},
 			types: {
-				string: typeTemplate,
-				method: typeTemplate,
-				array: typeTemplate,
-				object: typeTemplate,
-				number: typeTemplate,
-				date: typeTemplate,
-				boolean: typeTemplate,
-				integer: typeTemplate,
-				float: typeTemplate,
-				regexp: typeTemplate,
-				email: typeTemplate,
-				url: typeTemplate,
-				hex: typeTemplate
+				string: typeTemplate$1,
+				method: typeTemplate$1,
+				array: typeTemplate$1,
+				object: typeTemplate$1,
+				number: typeTemplate$1,
+				date: typeTemplate$1,
+				boolean: typeTemplate$1,
+				integer: typeTemplate$1,
+				float: typeTemplate$1,
+				regexp: typeTemplate$1,
+				email: typeTemplate$1,
+				url: typeTemplate$1,
+				hex: typeTemplate$1
 			},
 			string: {
 				len: "'${name}' must be exactly ${len} characters",
@@ -10980,7 +11937,7 @@ window.__ModuleLoader__.load({
 		var tester = null;
 		function initialize() {
 			if (tenPxTester !== null) return;
-			if (!canUseDom || !document.body) return;
+			if (!canUseDom$1 || !document.body) return;
 			tenPxTester = document.createElement("div");
 			tenPxTester.className = "adm-px-tester";
 			tenPxTester.style.setProperty("--size", "10");
@@ -14472,6 +15429,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			if (!response.ok) throw new Error(`Health request failed (${response.status})`);
 			return response.json();
 		}
+		function reqReports() {
+			return postJson("medical?action=reports");
+		}
 		// src_client/components/SyncFeedback.tsx
 		function SyncFeedback({ t }) {
 			const [status, setStatus] = (0, react$1.useState)();
@@ -15391,7 +16351,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 }
 `;
 		// src_client/views/Startup.tsx
-		/** 启动检查页，读取 GitHub 绑定状态并跳转到病历页或对应的绑定步骤。 */
+		/** 启动检查页，读取 GitHub 绑定状态并跳转到报告页或对应的绑定步骤。 */
 		function Startup({ enteringPanel, refresh, t }) {
 			const navigate = useNavigate();
 			const initialize = useGithub((state) => state.initialize);
@@ -15447,10 +16407,555 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				} })
 			}, t("githubBinding")))), /* @__PURE__ */ react$1.default.createElement("style", null, TabMe_default));
 		}
-		// src_client/views/TabMedInfo.tsx
-		/** 病历页，目前显示病历功能暂未开放的提示。 */
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/merge-locale.js
+		function mergeLocale(base, patch) {
+			function merge(a, b) {
+				if (typeof a !== "object" || typeof b !== "object" || Array.isArray(a) || Array.isArray(b)) return b !== void 0 ? b : a;
+				const result = {};
+				for (const key in a) if (a.hasOwnProperty(key)) result[key] = merge(a[key], b[key]);
+				return result;
+			}
+			return merge(base, patch);
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/locales/base.js
+		var typeTemplate = "${label} is not a valid ${type}";
+		var base = {
+			locale: "en",
+			common: {
+				confirm: "Confirm",
+				cancel: "Cancel",
+				loading: "Loading",
+				close: "Close"
+			},
+			Calendar: {
+				title: "Date selection",
+				confirm: "Confirm",
+				start: "start",
+				end: "end",
+				startAndEnd: "start/end",
+				today: "today",
+				markItems: [
+					"Mon",
+					"Tue",
+					"Wed",
+					"Thu",
+					"Fri",
+					"Sat",
+					"Sun"
+				],
+				yearAndMonth: "${year}/${month}"
+			},
+			Cascader: { placeholder: "Selecting" },
+			Dialog: { ok: "OK" },
+			DatePicker: { tillNow: "Till Now" },
+			ErrorBlock: {
+				default: {
+					title: "Oops, something went wrong",
+					description: "Please wait a minute and try again"
+				},
+				busy: {
+					title: "Oops, not loading",
+					description: "Try to refresh the page"
+				},
+				disconnected: {
+					title: "Network is busy",
+					description: "Try to refresh the page"
+				},
+				empty: {
+					title: "Hmm, couldn't find that...",
+					description: "Want to try a new search?"
+				}
+			},
+			Form: {
+				required: "Required",
+				optional: "Optional",
+				defaultValidateMessages: {
+					default: "Field validation error for ${label}",
+					required: "Please enter ${label}",
+					enum: "${label} must be one of [${enum}]",
+					whitespace: "${label} cannot be a blank character",
+					date: {
+						format: "${label} date format is invalid",
+						parse: "${label} cannot be converted to a date",
+						invalid: "${label} is an invalid date"
+					},
+					types: {
+						string: typeTemplate,
+						method: typeTemplate,
+						array: typeTemplate,
+						object: typeTemplate,
+						number: typeTemplate,
+						date: typeTemplate,
+						boolean: typeTemplate,
+						integer: typeTemplate,
+						float: typeTemplate,
+						regexp: typeTemplate,
+						email: typeTemplate,
+						url: typeTemplate,
+						hex: typeTemplate
+					},
+					string: {
+						len: "${label} must be ${len} characters",
+						min: "${label} must be at least ${min} characters",
+						max: "${label} must be up to ${max} characters",
+						range: "${label} must be between ${min}-${max} characters"
+					},
+					number: {
+						len: "${label} must be equal to ${len}",
+						min: "${label} must be minimum ${min}",
+						max: "${label} must be maximum ${max}",
+						range: "${label} must be between ${min}-${max}"
+					},
+					array: {
+						len: "Must be ${len} ${label}",
+						min: "At least ${min} ${label}",
+						max: "At most ${max} ${label}",
+						range: "The amount of ${label} must be between ${min}-${max}"
+					},
+					pattern: { mismatch: "${label} does not match the pattern ${pattern}" }
+				}
+			},
+			ImageUploader: {
+				uploading: "Uploading...",
+				upload: "Upload"
+			},
+			InfiniteScroll: {
+				noMore: "No more",
+				failedToLoad: "Failed to load",
+				retry: "Retry"
+			},
+			Input: { clear: "clear" },
+			Mask: { name: "Mask" },
+			Modal: { ok: "OK" },
+			NumberKeyboard: { backspace: "backspace" },
+			PasscodeInput: { name: "Passcode Input" },
+			PullToRefresh: {
+				pulling: "Scroll down to refresh",
+				canRelease: "Release to refresh immediately",
+				complete: "Refresh successful"
+			},
+			SearchBar: { name: "Search Bar" },
+			Slider: { name: "Slider" },
+			Stepper: {
+				decrease: "decrease",
+				increase: "increase"
+			},
+			Switch: { name: "Switch" },
+			Selector: { name: "Selector" }
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/locales/en-US.js
+		var enUS = mergeLocale(base, {});
+		// types/health.ts
+		var ReportType = /* @__PURE__ */ function(ReportType) {
+			ReportType["lab"] = "lab";
+			ReportType["exam"] = "exam";
+			ReportType["record"] = "record";
+			ReportType["prescription"] = "prescription";
+			return ReportType;
+		}({});
+		// src_client/views/reports/reportModel.ts
+		var reportMeta = {
+			[ReportType.lab]: {
+				label: "reportLab",
+				color: "#1664C0",
+				times: [
+					"reportedAt",
+					"testedAt",
+					"date"
+				]
+			},
+			[ReportType.exam]: {
+				label: "reportExam",
+				color: "#08786B",
+				times: [
+					"reportedAt",
+					"examAt",
+					"date"
+				]
+			},
+			[ReportType.record]: {
+				label: "reportRecord",
+				color: "#7546B8",
+				times: ["visitedAt", "date"]
+			},
+			[ReportType.prescription]: {
+				label: "reportPrescription",
+				color: "#A45109",
+				times: ["orderedAt", "date"]
+			}
+		};
+		var reportTypes = Object.values(ReportType);
+		function recentRange(today = /* @__PURE__ */ new Date()) {
+			const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+			const start = new Date(end);
+			start.setDate(start.getDate() - 89);
+			return [start, end];
+		}
+		var pad = (value) => String(value).padStart(2, "0");
+		function shortDate(day) {
+			return [
+				day.getFullYear() % 100,
+				day.getMonth() + 1,
+				day.getDate()
+			].map(pad).join("-");
+		}
+		function reportTime(report) {
+			for (const key of reportMeta[report.type].times) {
+				const raw = report[key];
+				if (typeof raw !== "string") continue;
+				const match = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?$/.exec(raw.trim());
+				if (!match) continue;
+				const [, year, month, date, hour, minute] = match;
+				const day = new Date(+year, +month - 1, +date);
+				if (day.getFullYear() !== +year || day.getMonth() !== +month - 1 || day.getDate() !== +date) continue;
+				const time = hour ? " " + pad(+hour) + ":" + minute : "";
+				return {
+					day,
+					minutes: hour ? +hour * 60 + +minute : -1,
+					text: shortDate(day) + time
+				};
+			}
+		}
+		function prepareReports(reports) {
+			return reports.map((report, id) => ({
+				report,
+				id,
+				time: reportTime(report)
+			})).sort((a, b) => (b.time?.day.getTime() ?? -1e400) - (a.time?.day.getTime() ?? -1e400) || (b.time?.minutes ?? -1) - (a.time?.minutes ?? -1));
+		}
+		var abnormalFlags = /* @__PURE__ */ new Set([
+			"H",
+			"HH",
+			"L",
+			"LL",
+			"↑",
+			"↓",
+			"高",
+			"低",
+			"偏高",
+			"偏低",
+			"异常"
+		]);
+		function isAbnormalFlag(flag) {
+			return abnormalFlags.has(flag?.trim().toUpperCase());
+		}
+		// src_client/views/reports/ReportDetail.tsx
+		var hasText = (value) => typeof value === "string" && !!value.trim();
+		function sections(data, keys, t) {
+			return keys.filter((key) => hasText(data[key])).map((key) => /* @__PURE__ */ react$1.default.createElement("section", { key }, /* @__PURE__ */ react$1.default.createElement("h3", null, t("field_" + key)), /* @__PURE__ */ react$1.default.createElement("p", null, data[key])));
+		}
+		function fields(data, keys, t) {
+			return keys.map((key) => {
+				const value = data[key];
+				const text = typeof value === "boolean" ? t(value ? "reportYes" : "reportNo") : value;
+				return hasText(text) && /* @__PURE__ */ react$1.default.createElement("div", { key }, /* @__PURE__ */ react$1.default.createElement("dt", null, t("field_" + key)), /* @__PURE__ */ react$1.default.createElement("dd", null, text));
+			});
+		}
+		var columns = [
+			"name",
+			"abbr",
+			"result",
+			"unit",
+			"flag",
+			"refRange"
+		];
+		function LabDetail({ report, t }) {
+			if (!report.items?.length) return null;
+			return /* @__PURE__ */ react$1.default.createElement("div", { className: "report-table" }, /* @__PURE__ */ react$1.default.createElement("table", null, /* @__PURE__ */ react$1.default.createElement("thead", null, /* @__PURE__ */ react$1.default.createElement("tr", null, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("th", { key }, t("field_" + key))))), /* @__PURE__ */ react$1.default.createElement("tbody", null, report.items.map((item, index) => /* @__PURE__ */ react$1.default.createElement("tr", {
+				key: index,
+				className: isAbnormalFlag(item.flag) ? "report-abnormal" : void 0
+			}, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("td", { key }, hasText(item[key]) ? item[key] : "—")))))));
+		}
+		function ExamDetail({ report, t }) {
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, sections(report, [
+				"part",
+				"resView",
+				"resDiag",
+				"resAdvice"
+			], t));
+		}
+		function Medicines({ items, t }) {
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, items?.map((item, index) => {
+				const usage = hasText(item.usage) ? item.usage : [
+					item.dose,
+					item.frequency,
+					item.route,
+					item.duration
+				].filter(hasText).join(" ");
+				return /* @__PURE__ */ react$1.default.createElement("article", { key: index }, /* @__PURE__ */ react$1.default.createElement("strong", null, item.name), usage && /* @__PURE__ */ react$1.default.createElement("p", null, usage), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, [
+					"specification",
+					"quantity",
+					"notes"
+				], t)));
+			}));
+		}
+		function RecordDetail({ report, t }) {
+			const diagnoses = report.diagnoses?.filter(hasText);
+			const plan = report.plan;
+			const before = plan ? sections(plan, ["examinations", "labTests"], t) : [];
+			const after = plan ? sections(plan, ["treatment", "instructions"], t) : [];
+			const prescriptions = plan?.prescriptions;
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, sections(report, [
+				"chiefComplaint",
+				"presentIllness",
+				"pastMedicalHistory",
+				"drugAllergyHistory",
+				"physicalExamination",
+				"auxiliaryExaminations"
+			], t), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t("field_diagnoses")), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), !!(before.length || prescriptions?.length || after.length) && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t("field_plan")), before, !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t("field_prescriptions")), /* @__PURE__ */ react$1.default.createElement(Medicines, {
+				items: prescriptions,
+				t
+			})), after));
+		}
+		function PrescriptionDetail({ report, t }) {
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, {
+				items: report.items,
+				t
+			}), sections(report, ["pharmacistAdvice"], t));
+		}
+		var commonFields = [
+			"date",
+			"hospital",
+			"dept",
+			"patientName",
+			"patientNo",
+			"sex",
+			"age",
+			"visit",
+			"recordNo",
+			"outpatientNo",
+			"inpatientNo",
+			"ward",
+			"bedNo",
+			"reportNo",
+			"orderNo",
+			"orderDept",
+			"orderDr",
+			"reporter",
+			"reviewer",
+			"orderDiag",
+			"urgent",
+			"method",
+			"orderedAt",
+			"reportedAt",
+			"reviewedAt",
+			"publishedAt",
+			"notes"
+		];
+		var extraFields = {
+			lab: [
+				"sample",
+				"sampleNo",
+				"sampleState",
+				"collectedAt",
+				"receivedAt",
+				"testedAt",
+				"tester"
+			],
+			exam: ["examAt", "examiner"],
+			record: ["visitedAt", "physician"],
+			prescription: [
+				"category",
+				"copyType",
+				"institutionCode",
+				"pickupCode",
+				"paymentType",
+				"allergyTest",
+				"pharmacy",
+				"dispenser",
+				"referenceAmount"
+			]
+		};
+		var itemFields = [
+			"method",
+			"sample",
+			"lod",
+			"loq",
+			"notes"
+		];
+		function BasicInfo({ report, t }) {
+			return /* @__PURE__ */ react$1.default.createElement(collapse_default, null, /* @__PURE__ */ react$1.default.createElement(collapse_default.Panel, {
+				key: "basic",
+				title: t("reportBasic")
+			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t("field_type")), /* @__PURE__ */ react$1.default.createElement("dd", null, t(reportMeta[report.type].label))), fields(report, commonFields, t), fields(report, extraFields[report.type], t)), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields, t))))));
+		}
+		function ReportDetail({ report, t, onClose }) {
+			const { color, label } = reportMeta[report.type];
+			return /* @__PURE__ */ react$1.default.createElement(popup_default, {
+				visible: true,
+				getContainer: () => appEl,
+				className: "report-popup",
+				mask: false
+			}, /* @__PURE__ */ react$1.default.createElement("div", {
+				className: "report-heading",
+				style: { borderColor: color }
+			}, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement("strong", { style: { color } }, t(label)), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				size: "small",
+				ref: (button) => button?.nativeElement?.focus({ preventScroll: true }),
+				onClick: onClose
+			}, t("reportClose"))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, report.type === ReportType.lab && /* @__PURE__ */ react$1.default.createElement(LabDetail, {
+				report,
+				t
+			}), report.type === ReportType.exam && /* @__PURE__ */ react$1.default.createElement(ExamDetail, {
+				report,
+				t
+			}), report.type === ReportType.record && /* @__PURE__ */ react$1.default.createElement(RecordDetail, {
+				report,
+				t
+			}), report.type === ReportType.prescription && /* @__PURE__ */ react$1.default.createElement(PrescriptionDetail, {
+				report,
+				t
+			}), /* @__PURE__ */ react$1.default.createElement(BasicInfo, {
+				report,
+				t
+			})));
+		}
+		// src_client/views/reports/ReportList.tsx
+		/** 已归档的报告仅在本地排序、筛选和查看。 */
+		function ReportList({ reports, t }) {
+			const rows = (0, react$1.useMemo)(() => prepareReports(reports), [reports]);
+			const [range, setRange] = (0, react$1.useState)(recentRange);
+			const [types, setTypes] = (0, react$1.useState)(reportTypes);
+			const [calendar, setCalendar] = (0, react$1.useState)(false);
+			const [selected, setSelected] = (0, react$1.useState)();
+			const trigger = (0, react$1.useRef)(null);
+			const earliest = rows.findLast((row) => row.time)?.time.day;
+			const latest = rows[0].time?.day;
+			const [start, today] = recentRange();
+			const visible = rows.filter(({ report, time }) => types.includes(report.type) && (!range || time && time.day >= range[0] && time.day <= range[1]));
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions report-dates" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				size: "small",
+				onClick: () => setCalendar(true)
+			}, range ? range.map(shortDate).join(" " + t("reportTo") + " ") : t("reportRange"), " ▾"), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				size: "small",
+				onClick: () => setRange(recentRange())
+			}, t("reportRecent")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				size: "small",
+				color: !range ? "primary" : "default",
+				onClick: () => setRange(null)
+			}, t("reportAll"))), calendar && /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(calendar_picker_default, {
+				visible: true,
+				selectionMode: "range",
+				defaultValue: range,
+				min: earliest < start ? earliest : start,
+				max: latest > today ? latest : today,
+				getContainer: () => appEl,
+				popupClassName: "report-calendar",
+				title: t("reportRange"),
+				popupBodyStyle: {
+					minHeight: 0,
+					maxHeight: "100%"
+				},
+				onConfirm: (value) => value && setRange(value),
+				onClose: () => setCalendar(false),
+				closeOnMaskClick: true
+			})), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-types" }, reportTypes.map((type) => {
+				const { color, label } = reportMeta[type];
+				const checked = types.includes(type);
+				return /* @__PURE__ */ react$1.default.createElement(button_default, {
+					key: type,
+					size: "small",
+					"aria-pressed": checked,
+					style: {
+						"--border-color": color,
+						"--background-color": checked ? color : "transparent",
+						"--text-color": checked ? "#fff" : color
+					},
+					onClick: () => setTypes(checked ? types.filter((item) => item !== type) : [...types, type])
+				}, checked && "✓ ", t(label));
+			})), !visible.length && /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, t("reportNoMatches"), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				size: "small",
+				onClick: () => {
+					setRange(recentRange());
+					setTypes(reportTypes);
+				}
+			}, t("reportReset"))), visible.map(({ id, report, time }) => {
+				const { label, color } = reportMeta[report.type];
+				return /* @__PURE__ */ react$1.default.createElement(card_default, {
+					key: id,
+					className: "health-card report-card"
+				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-heading" }, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement("strong", { style: { color } }, t(label))), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, time?.text ?? t("reportUnknown")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+					size: "small",
+					disabled: true
+				}, t("reportOriginal")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+					size: "small",
+					color: "primary",
+					onClick: (event) => {
+						trigger.current = event.currentTarget;
+						setSelected(report);
+					}
+				}, t("reportDetail"))));
+			}), selected && /* @__PURE__ */ react$1.default.createElement(ReportDetail, {
+				report: selected,
+				t,
+				onClose: () => {
+					setSelected(void 0);
+					trigger.current?.focus({ preventScroll: true });
+				}
+			}));
+		}
+		// src_client/views/reports/TabMedInfo.css?inline
+		var TabMedInfo_default = ".health-panel {\n  .report-dates .adm-button { padding-inline: 8px; }\n  .report-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }\n  .report-types .adm-button { padding-inline: 2px; }\n  .report-card .health-muted { margin-block: 6px 12px; }\n  .report-card .health-actions { justify-content: flex-end; }\n  .report-heading { display: flex; align-items: center; gap: 12px; }\n  .report-heading h2 { flex: 1; min-width: 0; }\n  .report-heading strong, .report-heading button { flex: none; }\n\n  /* 限制组件库的 fixed 弹层及遮罩在面板内。 */\n  .report-calendar, .report-popup {\n    position: absolute;\n    inset: 0;\n    contain: layout;\n    touch-action: auto !important;\n  }\n  &:has(.report-popup, .report-calendar) .health-main { overflow: hidden; }\n  .report-calendar .adm-popup-body { display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-footer { flex: none; }\n  .report-popup .adm-popup-body {\n    box-sizing: border-box;\n    height: 100%;\n    padding-top: var(--dsh-frame-top-clearance, 0px);\n    display: flex;\n    flex-direction: column;\n  }\n  .report-popup .report-heading {\n    flex: none;\n    padding: 12px 16px;\n    border-bottom: 2px solid;\n  }\n  .report-popup h2 { max-height: 4em; overflow-y: auto; }\n  .report-body {\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    overflow-wrap: anywhere;\n    padding: 16px 16px 32px;\n    line-height: 1.6;\n    font-size: var(--adm-font-size-7);\n\n    p, dd, strong { white-space: pre-wrap; }\n    h3 { margin: 0 0 4px; font-size: 1em; }\n    section, article { margin-bottom: 16px; }\n    section section { margin: 8px 0 0 12px; }\n    dl, dd { margin: 0; }\n    dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }\n    dt { color: var(--adm-color-text-secondary); }\n  }\n  .report-table {\n    overflow-x: auto;\n    margin-bottom: 16px;\n    font-size: var(--adm-font-size-5);\n\n    table { border-collapse: collapse; width: 100%; }\n    th, td { padding: 8px; text-align: start; white-space: pre; border-bottom: 1px solid var(--adm-color-border); }\n    th { background: var(--adm-color-fill-content); }\n    .report-abnormal { background: rgba(255, 49, 65, .12); }\n  }\n}\n";
+		// src_client/views/reports/TabMedInfo.tsx
 		function TabMedInfo({ t }) {
-			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card" }, /* @__PURE__ */ react$1.default.createElement("p", null, t("recordsEmpty")));
+			const { data, failure, loading } = usePatients();
+			if (failure) return /* @__PURE__ */ react$1.default.createElement(RequestError, {
+				...failure,
+				retry: failure.retry ?? loadPatients,
+				t
+			});
+			if (loading || !data) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("patientsLoading") });
+			if (!data.current) {
+				const [before, after] = t("medicalPatientRequired").split("{patients}");
+				return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card" }, before, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t("patients")), after);
+			}
+			return /* @__PURE__ */ react$1.default.createElement(PatientReports, {
+				key: data.bindingId + "/" + data.current.key,
+				bindingId: data.bindingId,
+				patientKey: data.current.key,
+				t
+			});
+		}
+		function PatientReports({ bindingId, patientKey, t }) {
+			const navigate = useNavigate();
+			const [reports, setReports] = (0, react$1.useState)();
+			const [error, setError] = (0, react$1.useState)();
+			const [attempt, setAttempt] = (0, react$1.useState)(0);
+			(0, react$1.useEffect)(() => {
+				let active = true;
+				setError(void 0);
+				reqReports().then((result) => {
+					if (!active) return;
+					if (result.ok === true ? result.bindingId !== bindingId : result.error === "bindingChanged") navigate("/", {
+						replace: true,
+						state: { refresh: true }
+					});
+					else if (result.ok === true ? result.patientKey !== patientKey : result.error === "patientMissing") loadPatients();
+					else if (result.ok === false) setError(result.error);
+					else setReports(result.reports);
+				}).catch(() => {
+					if (active) setError("connectionError");
+				});
+				return () => {
+					active = false;
+				};
+			}, [
+				bindingId,
+				patientKey,
+				attempt,
+				navigate
+			]);
+			if (error) return /* @__PURE__ */ react$1.default.createElement(RequestError, {
+				message: error,
+				retry: () => setAttempt(attempt + 1),
+				t
+			});
+			if (!reports) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t("reportsLoading") });
+			if (!reports.length) return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card" }, t("reportsEmpty"));
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("style", null, TabMedInfo_default), /* @__PURE__ */ react$1.default.createElement(ReportList, {
+				reports,
+				t
+			}));
 		}
 		// src_client/views/upload-med/AiSessions.tsx
 		var batchLabels = {
@@ -15865,7 +17370,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		// src_client/messages.ts
 		var zh = {
 			panel: "Health · 医疗报告",
-			records: "病历",
+			records: "报告",
 			upload: "上传",
 			me: "我的",
 			githubBinding: "GitHub 绑定",
@@ -15873,7 +17378,103 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			patients: "患者管理",
 			navigation: "医疗报告管理导航",
 			back: "返回",
-			recordsEmpty: "病历功能暂未开放。",
+			reportsLoading: "正在读取报告…",
+			reportsReadFailed: "报告读取失败",
+			reportsEmpty: "暂无报告",
+			reportLab: "检验",
+			reportExam: "检查",
+			reportRecord: "病历",
+			reportPrescription: "处方",
+			reportTo: "至",
+			reportRange: "选择日期范围",
+			reportRecent: "最近 90 天",
+			reportAll: "全部时间",
+			reportLocale: "zh",
+			reportNoMatches: "没有符合条件的报告",
+			reportReset: "重置筛选",
+			reportUnknown: "时间未知",
+			reportOriginal: "查看原件",
+			reportDetail: "查看详情",
+			reportClose: "关闭",
+			reportBasic: "基础信息",
+			reportYes: "是",
+			reportNo: "否",
+			field_type: "类型",
+			field_date: "归档日期",
+			field_reportNo: "报告编号",
+			field_orderNo: "申请单号",
+			field_hospital: "医院",
+			field_patientName: "患者姓名",
+			field_patientNo: "患者编号",
+			field_sex: "性别",
+			field_age: "年龄",
+			field_visit: "就诊类型",
+			field_recordNo: "病历号",
+			field_outpatientNo: "门诊号",
+			field_inpatientNo: "住院号",
+			field_ward: "病区",
+			field_bedNo: "床号",
+			field_orderDept: "开单科室",
+			field_orderDr: "开单医师",
+			field_dept: "执行或就诊科室",
+			field_reporter: "报告人",
+			field_reviewer: "审核人",
+			field_orderDiag: "开单诊断",
+			field_urgent: "是否加急",
+			field_method: "方法",
+			field_orderedAt: "开单时间",
+			field_reportedAt: "报告时间",
+			field_reviewedAt: "审核时间",
+			field_publishedAt: "发布时间",
+			field_notes: "备注",
+			field_sample: "标本",
+			field_sampleNo: "标本编号",
+			field_sampleState: "标本状态",
+			field_collectedAt: "采集时间",
+			field_receivedAt: "接收时间",
+			field_testedAt: "检测时间",
+			field_tester: "检测人",
+			field_examAt: "检查时间",
+			field_examiner: "检查执行人",
+			field_visitedAt: "就诊时间",
+			field_physician: "签名医师",
+			field_category: "处方类别",
+			field_copyType: "联别",
+			field_institutionCode: "定点医疗机构编码",
+			field_pickupCode: "取药码",
+			field_paymentType: "费别",
+			field_allergyTest: "过敏试验",
+			field_pharmacy: "药房",
+			field_dispenser: "发药人",
+			field_referenceAmount: "参考金额",
+			field_name: "名称",
+			field_abbr: "缩写",
+			field_result: "结果",
+			field_unit: "单位",
+			field_flag: "异常",
+			field_refRange: "参考范围",
+			field_lod: "检出下限",
+			field_loq: "定量下限",
+			field_part: "检查部位",
+			field_resView: "检查所见",
+			field_resDiag: "诊断意见",
+			field_resAdvice: "后续建议",
+			field_chiefComplaint: "主诉",
+			field_presentIllness: "现病史",
+			field_pastMedicalHistory: "既往史",
+			field_drugAllergyHistory: "药物过敏史",
+			field_physicalExamination: "体格检查",
+			field_auxiliaryExaminations: "辅助检查",
+			field_diagnoses: "诊断",
+			field_plan: "处理意见",
+			field_examinations: "检查",
+			field_labTests: "检验",
+			field_prescriptions: "处方",
+			field_treatment: "治疗",
+			field_instructions: "嘱托",
+			field_specification: "规格",
+			field_quantity: "数量",
+			field_pharmacistAdvice: "药师提示",
 			uploadFile: "文件",
 			medicalPatientRequired: "请先在「{patients}」中选择当前患者。",
 			medicalFileInvalid: "请选择图片或 PDF，并检查文件名。",
@@ -16011,7 +17612,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		};
 		var en = {
 			panel: "Manage Medical Reports",
-			records: "Records",
+			records: "Reports",
 			upload: "Upload",
 			me: "Me",
 			githubBinding: "GitHub binding",
@@ -16019,7 +17620,103 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			patients: "Manage patients",
 			navigation: "Medical reports navigation",
 			back: "Back",
-			recordsEmpty: "Health records are coming later.",
+			reportsLoading: "Loading reports…",
+			reportsReadFailed: "Failed to read reports",
+			reportsEmpty: "No reports yet",
+			reportLab: "Lab",
+			reportExam: "Exam",
+			reportRecord: "Record",
+			reportPrescription: "Prescription",
+			reportTo: "to",
+			reportRange: "Select date range",
+			reportRecent: "Last 90 days",
+			reportAll: "All time",
+			reportLocale: "en",
+			reportNoMatches: "No matching reports",
+			reportReset: "Reset filters",
+			reportUnknown: "Unknown date",
+			reportOriginal: "Original",
+			reportDetail: "Details",
+			reportClose: "Close",
+			reportBasic: "Basic information",
+			reportYes: "Yes",
+			reportNo: "No",
+			field_type: "Type",
+			field_date: "Archive date",
+			field_reportNo: "Report number",
+			field_orderNo: "Order number",
+			field_hospital: "Hospital",
+			field_patientName: "Patient name",
+			field_patientNo: "Patient ID",
+			field_sex: "Sex",
+			field_age: "Age",
+			field_visit: "Visit type",
+			field_recordNo: "Record number",
+			field_outpatientNo: "Outpatient number",
+			field_inpatientNo: "Inpatient number",
+			field_ward: "Ward",
+			field_bedNo: "Bed number",
+			field_orderDept: "Ordering department",
+			field_orderDr: "Ordering physician",
+			field_dept: "Department",
+			field_reporter: "Reported by",
+			field_reviewer: "Reviewed by",
+			field_orderDiag: "Clinical diagnosis",
+			field_urgent: "Urgent",
+			field_method: "Method",
+			field_orderedAt: "Ordered at",
+			field_reportedAt: "Reported at",
+			field_reviewedAt: "Reviewed at",
+			field_publishedAt: "Published at",
+			field_notes: "Notes",
+			field_sample: "Specimen",
+			field_sampleNo: "Specimen number",
+			field_sampleState: "Specimen status",
+			field_collectedAt: "Collected at",
+			field_receivedAt: "Received at",
+			field_testedAt: "Tested at",
+			field_tester: "Tested by",
+			field_examAt: "Exam time",
+			field_examiner: "Examiner",
+			field_visitedAt: "Visit time",
+			field_physician: "Signing physician",
+			field_category: "Prescription category",
+			field_copyType: "Copy type",
+			field_institutionCode: "Institution code",
+			field_pickupCode: "Pickup code",
+			field_paymentType: "Payment type",
+			field_allergyTest: "Allergy test",
+			field_pharmacy: "Pharmacy",
+			field_dispenser: "Dispensed by",
+			field_referenceAmount: "Reference amount",
+			field_name: "Name",
+			field_abbr: "Abbr.",
+			field_result: "Result",
+			field_unit: "Unit",
+			field_flag: "Flag",
+			field_refRange: "Reference range",
+			field_lod: "Detection limit",
+			field_loq: "Quantitation limit",
+			field_part: "Exam site",
+			field_resView: "Findings",
+			field_resDiag: "Impression",
+			field_resAdvice: "Recommendations",
+			field_chiefComplaint: "Chief complaint",
+			field_presentIllness: "History of present illness",
+			field_pastMedicalHistory: "Past medical history",
+			field_drugAllergyHistory: "Drug allergy history",
+			field_physicalExamination: "Physical examination",
+			field_auxiliaryExaminations: "Additional tests",
+			field_diagnoses: "Diagnoses",
+			field_plan: "Plan",
+			field_examinations: "Examinations",
+			field_labTests: "Lab tests",
+			field_prescriptions: "Prescriptions",
+			field_treatment: "Treatment",
+			field_instructions: "Instructions",
+			field_specification: "Strength and form",
+			field_quantity: "Quantity",
+			field_pharmacistAdvice: "Pharmacist advice",
 			uploadFile: "File",
 			medicalPatientRequired: "Select a current patient in {patients} first.",
 			medicalFileInvalid: "Choose images or PDFs and check their filenames.",

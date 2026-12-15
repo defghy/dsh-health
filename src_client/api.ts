@@ -1,5 +1,5 @@
 import type {
-  AuthorizationResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, ReportDownload, RepositoryResult, SyncResult, WorkspaceResult,
+  AuthorizationResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, ReportDownload, ReportsResult, RepositoryResult, SyncResult, WorkspaceResult,
 } from '@host/types'
 
 async function post(path: string, body: Record<string, unknown>) {
@@ -139,4 +139,8 @@ export async function reqUploadMedicalFiles(files: File[]): Promise<MedicalUploa
   const response = await fetch('api/dsh-health/medical?action=upload-batch', { method: 'POST', body })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)
   return response.json()
+}
+
+export function reqReports() {
+  return postJson<ReportsResult>('medical?action=reports')
 }

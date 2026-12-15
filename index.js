@@ -12088,15 +12088,37 @@ async function readRawFiles(repository) {
 	if (!isRecord(index) || Object.entries(index).some(([name, entry]) => !safeName(name) || !isRecord(entry) || !fileStates.includes(entry.state) || Object.keys(entry).some((key) => key !== "state" && (key !== "reason" || entry.state !== "failed" || typeof entry.reason !== "string")))) throw new Error("Invalid Health raw file index");
 	return Object.assign(Object.create(null), index);
 }
-async function readMedicalState(repository) {
-	const path = await medicalQueuePath(repository.id, true);
-	const [stored, index] = await Promise.all([readLocalState(path), readRawFiles(repository)]);
+async function readQueue(path) {
+	const stored = path ? await readLocalState(path) : void 0;
 	if (stored !== void 0) validateMedicalQueue(stored);
-	const queue = stored ?? {
+	return stored ?? {
 		version: 1,
 		files: [],
 		batches: []
 	};
+}
+function applyPending(rawFiles, pending) {
+	for (const [name, state] of Object.entries(pending)) {
+		const previous = rawFiles[name]?.state;
+		if (previous !== "succeeded" && (previous !== "failed" || state === "queued")) rawFiles[name] = { state };
+	}
+}
+async function readMedicalSnapshot(repository) {
+	const path = await medicalQueuePath(repository.id).catch((error) => {
+		if (!isMissing(error)) throw error;
+	});
+	const [queue, index] = await Promise.all([readQueue(path), readRawFiles(repository)]);
+	const rawFiles = index ?? Object.create(null);
+	if (queue.pendingRawFiles) applyPending(rawFiles, queue.pendingRawFiles);
+	for (const file of queue.files) rawFiles[file.savedName] ??= { state: file.state };
+	return {
+		queue,
+		rawFiles
+	};
+}
+async function readMedicalState(repository) {
+	const path = await medicalQueuePath(repository.id, true);
+	const [queue, index] = await Promise.all([readQueue(path), readRawFiles(repository)]);
 	const rawFiles = index ?? Object.create(null);
 	const state = {
 		path,
@@ -12128,10 +12150,7 @@ async function publishRawFiles(repository, { path, queue, rawFiles }) {
 		const root = repository.localProjectPath;
 		const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName));
 		const latest = await readRawFiles(repository) ?? Object.create(null);
-		for (const [name, state] of Object.entries(pending)) {
-			const previous = latest[name]?.state;
-			if (previous !== "succeeded" && (previous !== "failed" || state === "queued")) latest[name] = { state };
-		}
+		applyPending(latest, pending);
 		await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + "\n", { temporaryDirectory });
 		Object.assign(rawFiles, latest);
 	}
@@ -13414,6 +13433,68 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
+// types/health.ts
+var ReportType = /* @__PURE__ */ function(ReportType) {
+	ReportType["lab"] = "lab";
+	ReportType["exam"] = "exam";
+	ReportType["record"] = "record";
+	ReportType["prescription"] = "prescription";
+	return ReportType;
+}({});
+// src_host/routes/medical/reports.ts
+async function readReports(root, patientKey) {
+	const users = join(root, "users");
+	const directory = join(users, patientKey);
+	for (const path of [users, directory]) {
+		const stat = await lstat(path).catch((error) => {
+			if (!isMissing(error)) throw error;
+		});
+		if (!stat) return [];
+		if (!stat.isDirectory()) throw new Error("Invalid report directory");
+	}
+	const reports = [];
+	for (const type of Object.values(ReportType)) {
+		const path = join(directory, type + ".json");
+		try {
+			if (!(await lstat(path)).isFile()) throw new Error("Invalid report file");
+			const entries = JSON.parse(await readFile(path, "utf8"));
+			if (!Array.isArray(entries)) throw new Error("Invalid report archive");
+			for (const entry of entries) {
+				if (entry?.type !== type || entry.patientKey !== void 0 && entry.patientKey !== patientKey) throw new Error("Unexpected report type or patient");
+				reports.push(entry);
+			}
+		} catch (error) {
+			if (!isMissing(error)) throw error;
+		}
+	}
+	return reports;
+}
+async function getReports() {
+	try {
+		const repository = await getBinding();
+		if (!repository) return {
+			ok: false,
+			error: "bindingChanged"
+		};
+		const current = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+		if (!current) return {
+			ok: false,
+			error: "patientMissing"
+		};
+		const reports = await readReports(repository.localProjectPath, current.key);
+		return {
+			ok: true,
+			bindingId: repository.id,
+			patientKey: current.key,
+			reports
+		};
+	} catch {
+		return {
+			ok: false,
+			error: "reportsReadFailed"
+		};
+	}
+}
 // src_host/routes/medical/status.ts
 async function getMedicalStatus() {
 	try {
@@ -13423,7 +13504,7 @@ async function getMedicalStatus() {
 			error: "bindingChanged"
 		};
 		const current = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
-		const { queue, rawFiles } = await readMedicalState(repository);
+		const { queue, rawFiles } = await readMedicalSnapshot(repository);
 		const counts = {
 			queued: 0,
 			parsing: 0,
@@ -13581,7 +13662,8 @@ async function uploadMedicalFile(request) {
 // src_host/routes/medical/index.ts
 async function handleMedical(request) {
 	switch (new URL(request.url).searchParams.get("action")) {
-		case "status": return Response.json(await repoQueue.add(getMedicalStatus));
+		case "reports": return Response.json(await getReports());
+		case "status": return Response.json(await getMedicalStatus());
 		case "upload": return uploadMedicalFile(request);
 		case "upload-batch": return uploadMedicalBatch(request);
 		default: return Response.json({

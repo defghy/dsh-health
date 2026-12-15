@@ -117,14 +117,36 @@ async function readRawFiles(repository: GitHubRepository): Promise<RawFiles | un
   return Object.assign(Object.create(null), index)
 }
 
+async function readQueue(path?: string): Promise<MedicalQueue> {
+  const stored = path ? await readLocalState<MedicalQueue>(path) : undefined
+  if (stored !== undefined) validateMedicalQueue(stored)
+  return stored ?? { version: 1, files: [], batches: [] }
+}
+
+function applyPending(rawFiles: RawFiles, pending: Record<string, MedicalFileState>) {
+  for (const [name, state] of Object.entries(pending)) {
+    const previous = rawFiles[name]?.state
+    if (previous !== 'succeeded' && (previous !== 'failed' || state === 'queued')) rawFiles[name] = { state }
+  }
+}
+
+/** 状态查询只读现有文件，不创建目录或触发同步。 */
+export async function readMedicalSnapshot(repository: GitHubRepository) {
+  const path = await medicalQueuePath(repository.id).catch(error => {
+    if (!isMissing(error)) throw error
+    return undefined
+  })
+  const [queue, index] = await Promise.all([readQueue(path), readRawFiles(repository)])
+  const rawFiles: RawFiles = index ?? Object.create(null)
+  if (queue.pendingRawFiles) applyPending(rawFiles, queue.pendingRawFiles)
+  for (const file of queue.files) rawFiles[file.savedName] ??= { state: file.state }
+  return { queue, rawFiles }
+}
+
 /** 在仓库锁内补齐索引并恢复中断的同步交接。 */
 export async function readMedicalState(repository: GitHubRepository): Promise<MedicalState> {
   const path = await medicalQueuePath(repository.id, true)
-  const [stored, index] = await Promise.all([
-    readLocalState<MedicalQueue>(path), readRawFiles(repository),
-  ])
-  if (stored !== undefined) validateMedicalQueue(stored)
-  const queue: MedicalQueue = stored ?? { version: 1, files: [], batches: [] }
+  const [queue, index] = await Promise.all([readQueue(path), readRawFiles(repository)])
   const rawFiles: RawFiles = index ?? Object.create(null)
   const state = { path, queue, rawFiles }
   const missing = queue.files.filter(file => !Object.hasOwn(rawFiles, file.savedName))
@@ -157,10 +179,7 @@ async function publishRawFiles(repository: GitHubRepository, { path, queue, rawF
     const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName))
     // 保留已成功的结果，重新入队时清除旧的失败原因。
     const latest = await readRawFiles(repository) ?? Object.create(null)
-    for (const [name, state] of Object.entries(pending)) {
-      const previous = latest[name]?.state
-      if (previous !== 'succeeded' && (previous !== 'failed' || state === 'queued')) latest[name] = { state }
-    }
+    applyPending(latest, pending)
     await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + '\n', { temporaryDirectory })
     Object.assign(rawFiles, latest)
   }

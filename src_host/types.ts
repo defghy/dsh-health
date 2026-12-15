@@ -1,6 +1,12 @@
-import type { Patient } from '../types/health'
+import type { Patient, HealthReport } from '../types/health'
 
 export type { Patient }
+export type { HealthReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '../types/health'
+export { ReportType } from '../types/health'
+
+export type ReportsResult =
+  | { ok: true; bindingId: string; patientKey: string; reports: HealthReport[] }
+  | { ok: false; error: 'bindingChanged' | 'patientMissing' | 'reportsReadFailed' }
 
 export type AuthorizationRequest =
   | { action: 'status' }

@@ -1,15 +1,18 @@
-import { onInitCtx, repoQueue } from '@host/global'
+import { onInitCtx } from '@host/global'
 import type { MedicalUploadResult } from '@host/types'
+import { getReports } from './reports'
 import { getMedicalStatus } from './status'
 import { uploadMedicalBatch } from './upload/batch'
 import { uploadMedicalFile } from './upload/single'
 
-/** 按 action 分发资料状态查询与原件上传。 */
+/** 按 action 分发报告读取、资料状态查询与原件上传。 */
 async function handleMedical(request: Request) {
   const action = new URL(request.url).searchParams.get('action')
   switch (action) {
+    case 'reports':
+      return Response.json(await getReports())
     case 'status':
-      return Response.json(await repoQueue.add(getMedicalStatus))
+      return Response.json(await getMedicalStatus())
     case 'upload':
       return uploadMedicalFile(request)
     case 'upload-batch':
