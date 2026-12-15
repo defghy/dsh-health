@@ -76,7 +76,7 @@ export function SyncFeedback({ t }: { t: Translate }) {
           getContainer={() => appEl}
           content={failure ? <RequestError message={failure} retry={retryAction} t={t} /> : <span role="status">{label}</span>}
         >
-          <AntButton fill="none" block className="health-sync-trigger" aria-label={label}>
+          <AntButton fill="none" block className="health-sync-trigger" aria-label={label} aria-busy={status?.state === 'running'}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 7v5h-5M4 17v-5h5" />
@@ -112,8 +112,13 @@ const styles = `
     height: 100%;
     padding: 0;
     border-radius: inherit;
+
+    svg { display: block; }
+    &[aria-busy="true"] svg { animation: health-sync-spin 1s linear infinite; }
   }
 
   .health-sync-trigger:focus-visible { outline-offset: -3px; }
 }
+
+@keyframes health-sync-spin { to { transform: rotate(360deg); } }
 `
