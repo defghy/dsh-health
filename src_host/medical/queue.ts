@@ -13,6 +13,7 @@ interface MedicalFile {
   savedName: string
   sequence: number
   state: MedicalFileState
+  exifCreateDate?: string
   batchId?: string
 }
 
@@ -40,7 +41,7 @@ export function activeMedicalBatch(queue: MedicalQueue, bindingId: string) {
     && (batch.state === 'starting' || batch.state === 'running'))
 }
 
-type RawFiles = Record<string, { state: MedicalFileState, reason?: string }>
+type RawFiles = Record<string, { state: MedicalFileState, reason?: string, exifCreateDate?: string }>
 interface MedicalState {
   path: string
   queue: MedicalQueue
@@ -108,10 +109,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 async function readRawFiles(repository: GitHubRepository): Promise<RawFiles | undefined> {
   const index = await readLocalState<RawFiles>(join(repository.localProjectPath, rawFilesName))
   if (index === undefined) return
-  if (!isRecord(index) || Object.entries(index).some(([name, entry]) => !safeName(name)
-      || !isRecord(entry) || !fileStates.includes(entry.state)
-      || Object.keys(entry).some(key => key !== 'state'
-        && (key !== 'reason' || entry.state !== 'failed' || typeof entry.reason !== 'string')))) {
+  if (!isRecord(index) || !Object.keys(index).every(safeName)) {
     throw new Error('Invalid Health raw file index')
   }
   return Object.assign(Object.create(null), index)
@@ -123,10 +121,14 @@ async function readQueue(path?: string): Promise<MedicalQueue> {
   return stored ?? { version: 1, files: [], batches: [] }
 }
 
-function applyPending(rawFiles: RawFiles, pending: Record<string, MedicalFileState>) {
-  for (const [name, state] of Object.entries(pending)) {
-    const previous = rawFiles[name]?.state
-    if (previous !== 'succeeded' && (previous !== 'failed' || state === 'queued')) rawFiles[name] = { state }
+function applyPending(rawFiles: RawFiles, queue: MedicalQueue) {
+  for (const { savedName, exifCreateDate } of queue.files) {
+    const state = queue.pendingRawFiles[savedName]
+    if (!state) continue
+    const previous = rawFiles[savedName]
+    if (previous?.state !== 'succeeded' && (previous?.state !== 'failed' || state === 'queued')) {
+      rawFiles[savedName] = { state, exifCreateDate: exifCreateDate ?? previous?.exifCreateDate }
+    }
   }
 }
 
@@ -138,8 +140,8 @@ export async function readMedicalSnapshot(repository: GitHubRepository) {
   })
   const [queue, index] = await Promise.all([readQueue(path), readRawFiles(repository)])
   const rawFiles: RawFiles = index ?? Object.create(null)
-  if (queue.pendingRawFiles) applyPending(rawFiles, queue.pendingRawFiles)
-  for (const file of queue.files) rawFiles[file.savedName] ??= { state: file.state }
+  if (queue.pendingRawFiles) applyPending(rawFiles, queue)
+  for (const file of queue.files) rawFiles[file.savedName] ??= { state: file.state, exifCreateDate: file.exifCreateDate }
   return { queue, rawFiles }
 }
 
@@ -179,7 +181,7 @@ async function publishRawFiles(repository: GitHubRepository, { path, queue, rawF
     const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName))
     // 保留已成功的结果，重新入队时清除旧的失败原因。
     const latest = await readRawFiles(repository) ?? Object.create(null)
-    applyPending(latest, pending)
+    applyPending(latest, queue)
     await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + '\n', { temporaryDirectory })
     Object.assign(rawFiles, latest)
   }

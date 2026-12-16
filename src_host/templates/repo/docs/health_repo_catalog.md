@@ -4,7 +4,7 @@
 health/                          # Health 项目的 Git 仓库根目录
 ├── AGENTS.md                    # 向代理说明仓库用途和目录结构
 ├── user.json                    # 保存患者档案列表，每条档案包含患者标识 key 和姓名 name
-├── rawfiles.json                # 按原始文件名记录解析状态，解析失败时可记录原因
+├── rawfiles.json                # 按原始文件名记录解析状态、失败原因和可选的拍摄时间 exifCreateDate（YYYY-MM-DD HH:mm:ss）
 ├── raw/                         # 暂存上传后待处理的医疗资料原件
 ├── users/                       # 按患者标识存放已归档的医疗资料
 │   └── <patientKey>/            # 单个患者的归档目录，目录名对应 user.json 中的 key

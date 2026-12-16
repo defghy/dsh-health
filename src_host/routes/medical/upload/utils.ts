@@ -1,3 +1,4 @@
+import ExifReader from 'exifreader'
 import { getBinding } from '@host/binding'
 import { repoQueue } from '@host/global'
 import {
@@ -56,7 +57,7 @@ async function uploadState(repository: GitHubRepository) {
     if (!validMedicalFile(file)) throw new MedicalFailure('medicalFileInvalid')
     const contents = Buffer.from(await file.arrayBuffer())
     const savedName = medicalFileName(file, contents)
-    return { name: file.name, contents, savedName, duplicate: duplicateState(savedName) }
+    return { name: file.name, isImage: file.type.startsWith('image/'), contents, savedName, duplicate: duplicateState(savedName) }
   }
   return { state, checkFile }
 }
@@ -91,6 +92,21 @@ export function submitMedicalFiles(files: FormDataEntryValue[]): Promise<Medical
   })
 }
 
+function readExifCreateDate(contents: Buffer) {
+  try {
+    const tags = ExifReader.load(contents, { expanded: true })
+    const value = tags.exif?.DateTimeOriginal?.description
+    if (!value || !/^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}$/.test(value)) return
+    const date = value.slice(0, 10).replaceAll(':', '-')
+    const time = value.slice(11)
+    const timestamp = `${date}T${time}`
+    // 只校验日历和时间，保留相机记录的当地时间。
+    if (new Date(timestamp + 'Z').toISOString().startsWith(timestamp)) return `${date} ${time}`
+  } catch {
+    // 不支持的图片或损坏的元数据不影响上传。
+  }
+}
+
 /** 在同一仓库锁内登记一次选取的有效文件，然后唤醒解析。 */
 async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataEntryValue[]) {
   const { state, checkFile } = await uploadState(repository)
@@ -99,7 +115,7 @@ async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataE
   const results: MedicalUploadResult[] = []
   for (const file of files) {
     try {
-      const { name, contents, savedName, duplicate } = await checkFile(file)
+      const { name, isImage, contents, savedName, duplicate } = await checkFile(file)
       if (duplicate) {
         results.push({ ok: true, duplicate: true, state: duplicate })
         continue
@@ -113,8 +129,9 @@ async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataE
         record = { originalName: name, savedName, sequence: queue.files.length + 1, state: 'queued' }
         queue.files.push(record)
       }
+      if (isImage) record.exifCreateDate ??= readExifCreateDate(contents)
       pending.push(record)
-      rawFiles[savedName] = { state: record.state }
+      rawFiles[savedName] = { state: record.state, exifCreateDate: record.exifCreateDate }
       results.push({ ok: true, duplicate: false, state: record.state })
     } catch (error) {
       results.push({ ok: false, error: medicalUploadError(error) })

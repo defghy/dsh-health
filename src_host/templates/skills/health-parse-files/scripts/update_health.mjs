@@ -115,13 +115,13 @@ async function publishResult(source, original, result) {
   const indexPath = resolve('rawfiles.json')
   const index = await readRawFiles(indexPath)
   const file = basename(source)
-  const previous = Object.hasOwn(index, file) ? index[file] : undefined
+  const previous = Object.hasOwn(index, file) ? index[file] : {}
   if (result.state === 'failed' && (previous?.state === 'succeeded' || (!original && previous?.state !== 'failed'))) {
     throw new Error(`无法将文件标记为失败：${file}`)
   }
 
   const scratch = dirname(source)
-  await writeJson(indexPath, { ...index, [file]: result }, scratch)
+  await writeJson(indexPath, { ...index, [file]: { ...previous, ...result } }, scratch)
   if (!original) return
   try {
     await unlink(source)
@@ -135,6 +135,13 @@ async function publishResult(source, original, result) {
 /** 写入患者的报告，同一份原件重跑时只补写缺少的条目。 */
 async function archiveReports(source, original, reports, patientKey, patientName) {
   const name = basename(source)
+  const index = await readRawFiles(resolve('rawfiles.json'))
+  const date = index[name]?.exifCreateDate?.slice(0, 10)
+  if (date) {
+    for (const report of reports) {
+      if (!report.date?.trim()) report.date = date
+    }
+  }
   const reportsByType = groupReports(name, reports, patientKey, patientName)
   const { destination, archived, updates } = await prepareArchive(source, original, name, patientKey, reportsByType)
   if (!archived) await link(source, destination)

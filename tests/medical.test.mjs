@@ -69,7 +69,7 @@ test('medical status fills gaps in memory and upload persists missing index entr
   const { id } = await host.start()
   const reportName = name => `${name}_${createHash('md5').update(name).digest('hex')}.pdf`
   const queue = { version: 1, files: [
-    { originalName: 'old.pdf', savedName: reportName('old'), sequence: 1, state: 'failed' },
+    { originalName: 'old.tif', savedName: 'old.tif', sequence: 1, state: 'failed', exifCreateDate: '2026-01-02 03:04:05' },
     { originalName: 'overlap.pdf', savedName: reportName('overlap'), sequence: 2, state: 'queued' },
   ], batches: [] }
   await mkdir(dirname(queuePath(host, id)), { recursive: true })
@@ -87,7 +87,7 @@ test('medical status fills gaps in memory and upload persists missing index entr
   await host.post('patients', { action: 'select', key: 'alice' })
   assert.deepEqual(await uploadReport(host, 'remote.pdf', 'remote'), { ok: true, duplicate: false, state: 'queued' })
   assert.equal(await readFile(join(host.local, 'raw', reportName('remote')), 'utf8'), 'remote')
-  assert.deepEqual((await readRawFiles(host))[reportName('old')], { state: 'failed' })
+  assert.deepEqual((await readRawFiles(host))['old.tif'], { state: 'failed', exifCreateDate: '2026-01-02 03:04:05' })
   assert.equal((await host.post('sync', { action: 'status', bindingId: id })).status.state, 'pending')
   vi.advanceTimersByTime(0)
   await syncState(host, id, 'idle')
@@ -100,6 +100,39 @@ const batches = (host, count) => eventually(() => medicalStatus(host), value => 
 const promptCount = (dsh, count) => eventually(() => dsh.prompts.length, value => value === count, 'prompts')
 const batchState = (host, index, state) => eventually(() => medicalStatus(host),
   value => value.batches?.[index]?.state === state, state)
+
+testParsing('photo date survives retries and fills only missing report dates before deduplication', async ({ dsh, host, patient }) => {
+  // 最小 TIFF 目录，唯一的 ASCII 标签为 DateTimeOriginal (0x9003)。
+  const photo = Buffer.concat([
+    Buffer.from('49492a0008000000010003900200140000001a00000000000000', 'hex'),
+    Buffer.from('2026:12:16 14:30:25\0'),
+  ])
+  const upload = () => uploadReport(host, 'photo.tif', photo, 'image/tiff')
+  const exifCreateDate = '2026-12-16 14:30:25'
+  assert.equal((await upload()).ok, true)
+  await promptCount(dsh, 1)
+  const [name] = getArguments(dsh.prompts[0]).files
+  assert.deepEqual((await readRawFiles(host))[name], { state: 'parsing', exifCreateDate })
+  runMedicalScript(host.local, name, [], '无文字')
+  assert.deepEqual((await readRawFiles(host))[name], { state: 'failed', reason: '无文字', exifCreateDate })
+  dsh.end(dsh.prompts[0].sessionId, 'completed')
+  await batchState(host, 0, 'completed')
+  assert.equal((await upload()).state, 'queued')
+  await promptCount(dsh, 2)
+  assert.deepEqual((await readRawFiles(host))[name], { state: 'parsing', exifCreateDate })
+
+  const reports = [{ type: 'lab' }, { type: 'lab', date: '2025-01-01' }, { type: 'lab', date: null }, { type: 'lab', date: '' }]
+  runMedicalScript(host.local, name, reports)
+  runMedicalScript(host.local, name, reports)
+  const labs = JSON.parse(await readFile(join(host.local, 'users', 'alice', 'lab.json'), 'utf8'))
+  assert.deepEqual(labs.map(report => report.date), ['2026-12-16', '2025-01-01', '2026-12-16', '2026-12-16'])
+  assert.deepEqual((await readRawFiles(host))[name], { state: 'succeeded', exifCreateDate })
+})
+
+test('unreadable images upload without a date', async ({ host, patient }) => {
+  assert.equal((await uploadReport(host, 'photo.jpg', 'invalid', 'image/jpeg')).ok, true)
+  assert.deepEqual(Object.values(await readRawFiles(host)), [{ state: 'queued' }])
+})
 
 testParsing('folder preview filters duplicates without starting parsing or saving originals', async ({ dsh, host, patient }) => {
   const pdf = content => new File([content], '报告.pdf', { type: 'application/pdf' })
