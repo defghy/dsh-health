@@ -48,7 +48,7 @@ function PatientReports({ bindingId, patientKey, t }: { bindingId: string; patie
 
   if (error) return <RequestError message={error} retry={() => setAttempt(attempt + 1)} t={t} />
   if (!reports) return <Progress label={t(`正在读取报告…`)} />
-  if (!reports.length) return <AntCard className="health-card">{t(`暂无报告`)}</AntCard>
+  if (!reports.length) return <AntErrorBlock status="empty" title={t(`暂无报告`)} description={null} />
   return <>
     <style>{reportCss}</style>
     <ReportList reports={reports} t={t} />

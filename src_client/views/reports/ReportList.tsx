@@ -21,6 +21,14 @@ export function ReportList({ reports, t }: { reports: HealthReport[]; t: Transla
   const visible = rows.filter(({ report, time }) => types.includes(report.type)
     && (!range || (time && time.day >= range[0] && time.day <= range[1])))
 
+  if (!visible.length) {
+    return <AntErrorBlock status="empty" title={t(`没有符合条件的报告`)} description={null}>
+      <AntButton size="small" onClick={() => { setRange(null); setTypes(reportTypes) }}>
+        {t(`重置筛选`)}
+      </AntButton>
+    </AntErrorBlock>
+  }
+
   return <>
     <div className="health-actions report-dates">
       <AntButton size="small" onClick={() => setCalendar(true)}>
@@ -50,12 +58,6 @@ export function ReportList({ reports, t }: { reports: HealthReport[]; t: Transla
         </AntButton>
       })}
     </div>
-    {!visible.length && <div className="health-actions">
-      {t(`没有符合条件的报告`)}
-      <AntButton size="small" onClick={() => { setRange(recentRange()); setTypes(reportTypes) }}>
-        {t(`重置筛选`)}
-      </AntButton>
-    </div>}
     {visible.map(({ id, report, time }) => {
       const { label, color } = reportMeta[report.type]
       return <AntCard key={id} className="health-card report-card">
