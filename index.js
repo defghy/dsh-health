@@ -26218,12 +26218,12 @@ async function uploadState(repository) {
 	}
 	async function checkFile(file) {
 		if (!validMedicalFile(file)) throw new MedicalFailure("medicalFileInvalid");
-		const contents = Buffer.from(await file.arrayBuffer());
-		const savedName = medicalFileName(file, contents);
+		const buffer = Buffer.from(await file.arrayBuffer());
+		const savedName = medicalFileName(file, buffer);
 		return {
 			name: file.name,
 			isImage: file.type.startsWith("image/"),
-			contents,
+			buffer,
 			savedName,
 			duplicate: duplicateState(savedName)
 		};
@@ -26284,7 +26284,7 @@ async function uploadMedicalFiles(repository, files) {
 	const pending = [];
 	const results = [];
 	for (const file of files) try {
-		const { name, isImage, contents, savedName, duplicate } = await checkFile(file);
+		const { name, isImage, buffer, savedName, duplicate } = await checkFile(file);
 		if (duplicate) {
 			results.push({
 				ok: true,
@@ -26293,7 +26293,7 @@ async function uploadMedicalFiles(repository, files) {
 			});
 			continue;
 		}
-		await saveMedicalFile(repository, savedName, contents);
+		await saveMedicalFile(repository, savedName, buffer);
 		let record = queue.files.find((item) => item.savedName === savedName);
 		if (record) {
 			record.state = "queued";
@@ -26307,7 +26307,7 @@ async function uploadMedicalFiles(repository, files) {
 			};
 			queue.files.push(record);
 		}
-		if (isImage) record.exifCreateDate ??= readExifCreateDate(contents);
+		if (isImage) record.exifCreateDate ??= readExifCreateDate(buffer);
 		pending.push(record);
 		rawFiles[savedName] = {
 			state: record.state,

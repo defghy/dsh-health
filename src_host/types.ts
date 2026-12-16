@@ -126,6 +126,15 @@ export type SyncResult =
 export type MedicalFileState = 'queued' | 'parsing' | 'succeeded' | 'failed'
 export type MedicalBatchState = 'starting' | 'running' | 'completed' | 'interrupted'
 
+export interface MedicalFile {
+  originalName: string
+  savedName: string
+  sequence: number
+  state: MedicalFileState
+  exifCreateDate?: string
+  batchId?: string
+}
+
 export type MedicalError =
   | PatientError
   | 'medicalPatientRequired'

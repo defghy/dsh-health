@@ -5,7 +5,7 @@ import {
   MedicalFailure, activeMedicalBatch, medicalFileName, readMedicalState, saveMedicalFile, saveMedicalQueue,
 } from '@host/medical/queue'
 import { wakeMedicalQueue } from '@host/medical/worker'
-import type { GitHubRepository, MedicalError, MedicalPreviewResult, MedicalUploadResult } from '@host/types'
+import type { GitHubRepository, MedicalError, MedicalFile, MedicalFileState, MedicalPreviewResult, MedicalUploadResult } from '@host/types'
 import { PatientFailure, parsePatients, readPatientFile } from '@host/routes/patients/state'
 import { selectedPatient } from '@host/routes/patients/utils'
 
@@ -55,9 +55,9 @@ async function uploadState(repository: GitHubRepository) {
   }
   async function checkFile(file: FormDataEntryValue) {
     if (!validMedicalFile(file)) throw new MedicalFailure('medicalFileInvalid')
-    const contents = Buffer.from(await file.arrayBuffer())
-    const savedName = medicalFileName(file, contents)
-    return { name: file.name, isImage: file.type.startsWith('image/'), contents, savedName, duplicate: duplicateState(savedName) }
+    const buffer = Buffer.from(await file.arrayBuffer())
+    const savedName = medicalFileName(file, buffer)
+    return { name: file.name, isImage: file.type.startsWith('image/'), buffer, savedName, duplicate: duplicateState(savedName) }
   }
   return { state, checkFile }
 }
@@ -115,12 +115,12 @@ async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataE
   const results: MedicalUploadResult[] = []
   for (const file of files) {
     try {
-      const { name, isImage, contents, savedName, duplicate } = await checkFile(file)
+      const { name, isImage, buffer, savedName, duplicate } = await checkFile(file)
       if (duplicate) {
         results.push({ ok: true, duplicate: true, state: duplicate })
         continue
       }
-      await saveMedicalFile(repository, savedName, contents)
+      await saveMedicalFile(repository, savedName, buffer)
       let record = queue.files.find(item => item.savedName === savedName)
       if (record) {
         record.state = 'queued'
@@ -129,7 +129,8 @@ async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataE
         record = { originalName: name, savedName, sequence: queue.files.length + 1, state: 'queued' }
         queue.files.push(record)
       }
-      if (isImage) record.exifCreateDate ??= readExifCreateDate(contents)
+      // 文件处理
+      if (isImage) record.exifCreateDate ??= readExifCreateDate(buffer)
       pending.push(record)
       rawFiles[savedName] = { state: record.state, exifCreateDate: record.exifCreateDate }
       results.push({ ok: true, duplicate: false, state: record.state })
@@ -143,4 +144,8 @@ async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataE
     wakeMedicalQueue(repository)
   }
   return results
+}
+
+const rawFileExif = function(record: MedicalFile, file: File) {
+
 }
