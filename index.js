@@ -4386,7 +4386,7 @@ var require_diff3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	}
 	module.exports = diff3Merge;
 }));
-// node_modules/.pnpm/isomorphic-git@1.44.19/node_modules/isomorphic-git/index.cjs
+// node_modules/.pnpm/isomorphic-git@1.45.12/node_modules/isomorphic-git/index.cjs
 var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	function _interopDefault(ex) {
@@ -4727,6 +4727,7 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 			for (const entry of this.entries) yield entry;
 		}
 		insert({ filepath, stats, oid, stage = 0 }) {
+			const statsGiven = Boolean(stats);
 			if (!stats) stats = {
 				ctimeSeconds: 0,
 				ctimeNanoseconds: 0,
@@ -4739,9 +4740,12 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 				gid: 0,
 				size: 0
 			};
+			const statsHaveMode = stats.mode > 0;
 			stats = normalizeStats(stats);
 			const bfilepath = Buffer.from(filepath);
 			const existing = stage === 0 ? this._entries.get(filepath) : void 0;
+			const stagedEntry = existing && (existing.stages[2] || existing.stages[1] || existing.stages[3] || existing);
+			const keepStagedMode = statsGiven && !statsHaveMode && stagedEntry && stagedEntry.mode >> 12 === 8;
 			const entry = {
 				ctimeSeconds: stats.ctimeSeconds,
 				ctimeNanoseconds: stats.ctimeNanoseconds,
@@ -4749,7 +4753,7 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 				mtimeNanoseconds: stats.mtimeNanoseconds,
 				dev: stats.dev,
 				ino: stats.ino,
-				mode: stats.mode || 33188,
+				mode: keepStagedMode ? stagedEntry.mode : stats.mode || 33188,
 				uid: stats.uid,
 				gid: stats.gid,
 				size: stats.size,
@@ -4884,8 +4888,14 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 					throw err;
 				}
 				if (index._dirty) {
-					const buffer = await index.toObject();
-					await fs.write(filepath, buffer);
+					try {
+						const buffer = await index.toObject();
+						await fs.write(filepath, buffer);
+					} catch (err) {
+						theIndexCache.map.delete(filepath);
+						theIndexCache.stats.delete(filepath);
+						throw err;
+					}
 					theIndexCache.stats.set(filepath, await fs.lstat(filepath));
 					index._dirty = false;
 				}
@@ -5359,6 +5369,7 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		val = val.trim().toLowerCase();
 		if (val === "true" || val === "yes" || val === "on") return true;
 		if (val === "false" || val === "no" || val === "off") return false;
+		if (/^[-+]?\d+$/.test(val)) return parseInt(val) !== 0;
 		throw Error(`Expected 'true', 'false', 'yes', 'no', 'on', or 'off', but got ${val}`);
 	};
 	var schema = { core: {
@@ -5369,15 +5380,25 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		ignorecase: bool,
 		bigFileThreshold: num
 	} };
-	var SECTION_LINE_REGEX = /^\[([A-Za-z0-9-.]+)(?:[ \t]+"((?:[^"\\]|\\.)*)")?\][ \t]*(?:[#;].*)?$/;
+	var SECTION_LINE_REGEX = /^\[([A-Za-z0-9-.]+)(?:[ \t]+"((?:[^"\\]|\\.)*)")?\][ \t]*([\s\S]*)$/;
 	var SECTION_REGEX = /^[A-Za-z0-9-.]+$/;
-	var VARIABLE_LINE_REGEX = /^([A-Za-z][A-Za-z0-9-]*)(?:\s*=\s*(.*))?$/;
+	var VARIABLE_LINE_REGEX = /^([A-Za-z][A-Za-z0-9-]*)(?:\s*=\s*([\s\S]*))?$/;
 	var VARIABLE_NAME_REGEX = /^[A-Za-z][A-Za-z0-9-]*$/;
 	var extractSectionLine = (line) => {
 		const matches = SECTION_LINE_REGEX.exec(line);
 		if (matches != null) {
-			const [section, subsection] = matches.slice(1);
-			return [section, subsection && subsection.replace(/\\(.)/g, "$1")];
+			const [section, subsection, rest] = matches.slice(1);
+			let variable = null;
+			if (rest !== "" && !/^[#;]/.test(rest)) {
+				variable = extractVariableLine(rest);
+				if (variable == null) return null;
+			}
+			return [
+				section,
+				subsection && subsection.replace(/\\(.)/g, "$1"),
+				variable,
+				line.slice(0, line.length - rest.length).trimEnd()
+			];
 		}
 		return null;
 	};
@@ -5385,9 +5406,46 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		const matches = VARIABLE_LINE_REGEX.exec(line);
 		if (matches != null) {
 			const [name, rawValue = "true"] = matches.slice(1);
-			return [name, parseValue(rawValue)];
+			return [
+				name,
+				parseValue(rawValue),
+				continuesOnNextLine(rawValue)
+			];
 		}
 		return null;
+	};
+	var continuesOnNextLine = (rawValue) => {
+		let inQuotes = false;
+		for (let i = 0; i < rawValue.length; i++) {
+			const c = rawValue[i];
+			if (!inQuotes && (c === "#" || c === ";")) return false;
+			if (c === "\\") {
+				if (i === rawValue.length - 1) return true;
+				i++;
+			} else if (c === "\"") inQuotes = !inQuotes;
+		}
+		return false;
+	};
+	var joinContinuedLines = (lines) => {
+		const joined = [];
+		let continues = false;
+		for (const line of lines) {
+			const last = joined[joined.length - 1];
+			if (continues) {
+				last.lines.push(line);
+				last.text = `${last.text.trimEnd()}\n${line}`;
+			} else joined.push({
+				lines: [line],
+				text: line
+			});
+			continues = endsWithContinuation(joined[joined.length - 1].text.trimStart().replace(/[ \t\r\v\f]+$/, ""));
+		}
+		return joined;
+	};
+	var endsWithContinuation = (line) => {
+		const extractedSection = extractSectionLine(line);
+		const variable = extractedSection ? extractedSection[2] : extractVariableLine(line);
+		return variable != null && variable[2];
 	};
 	var ESCAPED_CHARS = /* @__PURE__ */ new Map([
 		["t", "	"],
@@ -5409,7 +5467,8 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (!inQuotes && (c === "#" || c === ";")) break;
 			value += pendingSpace;
 			pendingSpace = "";
-			if (c === "\\" && ESCAPED_CHARS.has(rawValue[i + 1])) value += ESCAPED_CHARS.get(rawValue[++i]);
+			if (c === "\\" && (rawValue[i + 1] === "\n" || i === rawValue.length - 1)) i++;
+			else if (c === "\\" && ESCAPED_CHARS.has(rawValue[i + 1])) value += ESCAPED_CHARS.get(rawValue[++i]);
 			else if (c === "\"") inQuotes = !inQuotes;
 			else value += c;
 		}
@@ -5457,14 +5516,38 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		constructor(text) {
 			let section = null;
 			let subsection = null;
-			this.parsedConfig = text ? text.split("\n").map((line) => {
+			this.parsedConfig = text ? joinContinuedLines(text.split("\n")).flatMap(({ lines, text: joined }) => {
 				let name = null;
 				let value = null;
-				const trimmedLine = line.trim();
+				const line = lines.join("\n");
+				const trimmedLine = joined.trim();
 				const extractedSection = extractSectionLine(trimmedLine);
 				const isSection = extractedSection != null;
-				if (isSection) [section, subsection] = extractedSection;
-				else {
+				if (isSection) {
+					let variable, header;
+					[section, subsection, variable, header] = extractedSection;
+					if (variable != null) {
+						[name, value] = variable;
+						const eol = lines[0].endsWith("\r") ? "\r" : "";
+						return [{
+							line: `${header}${eol}`,
+							isSection,
+							section,
+							subsection,
+							name: null,
+							value: null,
+							path: getPath(section, subsection, null)
+						}, {
+							line: [`\t${lines[0].trim().slice(header.length).trim()}${eol}`, ...lines.slice(1)].join("\n"),
+							isSection: false,
+							section,
+							subsection,
+							name,
+							value,
+							path: getPath(section, subsection, name)
+						}];
+					}
+				} else {
 					const extractedVariable = extractVariableLine(trimmedLine);
 					if (extractedVariable != null) [name, value] = extractedVariable;
 				}
@@ -5493,6 +5576,10 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 		async getall(path) {
 			return this.get(path, true);
+		}
+		async hasSection(section, subsection) {
+			const sectionPath = getPath(section, subsection, null);
+			return this.parsedConfig.some((config) => config.isSection && config.path === sectionPath);
 		}
 		async getSubsections(section) {
 			return this.parsedConfig.filter((config) => config.isSection && config.section === section).map((config) => config.subsection);
@@ -6175,6 +6262,12 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 			const offset = reader.tell();
 			const { type, length, ofs, reference } = await parseHeader(reader);
 			const inflator = new pako.Inflate();
+			let produced = 0;
+			inflator.onData = (chunk) => {
+				produced += chunk.length;
+				if (produced > length) throw new InternalError(`Inflated object size is different from that stated in packfile.`);
+				inflator.chunks.push(chunk);
+			};
 			while (!inflator.result) {
 				const chunk = await reader.chunk();
 				if (!chunk) break;
@@ -6251,14 +6344,26 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 	}
 	var supportsDecompressionStream = false;
-	async function inflate(buffer) {
+	async function inflate(buffer, maxSize) {
 		if (supportsDecompressionStream === null) supportsDecompressionStream = testDecompressionStream();
 		try {
+			if (typeof maxSize === "number") return inflateBounded(buffer, maxSize);
 			return supportsDecompressionStream ? await nativeInflate(buffer) : pako.inflate(buffer);
 		} catch (err) {
 			if (typeof err === "string") throw new DecompressionError(err);
 			throw err;
 		}
+	}
+	function inflateBounded(buffer, maxSize) {
+		const inflator = new pako.Inflate();
+		let produced = 0;
+		inflator.onData = (chunk) => {
+			produced += chunk.length;
+			if (produced > maxSize) throw new DecompressionError("inflated data exceeds the expected size");
+			inflator.chunks.push(chunk);
+		};
+		if (!inflator.push(buffer, true) || inflator.err) throw new DecompressionError(inflator.msg || "deflate failed");
+		return inflator.result;
 	}
 	function testDecompressionStream() {
 		try {
@@ -6348,6 +6453,7 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (idx.byteLength > 0x80000000) throw new InternalError(`To keep implementation simple, I haven't implemented the layer 5 feature needed to support packfiles > 2GB in size.`);
 			reader.seek(reader.tell() + 1020);
 			const size = reader.readUInt32BE();
+			if (size * 28 + 20 > idx.byteLength - reader.tell()) throw new InternalError(`Pack index says it contains ${size} objects but the file is too short to hold them.`);
 			const hashes = [];
 			for (let i = 0; i < size; i++) {
 				const hash = reader.slice(20).toString("hex");
@@ -6482,6 +6588,7 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 				} catch (err) {
 					continue;
 				}
+				if (offsets.has(o.oid)) continue;
 				hashes.push(o.oid);
 				offsets.set(o.oid, offset);
 				crcs[o.oid] = o.crc;
@@ -6523,7 +6630,7 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		async unload() {
 			this.pack = null;
 		}
-		async read({ oid }) {
+		async read({ oid, chain }) {
 			if (!this.offsets.get(oid)) {
 				if (this.getExternalRefDelta) {
 					this.externalReadDepth++;
@@ -6531,10 +6638,15 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 				} else throw new InternalError(`Could not read object ${oid} from packfile`);
 			}
 			const start = this.offsets.get(oid);
-			return this.readSlice({ start });
+			return this.readSlice({
+				start,
+				chain
+			});
 		}
-		async readSlice({ start }) {
+		async readSlice({ start, chain = /* @__PURE__ */ new Set() }) {
 			if (this.offsetCache[start]) return Object.assign({}, this.offsetCache[start]);
+			if (chain.has(start)) throw new InternalError(`Packfile object at offset ${start}: delta chain loops back to itself`);
+			chain.add(start);
 			this.readDepth++;
 			const types = {
 				16: "commit",
@@ -6559,14 +6671,21 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 			let object = null;
 			if (type === "ofs_delta") {
 				const baseOffset = start - decodeVarInt(reader);
-				({object: base, type} = await this.readSlice({ start: baseOffset }));
+				if (baseOffset <= 0 || baseOffset >= start) throw new InternalError(`Packfile object at offset ${start}: delta base offset is out of bound`);
+				({object: base, type} = await this.readSlice({
+					start: baseOffset,
+					chain
+				}));
 			}
 			if (type === "ref_delta") {
 				const oid = reader.slice(20).toString("hex");
-				({object: base, type} = await this.read({ oid }));
+				({object: base, type} = await this.read({
+					oid,
+					chain
+				}));
 			}
 			const buffer = raw.slice(reader.tell());
-			object = Buffer.from(await inflate(buffer));
+			object = Buffer.from(await inflate(buffer, length));
 			if (object.byteLength !== length) throw new InternalError(`Packfile told us object would have length ${length} but it had length ${object.byteLength}`);
 			if (base) object = Buffer.from(applyDelta(object, base));
 			if (this.readDepth > 3) this.offsetCache[start] = {
@@ -7230,11 +7349,12 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			return this._commit;
 		}
 		withoutSignature() {
-			const commit = normalizeNewlines(this._commit);
-			if (commit.indexOf("\ngpgsig") === -1) return commit;
-			const headers = commit.slice(0, commit.indexOf("\ngpgsig"));
-			const message = commit.slice(commit.indexOf("-----END PGP SIGNATURE-----\n") + 28);
-			return normalizeNewlines(headers + "\n" + message);
+			const commit = this._commit;
+			let inSignature = false;
+			return GitCommit.justHeaders(commit).split("\n").filter((line) => {
+				if (!line.startsWith(" ")) inSignature = line.startsWith("gpgsig ") || line.startsWith("gpgsig-sha256 ");
+				return !inSignature;
+			}).join("\n") + "\n\n" + commit.slice(commit.indexOf("\n\n") + 2);
 		}
 		isolateSignature() {
 			return outdent(this._commit.slice(this._commit.indexOf("-----BEGIN PGP SIGNATURE-----"), this._commit.indexOf("-----END PGP SIGNATURE-----") + 27));
@@ -7414,6 +7534,56 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		Object.freeze(o);
 		return o;
 	}
+	function countTextCrlf(buffer) {
+		let crlf = 0;
+		let printable = 0;
+		let nonprintable = 0;
+		for (let i = 0; i < buffer.length; i++) {
+			const c = buffer[i];
+			if (c === 13) {
+				if (buffer[i + 1] !== 10) return 0;
+				crlf++;
+				i++;
+			} else if (c === 10) {} else if (c === 0) return 0;
+			else if (c === 127) nonprintable++;
+			else if (c < 32) {
+				if (c === 8 || c === 9 || c === 27 || c === 12) printable++;
+				else nonprintable++;
+			} else printable++;
+		}
+		if (buffer.length > 0 && buffer[buffer.length - 1] === 26) nonprintable--;
+		return Math.floor(printable / 128) < nonprintable ? 0 : crlf;
+	}
+	function hasCrlf(buffer) {
+		return buffer.indexOf(13) !== -1 && countTextCrlf(buffer) > 0;
+	}
+	function convertCrlfToLf(buffer) {
+		if (buffer.indexOf(13) === -1) return buffer;
+		const crlf = countTextCrlf(buffer);
+		if (crlf === 0) return buffer;
+		const result = new Uint8Array(buffer.length - crlf);
+		let j = 0;
+		for (let i = 0; i < buffer.length; i++) if (buffer[i] !== 13) result[j++] = buffer[i];
+		return result;
+	}
+	async function hasCrlfInIndex({ fs, cache, gitdir, entry }) {
+		if (entry && entry.flags.stage !== 0) entry = entry.stages[2];
+		if (!entry) return false;
+		try {
+			const { type, object } = await _readObject({
+				fs,
+				cache,
+				gitdir,
+				oid: entry.oid
+			});
+			return type === "blob" && hasCrlf(object);
+		} catch (err) {
+			return false;
+		}
+	}
+	function trustino() {
+		return typeof process !== "undefined" ? !(process.platform === "win32") : true;
+	}
 	var GitWalkerFs = class {
 		constructor({ fs, dir, gitdir, cache, refresh = true }) {
 			this.fs = fs;
@@ -7423,13 +7593,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			this.refresh = refresh;
 			this.refreshQueue = [];
 			this.flushed = false;
-			this.config = null;
+			this.configPromise = null;
+			this.indexPromise = null;
 			const walker = this;
 			this.ConstructEntry = class WorkdirEntry {
 				constructor(fullpath) {
 					this._fullpath = fullpath;
 					this._type = false;
 					this._mode = false;
+					this._modeUnknown = false;
 					this._stat = false;
 					this._content = false;
 					this._oid = false;
@@ -7475,6 +7647,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				let type = stat.isDirectory() ? "tree" : "blob";
 				if (type === "blob" && !stat.isFile() && !stat.isSymbolicLink()) type = "special";
 				entry._type = type;
+				entry._modeUnknown = !(stat.mode > 0);
 				stat = normalizeStats(stat);
 				entry._mode = stat.mode;
 				if (stat.size === -1 && entry._actualSize) stat.size = entry._actualSize;
@@ -7491,7 +7664,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 					if (await entry.mode() >> 12 === 10) content = await fs.readlink(`${dir}/${entry._fullpath}`);
 					else {
 						const autocrlf = await (await this._getGitConfig(fs, gitdir)).get("core.autocrlf");
-						content = await fs.read(`${dir}/${entry._fullpath}`, { autocrlf });
+						content = await fs.read(`${dir}/${entry._fullpath}`, {
+							autocrlf,
+							hasCrlfInIndex: () => this._hasCrlfInIndex(entry)
+						});
 					}
 					entry._actualSize = content.length;
 					if (entry._stat && entry._stat.size === -1) entry._stat.size = entry._actualSize;
@@ -7501,6 +7677,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			return entry._content;
 		}
 		async oid(entry) {
+			if (entry._oid === false && !this.flushed) entry._oid = await this._cleanOid(entry);
 			if (entry._oid === false) {
 				const self = this;
 				const { fs, gitdir, cache } = this;
@@ -7511,10 +7688,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 					cache
 				}, async function(index) {
 					const stage = index.entriesMap.get(entry._fullpath);
-					const stats = await entry.stat();
-					const filemode = await (await self._getGitConfig(fs, gitdir)).get("core.filemode");
-					const trustino = typeof process !== "undefined" ? !(process.platform === "win32") : true;
-					if (!stage || compareStats(stats, stage, filemode, trustino)) {
+					const { stats, trustMode, changed } = await self._checkStats(entry, stage);
+					const stale = entry._stage !== void 0 && entry._stage !== stage;
+					if (changed || stale) {
+						if (!stale) entry._stage = stage || null;
 						const content = await entry.content();
 						if (content === void 0) oid = void 0;
 						else {
@@ -7522,16 +7699,20 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 								type: "blob",
 								object: content
 							}));
-							if (self.refresh && stage && !stage.flags.intentToAdd && oid === stage.oid && (!filemode || stats.mode === stage.mode) && compareStats(stats, stage, filemode, trustino)) {
+							if (self.refresh && stage && !stage.flags.intentToAdd && stage.flags.stage === 0 && oid === stage.oid && (!trustMode || stats.mode === stage.mode) && compareStats(stats, stage, trustMode, trustino())) {
+								const refreshedStats = {
+									...stats,
+									mode: stage.mode
+								};
 								if (self.flushed) index.insert({
 									filepath: entry._fullpath,
-									stats,
+									stats: refreshedStats,
 									oid
 								});
 								else self.refreshQueue.push({
 									filepath: entry._fullpath,
 									stage,
-									stats,
+									stats: refreshedStats,
 									oid
 								});
 							}
@@ -7562,13 +7743,57 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				}
 			});
 		}
+		async _indexSnapshot() {
+			const { fs, gitdir, cache } = this;
+			if (!this.indexPromise) this.indexPromise = GitIndexManager.acquire({
+				fs,
+				gitdir,
+				cache
+			}, (index) => index);
+			return this.indexPromise;
+		}
+		async _cleanOid(entry) {
+			const stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
+			if (!stage) return false;
+			if (entry._stage !== void 0 && entry._stage !== stage) return false;
+			const { changed } = await this._checkStats(entry, stage);
+			if (changed) return false;
+			entry._stage = stage;
+			return stage.oid;
+		}
+		async _checkStats(entry, stage) {
+			const stats = await entry.stat();
+			const filemode = await (await this._getGitConfig(this.fs, this.gitdir)).get("core.filemode");
+			const trustMode = entry._modeUnknown ? false : filemode;
+			return {
+				stats,
+				trustMode,
+				changed: !stage || compareStats(stats, stage, trustMode, trustino())
+			};
+		}
+		async _hasCrlfInIndex(entry) {
+			const { fs, gitdir, cache } = this;
+			let stage = entry._stage;
+			if (stage === void 0 && !this.flushed) stage = (await this._indexSnapshot()).entriesMap.get(entry._fullpath);
+			else if (stage === void 0) stage = await GitIndexManager.acquire({
+				fs,
+				gitdir,
+				cache
+			}, (index) => index.entriesMap.get(entry._fullpath));
+			entry._stage = stage || null;
+			return hasCrlfInIndex({
+				fs,
+				cache,
+				gitdir,
+				entry: stage
+			});
+		}
 		async _getGitConfig(fs, gitdir) {
-			if (this.config) return this.config;
-			this.config = await GitConfigManager.get({
+			if (!this.configPromise) this.configPromise = GitConfigManager.get({
 				fs,
 				gitdir
 			});
-			return this.config;
+			return this.configPromise;
 		}
 	};
 	function WORKDIR({ refresh = true } = {}) {
@@ -7668,6 +7893,15 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		const result = await walk(root);
 		for (const walker of walkers) if (walker.flush) await walker.flush();
 		return result;
+	}
+	function isAutocrlf(value) {
+		if (value === void 0 || value === null) return false;
+		if (typeof value === "string" && value.trim().toLowerCase() === "input") return true;
+		try {
+			return bool(value);
+		} catch (err) {
+			return false;
+		}
 	}
 	async function mkdirp(mkdir, filepath, retries = 10) {
 		try {
@@ -7784,12 +8018,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				throw err;
 			}
 			if (buffer == null) return null;
-			if (options.autocrlf === "true") try {
-				buffer = new TextDecoder("utf8", { fatal: true }).decode(buffer);
-				buffer = buffer.replace(/\r\n/g, "\n");
-				buffer = new TextEncoder().encode(buffer);
-			} catch (error) {}
-			if (typeof buffer !== "string") buffer = Buffer.from(buffer);
+			if (typeof buffer !== "string") {
+				buffer = Buffer.from(buffer);
+				if (isAutocrlf(options.autocrlf)) {
+					const converted = convertCrlfToLf(buffer);
+					if (converted !== buffer && !(options.hasCrlfInIndex && await options.hasCrlfInIndex())) buffer = Buffer.from(converted);
+				}
+			}
 			return buffer;
 		}
 		async write(filepath, contents, options = {}) {
@@ -8119,11 +8354,16 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				gitdir,
 				cache
 			}, async function(index) {
-				await Promise.all(ops.filter(([method]) => method === "delete" || method === "delete-index").map(async function([method, fullpath]) {
+				await Promise.all(ops.filter(([method]) => method === "delete" || method === "delete-index" || method === "update-blob-to-tree").map(async function([method, fullpath]) {
 					const filepath = `${dir}/${fullpath}`;
 					if (method === "delete") await fs.rm(filepath);
+					else if (method === "update-blob-to-tree") {
+						await assertNoSymlinkInLeadingPath(fs, dir, fullpath);
+						const stats = await fs.lstat(filepath);
+						if (stats && !stats.isDirectory()) await fs.rm(filepath);
+					}
 					index.delete({ filepath: fullpath });
-					if (onProgress) await onProgress({
+					if (onProgress && method !== "update-blob-to-tree") await onProgress({
 						phase: "Updating workdir",
 						loaded: ++count,
 						total
@@ -8135,23 +8375,27 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				gitdir,
 				cache
 			}, async function(index) {
-				for (const [method, fullpath] of ops) if (method === "rmdir" || method === "rmdir-index") {
+				for (const [method, fullpath] of ops) if (method === "rmdir" || method === "rmdir-index" || method === "update-dir-to-blob") {
 					const filepath = `${dir}/${fullpath}`;
 					try {
-						if (method === "rmdir") await fs.rmdir(filepath);
+						if (method === "update-dir-to-blob") {
+							await assertNoSymlinkInLeadingPath(fs, dir, fullpath);
+							await removeDirectory(fs, filepath);
+						} else if (method === "rmdir") await fs.rmdir(filepath);
 						index.delete({ filepath: fullpath });
-						if (onProgress) await onProgress({
+						if (onProgress && method !== "update-dir-to-blob") await onProgress({
 							phase: "Updating workdir",
 							loaded: ++count,
 							total
 						});
 					} catch (e) {
+						if (method === "update-dir-to-blob") throw e;
 						if (e.code === "ENOTEMPTY") console.log(`Did not delete ${fullpath} because directory is not empty`);
 						else throw e;
 					}
 				}
 			});
-			await Promise.all(ops.filter(([method]) => method === "mkdir" || method === "mkdir-index").map(async function([_, fullpath]) {
+			await Promise.all(ops.filter(([method]) => method === "mkdir" || method === "mkdir-index" || method === "update-blob-to-tree").map(async function([_, fullpath]) {
 				const filepath = `${dir}/${fullpath}`;
 				await assertNoSymlinkInLeadingPath(fs, dir, fullpath);
 				await fs.mkdir(filepath);
@@ -8162,7 +8406,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				});
 			}));
 			if (nonBlocking) {
-				const updateWorkingDirResults = await batchAllSettled("Update Working Dir", ops.filter(([method]) => method === "create" || method === "create-index" || method === "update" || method === "mkdir-index").map(([method, fullpath, oid, mode, chmod]) => () => updateWorkingDir({
+				const eligibleOps = ops.filter(([method]) => method === "create" || method === "create-index" || method === "update" || method === "mkdir-index" || method === "update-dir-to-blob");
+				const fileOps = eligibleOps.filter(([, , , mode]) => mode !== 40960);
+				const symlinkOps = eligibleOps.filter(([, , , mode]) => mode === 40960);
+				const updateWorkingDirResults = await batchAllSettled("Update Working Dir", [...fileOps, ...symlinkOps].map(([method, fullpath, oid, mode, chmod]) => () => updateWorkingDir({
 					fs,
 					cache,
 					gitdir,
@@ -8173,7 +8420,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 					oid,
 					mode,
 					chmod
-				])), onProgress, batchSize);
+				])), onProgress, batchSize, fileOps.length);
 				await GitIndexManager.acquire({
 					fs,
 					gitdir,
@@ -8193,7 +8440,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				cache,
 				allowUnmerged: true
 			}, async function(index) {
-				const settled = await Promise.allSettled(ops.filter(([method]) => method === "create" || method === "create-index" || method === "update" || method === "mkdir-index").map(async function([method, fullpath, oid, mode, chmod]) {
+				const writes = ops.filter(([method]) => method === "create" || method === "create-index" || method === "update" || method === "mkdir-index" || method === "update-dir-to-blob");
+				let settled = [];
+				for (const symlinks of [false, true]) settled = settled.concat(await Promise.allSettled(writes.filter(([, , , mode]) => mode === 40960 === symlinks).map(async function([method, fullpath, oid, mode, chmod]) {
 					const filepath = `${dir}/${fullpath}`;
 					if (method !== "create-index" && method !== "mkdir-index") {
 						await assertNoSymlinkInLeadingPath(fs, dir, fullpath);
@@ -8204,6 +8453,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 							oid
 						});
 						if (chmod) await fs.rm(filepath);
+						if (mode !== 40960) await removeSymlinkAt(fs, filepath);
 						if (mode === 33188) await fs.write(filepath, object);
 						else if (mode === 33261) await fs.write(filepath, object, { mode: 511 });
 						else if (mode === 40960) await fs.writelink(filepath, object);
@@ -8211,6 +8461,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 					}
 					const stats = await fs.lstat(filepath);
 					if (mode === 33261) stats.mode = 493;
+					else if (!(stats.mode > 0)) stats.mode = mode;
 					if (method === "mkdir-index") stats.mode = 57344;
 					index.insert({
 						filepath: fullpath,
@@ -8222,7 +8473,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 						loaded: ++count,
 						total
 					});
-				}));
+				})));
 				const rejections = [];
 				for (const result of settled) if (result.status === "rejected") {
 					rejections.push(result.reason);
@@ -8258,7 +8509,18 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 	}
 	async function analyze({ fs, cache, onProgress, dir, gitdir, ref, force, filepaths, restoreFromIndex }) {
 		let count = 0;
-		return _walk({
+		let filemode;
+		const getFilemode = async () => {
+			if (filemode === void 0) {
+				const config = await GitConfigManager.get({
+					fs,
+					gitdir
+				});
+				filemode = Boolean(await config.get("core.filemode"));
+			}
+			return filemode;
+		};
+		return (await _walk({
 			fs,
 			cache,
 			dir,
@@ -8283,7 +8545,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 					case "000": return;
 					case "001":
 						if (!restoreFromIndex && force && filepaths && filepaths.includes(fullpath)) return ["delete", fullpath];
-						return;
+						return ["untracked", fullpath];
 					case "010": switch (await commit.type()) {
 						case "tree": return ["mkdir", fullpath];
 						case "blob": return [
@@ -8334,7 +8596,13 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 					}
 					case "100": return ["delete-index", fullpath];
 					case "101": switch (await stage.type()) {
-						case "tree": return ["rmdir-index", fullpath];
+						case "tree":
+							if (workdir && await workdir.type() !== "tree") return [
+								"rmdir-index",
+								fullpath,
+								"workdir-not-tree"
+							];
+							return ["rmdir-index", fullpath];
 						case "blob": if (await stage.oid() !== await workdir.oid()) {
 							if (force) return ["delete", fullpath];
 							else return ["conflict", fullpath];
@@ -8380,12 +8648,23 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 								false
 							];
 							else return;
-						case "tree-blob": return [
-							"update-dir-to-blob",
-							fullpath,
-							await commit.oid()
-						];
-						case "blob-tree": return ["update-blob-to-tree", fullpath];
+						case "tree-blob":
+							if (!isPathWithinSelection(fullpath, filepaths)) return ["conflict", fullpath];
+							if (workdir && await workdir.type() !== "tree") return ["conflict", fullpath];
+							return [
+								"update-dir-to-blob",
+								fullpath,
+								await commit.oid(),
+								await commit.mode()
+							];
+						case "blob-tree":
+							if (!isPathWithinSelection(fullpath, filepaths)) return ["conflict", fullpath];
+							if (workdir && !force) {
+								const workdirMode = await workdir.mode();
+								const stageMode = await stage.mode();
+								if (await workdir.oid() !== await stage.oid() || workdirMode >> 12 === 10 !== (stageMode >> 12 === 10) || await getFilemode() && workdirMode !== stageMode) return ["conflict", fullpath];
+							}
+							return ["update-blob-to-tree", fullpath];
 						case "commit-commit": return [
 							"mkdir-index",
 							fullpath,
@@ -8399,7 +8678,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			reduce: async function(parent, children) {
 				children = flat(children);
 				if (!parent) return children;
-				else if (parent && parent[0] === "rmdir") {
+				else if (parent && (parent[0] === "rmdir" || parent[0] === "update-dir-to-blob")) {
+					if (parent[0] === "update-dir-to-blob" && !force && children.some(([method, , workdirType]) => method === "untracked" || method === "rmdir-index" && workdirType === "workdir-not-tree")) {
+						children.push(["conflict", parent[1]]);
+						return children;
+					}
 					children.push(parent);
 					return children;
 				} else {
@@ -8407,7 +8690,26 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 					return children;
 				}
 			}
+		})).filter(([method]) => method !== "untracked");
+	}
+	function isPathWithinSelection(fullpath, filepaths) {
+		if (!filepaths) return true;
+		return filepaths.some((base) => {
+			const root = base && base.replace(/\/$/, "");
+			return !root || root === "." || fullpath === root || fullpath.startsWith(`${root}/`);
 		});
+	}
+	async function removeDirectory(fs, dir) {
+		const root = await fs.lstat(dir);
+		if (!root) return;
+		if (root.isSymbolicLink() || !root.isDirectory()) throw new CheckoutConflictError([dir]);
+		const entries = await fs.readdir(dir);
+		for (const entry of entries) {
+			const fullpath = `${dir}/${entry}`;
+			if ((await fs.lstat(fullpath)).isDirectory()) await removeDirectory(fs, fullpath);
+			else await fs.rm(fullpath);
+		}
+		await fs.rmdir(dir);
 	}
 	async function updateIndex({ index, fullpath, stats, oid }) {
 		try {
@@ -8431,6 +8733,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				oid
 			});
 			if (chmod) await fs.rm(filepath);
+			if (mode !== 40960) await removeSymlinkAt(fs, filepath);
 			if (mode === 33188) await fs.write(filepath, object);
 			else if (mode === 33261) await fs.write(filepath, object, { mode: 511 });
 			else if (mode === 40960) await fs.writelink(filepath, object);
@@ -8438,6 +8741,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		}
 		const stats = await fs.lstat(filepath);
 		if (mode === 33261) stats.mode = 493;
+		else if (!(stats.mode > 0)) stats.mode = mode;
 		if (method === "mkdir-index") stats.mode = 57344;
 		return [
 			fullpath,
@@ -8445,11 +8749,16 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			stats
 		];
 	}
-	async function batchAllSettled(operationName, tasks, onProgress, batchSize) {
+	async function removeSymlinkAt(fs, filepath) {
+		const stats = await fs.lstat(filepath);
+		if (stats && stats.isSymbolicLink()) await fs.rm(filepath);
+	}
+	async function batchAllSettled(operationName, tasks, onProgress, batchSize, startBatchAt = tasks.length) {
 		const results = [];
 		const rejections = [];
-		for (let i = 0; i < tasks.length; i += batchSize) {
-			const batch = tasks.slice(i, i + batchSize).map((task) => task());
+		for (let i = 0, end; i < tasks.length; i = end) {
+			end = Math.min(i + batchSize, i < startBatchAt ? startBatchAt : tasks.length);
+			const batch = tasks.slice(i, end).map((task) => task());
 			(await Promise.allSettled(batch)).forEach((result) => {
 				if (result.status === "fulfilled") results.push(result.value);
 				else {
@@ -8527,8 +8836,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		}
 		return result;
 	}
-	var CREDENTIALS = /^(https?:\/\/)([^/?#]+)@/i;
+	var CREDENTIALS = /^(https?:\/\/)([^/?#\\]+)@/i;
 	function extractAuthFromUrl(url) {
+		url = normalizeHttpBackslash(url);
 		const credentials = url.match(CREDENTIALS);
 		if (credentials == null) return {
 			url,
@@ -8538,6 +8848,11 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			url: url.replace(CREDENTIALS, "$1"),
 			auth: parseUserinfo(url, credentials[2])
 		};
+	}
+	function normalizeHttpBackslash(url) {
+		const match = /^(https?:)[\\/]*([^?#]*)/i.exec(url);
+		if (match == null) return url;
+		return match[1] + "//" + match[2].replace(/\\/g, "/") + url.slice(match[0].length);
 	}
 	function parseUserinfo(url, userpass) {
 		const parsed = parseUrl(url);
@@ -8843,8 +9158,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 	}
 	var pkg = {
 		name: "isomorphic-git",
-		version: "1.44.19",
-		agent: "git/isomorphic-git@1.44.19"
+		version: "1.45.12",
+		agent: "git/isomorphic-git@1.45.12"
 	};
 	var FIFO = class {
 		constructor() {
@@ -9032,6 +9347,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		const remote = _remote || ref && await config.get(`branch.${ref}.remote`) || "origin";
 		const url = _url || await config.get(`remote.${remote}.url`);
 		if (typeof url === "undefined") throw new MissingParameterError("remote OR url");
+		const refspecs = _url && !await config.hasSection("remote", remote) ? [`+HEAD:refs/remotes/${remote}/HEAD`, `+refs/heads/*:refs/remotes/${remote}/*`] : void 0;
 		const remoteRef = _remoteRef || ref && await config.get(`branch.${ref}.merge`) || _ref || "HEAD";
 		if (corsProxy === void 0) corsProxy = await config.get("http.corsProxy");
 		const GitRemoteHTTP = GitRemoteManager.getRemoteHelperFor({ url });
@@ -9176,6 +9492,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				refs,
 				symrefs,
 				tags,
+				refspecs,
 				prune
 			});
 			if (prune) response.pruned = pruned;
@@ -9187,6 +9504,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				refs: remoteRefs,
 				symrefs: remoteHTTP.symrefs,
 				tags,
+				refspecs,
 				prune,
 				pruneTags
 			});
@@ -9249,10 +9567,10 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		}
 		return res;
 	}
-	async function _init({ fs, bare = false, dir, gitdir = bare ? dir : join(dir, ".git"), defaultBranch = "master" }) {
+	async function _init({ fs, bare = false, dir, gitdir = bare ? dir : join(dir, ".git"), defaultBranch = "master", noHooks = false, noConfig = false }) {
 		if (await fs.exists(gitdir + "/config")) return;
 		let folders = [
-			"hooks",
+			...noHooks ? [] : ["hooks"],
 			"info",
 			"objects/info",
 			"objects/pack",
@@ -9261,36 +9579,40 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		];
 		folders = folders.map((dir) => gitdir + "/" + dir);
 		for (const folder of folders) await fs.mkdir(folder);
-		await fs.write(gitdir + "/config", `[core]
+		if (!noConfig) await fs.write(gitdir + "/config", `[core]
 	repositoryformatversion = 0
 	filemode = false
 \tbare = ${bare}\n` + (bare ? "" : "	logallrefupdates = true\n") + "	symlinks = false\n	ignorecase = true\n");
-		await fs.write(gitdir + "/HEAD", `ref: refs/heads/${defaultBranch}\n`);
+		if (!await fs.exists(gitdir + "/HEAD")) await fs.write(gitdir + "/HEAD", `ref: refs/heads/${defaultBranch}\n`);
 	}
-	async function _clone({ fs, cache, http, onProgress, onMessage, onAuth, onAuthSuccess, onAuthFailure, onPostCheckout, dir, gitdir, url, corsProxy, ref, remote, depth, since, exclude, relative, singleBranch, noCheckout, noTags, headers, nonBlocking, batchSize = 100 }) {
+	async function _clone({ fs, cache, http, onProgress, onMessage, onAuth, onAuthSuccess, onAuthFailure, onPostCheckout, dir, gitdir, url, corsProxy, ref, remote, depth, since, exclude, relative, singleBranch, noCheckout, noTags, noHooks, noConfig, headers, nonBlocking, batchSize = 100 }) {
 		try {
 			await _init({
 				fs,
-				gitdir
-			});
-			await _addRemote({
-				fs,
 				gitdir,
-				remote,
-				url,
-				force: false
+				noHooks,
+				noConfig
 			});
-			if (corsProxy) {
-				const config = await GitConfigManager.get({
-					fs,
-					gitdir
-				});
-				await config.set(`http.corsProxy`, corsProxy);
-				await GitConfigManager.save({
+			if (!noConfig) {
+				await _addRemote({
 					fs,
 					gitdir,
-					config
+					remote,
+					url,
+					force: false
 				});
+				if (corsProxy) {
+					const config = await GitConfigManager.get({
+						fs,
+						gitdir
+					});
+					await config.set(`http.corsProxy`, corsProxy);
+					await GitConfigManager.save({
+						fs,
+						gitdir,
+						config
+					});
+				}
 			}
 			const { defaultBranch, fetchHead } = await _fetch({
 				fs,
@@ -9304,6 +9626,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				gitdir,
 				ref,
 				remote,
+				url: noConfig ? url : void 0,
 				corsProxy,
 				depth,
 				since,
@@ -9326,6 +9649,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				ref,
 				remote,
 				noCheckout,
+				track: !noConfig,
 				nonBlocking,
 				batchSize
 			});
@@ -9337,7 +9661,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			throw err;
 		}
 	}
-	async function clone({ fs, http, onProgress, onMessage, onAuth, onAuthSuccess, onAuthFailure, onPostCheckout, dir, gitdir = join(dir, ".git"), url, corsProxy = void 0, ref = void 0, remote = "origin", depth = void 0, since = void 0, exclude = [], relative = false, singleBranch = false, noCheckout = false, noTags = false, headers = {}, cache = {}, nonBlocking = false, batchSize = 100 }) {
+	async function clone({ fs, http, onProgress, onMessage, onAuth, onAuthSuccess, onAuthFailure, onPostCheckout, dir, gitdir = join(dir, ".git"), url, corsProxy = void 0, ref = void 0, remote = "origin", depth = void 0, since = void 0, exclude = [], relative = false, singleBranch = false, noCheckout = false, noTags = false, noHooks = false, noConfig = false, headers = {}, cache = {}, nonBlocking = false, batchSize = 100 }) {
 		try {
 			assertParameter("fs", fs);
 			assertParameter("http", http);
@@ -9371,6 +9695,8 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 				singleBranch,
 				noCheckout,
 				noTags,
+				noHooks,
+				noConfig,
 				headers,
 				nonBlocking,
 				batchSize
@@ -9501,7 +9827,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		}
 		return refs;
 	}
-	async function init({ fs, bare = false, dir, gitdir = bare ? dir : join(dir, ".git"), defaultBranch = "master" }) {
+	async function init({ fs, bare = false, dir, gitdir = bare ? dir : join(dir, ".git"), defaultBranch = "master", noHooks = false, noConfig = false }) {
 		try {
 			assertParameter("fs", fs);
 			assertParameter("gitdir", gitdir);
@@ -9515,7 +9841,9 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 					fsp,
 					dotgit: gitdir
 				}),
-				defaultBranch
+				defaultBranch,
+				noHooks,
+				noConfig
 			});
 		} catch (err) {
 			err.caller = "git.init";
@@ -9874,6 +10202,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			if (err instanceof NotFoundError) fullRemoteRef = remoteRef.startsWith("refs/") ? remoteRef : `refs/heads/${remoteRef}`;
 			else throw err;
 		}
+		const isRemoteTag = fullRemoteRef.startsWith("refs/tags/");
 		const oldoid = httpRemote.refs.get(fullRemoteRef) || "0000000000000000000000000000000000000000";
 		if (onPrePush) {
 			if (!await onPrePush({
@@ -9951,7 +10280,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			}
 			if (oid === oldoid) force = true;
 			if (!force) {
-				if (fullRef.startsWith("refs/tags") && oldoid !== "0000000000000000000000000000000000000000") throw new PushRejectedError("tag-exists");
+				if (isRemoteTag && oldoid !== "0000000000000000000000000000000000000000") throw new PushRejectedError("tag-exists");
 				if (oid !== "0000000000000000000000000000000000000000" && oldoid !== "0000000000000000000000000000000000000000" && !await _isDescendent({
 					fs,
 					cache,
@@ -9997,7 +10326,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		});
 		const result = await parseReceivePackResponse(packfile);
 		if (res.headers) result.headers = res.headers;
-		if (remote && result.ok && result.refs[fullRemoteRef].ok && !fullRef.startsWith("refs/tags")) {
+		if (remote && result.ok && result.refs[fullRemoteRef].ok && !isRemoteTag) {
 			const ref = `refs/remotes/${remote}/${fullRemoteRef.replace("refs/heads/", "")}`;
 			if (_delete) await GitRefManager.deleteRef({
 				fs,
@@ -10460,7 +10789,7 @@ var require_simple_get = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		};
 	});
 }));
-// node_modules/.pnpm/isomorphic-git@1.44.19/node_modules/isomorphic-git/http/node/index.js
+// node_modules/.pnpm/isomorphic-git@1.45.12/node_modules/isomorphic-git/http/node/index.js
 var import_isomorphic_git = require_isomorphic_git();
 var import_simple_get = /* @__PURE__ */ __toESM(require_simple_get(), 1);
 function fromValue(value) {
@@ -11737,6 +12066,10 @@ async function repositoryStatePath(dir, file) {
 	if (!(await lstat(state)).isDirectory()) throw new Error("Invalid Health state directory");
 	return join(state, file);
 }
+// src_host/utils/wait-time.ts
+function waitTime(time = 100) {
+	return new Promise((r) => setTimeout(r, time));
+}
 // src_host/utils/repository-sync.ts
 var exec = promisify(execFile);
 var interval = 2e4;
@@ -11749,19 +12082,7 @@ async function repositorySync(repository) {
 	if (worker$1) await stopRepositorySync();
 	const path = await repositoryStatePath(repository.localProjectPath, "sync.json");
 	const saved = await readLocalState(path);
-	const state = {
-		bindingId: repository.id,
-		lastStart: 0
-	};
-	if (saved?.bindingId === repository.id) {
-		state.lastStart = saved.lastStart;
-		state.medicalBatchId = saved.medicalBatchId;
-		state.error = saved.error;
-		if (saved.pending) state.pending = { due: saved.pending.due };
-		if (saved.active) state.active = { due: saved.active.due };
-	}
-	worker$1 = new RepositorySync(repository, path, state);
-	worker$1.schedule();
+	worker$1 = new RepositorySync(repository, path, saved?.bindingId === repository.id ? saved : { bindingId: repository.id });
 	return worker$1;
 }
 async function stopRepositorySync() {
@@ -11774,8 +12095,11 @@ var RepositorySync = class {
 		this.repository = repository;
 		this.path = path;
 		this.state = state;
-		this.running = false;
+		this.sendQueue = new PQueue({ concurrency: 1 });
+		this.writes = new PQueue({ concurrency: 1 });
 		this.controller = new AbortController();
+		this.sendQueue.add(() => waitTime(0));
+		this.queueSend();
 	}
 	status() {
 		if (this.state.error) return {
@@ -11787,13 +12111,12 @@ var RepositorySync = class {
 	}
 	async enqueue(medicalBatchId) {
 		if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return;
-		await this.save({
-			...this.state,
+		await this.save((state) => ({
 			error: void 0,
-			medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
-			pending: this.state.pending ?? { due: Date.now() }
-		});
-		this.schedule();
+			medicalBatchId: medicalBatchId ?? state.medicalBatchId,
+			pending: state.pending ?? { due: Date.now() }
+		}));
+		this.queueSend();
 	}
 	async enqueueChangedFiles(paths) {
 		if (!paths.length) return;
@@ -11801,31 +12124,33 @@ var RepositorySync = class {
 	}
 	async retry() {
 		if (this.state.error) {
-			await this.save({
-				...this.state,
-				error: void 0
-			});
-			this.schedule();
+			await this.save(() => ({ error: void 0 }));
+			this.queueSend();
 		}
 		return this.status();
 	}
 	async stop() {
 		this.controller.abort();
-		clearTimeout(this.timer);
-		await this.network?.catch(() => void 0);
+		await this.running;
+		await this.writes.onIdle();
 	}
-	schedule() {
-		if (!this.state.active && !this.state.pending || this.timer || this.running || this.state.error || this.controller.signal.aborted) return;
-		const deadline = this.state.lastStart + interval;
-		this.timer = setTimeout(() => {
-			this.timer = void 0;
-			this.run();
-		}, Math.max(0, deadline - Date.now()));
-		this.timer.unref?.();
+	queueSend() {
+		if (this.sendQueue.size || this.state.error || !this.state.active && !this.state.pending) return;
+		this.sendQueue.add(async () => {
+			if (this.controller.signal.aborted || this.state.error) return;
+			this.running = this.commitAndPush();
+			await Promise.all([waitTime(interval), this.running]);
+		});
 	}
-	async save(state) {
-		await writeAtomic(this.path, JSON.stringify(state));
-		this.state = state;
+	save(patch) {
+		return this.writes.add(async () => {
+			const next = {
+				...this.state,
+				...patch(this.state)
+			};
+			await writeAtomic(this.path, JSON.stringify(next));
+			this.state = next;
+		});
 	}
 	async git(...args) {
 		const dir = this.repository.localProjectPath;
@@ -11836,52 +12161,30 @@ var RepositorySync = class {
 		], { cwd: dir });
 		return stdout.trim();
 	}
-	async run() {
-		let phase = "syncCommitFailed";
-		this.running = true;
+	async commitAndPush() {
+		let phase = "syncStorageFailed";
 		try {
-			await repoQueue.add(async () => {
-				if (this.controller.signal.aborted || this.state.error) return;
-				const batch = this.state.active ?? this.state.pending;
-				if (!batch) return;
-				phase = "syncStorageFailed";
-				await this.save({
-					...this.state,
-					active: batch,
-					pending: this.state.active ? this.state.pending : void 0,
-					lastStart: Date.now()
-				});
-				phase = "syncCommitFailed";
-				await this.prepare();
-			});
-			if (this.controller.signal.aborted || this.state.error) return;
+			await this.save((state) => ({
+				active: state.active ?? state.pending,
+				pending: state.active ? state.pending : void 0
+			}));
+			phase = "syncCommitFailed";
+			await this.prepare();
+			if (this.controller.signal.aborted) return;
 			phase = "syncPushFailed";
-			this.network = this.send();
-			await this.network;
-			await repoQueue.add(async () => {
-				if (this.controller.signal.aborted) return;
-				phase = "syncStorageFailed";
-				await this.save({
-					...this.state,
-					active: void 0
-				});
-			});
+			await this.send();
+			if (this.controller.signal.aborted) return;
+			phase = "syncStorageFailed";
+			await this.save(() => ({ active: void 0 }));
+			this.queueSend();
 		} catch (error) {
-			await repoQueue.add(async () => {
-				if (this.controller.signal.aborted) return;
-				const reason = error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? phase;
-				const failed = {
-					...this.state,
-					error: reason
-				};
-				await this.save(failed).catch(() => {
-					this.state = failed;
-				});
+			if (this.controller.signal.aborted) return;
+			const reason = error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? phase;
+			await this.save(() => ({ error: reason })).catch(() => {
+				this.state.error = reason;
 			});
 		} finally {
-			this.network = void 0;
-			this.running = false;
-			this.schedule();
+			this.running = void 0;
 		}
 	}
 	async prepare() {
@@ -11898,7 +12201,7 @@ var RepositorySync = class {
 		const author = {
 			name: "DSH Health",
 			email: "dsh-health@localhost",
-			timestamp: Math.floor(Math.min(due, this.state.lastStart) / 1e3),
+			timestamp: Math.floor(Math.min(due, Date.now()) / 1e3),
 			timezoneOffset: 0
 		};
 		const oid = await (0, import_isomorphic_git.writeCommit)({

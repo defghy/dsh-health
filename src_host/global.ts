@@ -6,7 +6,7 @@ import PQueue from 'p-queue'
 
 export const REPO_BRANCH = 'main'
 
-// 串行处理仓库绑定变更、就诊人写入和同步快照，网络推送在队列外执行。
+// 串行处理仓库绑定和业务数据操作，Git 同步由独立队列处理。
 export const repoQueue = new PQueue({ concurrency: 1 })
 
 export let ctx: Context | undefined

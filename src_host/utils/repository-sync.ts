@@ -2,10 +2,11 @@ import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import { promisify } from 'node:util'
 import { currentBranch, writeCommit } from 'isomorphic-git'
+import PQueue from 'p-queue'
 import { getRemoteBranch, gitAccessError, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
-import { repoQueue } from '@host/global'
 import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
 import type { GitHubRepository, SyncStatus } from '@host/types'
+import { waitTime } from './wait-time'
 
 const exec = promisify(execFile)
 const interval = 20_000
@@ -13,16 +14,15 @@ type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
 type Batch = { due: number }
 interface State {
   bindingId: string
-  lastStart: number
   medicalBatchId?: string
-  pending?: { due: number }
+  pending?: Batch
   active?: Batch
   error?: SyncError
 }
 
 let worker: RepositorySync | undefined
 
-// 持有仓库锁时登记同步，等批次开始再暂存当前工作区的变更。
+// 只登记同步，批次开始时再读取工作区。
 export async function sync(repository: GitHubRepository, medicalBatchId?: string) {
   const target = await repositorySync(repository)
   await target.enqueue(medicalBatchId)
@@ -33,16 +33,8 @@ export async function repositorySync(repository: GitHubRepository) {
   if (worker) await stopRepositorySync()
   const path = await repositoryStatePath(repository.localProjectPath, 'sync.json')
   const saved = await readLocalState<State>(path)
-  const state: State = { bindingId: repository.id, lastStart: 0 }
-  if (saved?.bindingId === repository.id) {
-    state.lastStart = saved.lastStart
-    state.medicalBatchId = saved.medicalBatchId
-    state.error = saved.error
-    if (saved.pending) state.pending = { due: saved.pending.due }
-    if (saved.active) state.active = { due: saved.active.due }
-  }
+  const state = saved?.bindingId === repository.id ? saved : { bindingId: repository.id }
   worker = new RepositorySync(repository, path, state)
-  worker.schedule()
   return worker
 }
 
@@ -53,12 +45,16 @@ export async function stopRepositorySync() {
 }
 
 class RepositorySync {
-  private timer?: ReturnType<typeof setTimeout>
-  private running = false
+  private sendQueue = new PQueue({ concurrency: 1 })
+  private writes = new PQueue({ concurrency: 1 })
+  private running?: Promise<void>
   private controller = new AbortController()
-  private network?: Promise<void>
 
-  constructor(readonly repository: GitHubRepository, private path: string, private state: State) {}
+  constructor(readonly repository: GitHubRepository, private path: string, private state: State) {
+    // 首批在下一轮事件循环执行，合并启动期间登记的变更。
+    void this.sendQueue.add(() => waitTime(0))
+    this.queueSend()
+  }
 
   status(): SyncStatus {
     if (this.state.error) return { state: 'failed', error: this.state.error }
@@ -68,12 +64,12 @@ class RepositorySync {
 
   async enqueue(medicalBatchId?: string) {
     if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return
-    // 新的变更进来时顺带清掉上次失败状态，下一次上传即可自动重试，而不是一直停在错误里。
-    await this.save({
-      ...this.state, error: undefined, medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
-      pending: this.state.pending ?? { due: Date.now() },
-    })
-    this.schedule()
+    await this.save(state => ({
+      error: undefined,
+      medicalBatchId: medicalBatchId ?? state.medicalBatchId,
+      pending: state.pending ?? { due: Date.now() },
+    }))
+    this.queueSend()
   }
 
   async enqueueChangedFiles(paths: string[]) {
@@ -84,32 +80,36 @@ class RepositorySync {
 
   async retry() {
     if (this.state.error) {
-      await this.save({ ...this.state, error: undefined })
-      this.schedule()
+      await this.save(() => ({ error: undefined }))
+      this.queueSend()
     }
     return this.status()
   }
 
   async stop() {
     this.controller.abort()
-    clearTimeout(this.timer)
-    await this.network?.catch(() => undefined)
+    // 停止时只等当前 Git 操作结束，跳过剩余的节流时间。
+    await this.running
+    await this.writes.onIdle()
   }
 
-  schedule() {
-    if ((!this.state.active && !this.state.pending) || this.timer || this.running || this.state.error || this.controller.signal.aborted) return
-    // 从上一批实际开始的时间计算窗口，窗口内的新变更共用下一批。
-    const deadline = this.state.lastStart + interval
-    this.timer = setTimeout(() => {
-      this.timer = undefined
-      void this.run()
-    }, Math.max(0, deadline - Date.now()))
-    this.timer.unref?.()
+  // 最多保留一个待执行批次，提交推送和 20 秒等待同时开始。
+  private queueSend() {
+    if (this.sendQueue.size || this.state.error || (!this.state.active && !this.state.pending)) return
+    void this.sendQueue.add(async () => {
+      if (this.controller.signal.aborted || this.state.error) return
+      this.running = this.commitAndPush()
+      await Promise.all([waitTime(interval), this.running])
+    })
   }
 
-  private async save(state: State) {
-    await writeAtomic(this.path, JSON.stringify(state))
-    this.state = state
+  // 入队和推送完成可能同时更新 sync.json，轮到写入时再合并最新状态。
+  private save(patch: (state: State) => Partial<State>) {
+    return this.writes.add(async () => {
+      const next = { ...this.state, ...patch(this.state) }
+      await writeAtomic(this.path, JSON.stringify(next))
+      this.state = next
+    })
   }
 
   private async git(...args: string[]) {
@@ -118,45 +118,29 @@ class RepositorySync {
     return stdout.trim()
   }
 
-  // 锁内更新本地提交，锁外推送，回到锁内保存结果。
-  private async run() {
-    let phase: SyncError = 'syncCommitFailed'
-    this.running = true
+  // 同一批次串行完成本地提交和远端推送，失败时保留批次供重试。
+  private async commitAndPush() {
+    let phase: SyncError = 'syncStorageFailed'
     try {
-      await repoQueue.add(async () => {
-        if (this.controller.signal.aborted || this.state.error) return
-        const batch = this.state.active ?? this.state.pending
-        if (!batch) return
-        phase = 'syncStorageFailed'
-        await this.save({
-          ...this.state,
-          active: batch,
-          pending: this.state.active ? this.state.pending : undefined,
-          lastStart: Date.now(),
-        })
-        phase = 'syncCommitFailed'
-        await this.prepare()
-      })
-      if (this.controller.signal.aborted || this.state.error) return
+      await this.save(state => ({
+        active: state.active ?? state.pending,
+        pending: state.active ? state.pending : undefined,
+      }))
+      phase = 'syncCommitFailed'
+      await this.prepare()
+      if (this.controller.signal.aborted) return
       phase = 'syncPushFailed'
-      this.network = this.send()
-      await this.network
-      await repoQueue.add(async () => {
-        if (this.controller.signal.aborted) return
-        phase = 'syncStorageFailed'
-        await this.save({ ...this.state, active: undefined })
-      })
+      await this.send()
+      if (this.controller.signal.aborted) return
+      phase = 'syncStorageFailed'
+      await this.save(() => ({ active: undefined }))
+      this.queueSend()
     } catch (error) {
-      await repoQueue.add(async () => {
-        if (this.controller.signal.aborted) return
-        const reason: SyncError = error instanceof SyncConflict ? 'syncConflict' : gitAccessError(error) ?? phase
-        const failed = { ...this.state, error: reason }
-        await this.save(failed).catch(() => { this.state = failed })
-      })
+      if (this.controller.signal.aborted) return
+      const reason = error instanceof SyncConflict ? 'syncConflict' : gitAccessError(error) ?? phase
+      await this.save(() => ({ error: reason })).catch(() => { this.state.error = reason })
     } finally {
-      this.network = undefined
-      this.running = false
-      this.schedule()
+      this.running = undefined
     }
   }
 
@@ -170,7 +154,7 @@ class RepositorySync {
     const tree = await this.git('write-tree')
     const base = await readBranch(dir, branch)
     const due = this.state.active?.due ?? Date.now()
-    const timestamp = Math.floor(Math.min(due, this.state.lastStart) / 1000)
+    const timestamp = Math.floor(Math.min(due, Date.now()) / 1000)
     const author = { name: 'DSH Health', email: 'dsh-health@localhost', timestamp, timezoneOffset: 0 }
     const oid = await writeCommit({
       fs, dir, commit: { tree, parent: base ? [base] : [], author, committer: author, message: 'Update Health repository' },

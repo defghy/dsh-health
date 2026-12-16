@@ -87,9 +87,7 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   assert.equal((await host.post('sync', { action: 'status' })).status.state, 'failed')
   assert.equal((await host.post('sync', { action: 'retry' })).status.state, 'pending')
   github.mode('lost')
-  vi.advanceTimersByTime(19999)
-  assert.equal(github.pushCount(), 3)
-  vi.advanceTimersByTime(1)
+  vi.advanceTimersByTime(0)
   assert.equal((await syncState(host, id, 'failed')).status.error, 'syncPushFailed')
   assert.equal(git(github.remotePath, 'rev-list', '--count', 'main'), '3')
   assert.equal(github.pushCount(), 4)
@@ -103,8 +101,8 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   await add('faye')
   host.restart()
   await host.post(auth, { action: 'status' })
-  assert.equal((await syncState(host, id, 'pending')).status.state, 'pending')
-  vi.advanceTimersByTime(20000)
+  await syncState(host, id, 'pending')
+  vi.advanceTimersByTime(0)
   await syncState(host, id, 'idle')
   assert.match(git(github.remotePath, 'show', 'main:user.json'), /faye/)
 
@@ -116,6 +114,29 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   assert.equal((await syncState(host, id, 'failed')).status.error, 'syncConflict')
   assert.equal(git(github.remotePath, 'rev-parse', 'main'), remoteUpdate)
   assert.equal((await host.post('patients', { action: 'list' })).patients.at(-1).key, 'gail')
+})
+
+testEmptyRepo('slow push keeps later edits in one batch and starts it without another delay', async ({ host, github }) => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
+  github.mode('hold')
+  const { id } = await host.start()
+  vi.advanceTimersByTime(0)
+  await eventually(github.pendingResponse, Boolean, 'first push held')
+  const first = git(host.local, 'rev-parse', 'HEAD')
+  const add = key => host.post('patients', { action: 'add', key, name: key, operationId: key })
+  assert.equal((await add('alice')).ok, true)
+  await vi.advanceTimersByTimeAsync(35000)
+  assert.equal((await add('bob')).ok, true)
+  assert.equal(git(host.local, 'rev-parse', 'HEAD'), first)
+  assert.equal(github.pushCount(), 1)
+  await syncState(host, id, 'running')
+
+  github.mode('normal')
+  github.pendingResponse()()
+  await syncState(host, id, 'idle')
+  assert.equal(github.pushCount(), 2)
+  assert.equal(git(github.remotePath, 'rev-list', '--count', 'main'), '2')
+  assert.deepEqual(JSON.parse(git(github.remotePath, 'show', 'main:user.json')).map(item => item.key), ['alice', 'bob'])
 })
 
 testEmptyRepo('retry recognizes a manual push containing the failed batch', async ({ host, github }) => {
@@ -208,7 +229,7 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
   assert.equal(github.pushCount(), 2)
 })
 
-test('sync resumes a persisted batch and commits the latest uncommitted files', async ({ host, github }) => {
+test('restart ignores the old throttle window and resumes the persisted batch immediately', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
   const { id } = await host.start()
   vi.advanceTimersByTime(20000)
@@ -225,7 +246,7 @@ test('sync resumes a persisted batch and commits the latest uncommitted files', 
   }))
   host.restart()
   await syncState(host, id, 'pending')
-  vi.advanceTimersByTime(20000)
+  vi.advanceTimersByTime(0)
   await eventually(() => git(github.remotePath, 'ls-tree', '-r', '--name-only', 'main', '--', 'notes.txt'),
     value => value === 'notes.txt', 'latest files pushed')
   assert.equal(git(github.remotePath, 'show', 'main:notes.txt'), 'latest version')

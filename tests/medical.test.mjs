@@ -269,6 +269,8 @@ testParsing('medical settlement preserves script results and recovers from a ses
 testParsing.extend({ template: 'ignored' })('medical sync recovers the handoff, merges edits and excludes raw queue data', async ({ dsh, host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
   const { id } = await host.start()
+  // 等启动时的医疗索引写入完成，再触发独立的 Git 同步队列。
+  await syncState(host, id, 'pending')
   vi.advanceTimersByTime(20000)
   await syncState(host, id, 'idle')
   const baseline = git(github.remotePath, 'rev-list', '--count', 'main')
