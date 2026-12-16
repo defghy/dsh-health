@@ -51,7 +51,7 @@
     "antd-mobile": "^5.43.0",
     "date-fns": "^4.4.0",
     "eruda": "3.4.3",
-    "isomorphic-git": "1.44.19",
+    "isomorphic-git": "^1.45.12",
     "msw": "^3.0.11",
     "p-queue": "^9.3.5",
     "react": "^19.3.1",
