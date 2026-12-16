@@ -64,8 +64,8 @@ export function ReportList({ reports, t }: { reports: HealthReport[]; t: Transla
         <div className="report-heading"><h2>{report.name}</h2><strong style={{ color }}>{t(label)}</strong></div>
         <p className="health-muted">{time?.text ?? t(`时间未知`)}</p>
         <div className="health-actions">
-          <AntButton size="small" disabled>{t(`查看原件`)}</AntButton>
-          <AntButton size="small" color="primary" onClick={event => {
+          <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>
+          <AntButton size="mini" color="primary" onClick={event => {
             trigger.current = event.currentTarget
             setSelected(report)
           }}>{t(`查看详情`)}</AntButton>

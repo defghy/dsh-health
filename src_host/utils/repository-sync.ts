@@ -29,7 +29,7 @@ export async function sync(repository: GitHubRepository, medicalBatchId?: string
 }
 
 export async function repositorySync(repository: GitHubRepository) {
-  if (worker?.repository.id === repository.id) return worker
+  if (worker?.repository.id === repository.id && worker.repository.localProjectPath === repository.localProjectPath) return worker
   if (worker) await stopRepositorySync()
   const path = await repositoryStatePath(repository.localProjectPath, 'sync.json')
   const saved = await readLocalState<State>(path)

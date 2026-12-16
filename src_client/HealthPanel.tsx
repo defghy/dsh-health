@@ -103,7 +103,7 @@ function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Transl
           <Outlet />
         </div>
       </div>
-      <SyncFeedback key={repository.id} t={t} />
+      <SyncFeedback key={repository.localProjectPath} t={t} />
       {tabs.some(tab => tab.path === pathname) && (
         <nav className="health-nav" aria-label={t(`医疗报告管理导航`)} onKeyDown={activateKeyboardAction}>
           <AntTabBar activeKey={pathname} onChange={path => navigate(path, { replace: true })} safeArea>

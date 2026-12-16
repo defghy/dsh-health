@@ -12096,7 +12096,7 @@ async function sync(repository, medicalBatchId) {
 	await (await repositorySync(repository)).enqueue(medicalBatchId);
 }
 async function repositorySync(repository) {
-	if (worker$1?.repository.id === repository.id) return worker$1;
+	if (worker$1?.repository.id === repository.id && worker$1.repository.localProjectPath === repository.localProjectPath) return worker$1;
 	if (worker$1) await stopRepositorySync();
 	const path = await repositoryStatePath(repository.localProjectPath, "sync.json");
 	const saved = await readLocalState(path);

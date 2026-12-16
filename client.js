@@ -18525,10 +18525,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					key: id,
 					className: "health-card report-card"
 				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-heading" }, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement("strong", { style: { color } }, t(label))), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, time?.text ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-					size: "small",
+					size: "mini",
 					disabled: true
 				}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
-					size: "small",
+					size: "mini",
 					color: "primary",
 					onClick: (event) => {
 						trigger.current = event.currentTarget;
@@ -19025,7 +19025,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const { pathname } = useLocation();
 			const navigate = useNavigate();
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(Outlet, null))), /* @__PURE__ */ react$1.default.createElement(SyncFeedback, {
-				key: repository.id,
+				key: repository.localProjectPath,
 				t
 			}), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react$1.default.createElement("nav", {
 				className: "health-nav",
