@@ -7,7 +7,7 @@ const templateDirectory = '.agents/skills/health-parse-files'
 const sourceDirectory = './src_host/templates/skills/health-parse-files'
 const files = {
   'scripts/update_health.mjs': `${sourceDirectory}/scripts/update_health.mjs`,
-  'references/health.ts': './types/health.ts',
+  'references/health.ts': './src_host/templates/types/health.ts',
   'SKILL.md': `${sourceDirectory}/SKILL.md`,
 }
 

@@ -13020,7 +13020,7 @@ var templateDirectory = ".agents/skills/health-parse-files";
 var sourceDirectory = "./src_host/templates/skills/health-parse-files";
 var files$1 = {
 	"scripts/update_health.mjs": `${sourceDirectory}/scripts/update_health.mjs`,
-	"references/health.ts": "./types/health.ts",
+	"references/health.ts": "./src_host/templates/types/health.ts",
 	"SKILL.md": `${sourceDirectory}/SKILL.md`
 };
 async function installSkills(projectPath) {
@@ -13665,14 +13665,13 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
-// types/health.ts
-var ReportType = /* @__PURE__ */ function(ReportType) {
-	ReportType["lab"] = "lab";
-	ReportType["exam"] = "exam";
-	ReportType["record"] = "record";
-	ReportType["prescription"] = "prescription";
-	return ReportType;
-}({});
+// src_host/templates/types/health.ts
+var ReportType = {
+	lab: "lab",
+	exam: "exam",
+	record: "record",
+	prescription: "prescription"
+};
 // src_host/routes/medical/reports.ts
 async function readReports(root, patientKey) {
 	const users = join(root, "users");

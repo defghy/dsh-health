@@ -16868,14 +16868,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/locales/en-US.js
 		var enUS = mergeLocale(base, {});
-		// types/health.ts
-		var ReportType = /* @__PURE__ */ function(ReportType) {
-			ReportType["lab"] = "lab";
-			ReportType["exam"] = "exam";
-			ReportType["record"] = "record";
-			ReportType["prescription"] = "prescription";
-			return ReportType;
-		}({});
+		// src_host/templates/types/health.ts
+		var ReportType = {
+			lab: "lab",
+			exam: "exam",
+			record: "record",
+			prescription: "prescription"
+		};
 		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/constants.js
 		/**
 		* @constant

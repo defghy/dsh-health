@@ -41,12 +41,13 @@ interface ReportBase {
     files?: string[]; // 原报告文件路径
 }
 
-export enum ReportType {
-    lab = 'lab',
-    exam = 'exam',
-    record = 'record',
-    prescription = 'prescription',
-}
+export const ReportType = {
+    lab: 'lab',
+    exam: 'exam',
+    record: 'record',
+    prescription: 'prescription',
+} as const
+export type ReportType = (typeof ReportType)[keyof typeof ReportType]
 
 // 单项检验结果
 export interface LabResultItem {
