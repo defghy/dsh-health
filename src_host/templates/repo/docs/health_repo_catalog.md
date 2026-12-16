@@ -14,6 +14,7 @@ health/                          # Health 项目的 Git 仓库根目录
 │       ├── record.json          # 就诊病历，如主诉、诊断和处理意见
 │       └── prescription.json    # 处方，如药品名称、用量和用法
 └── .agents/                     # 保存项目级代理资源
+    ├── types/health.ts          # 技能共用的健康数据类型
     └── skills/                  # 保存此项目可用的代理技能
-        └── health-parse-files/  # 提供医疗原件解析和归档所需的说明、类型和脚本
+        └── health-parse-files/  # 提供医疗原件解析和归档所需的说明和脚本
 ```

@@ -3,19 +3,17 @@ import { join } from 'node:path'
 import { writeAtomic } from '@host/store/repository'
 import { isMissing } from '@host/utils/paths'
 
-const templateDirectory = '.agents/skills/health-parse-files'
-const sourceDirectory = './src_host/templates/skills/health-parse-files'
-const files = {
-  'scripts/update_health.mjs': `${sourceDirectory}/scripts/update_health.mjs`,
-  'references/health.ts': './src_host/templates/types/health.ts',
-  'SKILL.md': `${sourceDirectory}/SKILL.md`,
-}
+const files = [
+  'types/health.ts',
+  'skills/health-parse-files/scripts/update_health.mjs',
+  'skills/health-parse-files/SKILL.md',
+]
 
 export async function installSkills(projectPath: string) {
   const paths: string[] = []
-  for (const [file, source] of Object.entries(files)) {
-    const path = `${templateDirectory}/${file}`
-    await installFile(projectPath, path, source)
+  for (const file of files) {
+    const path = `.agents/${file}`
+    await installFile(projectPath, path, `./src_host/templates/${file}`)
     paths.push(path)
   }
   return paths

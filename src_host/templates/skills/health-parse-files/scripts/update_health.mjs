@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { link, lstat, mkdir, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
+import { ReportType } from '../../../types/health.ts'
 
+const reportTypes = Object.values(ReportType)
 const pathSegment = /^[a-z][a-z0-9_-]*$/
 
 async function statIfExists(path) {
@@ -167,7 +169,7 @@ async function updateHealth() {
   const reason = values.reason?.trim()
   if (!reports.length && !reason) throw new Error('报告为空时必须提供 --reason')
   for (const [index, report] of reports.entries()) {
-    if (!['lab', 'exam', 'record', 'prescription'].includes(report?.type)) {
+    if (!reportTypes.includes(report?.type)) {
       throw new Error(`第 ${index + 1} 条报告的 type 无效`)
     }
   }

@@ -13016,18 +13016,16 @@ async function finishPatientWrite(repository, path, state, pending) {
 	await writeAtomic(path, JSON.stringify(state));
 }
 // src_host/templates/skills/install.ts
-var templateDirectory = ".agents/skills/health-parse-files";
-var sourceDirectory = "./src_host/templates/skills/health-parse-files";
-var files$1 = {
-	"scripts/update_health.mjs": `${sourceDirectory}/scripts/update_health.mjs`,
-	"references/health.ts": "./src_host/templates/types/health.ts",
-	"SKILL.md": `${sourceDirectory}/SKILL.md`
-};
+var files$1 = [
+	"types/health.ts",
+	"skills/health-parse-files/scripts/update_health.mjs",
+	"skills/health-parse-files/SKILL.md"
+];
 async function installSkills(projectPath) {
 	const paths = [];
-	for (const [file, source] of Object.entries(files$1)) {
-		const path = `${templateDirectory}/${file}`;
-		await installFile(projectPath, path, source);
+	for (const file of files$1) {
+		const path = `.agents/${file}`;
+		await installFile(projectPath, path, `./src_host/templates/${file}`);
 		paths.push(path);
 	}
 	return paths;

@@ -191,10 +191,11 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
   const skill = '.agents/skills/health-parse-files/'
   const instructions = `${skill}SKILL.md`
   const script = `${skill}scripts/update_health.mjs`
-  const schema = `${skill}references/health.ts`
+  const schema = '.agents/types/health.ts'
   const currentInstructions = await readFile(join(host.local, instructions), 'utf8')
   const currentScript = await readFile(join(host.local, script), 'utf8')
-  const currentSchema = await readFile(join(host.local, schema), 'utf8')
+  const currentSchema = await readFile(new URL('../src_host/templates/types/health.ts', import.meta.url), 'utf8')
+  assert.equal(await readFile(join(host.local, schema), 'utf8'), currentSchema)
 
   await writeFile(join(host.local, instructions), 'Older instructions\n')
   await writeFile(join(host.local, script), '// Older script\n')

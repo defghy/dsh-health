@@ -14,7 +14,7 @@ description: 将医疗检验报告、检查报告、病历和处方单归档为�
 
 ## 单文件 $file 处理
 
-1. 读取本技能的 `references/health.ts`，读取 $file。把 $file 转换为 $reports，类型为`HealthReport[]`。请注意
+1. 读取 `types/health.ts`，读取 $file。把 $file 转换为 $reports，类型为`HealthReport[]`。请注意
    - 一份 $file 可能包含多条报告，比如：体检报告pdf；一张照片包含多份报告；等。
    - 无法识别报告时，将 `$reports` 设为 `[]`，通过 `$reason` 写明原因，尽量控制在 20 字以内。
 2. 从仓库根目录为每份文件运行以下脚本。
