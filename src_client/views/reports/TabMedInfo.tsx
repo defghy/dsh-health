@@ -51,7 +51,11 @@ function PatientReports({ bindingId, patientKey }: { bindingId: string; patientK
 
   if (error) return <RequestError message={error} retry={() => setAttempt(attempt + 1)} />
   if (!reports) return <Progress label={t(`正在读取报告…`)} />
-  if (!reports.length) return <AntErrorBlock status="empty" title={t(`暂无报告`)} description={null} />
+  if (!reports.length) {
+    return <AntErrorBlock status="empty" title={t(`暂无报告`)} description={null}>
+      <AntButton size="small" color="primary" onClick={() => navigate('/upload')}>{t(`去上传资料`)}</AntButton>
+    </AntErrorBlock>
+  }
   return <>
     <style>{reportCss}</style>
     <ReportList reports={reports} />

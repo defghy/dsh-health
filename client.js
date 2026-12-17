@@ -16028,10 +16028,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"病历": "Record",
 			"至": "to",
 			"选择日期范围": "Select date range",
-			"最近 90 天": "Last 90 days",
-			"全部时间": "All time",
-			"没有符合条件的报告": "No matching reports",
-			"重置筛选": "Reset filters",
+			"近3月": "Last 3 months",
+			"近6月": "Last 6 months",
+			"近1年": "Last year",
+			"去上传资料": "Upload documents",
+			"数据为空": "No matching reports",
 			"时间未知": "Unknown date",
 			"查看原件": "Original",
 			"查看详情": "Details",
@@ -17689,57 +17690,48 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function toDate(argument, context) {
 			return constructFrom(context || argument, argument);
 		}
-		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/addDays.js
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/addMonths.js
 		/**
-		* The {@link addDays} function options.
+		* The {@link addMonths} function options.
 		*/
 		/**
-		* @name addDays
-		* @category Day Helpers
-		* @summary Add the specified number of days to the given date.
+		* @name addMonths
+		* @category Month Helpers
+		* @summary Add the specified number of months to the given date.
 		*
 		* @description
-		* Add the specified number of days to the given date.
-		*
-		* **You don't need date-fns\***:
-		*
-		* Temporal has a built-in `add` method on all its classes:
-		*
-		* - [`Temporal.Instant.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/add)
-		* - [`Temporal.PlainDate.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDate/add)
-		* - [`Temporal.PlainDateTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDateTime/add)
-		* - [`Temporal.PlainTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/add)
-		* - [`Temporal.PlainYearMonth.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/add)
-		* - [`Temporal.ZonedDateTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/add)
-		*
-		* \* **Not really**, see: https://date-fns.org/you-dont-need-date-fns
+		* Add the specified number of months to the given date.
 		*
 		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
 		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
 		*
 		* @param date - The date to be changed
-		* @param amount - The amount of days to be added.
-		* @param options - An object with options
+		* @param amount - The amount of months to be added.
+		* @param options - The options object
 		*
-		* @returns The new date with the days added
-		*
-		* @example
-		* // Add 10 days to 1 September 2014:
-		* const result = addDays(new Date(2014, 8, 1), 10)
-		* //=> Thu Sep 11 2014 00:00:00
+		* @returns The new date with the months added
 		*
 		* @example
-		* // Using Temporal:
-		* // Add 10 days to 1 September 2014:
-		* Temporal.PlainDate.from("2014-09-01").add({ days: 10 }).toString();
-		* //=> "2014-09-11"
+		* // Add 5 months to 1 September 2014:
+		* const result = addMonths(new Date(2014, 8, 1), 5)
+		* //=> Sun Feb 01 2015 00:00:00
+		*
+		* // Add one month to 30 January 2023:
+		* const result = addMonths(new Date(2023, 0, 30), 1)
+		* //=> Tue Feb 28 2023 00:00:00
 		*/
-		function addDays(date, amount, options) {
+		function addMonths(date, amount, options) {
 			const _date = toDate(date, options?.in);
 			if (isNaN(amount)) return constructFrom(options?.in || date, NaN);
 			if (!amount) return _date;
-			_date.setDate(_date.getDate() + amount);
-			return _date;
+			const dayOfMonth = _date.getDate();
+			const endOfDesiredMonth = constructFrom(options?.in || date, _date.getTime());
+			endOfDesiredMonth.setMonth(_date.getMonth() + amount + 1, 0);
+			if (dayOfMonth >= endOfDesiredMonth.getDate()) return endOfDesiredMonth;
+			else {
+				_date.setFullYear(endOfDesiredMonth.getFullYear(), endOfDesiredMonth.getMonth(), dayOfMonth);
+				return _date;
+			}
 		}
 		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/startOfDay.js
 		/**
@@ -17889,32 +17881,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return addLeadingZeros(Math.trunc(milliseconds * Math.pow(10, numberOfDigits - 3)), token.length);
 			}
 		};
-		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/subDays.js
-		/**
-		* The {@link subDays} function options.
-		*/
-		/**
-		* @name subDays
-		* @category Day Helpers
-		* @summary Subtract the specified number of days from the given date.
-		*
-		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
-		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
-		*
-		* @param date - The date to be changed
-		* @param amount - The amount of days to be subtracted.
-		* @param options - An object with options
-		*
-		* @returns The new date with the days subtracted
-		*
-		* @example
-		* // Subtract 10 days from 1 September 2014:
-		* const result = subDays(new Date(2014, 8, 1), 10)
-		* //=> Fri Aug 22 2014 00:00:00
-		*/
-		function subDays(date, amount, options) {
-			return addDays(date, -amount, options);
-		}
 		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/lightFormat.js
 		var formattingTokensRegExp = /(\w)\1*|''|'(''|[^'])+('|$)|./g;
 		var escapedStringRegExp = /^'([^]*?)'?$/;
@@ -18197,6 +18163,35 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function validateTimezone(_hours, minutes) {
 			return minutes >= 0 && minutes <= 59;
 		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/subMonths.js
+		/**
+		* The subMonths function options.
+		*/
+		/**
+		* @name subMonths
+		* @category Month Helpers
+		* @summary Subtract the specified number of months from the given date.
+		*
+		* @description
+		* Subtract the specified number of months from the given date.
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+		*
+		* @param date - The date to be changed
+		* @param amount - The amount of months to be subtracted.
+		* @param options - An object with options
+		*
+		* @returns The new date with the months subtracted
+		*
+		* @example
+		* // Subtract 5 months from 1 February 2015:
+		* const result = subMonths(new Date(2015, 1, 1), 5)
+		* //=> Mon Sep 01 2014 00:00:00
+		*/
+		function subMonths(date, amount, options) {
+			return addMonths(date, -amount, options);
+		}
 		// src_client/views/reports/reportModel.ts
 		var reportMeta = {
 			[ReportType.lab]: {
@@ -18229,9 +18224,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}
 		};
 		var reportTypes = Object.values(ReportType);
-		function recentRange(today = /* @__PURE__ */ new Date()) {
+		function recentRange(months, today = /* @__PURE__ */ new Date()) {
 			const end = startOfDay(today);
-			return [subDays(end, 89), end];
+			return [subMonths(end, months), end];
 		}
 		function shortDate(day) {
 			return lightFormat(day, "yy-MM-dd");
@@ -18551,37 +18546,25 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function ReportList({ reports }) {
 			const { t } = useApp();
 			const rows = (0, react$1.useMemo)(() => prepareReports(reports), [reports]);
-			const [range, setRange] = (0, react$1.useState)(recentRange);
+			const [range, setRange] = (0, react$1.useState)(() => recentRange(3));
 			const [types, setTypes] = (0, react$1.useState)(reportTypes);
 			const [calendar, setCalendar] = (0, react$1.useState)(false);
 			const [selected, setSelected] = (0, react$1.useState)();
 			const trigger = (0, react$1.useRef)(null);
 			const earliest = rows.findLast((row) => row.time)?.time.day;
 			const latest = rows[0].time?.day;
-			const [start, today] = recentRange();
-			const visible = rows.filter(({ report, time }) => types.includes(report.type) && (!range || time && time.day >= range[0] && time.day <= range[1]));
-			if (!visible.length) return /* @__PURE__ */ react$1.default.createElement(error_block_default, {
-				status: "empty",
-				title: t(`没有符合条件的报告`),
-				description: null
-			}, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				size: "small",
-				onClick: () => {
-					setRange(null);
-					setTypes(reportTypes);
-				}
-			}, t(`重置筛选`)));
+			const [start, today] = recentRange(12);
+			const visible = rows.filter(({ report, time }) => types.includes(report.type) && time && time.day >= range[0] && time.day <= range[1]);
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions report-dates" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				onClick: () => setCalendar(true)
-			}, range ? range.map(shortDate).join(" " + t(`至`) + " ") : t(`选择日期范围`), " ▾"), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, range.map(shortDate).join(" " + t(`至`) + " "), " ▾"), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
-				onClick: () => setRange(recentRange())
-			}, t(`最近 90 天`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				onClick: () => setRange(recentRange(12))
+			}, t(`近1年`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
-				color: !range ? "primary" : "default",
-				onClick: () => setRange(null)
-			}, t(`全部时间`))), calendar && /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(calendar_picker_default, {
+				onClick: () => setRange(recentRange(36))
+			}, t(`近3年`))), calendar && /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(calendar_picker_default, {
 				visible: true,
 				selectionMode: "range",
 				defaultValue: range,
@@ -18606,7 +18589,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					checked,
 					onClick: () => setTypes(checked ? types.filter((item) => item !== type) : [...types, type])
 				});
-			})), visible.map(({ id, report, time }) => {
+			})), !visible.length && /* @__PURE__ */ react$1.default.createElement(error_block_default, {
+				status: "empty",
+				title: t(`数据为空`),
+				description: null
+			}), visible.map(({ id, report, time }) => {
 				return /* @__PURE__ */ react$1.default.createElement(card_default, {
 					key: id,
 					className: "health-card report-card"
@@ -18689,7 +18676,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				status: "empty",
 				title: t(`暂无报告`),
 				description: null
-			});
+			}, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				size: "small",
+				color: "primary",
+				onClick: () => navigate("/upload")
+			}, t(`去上传资料`)));
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("style", null, TabMedInfo_default), /* @__PURE__ */ react$1.default.createElement(ReportList, { reports }));
 		}
 		// src_client/views/upload-med/AiSessions.tsx

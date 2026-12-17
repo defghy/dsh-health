@@ -4,41 +4,31 @@ import zhCN from 'antd-mobile/es/locales/zh-CN'
 import { appEl, useApp } from '@client/global'
 import type { HealthReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
-import { prepareReports, recentRange, reportTypes, shortDate, type DateRange } from './reportModel'
+import { prepareReports, recentRange, reportTypes, shortDate } from './reportModel'
 import { ReportTypeTag } from './ReportTypeTag'
 
 /** 已归档的报告仅在本地排序、筛选和查看。 */
 export function ReportList({ reports }: { reports: HealthReport[] }) {
   const { t } = useApp()
   const rows = useMemo(() => prepareReports(reports), [reports])
-  const [range, setRange] = useState<DateRange | null>(recentRange)
+  const [range, setRange] = useState(() => recentRange(3))
   const [types, setTypes] = useState(reportTypes)
   const [calendar, setCalendar] = useState(false)
   const [selected, setSelected] = useState<HealthReport>()
   const trigger = useRef<HTMLButtonElement>(null)
   const earliest = rows.findLast(row => row.time)?.time.day
   const latest = rows[0].time?.day
-  const [start, today] = recentRange()
+  const [start, today] = recentRange(12)
   const visible = rows.filter(({ report, time }) => types.includes(report.type)
-    && (!range || (time && time.day >= range[0] && time.day <= range[1])))
-
-  if (!visible.length) {
-    return <AntErrorBlock status="empty" title={t(`没有符合条件的报告`)} description={null}>
-      <AntButton size="small" onClick={() => { setRange(null); setTypes(reportTypes) }}>
-        {t(`重置筛选`)}
-      </AntButton>
-    </AntErrorBlock>
-  }
+    && time && time.day >= range[0] && time.day <= range[1])
 
   return <>
     <div className="health-actions report-dates">
       <AntButton size="small" onClick={() => setCalendar(true)}>
-        {range ? range.map(shortDate).join(' ' + t(`至`) + ' ') : t(`选择日期范围`)} ▾
+        {range.map(shortDate).join(' ' + t(`至`) + ' ')} ▾
       </AntButton>
-      <AntButton size="small" onClick={() => setRange(recentRange())}>{t(`最近 90 天`)}</AntButton>
-      <AntButton size="small" color={!range ? 'primary' : 'default'} onClick={() => setRange(null)}>
-        {t(`全部时间`)}
-      </AntButton>
+      <AntButton size="small" onClick={() => setRange(recentRange(12))}>{t(`近1年`)}</AntButton>
+      <AntButton size="small" onClick={() => setRange(recentRange(36))}>{t(`近3年`)}</AntButton>
     </div>
     {calendar && <AntConfigProvider locale={t('reportLocale') === 'en' ? enUS : zhCN}>
       <AntCalendarPicker visible selectionMode="range" defaultValue={range}
@@ -54,6 +44,7 @@ export function ReportList({ reports }: { reports: HealthReport[] }) {
           onClick={() => setTypes(checked ? types.filter(item => item !== type) : [...types, type])} />
       })}
     </div>
+    {!visible.length && <AntErrorBlock status="empty" title={t(`数据为空`)} description={null} />}
     {visible.map(({ id, report, time }) => {
       return <AntCard key={id} className="health-card report-card">
         <div className="report-title">

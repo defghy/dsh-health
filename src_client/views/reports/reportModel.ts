@@ -1,4 +1,4 @@
-import { isValid, lightFormat, parseISO, startOfDay, subDays } from 'date-fns'
+import { isValid, lightFormat, parseISO, startOfDay, subMonths } from 'date-fns'
 import { ReportType, type HealthReport } from '@host/types'
 
 type ReportMeta = {
@@ -19,9 +19,9 @@ export const reportMeta: ReportMeta = {
 export const reportTypes = Object.values(ReportType)
 export type DateRange = [Date, Date]
 
-export function recentRange(today = new Date()): DateRange {
+export function recentRange(months: number, today = new Date()): DateRange {
   const end = startOfDay(today)
-  return [subDays(end, 89), end]
+  return [subMonths(end, months), end]
 }
 
 export function shortDate(day: Date) {
