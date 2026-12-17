@@ -18687,10 +18687,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTags, { report }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
 		}
 		// src_client/views/reports/ReportListItem.tsx
+		var titleGetters = {
+			[ReportType.lab]: (report) => report.name,
+			[ReportType.exam]: (report) => report.name,
+			[ReportType.record]: (report) => report.diagnoses?.join("、") || report.name,
+			[ReportType.prescription]: (report) => report.items.map((item) => item.name).join("、") || report.name
+		};
 		function ReportListItem({ report, time }) {
 			const { t } = useApp();
 			const [detailTrigger, setDetailTrigger] = (0, react$1.useState)();
-			const title = report.type === ReportType.record ? report.diagnoses?.join("、") || report.name : report.name;
+			const title = titleGetters[report.type](report);
 			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item" }, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-report-item",
 				precedence: "default"

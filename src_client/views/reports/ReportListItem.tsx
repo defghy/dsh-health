@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useApp } from '@client/global'
-import { ReportType, type HealthReport } from '@host/types'
+import { ReportType, type HealthReport, type MedicalRecord, type PrescriptionReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
 import { ReportTags } from './ReportTag'
 
@@ -9,12 +9,17 @@ type Props = {
   time?: string
 }
 
+const titleGetters = {
+  [ReportType.lab]: (report) => report.name,
+  [ReportType.exam]: (report) => report.name,
+  [ReportType.record]: (report) => report.diagnoses?.join('、') || report.name,
+  [ReportType.prescription]: (report) => report.items.map(item => item.name).join('、') || report.name,
+} satisfies { [T in ReportType]: (report: Extract<HealthReport, { type: T }>) => string }
+
 export function ReportListItem({ report, time }: Props) {
   const { t } = useApp()
   const [detailTrigger, setDetailTrigger] = useState<HTMLButtonElement>()
-  const title = report.type === ReportType.record
-    ? report.diagnoses?.join('、') || report.name
-    : report.name
+  const title = titleGetters[report.type](report as any)
 
   return <AntCard className="health-card report-item">
     <style href="dsh-health-report-item" precedence="default">{css}</style>
