@@ -1,53 +1,21 @@
 .health-panel {
   .report-dates .adm-button { padding-inline: 8px; }
   .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
-  .report-heading, .report-title { display: flex; align-items: center; gap: 8px; }
+  .report-title { display: flex; align-items: center; gap: 8px; }
   .report-title, .report-title h2 { flex: 1; min-width: 0; }
   .report-tags { display: flex; align-items: center; gap: 4px; flex: none; }
-  .report-heading button { flex: none; }
 
   /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
-  .report-calendar, .report-popup {
+  .report-calendar {
     position: absolute;
     inset: 0;
     contain: layout;
     touch-action: auto !important;
   }
-  &:has(.report-popup, .report-calendar) .health-main { overflow: hidden; }
+  &:has(.report-calendar) .health-main { overflow: hidden; }
   .report-calendar .adm-popup-body { display: flex; flex-direction: column; }
   .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }
   .report-calendar .adm-calendar-picker-footer { flex: none; }
-  .report-popup .adm-popup-body {
-    box-sizing: border-box;
-    height: 100%;
-    padding-top: var(--dsh-frame-top-clearance, 0px);
-    display: flex;
-    flex-direction: column;
-  }
-  .report-popup .report-heading {
-    flex: none;
-    padding: 6px 4px;
-    border-bottom: 2px solid;
-
-    .adm-button { width: 44px; height: 44px; padding: 0; font-size: 22px; }
-  }
-  .report-popup h2 { max-height: 4em; overflow-y: auto; }
-  .report-body {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    overflow-wrap: anywhere;
-    padding: 16px 16px 32px;
-    line-height: 1.6;
-    font-size: var(--adm-font-size-7);
-
-    p, dd, strong { white-space: pre-wrap; }
-    h3 { margin: 0 0 4px; font-size: 1em; }
-    section, article { margin-bottom: 16px; }
-    section section { margin: 8px 0 0 12px; }
-    dl, dd { margin: 0; }
-    dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }
-    dt { color: var(--adm-color-text-secondary); }
-  }
   .report-table {
     overflow-x: auto;
     margin-bottom: 16px;

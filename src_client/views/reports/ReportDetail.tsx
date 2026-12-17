@@ -53,19 +53,74 @@ export function ReportDetail({ report, onClose }: { report: HealthReport; onClos
   const { t } = useApp()
   const { color } = reportMeta[report.type]
   const Detail = detailComponents[report.type] as React.FC<Props<HealthReport>>
-  return <AntPopup visible getContainer={() => appEl} className="report-popup" mask={false}>
-    <div className="report-heading" style={{ borderColor: color }}>
-      <AntButton fill="none" aria-label={t(`返回`)} onClick={onClose}>
-        <LeftOutline aria-hidden="true" />
-      </AntButton>
-      <div className="report-title">
-        <ReportTags report={report} />
-        <h2>{report.name}</h2>
+  return <>
+    <style href="dsh-health-report-detail" precedence="default">{css}</style>
+    <AntPopup visible getContainer={() => appEl} className="report-popup" mask={false}>
+      <div className="report-heading" style={{ borderColor: color }}>
+        <AntButton fill="none" aria-label={t(`返回`)} onClick={onClose}>
+          <LeftOutline aria-hidden="true" />
+        </AntButton>
+        <div className="report-title">
+          <ReportTags report={report} />
+          <h2>{report.name}</h2>
+        </div>
       </div>
-    </div>
-    <div className="report-body">
-      <Detail report={report} />
-      <BasicInfo report={report} />
-    </div>
-  </AntPopup>
+      <div className="report-body">
+        <Detail report={report} />
+        <BasicInfo report={report} />
+      </div>
+    </AntPopup>
+  </>
 }
+
+const css = `
+  .health-wrap > .health-panel {
+    /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
+    .report-popup {
+      position: absolute;
+      inset: 0;
+      contain: layout;
+      touch-action: auto !important;
+
+      .adm-popup-body {
+        box-sizing: border-box;
+        height: 100%;
+        padding-top: var(--dsh-frame-top-clearance, 0px);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .report-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+        padding: 6px 4px;
+        border-bottom: 2px solid;
+
+        button { flex: none; }
+        .adm-button { width: 44px; height: 44px; padding: 0; font-size: 22px; }
+      }
+
+      h2 { max-height: 4em; overflow-y: auto; }
+    }
+    &:has(.report-popup) .health-main { overflow: hidden; }
+
+    .report-body {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      overflow-wrap: anywhere;
+      padding: 16px 8px 32px 4px;
+      line-height: 1.6;
+      font-size: var(--adm-font-size-7);
+
+      p, dd, strong { white-space: pre-wrap; }
+      h3 { margin: 0 0 4px; font-size: 1em; }
+      section, article { margin-bottom: 16px; }
+      section section { margin: 8px 0 0 12px; }
+      dl, dd { margin: 0; }
+      dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }
+      dt { color: var(--adm-color-text-secondary); }
+    }
+  }
+`

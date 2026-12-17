@@ -41,13 +41,15 @@ export function ReportListItem({ report, time }: Props) {
 }
 
 const css = `
-  .health-card.report-item {
-    background-color: #fffdf2;
+  .health-wrap > .health-panel {
+    .health-card.report-item {
+      background-color: #fffdf2;
 
-    .adm-card-body { padding-block: 8px; }
-    h2 { white-space: nowrap; overflow: hidden; }
-    .health-actions { flex-wrap: nowrap; margin-top: 8px; }
-    .health-muted { margin-right: auto; }
-    .adm-button { flex: none; }
+      .adm-card-body { padding-block: 8px; }
+      h2 { white-space: nowrap; overflow: hidden; }
+      .health-actions { flex-wrap: nowrap; margin-top: 8px; }
+      .health-muted { margin-right: auto; }
+      .adm-button { flex: none; }
+    }
   }
 `
