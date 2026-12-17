@@ -67,7 +67,7 @@ export function ReportList({ reports, t }: { reports: HealthReport[]; t: Transla
         </div>
       </AntCard>
     })}
-    {selected && <ReportDetail report={selected} t={t} onClose={() => {
+    {selected && <ReportDetail report={selected} onClose={() => {
       setSelected(undefined)
       trigger.current?.focus({ preventScroll: true })
     }} />}

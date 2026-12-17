@@ -1,5 +1,5 @@
 import React from 'react'
-import { appEl } from '@client/global'
+import { appEl, useApp } from '@client/global'
 import type { Translate } from '@client/components/Controls'
 import { ReportType, type HealthReport, type LabReport, type ExaminationReport,
   type MedicalRecord, type PrescriptionItem, type PrescriptionReport } from '@host/types'
@@ -189,7 +189,8 @@ function BasicInfo({ report, t }: Props<HealthReport>) {
 }
 
 // 每次打开挂载新的弹窗，正文滚动位置和折叠状态随关闭一起释放。
-export function ReportDetail({ report, t, onClose }: Props<HealthReport> & { onClose: () => void }) {
+export function ReportDetail({ report, onClose }: { report: HealthReport; onClose: () => void }) {
+  const { t } = useApp()
   const { color } = reportMeta[report.type]
   return <AntPopup visible getContainer={() => appEl} className="report-popup" mask={false}>
     <div className="report-heading" style={{ borderColor: color }}>

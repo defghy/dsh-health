@@ -13661,6 +13661,15 @@ window.__ModuleLoader__.load({
 			clear,
 			config
 		};
+		// src_client/global.ts
+		var AppContext = (0, react$1.createContext)(null);
+		function useApp() {
+			return (0, react$1.useContext)(AppContext);
+		}
+		var appEl = null;
+		function setAppEl(node) {
+			appEl = node;
+		}
 		// node_modules/.pnpm/react-router@7.18.7_@types+react@19.3.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs
 		/**
 		* react-router v7.18.7
@@ -16243,11 +16252,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"aria-hidden": "true"
 			}));
 		}
-		// src_client/global.ts
-		var appEl = null;
-		function setAppEl(node) {
-			appEl = node;
-		}
 		// src_client/api.ts
 		async function post(path, body) {
 			const response = await fetch(`api/dsh-health/${path}`, {
@@ -18477,7 +18481,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				t
 			}))), fields(report, commonFields, t), fields(report, extraFields[report.type], t)), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields, t))))));
 		}
-		function ReportDetail({ report, t, onClose }) {
+		function ReportDetail({ report, onClose }) {
+			const { t } = useApp();
 			const { color } = reportMeta[report.type];
 			return /* @__PURE__ */ react$1.default.createElement(popup_default, {
 				visible: true,
@@ -18591,7 +18596,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				}, t(`查看详情`))));
 			}), selected && /* @__PURE__ */ react$1.default.createElement(ReportDetail, {
 				report: selected,
-				t,
 				onClose: () => {
 					setSelected(void 0);
 					trigger.current?.focus({ preventScroll: true });
@@ -34678,10 +34682,14 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				name: "main",
 				key: panelId,
 				locale
-			}, (props) => /* @__PURE__ */ react$1.default.createElement(HealthPanel, {
-				...props,
+			}, ({ t }) => /* @__PURE__ */ react$1.default.createElement(AppContext, { value: {
+				ctx,
+				t,
 				sessionNavigation
-			})));
+			} }, /* @__PURE__ */ react$1.default.createElement(HealthPanel, {
+				t,
+				sessionNavigation
+			}))));
 			ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
 				name: "sidebar.panellist",
 				id: panelId,

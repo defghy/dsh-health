@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { unstableSetRender } from 'antd-mobile'
 import type { ComponentType } from 'react'
 import type { Translate } from './components/Controls'
+import { AppContext } from './global'
 import { HealthPanel } from './HealthPanel'
 import { dictionaries } from './messages'
 import { installParseSessionFilter } from './sessions'
@@ -21,7 +22,7 @@ unstableSetRender((node, container) => {
   }
 })
 
-interface ClientContext {
+export interface ClientContext {
   effect(setup: () => () => void, label: string): () => void
   sessions: SessionService
   workspaces: WorkspaceService
@@ -75,7 +76,11 @@ export function apply(ctx: ClientContext) {
         key: panelId,
         locale,
       },
-      props => <HealthPanel {...props} sessionNavigation={sessionNavigation} />
+      ({ t }) => (
+        <AppContext value={{ ctx, t, sessionNavigation }}>
+          <HealthPanel t={t} sessionNavigation={sessionNavigation} />
+        </AppContext>
+      )
     )
   )
 
