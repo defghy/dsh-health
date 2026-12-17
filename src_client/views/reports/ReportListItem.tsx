@@ -16,15 +16,16 @@ export function ReportListItem({ report, time }: Props) {
     ? report.diagnoses?.join('、') || report.name
     : report.name
 
-  return <AntCard className="health-card" style={{ backgroundColor: '#fffdf2' }} bodyStyle={{ paddingBlock: 8 }}>
+  return <AntCard className="health-card report-item">
+    <style>{css}</style>
     <div className="report-title">
       <ReportTags report={report} />
-      <h2 style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h2>
+      <h2>{title}</h2>
     </div>
-    <div className="health-actions" style={{ flexWrap: 'nowrap', marginTop: 8 }}>
-      <span className="health-muted" style={{ marginRight: 'auto' }}>{time ?? t(`时间未知`)}</span>
-      <AntButton size="mini" style={{ flex: 'none' }} disabled>{t(`查看原件`)}</AntButton>
-      <AntButton size="mini" style={{ flex: 'none' }} color="primary"
+    <div className="health-actions">
+      <span className="health-muted">{time ?? t(`时间未知`)}</span>
+      <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>
+      <AntButton size="mini" color="primary"
         onClick={event => setDetailTrigger(event.currentTarget)}>{t(`查看详情`)}</AntButton>
     </div>
     {detailTrigger && <ReportDetail report={report} onClose={() => {
@@ -33,3 +34,14 @@ export function ReportListItem({ report, time }: Props) {
     }} />}
   </AntCard>
 }
+
+const css = `
+  .report-item {
+    background-color: #fffdf2;
+  }
+  .report-item .adm-card-body { padding-block: 8px; }
+  .report-item h2 { white-space: nowrap; overflow: hidden; }
+  .report-item .health-actions { flex-wrap: nowrap; margin-top: 8px; }
+  .report-item .health-muted { margin-right: auto; }
+  .report-item .adm-button { flex: none; }
+`

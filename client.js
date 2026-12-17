@@ -18691,30 +18691,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const { t } = useApp();
 			const [detailTrigger, setDetailTrigger] = (0, react$1.useState)();
 			const title = report.type === ReportType.record ? report.diagnoses?.join("、") || report.name : report.name;
-			return /* @__PURE__ */ react$1.default.createElement(card_default, {
-				className: "health-card",
-				style: { backgroundColor: "#fffdf2" },
-				bodyStyle: { paddingBlock: 8 }
-			}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTags, { report }), /* @__PURE__ */ react$1.default.createElement("h2", { style: {
-				whiteSpace: "nowrap",
-				overflow: "hidden",
-				textOverflow: "ellipsis"
-			} }, title)), /* @__PURE__ */ react$1.default.createElement("div", {
-				className: "health-actions",
-				style: {
-					flexWrap: "nowrap",
-					marginTop: 8
-				}
-			}, /* @__PURE__ */ react$1.default.createElement("span", {
-				className: "health-muted",
-				style: { marginRight: "auto" }
-			}, time ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item" }, /* @__PURE__ */ react$1.default.createElement("style", null, css), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTags, { report }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "mini",
-				style: { flex: "none" },
 				disabled: true
 			}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "mini",
-				style: { flex: "none" },
 				color: "primary",
 				onClick: (event) => setDetailTrigger(event.currentTarget)
 			}, t(`查看详情`))), detailTrigger && /* @__PURE__ */ react$1.default.createElement(ReportDetail, {
@@ -18725,6 +18706,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				}
 			}));
 		}
+		var css = `
+  .report-item {
+    background-color: #fffdf2;
+  }
+  .report-item .adm-card-body { padding-block: 8px; }
+  .report-item h2 { white-space: nowrap; overflow: hidden; }
+  .report-item .health-actions { flex-wrap: nowrap; margin-top: 8px; }
+  .report-item .health-muted { margin-right: auto; }
+  .report-item .adm-button { flex: none; }
+`;
 		// src_client/views/reports/ReportList.tsx
 		/** 已归档的报告仅在本地排序、筛选和查看。 */
 		function ReportList({ reports }) {
