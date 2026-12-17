@@ -2,7 +2,8 @@ import React from 'react'
 import { useApp } from '@client/global'
 import type { LabReport } from '@host/types'
 import { isAbnormalFlag } from '@client/views/reports/reportModel'
-import { type Props, fieldLabels, hasText } from './shared'
+import { fieldLabels } from '@client/views/reports/const'
+import { type Props, hasText } from './shared'
 
 const columns = ['name', 'abbr', 'result', 'unit', 'flag', 'refRange'] as const
 

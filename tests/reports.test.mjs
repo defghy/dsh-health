@@ -100,3 +100,21 @@ test('reports reject corrupt archives, mismatched patients and symlinks without 
   await symlink(host.local, dir)
   await fails()
 })
+
+test('department tags use short names and keep labels within three to four characters', async () => {
+  const { shortDepartment } = await import('../src_client/views/reports/const.ts')
+  assert.equal(shortDepartment('皮肤科门诊'), '皮肤科')
+  assert.equal(shortDepartment('风湿免疫科'), '风湿免疫')
+  assert.equal(shortDepartment('心血管科'), '心血管')
+  assert.equal(shortDepartment('内分泌科门诊'), '内分泌')
+  assert.equal(shortDepartment('耳鼻咽喉科'), '耳鼻喉')
+  assert.equal(shortDepartment('神经内科'), '神内科')
+  assert.equal(shortDepartment('血管外科'), '血管外科')
+  assert.equal(shortDepartment('心血管内科专家门诊（东院）'), '心内科')
+  assert.equal(shortDepartment('眼科门诊'), '眼科门诊')
+  assert.equal(shortDepartment('  '), '')
+  for (const name of ['眼科', '内分泌科', '运动医学中心']) {
+    const label = shortDepartment(name)
+    assert.ok(label.length >= 3 && label.length <= 4)
+  }
+})

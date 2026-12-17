@@ -3,7 +3,7 @@ import { CloseCircleFill, LeftOutline } from 'antd-mobile-icons'
 import { appEl, useApp } from '@client/global'
 import { ReportType, type HealthReport } from '@host/types'
 import { reportMeta } from './reportModel'
-import { ReportTypeTag } from './ReportTypeTag'
+import { ReportTag, ReportTags } from './ReportTag'
 import { type Props, hasText, useFields } from '@client/views/reports/details/shared'
 import { DetailLab } from '@client/views/reports/details/DetailLab'
 import { DetailExam } from '@client/views/reports/details/DetailExam'
@@ -29,7 +29,7 @@ function BasicInfo({ report }: Props<HealthReport>) {
   return <AntCollapse>
     <AntCollapse.Panel key="basic" title={t(`基础信息`)}>
       <dl>
-        <div><dt>{t(`类型`)}</dt><dd><ReportTypeTag type={report.type} /></dd></div>
+        <div><dt>{t(`类型`)}</dt><dd><ReportTag type={report.type} /></dd></div>
         {fields(report, commonFields)}
         {fields(report, extraFields[report.type])}
       </dl>
@@ -59,7 +59,7 @@ export function ReportDetail({ report, onClose }: { report: HealthReport; onClos
         <LeftOutline aria-hidden="true" />
       </AntButton>
       <div className="report-title">
-        <ReportTypeTag type={report.type} />
+        <ReportTags report={report} />
         <h2>{report.name}</h2>
       </div>
     </div>

@@ -2,12 +2,14 @@
   .report-dates .adm-button { padding-inline: 8px; }
   .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
   .report-card { background-color: #fffdf2; }
+  .report-card .report-title h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .report-card .health-actions { flex-wrap: nowrap; margin-top: 6px; }
   .report-card .health-muted { margin-right: auto; }
   .report-card button { flex: none; }
   .report-heading, .report-title { display: flex; align-items: center; gap: 8px; }
   .report-title, .report-title h2 { flex: 1; min-width: 0; }
-  .report-title .adm-tag, .report-heading button { flex: none; }
+  .report-tags { display: flex; align-items: center; gap: 4px; flex: none; }
+  .report-heading button { flex: none; }
 
   /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
   .report-calendar, .report-popup {

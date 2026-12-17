@@ -2,10 +2,10 @@ import React, { useMemo, useRef, useState } from 'react'
 import enUS from 'antd-mobile/es/locales/en-US'
 import zhCN from 'antd-mobile/es/locales/zh-CN'
 import { appEl, useApp } from '@client/global'
-import type { HealthReport } from '@host/types'
+import { ReportType, type HealthReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
 import { prepareReports, recentRange, reportMeta, reportTypes, shortDate } from './reportModel'
-import { ReportTypeTag } from './ReportTypeTag'
+import { ReportTags } from './ReportTag'
 
 /** 已归档的报告仅在本地排序、筛选和查看。 */
 export function ReportList({ reports }: { reports: HealthReport[] }) {
@@ -41,10 +41,13 @@ export function ReportList({ reports }: { reports: HealthReport[] }) {
       options={reportTypes.map(value => ({ value, label: t(reportMeta[value].label) }))} />
     {!visible.length && <AntErrorBlock status="empty" title={t(`数据为空`)} description={null} />}
     {visible.map(({ id, report, time }) => {
+      const title = report.type === ReportType.record
+        ? report.diagnoses?.join('、') || report.name
+        : report.name
       return <AntCard key={id} className="health-card report-card">
         <div className="report-title">
-          <ReportTypeTag type={report.type} />
-          <h2>{report.name}</h2>
+          <ReportTags report={report} />
+          <h2>{title}</h2>
         </div>
         <div className="health-actions">
           <span className="health-muted">{time?.text ?? t(`时间未知`)}</span>

@@ -18383,13 +18383,40 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function isAbnormalFlag(flag) {
 			return abnormalFlags.has(flag?.trim().toUpperCase());
 		}
-		// src_client/views/reports/ReportTypeTag.tsx
-		function ReportTypeTag({ type }) {
-			const { t } = useApp();
-			const { color, label } = reportMeta[type];
-			return /* @__PURE__ */ react$1.default.createElement(tag_default, { color }, t(label));
+		// src_client/views/reports/const.ts
+		var departmentAliases = {
+			皮肤科门诊: "皮肤科",
+			皮肤性病科: "皮肤科",
+			口腔门诊: "口腔科",
+			风湿免疫科: "风湿免疫",
+			免疫风湿科: "风湿免疫",
+			心血管内科: "心内科",
+			心血管外科: "心外科",
+			呼吸与危重症医学科: "呼吸科",
+			内分泌代谢科: "内分泌",
+			内分泌与代谢病科: "内分泌",
+			耳鼻咽喉科: "耳鼻喉",
+			耳鼻咽喉头颈外科: "耳鼻喉",
+			医学检验科: "检验科",
+			医学影像科: "影像科",
+			康复医学科: "康复科",
+			神经内科: "神内科",
+			神经外科: "神外科",
+			呼吸内科: "呼吸科",
+			消化内科: "消化科",
+			泌尿外科: "泌尿科",
+			肾脏内科: "肾内科",
+			普通外科: "普外科"
+		};
+		function shortDepartment(value) {
+			const name = value.replace(/\s+|[（(][^）)]*[）)]/g, "");
+			const base = name.replace(/(普通|专家|专科|特需)?门诊$/, "") || name;
+			const label = departmentAliases[name] || departmentAliases[base] || base;
+			if (label.length === 4 && /[^内外]科$/.test(label)) return label.slice(0, 3);
+			if (label.length >= 3) return label.slice(0, 4);
+			if (base !== name) return label + "门诊";
+			return label ? `【${label}】` : "";
 		}
-		// src_client/views/reports/details/shared.tsx
 		var fieldLabels = {
 			date: "归档日期",
 			reportNo: "报告编号",
@@ -18464,6 +18491,24 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			quantity: "数量",
 			pharmacistAdvice: "药师提示"
 		};
+		// src_client/views/reports/ReportTag.tsx
+		function ReportTag(props) {
+			const { t } = useApp();
+			if (props.type === "dept") {
+				const label = shortDepartment(props.name);
+				return label ? /* @__PURE__ */ react$1.default.createElement(tag_default, { color: "#14532D" }, label) : null;
+			}
+			const { color, label } = reportMeta[props.type];
+			return /* @__PURE__ */ react$1.default.createElement(tag_default, { color }, t(label));
+		}
+		function ReportTags({ report }) {
+			const dept = report.dept?.trim() || report.orderDept?.trim();
+			return /* @__PURE__ */ react$1.default.createElement("span", { className: "report-tags" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), dept && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
+				type: "dept",
+				name: dept
+			}));
+		}
+		// src_client/views/reports/details/shared.tsx
 		var hasText = (value) => typeof value === "string" && !!value.trim();
 		function useSections() {
 			const { t } = useApp();
@@ -18615,7 +18660,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(collapse_default, null, /* @__PURE__ */ react$1.default.createElement(collapse_default.Panel, {
 				key: "basic",
 				title: t(`基础信息`)
-			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`类型`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }))), fields(report, commonFields), fields(report, extraFields[report.type])), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields))))));
+			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`类型`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }))), fields(report, commonFields), fields(report, extraFields[report.type])), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields))))));
 		}
 		var detailComponents = {
 			[ReportType.lab]: DetailLab,
@@ -18639,7 +18684,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				fill: "none",
 				"aria-label": t(`返回`),
 				onClick: onClose
-			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
+			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTags, { report }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
 		}
 		// src_client/views/reports/ReportList.tsx
 		/** 已归档的报告仅在本地排序、筛选和查看。 */
@@ -18695,10 +18740,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				title: t(`数据为空`),
 				description: null
 			}), visible.map(({ id, report, time }) => {
+				const title = report.type === ReportType.record ? report.diagnoses?.join("、") || report.name : report.name;
 				return /* @__PURE__ */ react$1.default.createElement(card_default, {
 					key: id,
 					className: "health-card report-card"
-				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time?.text ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
+				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTags, { report }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time?.text ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 					size: "mini",
 					disabled: true
 				}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -18718,7 +18764,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}));
 		}
 		// src_client/views/reports/TabMedInfo.css?inline
-		var TabMedInfo_default = ".health-panel {\n  .report-dates .adm-button { padding-inline: 8px; }\n  .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }\n  .report-card { background-color: #fffdf2; }\n  .report-card .health-actions { flex-wrap: nowrap; margin-top: 6px; }\n  .report-card .health-muted { margin-right: auto; }\n  .report-card button { flex: none; }\n  .report-heading, .report-title { display: flex; align-items: center; gap: 8px; }\n  .report-title, .report-title h2 { flex: 1; min-width: 0; }\n  .report-title .adm-tag, .report-heading button { flex: none; }\n\n  /* 限制组件库的 fixed 弹层及遮罩在面板内。 */\n  .report-calendar, .report-popup {\n    position: absolute;\n    inset: 0;\n    contain: layout;\n    touch-action: auto !important;\n  }\n  &:has(.report-popup, .report-calendar) .health-main { overflow: hidden; }\n  .report-calendar .adm-popup-body { display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-footer { flex: none; }\n  .report-popup .adm-popup-body {\n    box-sizing: border-box;\n    height: 100%;\n    padding-top: var(--dsh-frame-top-clearance, 0px);\n    display: flex;\n    flex-direction: column;\n  }\n  .report-popup .report-heading {\n    flex: none;\n    padding: 6px 4px;\n    border-bottom: 2px solid;\n\n    .adm-button { width: 44px; height: 44px; padding: 0; font-size: 22px; }\n  }\n  .report-popup h2 { max-height: 4em; overflow-y: auto; }\n  .report-body {\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    overflow-wrap: anywhere;\n    padding: 16px 16px 32px;\n    line-height: 1.6;\n    font-size: var(--adm-font-size-7);\n\n    p, dd, strong { white-space: pre-wrap; }\n    h3 { margin: 0 0 4px; font-size: 1em; }\n    section, article { margin-bottom: 16px; }\n    section section { margin: 8px 0 0 12px; }\n    dl, dd { margin: 0; }\n    dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }\n    dt { color: var(--adm-color-text-secondary); }\n  }\n  .report-table {\n    overflow-x: auto;\n    margin-bottom: 16px;\n    font-size: var(--adm-font-size-5);\n\n    table { border-collapse: collapse; width: 100%; }\n    th, td { padding: 8px; text-align: start; white-space: pre; border-bottom: 1px solid var(--adm-color-border); }\n    th { background: var(--adm-color-fill-content); }\n    .report-abnormal { background: rgba(255, 49, 65, .12); }\n  }\n}\n";
+		var TabMedInfo_default = ".health-panel {\n  .report-dates .adm-button { padding-inline: 8px; }\n  .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }\n  .report-card { background-color: #fffdf2; }\n  .report-card .report-title h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .report-card .health-actions { flex-wrap: nowrap; margin-top: 6px; }\n  .report-card .health-muted { margin-right: auto; }\n  .report-card button { flex: none; }\n  .report-heading, .report-title { display: flex; align-items: center; gap: 8px; }\n  .report-title, .report-title h2 { flex: 1; min-width: 0; }\n  .report-tags { display: flex; align-items: center; gap: 4px; flex: none; }\n  .report-heading button { flex: none; }\n\n  /* 限制组件库的 fixed 弹层及遮罩在面板内。 */\n  .report-calendar, .report-popup {\n    position: absolute;\n    inset: 0;\n    contain: layout;\n    touch-action: auto !important;\n  }\n  &:has(.report-popup, .report-calendar) .health-main { overflow: hidden; }\n  .report-calendar .adm-popup-body { display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-footer { flex: none; }\n  .report-popup .adm-popup-body {\n    box-sizing: border-box;\n    height: 100%;\n    padding-top: var(--dsh-frame-top-clearance, 0px);\n    display: flex;\n    flex-direction: column;\n  }\n  .report-popup .report-heading {\n    flex: none;\n    padding: 6px 4px;\n    border-bottom: 2px solid;\n\n    .adm-button { width: 44px; height: 44px; padding: 0; font-size: 22px; }\n  }\n  .report-popup h2 { max-height: 4em; overflow-y: auto; }\n  .report-body {\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    overflow-wrap: anywhere;\n    padding: 16px 16px 32px;\n    line-height: 1.6;\n    font-size: var(--adm-font-size-7);\n\n    p, dd, strong { white-space: pre-wrap; }\n    h3 { margin: 0 0 4px; font-size: 1em; }\n    section, article { margin-bottom: 16px; }\n    section section { margin: 8px 0 0 12px; }\n    dl, dd { margin: 0; }\n    dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }\n    dt { color: var(--adm-color-text-secondary); }\n  }\n  .report-table {\n    overflow-x: auto;\n    margin-bottom: 16px;\n    font-size: var(--adm-font-size-5);\n\n    table { border-collapse: collapse; width: 100%; }\n    th, td { padding: 8px; text-align: start; white-space: pre; border-bottom: 1px solid var(--adm-color-border); }\n    th { background: var(--adm-color-fill-content); }\n    .report-abnormal { background: rgba(255, 49, 65, .12); }\n  }\n}\n";
 		// src_client/views/reports/TabMedInfo.tsx
 		function TabMedInfo() {
 			const { t } = useApp();
