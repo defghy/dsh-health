@@ -6,7 +6,6 @@ import { Progress, RequestError } from '@client/components/Controls'
 import { loadPatients, usePatients } from '@client/store/patients'
 import type { HealthReport } from '@host/types'
 import { ReportList } from './ReportList'
-import reportCss from './TabMedInfo.css?inline'
 
 export function TabMedInfo() {
   const { t } = useApp()
@@ -57,7 +56,29 @@ function PatientReports({ bindingId, patientKey }: { bindingId: string; patientK
     </AntErrorBlock>
   }
   return <>
-    <style>{reportCss}</style>
+    <style href="dsh-health-tab-med-info" precedence="default">{css}</style>
     <ReportList reports={reports} />
   </>
 }
+
+const css = `
+  .health-wrap > .health-panel {
+    .report-dates .adm-button { padding-inline: 8px; }
+    .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
+    .report-title { display: flex; align-items: center; gap: 8px; }
+    .report-title, .report-title h2 { flex: 1; min-width: 0; }
+    .report-tags { display: flex; align-items: center; gap: 4px; flex: none; }
+
+    /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
+    .report-calendar {
+      position: absolute;
+      inset: 0;
+      contain: layout;
+      touch-action: auto !important;
+    }
+    &:has(.report-calendar) .health-main { overflow: hidden; }
+    .report-calendar .adm-popup-body { display: flex; flex-direction: column; }
+    .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }
+    .report-calendar .adm-calendar-picker-footer { flex: none; }
+  }
+`

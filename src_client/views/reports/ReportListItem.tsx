@@ -43,7 +43,7 @@ export function ReportListItem({ report, time }: Props) {
 const css = `
   .health-wrap > .health-panel {
     .health-card.report-item {
-      background-color: #fffdf2;
+      background-color: var(--health-report-card-bg);
       --adm-card-padding-inline: 8px;
 
       .adm-card-body { padding-block: 8px; }

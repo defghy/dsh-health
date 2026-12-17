@@ -17,16 +17,32 @@ const columns = [
 export function DetailLab({ report }: Props<LabReport>) {
   const { t } = useApp()
   if (!report.items?.length) return null
-  return <div className="report-table">
-    <table>
-      <colgroup>{columns.map(({ key, width }) =>
-        <col key={key} style={width ? { width } : undefined} />
-      )}</colgroup>
-      <thead><tr>{columns.map(({ key }) => <th key={key}>{t(fieldLabels[key])}</th>)}</tr></thead>
-      <tbody>{report.items.map((item, index) =>
-        <tr key={index} className={isAbnormalFlag(item.flag) ? 'report-abnormal' : undefined}>
-          {columns.map(({ key }) => <td key={key}>{hasText(item[key]) ? item[key] : '—'}</td>)}
-        </tr>)}</tbody>
-    </table>
-  </div>
+  return <>
+    <style href="dsh-health-detail-lab" precedence="default">{css}</style>
+    <div className="report-table">
+      <table>
+        <colgroup>{columns.map(({ key, width }) =>
+          <col key={key} style={width ? { width } : undefined} />
+        )}</colgroup>
+        <thead><tr>{columns.map(({ key }) => <th key={key}>{t(fieldLabels[key])}</th>)}</tr></thead>
+        <tbody>{report.items.map((item, index) =>
+          <tr key={index} className={isAbnormalFlag(item.flag) ? 'report-abnormal' : undefined}>
+            {columns.map(({ key }) => <td key={key}>{hasText(item[key]) ? item[key] : '—'}</td>)}
+          </tr>)}</tbody>
+      </table>
+    </div>
+  </>
 }
+
+const css = `
+  .health-wrap > .health-panel .report-table {
+    overflow-x: auto;
+    margin-bottom: 16px;
+    font-size: var(--adm-font-size-5);
+
+    table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 354px; }
+    th, td { padding: 4px 2px; text-align: start; white-space: normal; overflow-wrap: anywhere; border-bottom: 1px solid var(--adm-color-border); }
+    th { background: var(--adm-color-fill-content); }
+    .report-abnormal { background: rgba(255, 49, 65, .12); }
+  }
+`

@@ -36,6 +36,7 @@
     helvetica, segoe ui, arial, roboto, 'PingFang SC', 'miui',
     'Hiragino Sans GB', 'Microsoft Yahei', sans-serif;
   --adm-border-color: var(--adm-color-border);
+  --health-report-card-bg: #fffdf2;
 }
 body[data-ds-dark-theme] .health-panel,
 html[data-prefers-color-scheme="dark"] .health-panel {
@@ -55,6 +56,7 @@ html[data-prefers-color-scheme="dark"] .health-panel {
   --adm-color-background: #1a1a1a;
   --adm-color-background-body: var(--adm-color-background);
   --adm-border-color: var(--adm-color-border);
+  --health-report-card-bg: #262218;
 }
 
 .adm-plain-anchor {
