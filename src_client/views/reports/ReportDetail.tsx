@@ -3,7 +3,7 @@ import { CloseCircleFill, LeftOutline } from 'antd-mobile-icons'
 import { appEl, useApp } from '@client/global'
 import { ReportType, type HealthReport } from '@host/types'
 import { reportMeta } from './reportModel'
-import { ReportTag, ReportTags } from './ReportTag'
+import { ReportTag } from './ReportTag'
 import { type Props, hasText, useFields } from '@client/views/reports/details/shared'
 import { DetailLab } from '@client/views/reports/details/DetailLab'
 import { DetailExam } from '@client/views/reports/details/DetailExam'
@@ -22,6 +22,27 @@ const extraFields = {
     'pharmacy', 'dispenser', 'referenceAmount'],
 } as const
 const itemFields = ['method', 'sample', 'lod', 'loq', 'notes'] as const
+
+function doctorName(report: HealthReport) {
+  if (report.type === ReportType.record) return report.physician || report.orderDr
+  if (report.type === ReportType.exam) return report.examiner || report.orderDr
+  return report.orderDr
+}
+
+// 报告正文之上的摘要行，缺失项省略，全部为空时不渲染。
+function ReportSummary({ report }: Props<HealthReport>) {
+  const { t } = useApp()
+  const dept = report.dept?.trim() || report.orderDept?.trim()
+  const doctor = doctorName(report)
+  const items = [
+    hasText(report.hospital) && <span key="hospital"><span className="report-summary-label">{t(`医院`)}：</span><ReportTag type="hospital" name={report.hospital} /></span>,
+    hasText(dept) && <span key="dept"><span className="report-summary-label">{t(`科室`)}：</span><ReportTag type="dept" name={dept} full /></span>,
+    hasText(doctor) && <span key="doctor"><span className="report-summary-label">{t(`医生`)}：</span>{doctor}</span>,
+    hasText(report.date) && <span key="date"><span className="report-summary-label">{t(`日期`)}：</span>{report.date}</span>,
+  ]
+  if (!items.some(Boolean)) return null
+  return <div className="report-summary">{items}</div>
+}
 
 function BasicInfo({ report }: Props<HealthReport>) {
   const fields = useFields()
@@ -57,15 +78,16 @@ export function ReportDetail({ report, onClose }: { report: HealthReport; onClos
     <style href="dsh-health-report-detail" precedence="default">{css}</style>
     <AntPopup visible getContainer={() => appEl} className="report-popup" mask={false}>
       <div className="report-heading" style={{ borderColor: color }}>
-        <AntButton fill="none" aria-label={t(`返回`)} onClick={onClose}>
+        <AntButton fill="none" aria-label={t(`返回`)} onClick={onClose} size="small">
           <LeftOutline aria-hidden="true" />
         </AntButton>
         <div className="report-title">
-          <ReportTags report={report} />
+          <ReportTag type={report.type} />
           <h2>{report.name}</h2>
         </div>
       </div>
       <div className="report-body">
+        <ReportSummary report={report} />
         <Detail report={report} />
         <BasicInfo report={report} />
       </div>
@@ -99,7 +121,7 @@ const css = `
         border-bottom: 2px solid;
 
         button { flex: none; }
-        .adm-button { width: 44px; height: 44px; padding: 0; font-size: 22px; }
+        .adm-button { width: 28px; height: 28px; min-height: 0; padding: 0; font-size: 22px; }
       }
 
       h2 { max-height: 4em; overflow-y: auto; }
@@ -121,6 +143,16 @@ const css = `
       dl, dd { margin: 0; }
       dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }
       dt { color: var(--adm-color-text-secondary); }
+    }
+    .report-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      > span { color: var(--adm-color-text); }
+      .report-summary-label { color: var(--adm-color-text-secondary); }
+      .adm-tag { margin-left: 4px; font-size: 14px; vertical-align: baseline; }
     }
   }
 `

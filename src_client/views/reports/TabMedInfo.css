@@ -21,8 +21,8 @@
     margin-bottom: 16px;
     font-size: var(--adm-font-size-5);
 
-    table { border-collapse: collapse; width: 100%; }
-    th, td { padding: 8px; text-align: start; white-space: pre; border-bottom: 1px solid var(--adm-color-border); }
+    table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 354px; }
+    th, td { padding: 4px 2px; text-align: start; white-space: normal; overflow-wrap: anywhere; border-bottom: 1px solid var(--adm-color-border); }
     th { background: var(--adm-color-fill-content); }
     .report-abnormal { background: rgba(255, 49, 65, .12); }
   }
