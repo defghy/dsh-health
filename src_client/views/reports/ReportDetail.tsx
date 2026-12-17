@@ -4,6 +4,7 @@ import type { Translate } from '@client/components/Controls'
 import { ReportType, type HealthReport, type LabReport, type ExaminationReport,
   type MedicalRecord, type PrescriptionItem, type PrescriptionReport } from '@host/types'
 import { isAbnormalFlag, reportMeta } from './reportModel'
+import { ReportTypeTag } from './ReportTypeTag'
 
 type Props<T> = { report: T; t: Translate }
 const fieldLabels = {
@@ -175,7 +176,7 @@ function BasicInfo({ report, t }: Props<HealthReport>) {
   return <AntCollapse>
     <AntCollapse.Panel key="basic" title={t(`基础信息`)}>
       <dl>
-        <div><dt>{t(`类型`)}</dt><dd>{t(reportMeta[report.type].label)}</dd></div>
+        <div><dt>{t(`类型`)}</dt><dd><ReportTypeTag type={report.type} t={t} /></dd></div>
         {fields(report, commonFields, t)}
         {fields(report, extraFields[report.type], t)}
       </dl>
@@ -189,10 +190,10 @@ function BasicInfo({ report, t }: Props<HealthReport>) {
 
 // 每次打开挂载新的弹窗，正文滚动位置和折叠状态随关闭一起释放。
 export function ReportDetail({ report, t, onClose }: Props<HealthReport> & { onClose: () => void }) {
-  const { color, label } = reportMeta[report.type]
+  const { color } = reportMeta[report.type]
   return <AntPopup visible getContainer={() => appEl} className="report-popup" mask={false}>
     <div className="report-heading" style={{ borderColor: color }}>
-      <h2>{report.name}</h2><strong style={{ color }}>{t(label)}</strong>
+      <h2>{report.name}</h2><ReportTypeTag type={report.type} t={t} />
       <AntButton size="small" ref={button => button?.nativeElement?.focus({ preventScroll: true })} onClick={onClose}>{t(`关闭`)}</AntButton>
     </div>
     <div className="report-body">

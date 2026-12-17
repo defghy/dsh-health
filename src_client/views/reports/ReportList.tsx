@@ -5,7 +5,8 @@ import type { Translate } from '@client/components/Controls'
 import { appEl } from '@client/global'
 import type { HealthReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
-import { prepareReports, recentRange, reportMeta, reportTypes, shortDate, type DateRange } from './reportModel'
+import { prepareReports, recentRange, reportTypes, shortDate, type DateRange } from './reportModel'
+import { ReportTypeTag } from './ReportTypeTag'
 
 /** 已归档的报告仅在本地排序、筛选和查看。 */
 export function ReportList({ reports, t }: { reports: HealthReport[]; t: Translate }) {
@@ -48,20 +49,14 @@ export function ReportList({ reports, t }: { reports: HealthReport[]; t: Transla
     </AntConfigProvider>}
     <div className="report-types">
       {reportTypes.map(type => {
-        const { color, label } = reportMeta[type]
         const checked = types.includes(type)
-        return <AntButton key={type} size="small" aria-pressed={checked}
-          style={{ '--border-color': color, '--background-color': checked ? color : 'transparent',
-            '--text-color': checked ? '#fff' : color }}
-          onClick={() => setTypes(checked ? types.filter(item => item !== type) : [...types, type])}>
-          {checked && '✓ '}{t(label)}
-        </AntButton>
+        return <ReportTypeTag key={type} type={type} t={t} size="small" checked={checked}
+          onClick={() => setTypes(checked ? types.filter(item => item !== type) : [...types, type])} />
       })}
     </div>
     {visible.map(({ id, report, time }) => {
-      const { label, color } = reportMeta[report.type]
       return <AntCard key={id} className="health-card report-card">
-        <div className="report-heading"><h2>{report.name}</h2><strong style={{ color }}>{t(label)}</strong></div>
+        <div className="report-heading"><h2>{report.name}</h2><ReportTypeTag type={report.type} t={t} /></div>
         <p className="health-muted">{time?.text ?? t(`时间未知`)}</p>
         <div className="health-actions">
           <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>

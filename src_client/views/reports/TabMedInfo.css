@@ -6,7 +6,7 @@
   .report-card .health-actions { justify-content: flex-end; }
   .report-heading { display: flex; align-items: center; gap: 12px; }
   .report-heading h2 { flex: 1; min-width: 0; }
-  .report-heading strong, .report-heading button { flex: none; }
+  .report-heading .adm-tag, .report-heading button { flex: none; }
 
   /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
   .report-calendar, .report-popup {
