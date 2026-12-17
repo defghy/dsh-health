@@ -1,7 +1,12 @@
 import { createContext, useContext } from 'react'
 import type { ClientContext } from './types'
 import type { Translate } from './components/Controls'
-import type { SessionNavigation } from './views/upload-med/AiSessions'
+
+export type SessionNavigation = {
+  /** Whether the Session is still part of the Client catalog. */
+  has: (sessionId: string) => boolean
+  open: (sessionId: string) => void
+}
 
 export interface AppContextValue {
   ctx: ClientContext

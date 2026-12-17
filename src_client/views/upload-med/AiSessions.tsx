@@ -6,12 +6,6 @@ import { useModal } from '@client/hooks/useModal'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
 
-export type SessionNavigation = {
-  /** Whether the Session is still part of the Client catalog. */
-  has: (sessionId: string) => boolean
-  open: (sessionId: string) => void
-}
-
 const batchLabels: Record<MedicalBatchState, string> = {
   starting: '正在启动',
   running: '运行中',
@@ -19,11 +13,9 @@ const batchLabels: Record<MedicalBatchState, string> = {
   interrupted: '异常结束',
 }
 
-export function AiSessions({ batches = [], navigation }: {
-  batches?: Batch[]; navigation: SessionNavigation
-}) {
-  const { t } = useApp()
-  const { has, open } = navigation
+export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
+  const { t, sessionNavigation } = useApp()
+  const { has, open } = sessionNavigation
   const { confirm } = useModal()
   const recent = batches.slice(-3).reverse()
 

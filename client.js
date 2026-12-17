@@ -18654,9 +18654,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			completed: "已结束",
 			interrupted: "异常结束"
 		};
-		function AiSessions({ batches = [], navigation }) {
-			const { t } = useApp();
-			const { has, open } = navigation;
+		function AiSessions({ batches = [] }) {
+			const { t, sessionNavigation } = useApp();
+			const { has, open } = sessionNavigation;
 			const { confirm } = useModal();
 			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
@@ -18774,7 +18774,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"application/pdf": [".pdf"]
 			} }]
 		};
-		function TabUploadMed({ sessionNavigation }) {
+		function TabUploadMed() {
 			const { t } = useApp();
 			const [status, setStatus] = (0, react$1.useState)();
 			const [statusError, setStatusError] = (0, react$1.useState)();
@@ -18930,10 +18930,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, t(`文件夹`))), progress && /* @__PURE__ */ react$1.default.createElement(Progress, { label: progress }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, { message: feedback.error }) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t(`已提交`), " ", feedback.uploaded, " · ", t(`重复`), " ", feedback.duplicates, " · ", t(`失败`), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: statusError,
 				retry: () => refresh.current()
-			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取解析状态…`) })), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
-				batches: status?.batches,
-				navigation: sessionNavigation
-			}), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
+			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取解析状态…`) })), /* @__PURE__ */ react$1.default.createElement(AiSessions, { batches: status?.batches }), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
 			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t(`报告解析结果`)), /* @__PURE__ */ react$1.default.createElement(list_default, { className: "health-inset-list" }, fileStates.map((state) => /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
@@ -18963,10 +18960,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}
 		];
 		/** 健康管理面板入口，挂载页面路由和共享布局。 */
-		function HealthPanel(props) {
-			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-wrap" }, /* @__PURE__ */ react$1.default.createElement(HealthApp, props)));
+		function HealthPanel() {
+			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-wrap" }, /* @__PURE__ */ react$1.default.createElement(HealthApp, null)));
 		}
-		function HealthApp({ sessionNavigation }) {
+		function HealthApp() {
 			const { t } = useApp();
 			const location = useLocation();
 			const navigate = useNavigate();
@@ -19018,7 +19015,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				element: /* @__PURE__ */ react$1.default.createElement(TabMedInfo, null)
 			}), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/upload",
-				element: /* @__PURE__ */ react$1.default.createElement(TabUploadMed, { sessionNavigation })
+				element: /* @__PURE__ */ react$1.default.createElement(TabUploadMed, null)
 			}), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/me",
 				element: /* @__PURE__ */ react$1.default.createElement(TabMe, null)
@@ -34654,7 +34651,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				ctx,
 				t,
 				sessionNavigation
-			} }, /* @__PURE__ */ react$1.default.createElement(HealthPanel, { sessionNavigation }))));
+			} }, /* @__PURE__ */ react$1.default.createElement(HealthPanel, null))));
 			ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
 				name: "sidebar.panellist",
 				id: panelId,

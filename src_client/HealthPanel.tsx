@@ -12,7 +12,6 @@ import { Patients } from './views/Patients'
 import { Startup } from './views/Startup'
 import { TabMe } from './views/TabMe'
 import { TabMedInfo } from '@client/views/reports/TabMedInfo'
-import type { SessionNavigation } from './views/upload-med/AiSessions'
 import { TabUploadMed } from './views/upload-med/TabUploadMed'
 import css from './HealthPanel.css?inline'
 
@@ -24,20 +23,18 @@ const tabs = [
   { path: '/me', title: '我的' },
 ]
 
-type HealthPanelProps = { sessionNavigation: SessionNavigation }
-
 /** 健康管理面板入口，挂载页面路由和共享布局。 */
-export function HealthPanel(props: HealthPanelProps) {
+export function HealthPanel() {
   return (
     <MemoryRouter initialEntries={initialEntries}>
       <div className="health-wrap">
-        <HealthApp {...props} />
+        <HealthApp />
       </div>
     </MemoryRouter>
   )
 }
 
-function HealthApp({ sessionNavigation }: HealthPanelProps) {
+function HealthApp() {
   const { t } = useApp()
   const location = useLocation()
   const navigate = useNavigate()
@@ -74,7 +71,7 @@ function HealthApp({ sessionNavigation }: HealthPanelProps) {
         <Route element={repository ? <BoundPanel key={repository.id} repository={repository} />
           : <Navigate replace to="/" />}>
           <Route path="/records" element={<TabMedInfo />} />
-          <Route path="/upload" element={<TabUploadMed sessionNavigation={sessionNavigation} />} />
+          <Route path="/upload" element={<TabUploadMed />} />
           <Route path="/me" element={<TabMe />} />
           <Route path="/me/patients" element={<Patients />} />
         </Route>

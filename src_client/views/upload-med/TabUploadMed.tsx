@@ -7,7 +7,6 @@ import { Progress, RequestError } from '@client/components/Controls'
 import { appEl, useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
 import { AiSessions } from './AiSessions'
-import type { SessionNavigation } from './AiSessions'
 import { useMedFiles } from './useMedFiles'
 
 type Status = Extract<MedicalStatusResult, { ok: true }>
@@ -31,9 +30,7 @@ const medicalFilePickerOptions: OpenFilePickerOptions = {
   }],
 }
 
-export function TabUploadMed({ sessionNavigation }: {
-  sessionNavigation: SessionNavigation
-}) {
+export function TabUploadMed() {
   const { t } = useApp()
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
@@ -199,7 +196,7 @@ export function TabUploadMed({ sessionNavigation }: {
         {statusError ? <RequestError message={statusError} retry={() => refresh.current()} />
           : !status && <Progress label={t(`正在读取解析状态…`)} />}
       </AntCard>
-      <AiSessions batches={status?.batches} navigation={sessionNavigation} />
+      <AiSessions batches={status?.batches} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">
           <h2>{t(`报告解析结果`)}</h2>

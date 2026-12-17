@@ -2,11 +2,10 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { unstableSetRender } from 'antd-mobile'
 import type { ClientContext } from './types'
-import { AppContext } from './global'
+import { AppContext, type SessionNavigation } from './global'
 import { HealthPanel } from './HealthPanel'
 import { dictionaries } from './messages'
 import { installParseSessionFilter } from './sessions'
-import type { SessionNavigation } from './views/upload-med/AiSessions'
 import eruda from 'eruda'
 
 eruda.init()
@@ -57,7 +56,7 @@ export function apply(ctx: ClientContext) {
       },
       ({ t }) => (
         <AppContext value={{ ctx, t, sessionNavigation }}>
-          <HealthPanel sessionNavigation={sessionNavigation} />
+          <HealthPanel />
         </AppContext>
       )
     )
