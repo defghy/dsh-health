@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
+import type { ClientContext } from './types'
 import type { Translate } from './components/Controls'
-import type { ClientContext } from './index'
 import type { SessionNavigation } from './views/upload-med/AiSessions'
 
 export interface AppContextValue {
