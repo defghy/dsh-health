@@ -1,7 +1,6 @@
 .health-panel {
   .report-dates .adm-button { padding-inline: 8px; }
-  .report-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .report-types .adm-button { padding-inline: 2px; }
+  .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
   .report-card .health-muted { margin-block: 6px 12px; }
   .report-card .health-actions { justify-content: flex-end; }
   .report-heading, .report-title { display: flex; align-items: center; gap: 8px; }

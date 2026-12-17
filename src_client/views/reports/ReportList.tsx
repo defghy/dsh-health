@@ -4,7 +4,7 @@ import zhCN from 'antd-mobile/es/locales/zh-CN'
 import { appEl, useApp } from '@client/global'
 import type { HealthReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
-import { prepareReports, recentRange, reportTypes, shortDate } from './reportModel'
+import { prepareReports, recentRange, reportMeta, reportTypes, shortDate } from './reportModel'
 import { ReportTypeTag } from './ReportTypeTag'
 
 /** 已归档的报告仅在本地排序、筛选和查看。 */
@@ -37,13 +37,8 @@ export function ReportList({ reports }: { reports: HealthReport[] }) {
         popupBodyStyle={{ minHeight: 0, maxHeight: '100%' }}
         onConfirm={value => value && setRange(value)} onClose={() => setCalendar(false)} closeOnMaskClick />
     </AntConfigProvider>}
-    <div className="report-types">
-      {reportTypes.map(type => {
-        const checked = types.includes(type)
-        return <ReportTypeTag key={type} type={type} size="small" checked={checked}
-          onClick={() => setTypes(checked ? types.filter(item => item !== type) : [...types, type])} />
-      })}
-    </div>
+    <AntSelector className="report-types" multiple columns={4} value={types} onChange={setTypes}
+      options={reportTypes.map(value => ({ value, label: t(reportMeta[value].label) }))} />
     {!visible.length && <AntErrorBlock status="empty" title={t(`数据为空`)} description={null} />}
     {visible.map(({ id, report, time }) => {
       return <AntCard key={id} className="health-card report-card">
