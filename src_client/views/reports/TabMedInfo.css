@@ -1,8 +1,10 @@
 .health-panel {
   .report-dates .adm-button { padding-inline: 8px; }
   .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
-  .report-card .health-muted { margin-block: 6px 12px; }
-  .report-card .health-actions { justify-content: flex-end; }
+  .report-card { background-color: #fffdf2; }
+  .report-card .health-actions { flex-wrap: nowrap; margin-top: 6px; }
+  .report-card .health-muted { margin-right: auto; }
+  .report-card button { flex: none; }
   .report-heading, .report-title { display: flex; align-items: center; gap: 8px; }
   .report-title, .report-title h2 { flex: 1; min-width: 0; }
   .report-title .adm-tag, .report-heading button { flex: none; }

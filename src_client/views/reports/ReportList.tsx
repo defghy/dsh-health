@@ -46,8 +46,8 @@ export function ReportList({ reports }: { reports: HealthReport[] }) {
           <ReportTypeTag type={report.type} />
           <h2>{report.name}</h2>
         </div>
-        <p className="health-muted">{time?.text ?? t(`时间未知`)}</p>
         <div className="health-actions">
+          <span className="health-muted">{time?.text ?? t(`时间未知`)}</span>
           <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>
           <AntButton size="mini" color="primary" onClick={event => {
             trigger.current = event.currentTarget
