@@ -18262,7 +18262,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}
 			return /* @__PURE__ */ react$1.default.createElement(tag_default, { color }, text);
 		}
-		// src_client/views/reports/ReportDetail.tsx
+		// src_client/views/reports/details/shared.tsx
 		var fieldLabels = {
 			date: "归档日期",
 			reportNo: "报告编号",
@@ -18354,6 +18354,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				});
 			};
 		}
+		// src_client/views/reports/details/DetailLab.tsx
 		var columns = [
 			"name",
 			"abbr",
@@ -18362,7 +18363,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"flag",
 			"refRange"
 		];
-		function LabDetail({ report }) {
+		function DetailLab({ report }) {
 			const { t } = useApp();
 			if (!report.items?.length) return null;
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "report-table" }, /* @__PURE__ */ react$1.default.createElement("table", null, /* @__PURE__ */ react$1.default.createElement("thead", null, /* @__PURE__ */ react$1.default.createElement("tr", null, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("th", { key }, t(fieldLabels[key]))))), /* @__PURE__ */ react$1.default.createElement("tbody", null, report.items.map((item, index) => /* @__PURE__ */ react$1.default.createElement("tr", {
@@ -18370,7 +18371,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				className: isAbnormalFlag(item.flag) ? "report-abnormal" : void 0
 			}, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("td", { key }, hasText(item[key]) ? item[key] : "—")))))));
 		}
-		function ExamDetail({ report }) {
+		// src_client/views/reports/details/DetailExam.tsx
+		function DetailExam({ report }) {
 			const sections = useSections();
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, sections(report, [
 				"part",
@@ -18379,6 +18381,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"resAdvice"
 			]));
 		}
+		// src_client/views/reports/details/Medicines.tsx
 		function Medicines({ items }) {
 			const fields = useFields();
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, items?.map((item, index) => {
@@ -18395,7 +18398,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				])));
 			}));
 		}
-		function RecordDetail({ report }) {
+		// src_client/views/reports/details/DetailRecord.tsx
+		function DetailRecord({ report }) {
 			const sections = useSections();
 			const { t } = useApp();
 			const diagnoses = report.diagnoses?.filter(hasText);
@@ -18412,10 +18416,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"auxiliaryExaminations"
 			]), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), !!(before.length || prescriptions?.length || after.length) && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), before, !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: prescriptions })), after));
 		}
-		function PrescriptionDetail({ report }) {
+		// src_client/views/reports/details/DetailPrescription.tsx
+		function DetailPrescription({ report }) {
 			const sections = useSections();
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, { items: report.items }), sections(report, ["pharmacistAdvice"]));
 		}
+		// src_client/views/reports/ReportDetail.tsx
 		var commonFields = [
 			"date",
 			"hospital",
@@ -18484,9 +18490,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				title: t(`基础信息`)
 			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`类型`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }))), fields(report, commonFields), fields(report, extraFields[report.type])), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields))))));
 		}
+		var detailComponents = {
+			[ReportType.lab]: DetailLab,
+			[ReportType.exam]: DetailExam,
+			[ReportType.record]: DetailRecord,
+			[ReportType.prescription]: DetailPrescription
+		};
 		function ReportDetail({ report, onClose }) {
 			const { t } = useApp();
 			const { color } = reportMeta[report.type];
+			const Detail = detailComponents[report.type];
 			return /* @__PURE__ */ react$1.default.createElement(popup_default, {
 				visible: true,
 				getContainer: () => appEl,
@@ -18499,7 +18512,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				size: "small",
 				ref: (button) => button?.nativeElement?.focus({ preventScroll: true }),
 				onClick: onClose
-			}, t(`关闭`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, report.type === ReportType.lab && /* @__PURE__ */ react$1.default.createElement(LabDetail, { report }), report.type === ReportType.exam && /* @__PURE__ */ react$1.default.createElement(ExamDetail, { report }), report.type === ReportType.record && /* @__PURE__ */ react$1.default.createElement(RecordDetail, { report }), report.type === ReportType.prescription && /* @__PURE__ */ react$1.default.createElement(PrescriptionDetail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
+			}, t(`关闭`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
 		}
 		// src_client/views/reports/ReportList.tsx
 		/** 已归档的报告仅在本地排序、筛选和查看。 */
