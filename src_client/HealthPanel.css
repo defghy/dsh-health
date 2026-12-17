@@ -1,3 +1,10 @@
+.health-wrap {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
 .health-panel {
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
   background-color: var(--adm-color-background-body);
@@ -30,7 +37,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(100%, 350px);
+  width: 100%;
   height: 100%;
   min-height: 0;
   margin-inline: auto;
@@ -39,10 +46,8 @@
   background: var(--adm-color-background);
   font-size: var(--adm-font-size-6);
 
-  @media (hover: none) and (pointer: coarse) {
-    html:not([data-platform='darwin'], [data-windows-titlebar]) & {
-      width: 100%;
-    }
+  @container (min-width: 600px) {
+    max-width: 360px;
   }
 
   .health-header,
@@ -196,9 +201,4 @@
   .adm-modal-title, .adm-modal-content { overflow-wrap: anywhere; }
   .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }
   .adm-modal-button:focus-visible { outline-offset: -4px; }
-}
-
-/* DSH Go 的内嵌页面会注入安全区样式。 */
-html:has(> head > #dsh-app-insets) .health-panel {
-  width: 100%;
 }

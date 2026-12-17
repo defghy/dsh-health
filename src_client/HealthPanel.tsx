@@ -29,7 +29,13 @@ type HealthPanelProps = { t: Translate; sessionNavigation: SessionNavigation }
 
 /** 健康管理面板入口，挂载页面路由和共享布局。 */
 export function HealthPanel(props: HealthPanelProps) {
-  return <MemoryRouter initialEntries={initialEntries}><HealthApp {...props} /></MemoryRouter>
+  return (
+    <MemoryRouter initialEntries={initialEntries}>
+      <div className="health-wrap">
+        <HealthApp {...props} />
+      </div>
+    </MemoryRouter>
+  )
 }
 
 function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
