@@ -17,7 +17,7 @@ export function ReportListItem({ report, time }: Props) {
     : report.name
 
   return <AntCard className="health-card report-item">
-    <style>{css}</style>
+    <style href="dsh-health-report-item" precedence="default">{css}</style>
     <div className="report-title">
       <ReportTags report={report} />
       <h2>{title}</h2>
@@ -36,12 +36,13 @@ export function ReportListItem({ report, time }: Props) {
 }
 
 const css = `
-  .report-item {
+  .health-card.report-item {
     background-color: #fffdf2;
+
+    .adm-card-body { padding-block: 8px; }
+    h2 { white-space: nowrap; overflow: hidden; }
+    .health-actions { flex-wrap: nowrap; margin-top: 8px; }
+    .health-muted { margin-right: auto; }
+    .adm-button { flex: none; }
   }
-  .report-item .adm-card-body { padding-block: 8px; }
-  .report-item h2 { white-space: nowrap; overflow: hidden; }
-  .report-item .health-actions { flex-wrap: nowrap; margin-top: 8px; }
-  .report-item .health-muted { margin-right: auto; }
-  .report-item .adm-button { flex: none; }
 `
