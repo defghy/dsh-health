@@ -18773,6 +18773,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
   .health-wrap > .health-panel {
     .health-card.report-item {
       background-color: #fffdf2;
+      --adm-card-padding-inline: 8px;
 
       .adm-card-body { padding-block: 8px; }
       h2 { white-space: nowrap; overflow: hidden; }
