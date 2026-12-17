@@ -3,8 +3,7 @@ import { Link, MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNa
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '@host/types'
 import { activateKeyboardAction } from './components/Controls'
-import type { Translate } from './components/Controls'
-import { setAppEl } from './global'
+import { setAppEl, useApp } from './global'
 import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'
 import { loadPatients, usePatients } from './store/patients'
@@ -25,7 +24,7 @@ const tabs = [
   { path: '/me', title: '我的' },
 ]
 
-type HealthPanelProps = { t: Translate; sessionNavigation: SessionNavigation }
+type HealthPanelProps = { sessionNavigation: SessionNavigation }
 
 /** 健康管理面板入口，挂载页面路由和共享布局。 */
 export function HealthPanel(props: HealthPanelProps) {
@@ -38,7 +37,8 @@ export function HealthPanel(props: HealthPanelProps) {
   )
 }
 
-function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
+function HealthApp({ sessionNavigation }: HealthPanelProps) {
+  const { t } = useApp()
   const location = useLocation()
   const navigate = useNavigate()
   const repository = useGithub(state => state.binding?.repository)
@@ -62,21 +62,21 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
           </AntButton>
         )}
         <h1>{t(title)}</h1>
-        {repository && <CurrentPatientLink key={repository.id} t={t} active={path === '/me/patients'} />}
+        {repository && <CurrentPatientLink key={repository.id} active={path === '/me/patients'} />}
       </header>
       <Routes>
         <Route path="/" element={<Startup key={location.key} enteringPanel={!!location.state?.enteringPanel}
-          refresh={!!location.state?.refresh} t={t} />} />
+          refresh={!!location.state?.refresh} />} />
         <Route path="/github-binding" element={
           <BindingPage key={location.key} fromMe={fromMe} initialStep={location.state?.step ?? 1}
-            onDone={() => navigate('/records', { replace: true })} onBindingChanged={onBindingChanged} t={t} />
+            onDone={() => navigate('/records', { replace: true })} onBindingChanged={onBindingChanged} />
         } />
-        <Route element={repository ? <BoundPanel key={repository.id} repository={repository} t={t} />
+        <Route element={repository ? <BoundPanel key={repository.id} repository={repository} />
           : <Navigate replace to="/" />}>
-          <Route path="/records" element={<TabMedInfo t={t} />} />
-          <Route path="/upload" element={<TabUploadMed t={t} sessionNavigation={sessionNavigation} />} />
-          <Route path="/me" element={<TabMe t={t} />} />
-          <Route path="/me/patients" element={<Patients t={t} />} />
+          <Route path="/records" element={<TabMedInfo />} />
+          <Route path="/upload" element={<TabUploadMed sessionNavigation={sessionNavigation} />} />
+          <Route path="/me" element={<TabMe />} />
+          <Route path="/me/patients" element={<Patients />} />
         </Route>
         <Route path="*" element={<Navigate replace to="/" />} />
       </Routes>
@@ -84,7 +84,8 @@ function HealthApp({ t, sessionNavigation }: HealthPanelProps) {
   )
 }
 
-function CurrentPatientLink({ t, active }: { t: Translate; active: boolean }) {
+function CurrentPatientLink({ active }: { active: boolean }) {
+  const { t } = useApp()
   const { data, failure } = usePatients()
   useEffect(() => { void loadPatients() }, [])
   const label = t(`当前患者`)
@@ -99,7 +100,8 @@ function CurrentPatientLink({ t, active }: { t: Translate; active: boolean }) {
   )
 }
 
-function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Translate }) {
+function BoundPanel({ repository }: { repository: GitHubRepository }) {
+  const { t } = useApp()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   return (
@@ -109,7 +111,7 @@ function BoundPanel({ repository, t }: { repository: GitHubRepository; t: Transl
           <Outlet />
         </div>
       </div>
-      <SyncFeedback key={repository.localProjectPath} t={t} />
+      <SyncFeedback key={repository.localProjectPath} />
       {tabs.some(tab => tab.path === pathname) && (
         <nav className="health-nav" aria-label={t(`医疗报告管理导航`)} onKeyDown={activateKeyboardAction}>
           <AntTabBar activeKey={pathname} onChange={path => navigate(path, { replace: true })} safeArea>

@@ -1,4 +1,5 @@
 import React from 'react'
+import { useApp } from '@client/global'
 import { errorMessages } from '@client/messages'
 
 export type Translate = (key: string) => string
@@ -12,7 +13,8 @@ export function activateKeyboardAction(event: React.KeyboardEvent<HTMLElement>) 
   if (!event.repeat) item.click()
 }
 
-export function RequestError({ message, retry, t }: { message: string; retry?: () => void; t: Translate }) {
+export function RequestError({ message, retry }: { message: string; retry?: () => void }) {
+  const { t } = useApp()
   return (
     <div className="health-feedback" role="alert">
       <span>{t(errorMessages[message])}</span>

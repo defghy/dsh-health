@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useApp } from '@client/global'
 import type { DownloadProgress } from '@host/types'
 import { Progress, RequestError } from '@client/components/Controls'
 import { useModal } from '@client/hooks/useModal'
-import type { Translate } from '@client/components/Controls'
 import { bindingErrorMessage, useGithub } from '@client/store/github'
 import { loadPatients } from '@client/store/patients'
 import { GithubAuth } from './GithubAuth'
@@ -17,12 +17,12 @@ const stepTitles = {
 
 type DisconnectTarget = 'pat' | 'repository'
 
-export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
-  t: Translate
+export function GithubBinding({ initialStep, onDone, onBindingChanged }: {
   initialStep: 1 | 2
   onDone: () => void
   onBindingChanged: () => void
 }) {
+  const { t } = useApp()
   const binding = useGithub(state => state.binding)
   const authorizePat = useGithub(state => state.authorizePat)
   const readRepositoryBinding = useGithub(state => state.readRepositoryBinding)
@@ -39,7 +39,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
   const [busy, setBusy] = useState<string>()
   const [download, setDownload] = useState<DownloadProgress>()
   const [error, setError] = useState<string>()
-  const { confirm } = useModal(t)
+  const { confirm } = useModal()
   const [requiresDisconnect, setRequiresDisconnect] = useState(false)
   const [discovery, setDiscovery] = useState<{ available?: boolean; error?: string }>()
   const lookupVersion = useRef(0)
@@ -160,7 +160,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                 <AntButton color="primary" disabled={!!busy} onClick={() => enterStep(2)}>{t(`继续`)}</AntButton>
               </div>
             </>
-          ) : <GithubAuth t={t} busy={!!busy} onAuthorize={authorize} />
+          ) : <GithubAuth busy={!!busy} onAuthorize={authorize} />
         )}
         {step === 2 && (
           <>
@@ -174,7 +174,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
             ) : <h2>{fixedRepository}</h2>}
             {canChangeRepository ? (
               <>
-                {!repository && !error && <RequestError message="bindingRequiresDisconnect" t={t} />}
+                {!repository && !error && <RequestError message="bindingRequiresDisconnect" />}
                 <div className="health-actions">
                   <AntButton color="danger" fill="outline" disabled={!!busy} onClick={() => confirmDisconnect('repository')}>
                     {t(`换 repo`)}
@@ -184,7 +184,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
                 </div>
               </>
             ) : discovery?.error ? (
-              <RequestError message={discovery.error} retry={recover(discovery.error) ?? retryLookup} t={t} />
+              <RequestError message={discovery.error} retry={recover(discovery.error) ?? retryLookup} />
             ) : discovery?.available === undefined ? (
               !busy && <Progress label={t(repositoryChecked ? '正在查找 health 仓库…' : '正在检查仓库绑定…')} />
             ) : (
@@ -202,7 +202,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
         )}
         {step === 3 && repository && (
           <WorkspaceStep key={repository.id} onDone={onDone}
-            onBindingChanged={onBindingChanged} t={t} />
+            onBindingChanged={onBindingChanged} />
         )}
         {busy === downloadLabel ? (
           <div className="health-download">
@@ -210,7 +210,7 @@ export function GithubBinding({ t, initialStep, onDone, onBindingChanged }: {
             <progress aria-label={t(busy)} max={100} value={download?.percent} />
           </div>
         ) : busy && <Progress label={t(busy)} />}
-        {error && <RequestError message={error} retry={recover(error)} t={t} />}
+        {error && <RequestError message={error} retry={recover(error)} />}
       </AntCard>
 
       {cleanup && (

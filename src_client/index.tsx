@@ -57,7 +57,7 @@ export function apply(ctx: ClientContext) {
       },
       ({ t }) => (
         <AppContext value={{ ctx, t, sessionNavigation }}>
-          <HealthPanel t={t} sessionNavigation={sessionNavigation} />
+          <HealthPanel sessionNavigation={sessionNavigation} />
         </AppContext>
       )
     )

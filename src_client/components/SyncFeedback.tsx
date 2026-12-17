@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { errorMessages } from '@client/messages'
 import type { SyncStatus } from '@host/types'
-import { appEl } from '@client/global'
+import { appEl, useApp } from '@client/global'
 import { reqRetrySync, reqSyncStatus } from '@client/api'
 import { RequestError } from './Controls'
-import type { Translate } from './Controls'
 
-export function SyncFeedback({ t }: { t: Translate }) {
+export function SyncFeedback() {
+  const { t } = useApp()
   const [status, setStatus] = useState<SyncStatus>()
   const [error, setError] = useState<string>()
   const [retrying, setRetrying] = useState(false)
@@ -74,7 +74,7 @@ export function SyncFeedback({ t }: { t: Translate }) {
           trigger="click"
           placement="top-end"
           getContainer={() => appEl}
-          content={failure ? <RequestError message={failure} retry={retryAction} t={t} /> : <span role="status">{label}</span>}
+          content={failure ? <RequestError message={failure} retry={retryAction} /> : <span role="status">{label}</span>}
         >
           <AntButton fill="none" block className="health-sync-trigger" aria-label={label} aria-busy={status?.state === 'running'}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"

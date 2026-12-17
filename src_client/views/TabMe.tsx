@@ -1,12 +1,13 @@
 import React from 'react'
+import { useApp } from '@client/global'
 import { useNavigate } from 'react-router'
 import { activateKeyboardAction } from '@client/components/Controls'
-import type { Translate } from '@client/components/Controls'
 import { useGithub } from '@client/store/github'
 import menuCss from './TabMe.css?inline'
 
 /** 「我的」页，提供患者管理和 GitHub 绑定入口。 */
-export function TabMe({ t }: { t: Translate }) {
+export function TabMe() {
+  const { t } = useApp()
   const navigate = useNavigate()
   const githubLogin = useGithub(state => state.binding?.user?.login)
 

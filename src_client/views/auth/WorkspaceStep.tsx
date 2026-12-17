@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
+import { useApp } from '@client/global'
 import type { WorkspaceRegistration, WorkspaceResult } from '@host/types'
 import { reqCreateWorkspace, reqDeleteWorkspace, reqWorkspaceStatus } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
 import { useModal } from '@client/hooks/useModal'
-import type { Translate } from '@client/components/Controls'
 import { BindingRequestError, bindingErrorMessage } from '@client/store/github'
 
 function unwrapWorkspace(result: WorkspaceResult) {
@@ -11,13 +11,14 @@ function unwrapWorkspace(result: WorkspaceResult) {
   return result.workspace
 }
 
-export function WorkspaceStep({ onDone, onBindingChanged, t }: {
-  onDone: () => void; onBindingChanged: () => void; t: Translate
+export function WorkspaceStep({ onDone, onBindingChanged }: {
+  onDone: () => void; onBindingChanged: () => void
 }) {
+  const { t } = useApp()
   const [workspace, setWorkspace] = useState<WorkspaceRegistration | null>()
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState<string>()
-  const { confirm } = useModal(t)
+  const { confirm } = useModal()
 
   useEffect(() => { void load() }, [])
 
@@ -65,7 +66,7 @@ export function WorkspaceStep({ onDone, onBindingChanged, t }: {
       {workspace === null && <p className="health-muted">{t(`登记后可在 DSH 工作区内使用健康管理技能。`)}</p>}
       {busy && <Progress label={t(busy)} />}
       {workspace === undefined && !error && <Progress label={t(`正在读取工作区登记…`)} />}
-      {error && <RequestError message={error} t={t} retry={retry} />}
+      {error && <RequestError message={error} retry={retry} />}
       <div className="health-actions">
         {workspace === null && (
           <AntButton disabled={!!busy || error === 'bindingChanged'} onClick={() => update('create')}>

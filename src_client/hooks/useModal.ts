@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { Modal as AntModal, type ModalShowProps } from 'antd-mobile'
-import { appEl } from '@client/global'
-import type { Translate } from '@client/components/Controls'
+import { appEl, useApp } from '@client/global'
 
 type ModalOptions = {
   title: string
@@ -23,7 +22,8 @@ function modalContainer(title: string) {
   return { getContainer: container, afterClose: () => container.remove() }
 }
 
-export function useModal(t: Translate) {
+export function useModal() {
+  const { t } = useApp()
   const location = useLocation()
   const closes = useRef(new Set<() => void>())
 

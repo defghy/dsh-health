@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useApp } from '@client/global'
 import { useNavigate } from 'react-router'
 import { Progress, RequestError } from '@client/components/Controls'
-import type { Translate } from '@client/components/Controls'
 import { bindingErrorMessage, useGithub } from '@client/store/github'
 
 /** 启动检查页，读取 GitHub 绑定状态并跳转到报告页或对应的绑定步骤。 */
-export function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean; refresh: boolean; t: Translate }) {
+export function Startup({ enteringPanel, refresh }: { enteringPanel: boolean; refresh: boolean }) {
+  const { t } = useApp()
   const navigate = useNavigate()
   const initialize = useGithub(state => state.initialize)
   const readBinding = useGithub(state => state.readBinding)
@@ -34,7 +35,7 @@ export function Startup({ enteringPanel, refresh, t }: { enteringPanel: boolean;
 
   return (
     <div className="health-main">
-      {error ? <RequestError message={error} retry={() => void start()} t={t} /> : <Progress label={t(`正在检查 GitHub 授权和仓库…`)} />}
+      {error ? <RequestError message={error} retry={() => void start()} /> : <Progress label={t(`正在检查 GitHub 授权和仓库…`)} />}
     </div>
   )
 }

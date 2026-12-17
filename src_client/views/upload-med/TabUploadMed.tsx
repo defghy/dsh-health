@@ -4,9 +4,8 @@ import { Link } from 'react-router'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
 import { reqMedicalStatus, reqPreviewMedicalFiles, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
-import { appEl } from '@client/global'
+import { appEl, useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
-import type { Translate } from '@client/components/Controls'
 import { AiSessions } from './AiSessions'
 import type { SessionNavigation } from './AiSessions'
 import { useMedFiles } from './useMedFiles'
@@ -32,9 +31,10 @@ const medicalFilePickerOptions: OpenFilePickerOptions = {
   }],
 }
 
-export function TabUploadMed({ t, sessionNavigation }: {
-  t: Translate; sessionNavigation: SessionNavigation
+export function TabUploadMed({ sessionNavigation }: {
+  sessionNavigation: SessionNavigation
 }) {
+  const { t } = useApp()
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
   const [progress, setProgress] = useState<string>()
@@ -152,7 +152,7 @@ export function TabUploadMed({ t, sessionNavigation }: {
   }
 
   const uploadDisabled = !status?.current || !!statusError || !!progress
-  const { confirm, alert } = useModal(t)
+  const { confirm, alert } = useModal()
 
   function confirmFolder(count: number, duplicates: number, name: string) {
     const title = t(`批量导入医疗报告`)
@@ -192,14 +192,14 @@ export function TabUploadMed({ t, sessionNavigation }: {
             onClick={() => void uploadFiles(true)}>{t(`文件夹`)}</AntButton>
         </div>
         {progress && <Progress label={progress} />}
-        {feedback?.ok === false ? <RequestError message={feedback.error} t={t} />
+        {feedback?.ok === false ? <RequestError message={feedback.error} />
           : feedback && <p role="status">
             {t(`已提交`)} {feedback.uploaded} · {t(`重复`)} {feedback.duplicates} · {t(`失败`)} {feedback.failed}
           </p>}
-        {statusError ? <RequestError message={statusError} retry={() => refresh.current()} t={t} />
+        {statusError ? <RequestError message={statusError} retry={() => refresh.current()} />
           : !status && <Progress label={t(`正在读取解析状态…`)} />}
       </AntCard>
-      <AiSessions batches={status?.batches} navigation={sessionNavigation} t={t} />
+      <AiSessions batches={status?.batches} navigation={sessionNavigation} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">
           <h2>{t(`报告解析结果`)}</h2>

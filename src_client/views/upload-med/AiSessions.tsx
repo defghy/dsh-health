@@ -1,8 +1,8 @@
 import React from 'react'
+import { useApp } from '@client/global'
 import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
 import { activateKeyboardAction } from '@client/components/Controls'
 import { useModal } from '@client/hooks/useModal'
-import type { Translate } from '@client/components/Controls'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
 
@@ -19,11 +19,12 @@ const batchLabels: Record<MedicalBatchState, string> = {
   interrupted: '异常结束',
 }
 
-export function AiSessions({ batches = [], navigation, t }: {
-  batches?: Batch[]; navigation: SessionNavigation; t: Translate
+export function AiSessions({ batches = [], navigation }: {
+  batches?: Batch[]; navigation: SessionNavigation
 }) {
+  const { t } = useApp()
   const { has, open } = navigation
-  const { confirm } = useModal(t)
+  const { confirm } = useModal()
   const recent = batches.slice(-3).reverse()
 
   const latest = recent[0]

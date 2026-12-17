@@ -1,12 +1,11 @@
 import React from 'react'
 import { appEl, useApp } from '@client/global'
-import type { Translate } from '@client/components/Controls'
 import { ReportType, type HealthReport, type LabReport, type ExaminationReport,
   type MedicalRecord, type PrescriptionItem, type PrescriptionReport } from '@host/types'
 import { isAbnormalFlag, reportMeta } from './reportModel'
 import { ReportTypeTag } from './ReportTypeTag'
 
-type Props<T> = { report: T; t: Translate }
+type Props<T> = { report: T }
 const fieldLabels = {
   date: '归档日期',
   reportNo: '报告编号',
@@ -84,22 +83,29 @@ const fieldLabels = {
 
 const hasText = (value?: string) => typeof value === 'string' && !!value.trim()
 
-function sections(data: object, keys: readonly (keyof typeof fieldLabels)[], t: Translate) {
-  return keys.filter(key => hasText(data[key])).map(key =>
-    <section key={key}><h3>{t(fieldLabels[key])}</h3><p>{data[key]}</p></section>)
+function useSections() {
+  const { t } = useApp()
+  return function sections(data: object, keys: readonly (keyof typeof fieldLabels)[]) {
+    return keys.filter(key => hasText(data[key])).map(key =>
+      <section key={key}><h3>{t(fieldLabels[key])}</h3><p>{data[key]}</p></section>)
+  }
 }
 
-function fields(data: object, keys: readonly (keyof typeof fieldLabels)[], t: Translate) {
-  return keys.map(key => {
-    const value = data[key]
-    const text = typeof value === 'boolean' ? t(value ? '是' : '否') : value
-    return hasText(text) && <div key={key}><dt>{t(fieldLabels[key])}</dt><dd>{text}</dd></div>
-  })
+function useFields() {
+  const { t } = useApp()
+  return function fields(data: object, keys: readonly (keyof typeof fieldLabels)[]) {
+    return keys.map(key => {
+      const value = data[key]
+      const text = typeof value === 'boolean' ? t(value ? '是' : '否') : value
+      return hasText(text) && <div key={key}><dt>{t(fieldLabels[key])}</dt><dd>{text}</dd></div>
+    })
+  }
 }
 
 const columns = ['name', 'abbr', 'result', 'unit', 'flag', 'refRange'] as const
 
-function LabDetail({ report, t }: Props<LabReport>) {
+function LabDetail({ report }: Props<LabReport>) {
+  const { t } = useApp()
   if (!report.items?.length) return null
   return <div className="report-table">
     <table>
@@ -112,32 +118,36 @@ function LabDetail({ report, t }: Props<LabReport>) {
   </div>
 }
 
-function ExamDetail({ report, t }: Props<ExaminationReport>) {
-  return <>{sections(report, ['part', 'resView', 'resDiag', 'resAdvice'], t)}</>
+function ExamDetail({ report }: Props<ExaminationReport>) {
+  const sections = useSections()
+  return <>{sections(report, ['part', 'resView', 'resDiag', 'resAdvice'])}</>
 }
 
-function Medicines({ items, t }: { items: PrescriptionItem[]; t: Translate }) {
+function Medicines({ items }: { items: PrescriptionItem[] }) {
+  const fields = useFields()
   return <>{items?.map((item, index) => {
     const usage = hasText(item.usage) ? item.usage
       : [item.dose, item.frequency, item.route, item.duration].filter(hasText).join(' ')
     return <article key={index}>
       <strong>{item.name}</strong>
       {usage && <p>{usage}</p>}
-      <dl>{fields(item, ['specification', 'quantity', 'notes'], t)}</dl>
+      <dl>{fields(item, ['specification', 'quantity', 'notes'])}</dl>
     </article>
   })}</>
 }
 
 // 病历中的处理意见仅在至少一项有内容时展示。
-function RecordDetail({ report, t }: Props<MedicalRecord>) {
+function RecordDetail({ report }: Props<MedicalRecord>) {
+  const sections = useSections()
+  const { t } = useApp()
   const diagnoses = report.diagnoses?.filter(hasText)
   const plan = report.plan
-  const before = plan ? sections(plan, ['examinations', 'labTests'], t) : []
-  const after = plan ? sections(plan, ['treatment', 'instructions'], t) : []
+  const before = plan ? sections(plan, ['examinations', 'labTests']) : []
+  const after = plan ? sections(plan, ['treatment', 'instructions']) : []
   const prescriptions = plan?.prescriptions
   return <>
     {sections(report, ['chiefComplaint', 'presentIllness', 'pastMedicalHistory', 'drugAllergyHistory',
-      'physicalExamination', 'auxiliaryExaminations'], t)}
+      'physicalExamination', 'auxiliaryExaminations'])}
     {!!diagnoses?.length && <section><h3>{t(`诊断`)}</h3>
       {diagnoses.map((value, index) => <p key={index}>{value}</p>)}
     </section>}
@@ -145,17 +155,18 @@ function RecordDetail({ report, t }: Props<MedicalRecord>) {
       <h3>{t(`处理意见`)}</h3>
       {before}
       {!!prescriptions?.length && <section><h3>{t(`处方明细`)}</h3>
-        <Medicines items={prescriptions} t={t} />
+        <Medicines items={prescriptions} />
       </section>}
       {after}
     </section>}
   </>
 }
 
-function PrescriptionDetail({ report, t }: Props<PrescriptionReport>) {
+function PrescriptionDetail({ report }: Props<PrescriptionReport>) {
+  const sections = useSections()
   return <>
-    <Medicines items={report.items} t={t} />
-    {sections(report, ['pharmacistAdvice'], t)}
+    <Medicines items={report.items} />
+    {sections(report, ['pharmacistAdvice'])}
   </>
 }
 
@@ -172,17 +183,19 @@ const extraFields = {
 } as const
 const itemFields = ['method', 'sample', 'lod', 'loq', 'notes'] as const
 
-function BasicInfo({ report, t }: Props<HealthReport>) {
+function BasicInfo({ report }: Props<HealthReport>) {
+  const fields = useFields()
+  const { t } = useApp()
   return <AntCollapse>
     <AntCollapse.Panel key="basic" title={t(`基础信息`)}>
       <dl>
-        <div><dt>{t(`类型`)}</dt><dd><ReportTypeTag type={report.type} t={t} /></dd></div>
-        {fields(report, commonFields, t)}
-        {fields(report, extraFields[report.type], t)}
+        <div><dt>{t(`类型`)}</dt><dd><ReportTypeTag type={report.type} /></dd></div>
+        {fields(report, commonFields)}
+        {fields(report, extraFields[report.type])}
       </dl>
       {report.type === ReportType.lab && report.items?.map((item, index) =>
         itemFields.some(key => hasText(item[key])) && <section key={index}>
-          <h3>{item.name}</h3><dl>{fields(item, itemFields, t)}</dl>
+          <h3>{item.name}</h3><dl>{fields(item, itemFields)}</dl>
         </section>)}
     </AntCollapse.Panel>
   </AntCollapse>
@@ -194,15 +207,15 @@ export function ReportDetail({ report, onClose }: { report: HealthReport; onClos
   const { color } = reportMeta[report.type]
   return <AntPopup visible getContainer={() => appEl} className="report-popup" mask={false}>
     <div className="report-heading" style={{ borderColor: color }}>
-      <h2>{report.name}</h2><ReportTypeTag type={report.type} t={t} />
+      <h2>{report.name}</h2><ReportTypeTag type={report.type} />
       <AntButton size="small" ref={button => button?.nativeElement?.focus({ preventScroll: true })} onClick={onClose}>{t(`关闭`)}</AntButton>
     </div>
     <div className="report-body">
-      {report.type === ReportType.lab && <LabDetail report={report} t={t} />}
-      {report.type === ReportType.exam && <ExamDetail report={report} t={t} />}
-      {report.type === ReportType.record && <RecordDetail report={report} t={t} />}
-      {report.type === ReportType.prescription && <PrescriptionDetail report={report} t={t} />}
-      <BasicInfo report={report} t={t} />
+      {report.type === ReportType.lab && <LabDetail report={report} />}
+      {report.type === ReportType.exam && <ExamDetail report={report} />}
+      {report.type === ReportType.record && <RecordDetail report={report} />}
+      {report.type === ReportType.prescription && <PrescriptionDetail report={report} />}
+      <BasicInfo report={report} />
     </div>
   </AntPopup>
 }

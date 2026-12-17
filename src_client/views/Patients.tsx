@@ -1,9 +1,9 @@
 import React, { useEffect, useId, useState } from 'react'
+import { useApp } from '@client/global'
 import { errorMessages } from '@client/messages'
 import type { Patient } from '@host/types'
 import { Progress, RequestError } from '@client/components/Controls'
 import { useModal } from '@client/hooks/useModal'
-import type { Translate } from '@client/components/Controls'
 import { loadPatients, usePatients } from '@client/store/patients'
 
 function operationId() {
@@ -11,12 +11,13 @@ function operationId() {
 }
 
 /** 患者管理页，展示患者列表，支持新增、删除和切换当前患者。 */
-export function Patients({ t }: { t: Translate }) {
+export function Patients() {
+  const { t } = useApp()
   const { data, loading, writing, failure, mutate, clearFailure } = usePatients()
   const formName = useId()
   const [form] = AntForm.useForm()
   const [adding, setAdding] = useState(false)
-  const { confirm } = useModal(t)
+  const { confirm } = useModal()
   const busy = loading || writing
   const nameInvalid = failure?.message === 'patientNameInvalid'
   const keyInvalid = failure?.message === 'patientKeyInvalid' || failure?.message === 'patientKeyExists'
@@ -117,7 +118,7 @@ export function Patients({ t }: { t: Translate }) {
           </AntForm>
         </AntCard>
       )}
-      {failure && (!adding || (!nameInvalid && !keyInvalid)) && <RequestError message={failure.message} retry={busy ? undefined : failure.retry} t={t} />}
+      {failure && (!adding || (!nameInvalid && !keyInvalid)) && <RequestError message={failure.message} retry={busy ? undefined : failure.retry} />}
       {writing && <Progress label={t(`正在保存本地变更…`)} />}
       <style>{styles}</style>
     </div>

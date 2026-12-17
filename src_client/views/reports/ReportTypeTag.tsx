@@ -1,16 +1,17 @@
 import React from 'react'
-import type { Translate } from '@client/components/Controls'
+import { useApp } from '@client/global'
 import type { ReportType } from '@host/types'
 import { reportMeta } from './reportModel'
 
-type Props = { type: ReportType; t: Translate } & (
+type Props = { type: ReportType } & (
   | { size?: 'mini' }
   | { size: 'small'; checked: boolean; onClick: () => void }
 )
 
 export function ReportTypeTag(props: Props) {
+  const { t } = useApp()
   const { color, label } = reportMeta[props.type]
-  const text = props.t(label)
+  const text = t(label)
   if (props.size === 'small') {
     const { checked, onClick } = props
     return <AntButton size="small" aria-pressed={checked} onClick={onClick}

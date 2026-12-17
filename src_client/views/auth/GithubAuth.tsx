@@ -1,7 +1,8 @@
 import React, { useId } from 'react'
-import type { Translate } from '@client/components/Controls'
+import { useApp } from '@client/global'
 
-export function GithubAuth({ t, busy, onAuthorize }: { t: Translate; busy: boolean; onAuthorize: (pat: string) => void }) {
+export function GithubAuth({ busy, onAuthorize }: { busy: boolean; onAuthorize: (pat: string) => void }) {
+  const { t } = useApp()
   const formName = useId()
   const [form] = AntForm.useForm()
 

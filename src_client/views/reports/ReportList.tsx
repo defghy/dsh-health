@@ -1,15 +1,15 @@
 import React, { useMemo, useRef, useState } from 'react'
 import enUS from 'antd-mobile/es/locales/en-US'
 import zhCN from 'antd-mobile/es/locales/zh-CN'
-import type { Translate } from '@client/components/Controls'
-import { appEl } from '@client/global'
+import { appEl, useApp } from '@client/global'
 import type { HealthReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
 import { prepareReports, recentRange, reportTypes, shortDate, type DateRange } from './reportModel'
 import { ReportTypeTag } from './ReportTypeTag'
 
 /** 已归档的报告仅在本地排序、筛选和查看。 */
-export function ReportList({ reports, t }: { reports: HealthReport[]; t: Translate }) {
+export function ReportList({ reports }: { reports: HealthReport[] }) {
+  const { t } = useApp()
   const rows = useMemo(() => prepareReports(reports), [reports])
   const [range, setRange] = useState<DateRange | null>(recentRange)
   const [types, setTypes] = useState(reportTypes)
@@ -50,13 +50,13 @@ export function ReportList({ reports, t }: { reports: HealthReport[]; t: Transla
     <div className="report-types">
       {reportTypes.map(type => {
         const checked = types.includes(type)
-        return <ReportTypeTag key={type} type={type} t={t} size="small" checked={checked}
+        return <ReportTypeTag key={type} type={type} size="small" checked={checked}
           onClick={() => setTypes(checked ? types.filter(item => item !== type) : [...types, type])} />
       })}
     </div>
     {visible.map(({ id, report, time }) => {
       return <AntCard key={id} className="health-card report-card">
-        <div className="report-heading"><h2>{report.name}</h2><ReportTypeTag type={report.type} t={t} /></div>
+        <div className="report-heading"><h2>{report.name}</h2><ReportTypeTag type={report.type} /></div>
         <p className="health-muted">{time?.text ?? t(`时间未知`)}</p>
         <div className="health-actions">
           <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>

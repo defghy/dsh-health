@@ -16232,7 +16232,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			event.preventDefault();
 			if (!event.repeat) item.click();
 		}
-		function RequestError({ message, retry, t }) {
+		function RequestError({ message, retry }) {
+			const { t } = useApp();
 			return /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "health-feedback",
 				role: "alert"
@@ -16390,7 +16391,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return postJson("medical?action=reports");
 		}
 		// src_client/components/SyncFeedback.tsx
-		function SyncFeedback({ t }) {
+		function SyncFeedback() {
+			const { t } = useApp();
 			const [status, setStatus] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const [retrying, setRetrying] = (0, react$1.useState)(false);
@@ -16451,8 +16453,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				getContainer: () => appEl,
 				content: failure ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 					message: failure,
-					retry: retryAction,
-					t
+					retry: retryAction
 				}) : /* @__PURE__ */ react$1.default.createElement("span", { role: "status" }, label)
 			}, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				fill: "none",
@@ -16785,7 +16786,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				afterClose: () => container.remove()
 			};
 		}
-		function useModal(t) {
+		function useModal() {
+			const { t } = useApp();
 			const location = useLocation();
 			const closes = (0, react$1.useRef)(/* @__PURE__ */ new Set());
 			(0, react$1.useEffect)(() => {
@@ -16850,7 +16852,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			};
 		}
 		// src_client/views/auth/GithubAuth.tsx
-		function GithubAuth({ t, busy, onAuthorize }) {
+		function GithubAuth({ busy, onAuthorize }) {
+			const { t } = useApp();
 			const formName = (0, react$1.useId)();
 			const [form] = form_default.useForm();
 			function submit({ pat }) {
@@ -16893,11 +16896,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			if (result.ok === false) throw new BindingRequestError(result.error);
 			return result.workspace;
 		}
-		function WorkspaceStep({ onDone, onBindingChanged, t }) {
+		function WorkspaceStep({ onDone, onBindingChanged }) {
+			const { t } = useApp();
 			const [workspace, setWorkspace] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
 			const [busy, setBusy] = (0, react$1.useState)();
-			const { confirm } = useModal(t);
+			const { confirm } = useModal();
 			(0, react$1.useEffect)(() => {
 				load();
 			}, []);
@@ -16937,7 +16941,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const deleteTitle = t(`删除工作区`);
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, workspace && /* @__PURE__ */ react$1.default.createElement("p", null, t(`已登记工作区`), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, workspace.title)), workspace === null && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`登记后可在 DSH 工作区内使用健康管理技能。`)), busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), workspace === void 0 && !error && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取工作区登记…`) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: error,
-				t,
 				retry
 			}), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, workspace === null && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				disabled: !!busy || error === "bindingChanged",
@@ -16959,7 +16962,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			2: "第 2 步 · 绑定仓库",
 			3: "第 3 步 · 工作区登记（可选）"
 		};
-		function GithubBinding({ t, initialStep, onDone, onBindingChanged }) {
+		function GithubBinding({ initialStep, onDone, onBindingChanged }) {
+			const { t } = useApp();
 			const binding = useGithub((state) => state.binding);
 			const authorizePat = useGithub((state) => state.authorizePat);
 			const readRepositoryBinding = useGithub((state) => state.readRepositoryBinding);
@@ -16975,7 +16979,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const [busy, setBusy] = (0, react$1.useState)();
 			const [download, setDownload] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
-			const { confirm } = useModal(t);
+			const { confirm } = useModal();
 			const [requiresDisconnect, setRequiresDisconnect] = (0, react$1.useState)(false);
 			const [discovery, setDiscovery] = (0, react$1.useState)();
 			const lookupVersion = (0, react$1.useRef)(0);
@@ -17080,17 +17084,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				disabled: !!busy,
 				onClick: () => enterStep(2)
 			}, t(`继续`)))) : /* @__PURE__ */ react$1.default.createElement(GithubAuth, {
-				t,
 				busy: !!busy,
 				onAuthorize: authorize
 			})), step === 2 && /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, repository ? /* @__PURE__ */ react$1.default.createElement("dl", { className: "health-repository-details" }, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`health 远程仓库地址`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement("a", {
 				href: remoteRepositoryUrl,
 				target: "_blank",
 				rel: "noreferrer"
-			}, remoteRepositoryUrl)), /* @__PURE__ */ react$1.default.createElement("dt", null, t(`项目本地地址`)), /* @__PURE__ */ react$1.default.createElement("dd", null, repository.localProjectPath)) : /* @__PURE__ */ react$1.default.createElement("h2", null, fixedRepository), canChangeRepository ? /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, !repository && !error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: "bindingRequiresDisconnect",
-				t
-			}), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, remoteRepositoryUrl)), /* @__PURE__ */ react$1.default.createElement("dt", null, t(`项目本地地址`)), /* @__PURE__ */ react$1.default.createElement("dd", null, repository.localProjectPath)) : /* @__PURE__ */ react$1.default.createElement("h2", null, fixedRepository), canChangeRepository ? /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, !repository && !error && /* @__PURE__ */ react$1.default.createElement(RequestError, { message: "bindingRequiresDisconnect" }), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "danger",
 				fill: "outline",
 				disabled: !!busy,
@@ -17101,8 +17101,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				onClick: () => enterStep(3)
 			}, t(`继续`)))) : discovery?.error ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: discovery.error,
-				retry: recover(discovery.error) ?? retryLookup,
-				t
+				retry: recover(discovery.error) ?? retryLookup
 			}) : discovery?.available === void 0 ? !busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(repositoryChecked ? "正在查找 health 仓库…" : "正在检查仓库绑定…") }) : /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(discovery.available ? "找到 health 仓库，可以下载到本地。" : "未找到可访问的 health 仓库。可以检查 PAT 的仓库访问权限，或创建私有仓库。")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				disabled: !!busy,
@@ -17110,16 +17109,14 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, t(discovery.available ? "选择" : "新建"))))), step === 3 && repository && /* @__PURE__ */ react$1.default.createElement(WorkspaceStep, {
 				key: repository.id,
 				onDone,
-				onBindingChanged,
-				t
+				onBindingChanged
 			}), busy === downloadLabel ? /* @__PURE__ */ react$1.default.createElement("div", { className: "health-download" }, /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, download?.message ?? t(busy)), /* @__PURE__ */ react$1.default.createElement("progress", {
 				"aria-label": t(busy),
 				max: 100,
 				value: download?.percent
 			})) : busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: error,
-				retry: recover(error),
-				t
+				retry: recover(error)
 			})), cleanup && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
@@ -17144,7 +17141,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 `;
 		// src_client/views/auth/BindingPage.tsx
 		/** GitHub 绑定页，从「我的」进入时先刷新绑定状态，再显示绑定流程。 */
-		function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }) {
+		function BindingPage({ fromMe, initialStep, onDone, onBindingChanged }) {
+			const { t } = useApp();
 			const hasBinding = useGithub((state) => !!state.binding);
 			const readBinding = useGithub((state) => state.readBinding);
 			const [checked, setChecked] = (0, react$1.useState)(!fromMe);
@@ -17164,15 +17162,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			function renderContent() {
 				if (error) return /* @__PURE__ */ react$1.default.createElement(RequestError, {
 					message: error,
-					retry: () => void load(),
-					t
+					retry: () => void load()
 				});
 				else if (!checked) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在检查 GitHub 授权和仓库…`) });
 				else return /* @__PURE__ */ react$1.default.createElement(GithubBinding, {
 					initialStep,
 					onDone,
-					onBindingChanged,
-					t
+					onBindingChanged
 				});
 			}
 			if (!hasBinding && !fromMe) return /* @__PURE__ */ react$1.default.createElement(Navigate, {
@@ -17186,12 +17182,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 		}
 		/** 患者管理页，展示患者列表，支持新增、删除和切换当前患者。 */
-		function Patients({ t }) {
+		function Patients() {
+			const { t } = useApp();
 			const { data, loading, writing, failure, mutate, clearFailure } = usePatients();
 			const formName = (0, react$1.useId)();
 			const [form] = form_default.useForm();
 			const [adding, setAdding] = (0, react$1.useState)(false);
-			const { confirm } = useModal(t);
+			const { confirm } = useModal();
 			const busy = loading || writing;
 			const nameInvalid = failure?.message === "patientNameInvalid";
 			const keyInvalid = failure?.message === "patientKeyInvalid" || failure?.message === "patientKeyExists";
@@ -17310,8 +17307,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				autoCorrect: "off"
 			})))), failure && (!adding || !nameInvalid && !keyInvalid) && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: failure.message,
-				retry: busy ? void 0 : failure.retry,
-				t
+				retry: busy ? void 0 : failure.retry
 			}), writing && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在保存本地变更…`) }), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
 		}
 		var styles$1 = `
@@ -17321,7 +17317,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 `;
 		// src_client/views/Startup.tsx
 		/** 启动检查页，读取 GitHub 绑定状态并跳转到报告页或对应的绑定步骤。 */
-		function Startup({ enteringPanel, refresh, t }) {
+		function Startup({ enteringPanel, refresh }) {
+			const { t } = useApp();
 			const navigate = useNavigate();
 			const initialize = useGithub((state) => state.initialize);
 			const readBinding = useGithub((state) => state.readBinding);
@@ -17348,15 +17345,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, error ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: error,
-				retry: () => void start(),
-				t
+				retry: () => void start()
 			}) : /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在检查 GitHub 授权和仓库…`) }));
 		}
 		// src_client/views/TabMe.css?inline
 		var TabMe_default = ".health-panel {\n  .health-menu {\n    --adm-card-padding-inline: 0px;\n    --adm-card-body-padding-block: 0px;\n  }\n\n  .health-menu .adm-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 16px;\n    --padding-right: 16px;\n    --font-size: 16px;\n  }\n\n  .health-menu .adm-list-body { border-radius: var(--adm-card-border-radius); }\n  .health-menu .adm-list-item-content { min-height: 52px; }\n  .health-menu .adm-list-item-content-extra { overflow-wrap: anywhere; }\n}\n";
 		// src_client/views/TabMe.tsx
 		/** 「我的」页，提供患者管理和 GitHub 绑定入口。 */
-		function TabMe({ t }) {
+		function TabMe() {
+			const { t } = useApp();
 			const navigate = useNavigate();
 			const githubLogin = useGithub((state) => state.binding?.user?.login);
 			return /* @__PURE__ */ react$1.default.createElement("div", {
@@ -18247,8 +18244,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		// src_client/views/reports/ReportTypeTag.tsx
 		function ReportTypeTag(props) {
+			const { t } = useApp();
 			const { color, label } = reportMeta[props.type];
-			const text = props.t(label);
+			const text = t(label);
 			if (props.size === "small") {
 				const { checked, onClick } = props;
 				return /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -18340,15 +18338,21 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			pharmacistAdvice: "药师提示"
 		};
 		var hasText = (value) => typeof value === "string" && !!value.trim();
-		function sections(data, keys, t) {
-			return keys.filter((key) => hasText(data[key])).map((key) => /* @__PURE__ */ react$1.default.createElement("section", { key }, /* @__PURE__ */ react$1.default.createElement("h3", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("p", null, data[key])));
+		function useSections() {
+			const { t } = useApp();
+			return function sections(data, keys) {
+				return keys.filter((key) => hasText(data[key])).map((key) => /* @__PURE__ */ react$1.default.createElement("section", { key }, /* @__PURE__ */ react$1.default.createElement("h3", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("p", null, data[key])));
+			};
 		}
-		function fields(data, keys, t) {
-			return keys.map((key) => {
-				const value = data[key];
-				const text = typeof value === "boolean" ? t(value ? "是" : "否") : value;
-				return hasText(text) && /* @__PURE__ */ react$1.default.createElement("div", { key }, /* @__PURE__ */ react$1.default.createElement("dt", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("dd", null, text));
-			});
+		function useFields() {
+			const { t } = useApp();
+			return function fields(data, keys) {
+				return keys.map((key) => {
+					const value = data[key];
+					const text = typeof value === "boolean" ? t(value ? "是" : "否") : value;
+					return hasText(text) && /* @__PURE__ */ react$1.default.createElement("div", { key }, /* @__PURE__ */ react$1.default.createElement("dt", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("dd", null, text));
+				});
+			};
 		}
 		var columns = [
 			"name",
@@ -18358,22 +18362,25 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"flag",
 			"refRange"
 		];
-		function LabDetail({ report, t }) {
+		function LabDetail({ report }) {
+			const { t } = useApp();
 			if (!report.items?.length) return null;
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "report-table" }, /* @__PURE__ */ react$1.default.createElement("table", null, /* @__PURE__ */ react$1.default.createElement("thead", null, /* @__PURE__ */ react$1.default.createElement("tr", null, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("th", { key }, t(fieldLabels[key]))))), /* @__PURE__ */ react$1.default.createElement("tbody", null, report.items.map((item, index) => /* @__PURE__ */ react$1.default.createElement("tr", {
 				key: index,
 				className: isAbnormalFlag(item.flag) ? "report-abnormal" : void 0
 			}, columns.map((key) => /* @__PURE__ */ react$1.default.createElement("td", { key }, hasText(item[key]) ? item[key] : "—")))))));
 		}
-		function ExamDetail({ report, t }) {
+		function ExamDetail({ report }) {
+			const sections = useSections();
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, sections(report, [
 				"part",
 				"resView",
 				"resDiag",
 				"resAdvice"
-			], t));
+			]));
 		}
-		function Medicines({ items, t }) {
+		function Medicines({ items }) {
+			const fields = useFields();
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, items?.map((item, index) => {
 				const usage = hasText(item.usage) ? item.usage : [
 					item.dose,
@@ -18385,14 +18392,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					"specification",
 					"quantity",
 					"notes"
-				], t)));
+				])));
 			}));
 		}
-		function RecordDetail({ report, t }) {
+		function RecordDetail({ report }) {
+			const sections = useSections();
+			const { t } = useApp();
 			const diagnoses = report.diagnoses?.filter(hasText);
 			const plan = report.plan;
-			const before = plan ? sections(plan, ["examinations", "labTests"], t) : [];
-			const after = plan ? sections(plan, ["treatment", "instructions"], t) : [];
+			const before = plan ? sections(plan, ["examinations", "labTests"]) : [];
+			const after = plan ? sections(plan, ["treatment", "instructions"]) : [];
 			const prescriptions = plan?.prescriptions;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, sections(report, [
 				"chiefComplaint",
@@ -18401,16 +18410,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"drugAllergyHistory",
 				"physicalExamination",
 				"auxiliaryExaminations"
-			], t), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), !!(before.length || prescriptions?.length || after.length) && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), before, !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, {
-				items: prescriptions,
-				t
-			})), after));
+			]), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), !!(before.length || prescriptions?.length || after.length) && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), before, !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: prescriptions })), after));
 		}
-		function PrescriptionDetail({ report, t }) {
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, {
-				items: report.items,
-				t
-			}), sections(report, ["pharmacistAdvice"], t));
+		function PrescriptionDetail({ report }) {
+			const sections = useSections();
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, { items: report.items }), sections(report, ["pharmacistAdvice"]));
 		}
 		var commonFields = [
 			"date",
@@ -18472,14 +18476,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"loq",
 			"notes"
 		];
-		function BasicInfo({ report, t }) {
+		function BasicInfo({ report }) {
+			const fields = useFields();
+			const { t } = useApp();
 			return /* @__PURE__ */ react$1.default.createElement(collapse_default, null, /* @__PURE__ */ react$1.default.createElement(collapse_default.Panel, {
 				key: "basic",
 				title: t(`基础信息`)
-			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`类型`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, {
-				type: report.type,
-				t
-			}))), fields(report, commonFields, t), fields(report, extraFields[report.type], t)), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields, t))))));
+			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`类型`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }))), fields(report, commonFields), fields(report, extraFields[report.type])), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields))))));
 		}
 		function ReportDetail({ report, onClose }) {
 			const { t } = useApp();
@@ -18492,33 +18495,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "report-heading",
 				style: { borderColor: color }
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, {
-				type: report.type,
-				t
-			}), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				ref: (button) => button?.nativeElement?.focus({ preventScroll: true }),
 				onClick: onClose
-			}, t(`关闭`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, report.type === ReportType.lab && /* @__PURE__ */ react$1.default.createElement(LabDetail, {
-				report,
-				t
-			}), report.type === ReportType.exam && /* @__PURE__ */ react$1.default.createElement(ExamDetail, {
-				report,
-				t
-			}), report.type === ReportType.record && /* @__PURE__ */ react$1.default.createElement(RecordDetail, {
-				report,
-				t
-			}), report.type === ReportType.prescription && /* @__PURE__ */ react$1.default.createElement(PrescriptionDetail, {
-				report,
-				t
-			}), /* @__PURE__ */ react$1.default.createElement(BasicInfo, {
-				report,
-				t
-			})));
+			}, t(`关闭`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, report.type === ReportType.lab && /* @__PURE__ */ react$1.default.createElement(LabDetail, { report }), report.type === ReportType.exam && /* @__PURE__ */ react$1.default.createElement(ExamDetail, { report }), report.type === ReportType.record && /* @__PURE__ */ react$1.default.createElement(RecordDetail, { report }), report.type === ReportType.prescription && /* @__PURE__ */ react$1.default.createElement(PrescriptionDetail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
 		}
 		// src_client/views/reports/ReportList.tsx
 		/** 已归档的报告仅在本地排序、筛选和查看。 */
-		function ReportList({ reports, t }) {
+		function ReportList({ reports }) {
+			const { t } = useApp();
 			const rows = (0, react$1.useMemo)(() => prepareReports(reports), [reports]);
 			const [range, setRange] = (0, react$1.useState)(recentRange);
 			const [types, setTypes] = (0, react$1.useState)(reportTypes);
@@ -18571,7 +18557,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, {
 					key: type,
 					type,
-					t,
 					size: "small",
 					checked,
 					onClick: () => setTypes(checked ? types.filter((item) => item !== type) : [...types, type])
@@ -18580,10 +18565,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return /* @__PURE__ */ react$1.default.createElement(card_default, {
 					key: id,
 					className: "health-card report-card"
-				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-heading" }, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, {
-					type: report.type,
-					t
-				})), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, time?.text ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-heading" }, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type })), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, time?.text ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 					size: "mini",
 					disabled: true
 				}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -18605,12 +18587,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		// src_client/views/reports/TabMedInfo.css?inline
 		var TabMedInfo_default = ".health-panel {\n  .report-dates .adm-button { padding-inline: 8px; }\n  .report-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }\n  .report-types .adm-button { padding-inline: 2px; }\n  .report-card .health-muted { margin-block: 6px 12px; }\n  .report-card .health-actions { justify-content: flex-end; }\n  .report-heading { display: flex; align-items: center; gap: 12px; }\n  .report-heading h2 { flex: 1; min-width: 0; }\n  .report-heading .adm-tag, .report-heading button { flex: none; }\n\n  /* 限制组件库的 fixed 弹层及遮罩在面板内。 */\n  .report-calendar, .report-popup {\n    position: absolute;\n    inset: 0;\n    contain: layout;\n    touch-action: auto !important;\n  }\n  &:has(.report-popup, .report-calendar) .health-main { overflow: hidden; }\n  .report-calendar .adm-popup-body { display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-footer { flex: none; }\n  .report-popup .adm-popup-body {\n    box-sizing: border-box;\n    height: 100%;\n    padding-top: var(--dsh-frame-top-clearance, 0px);\n    display: flex;\n    flex-direction: column;\n  }\n  .report-popup .report-heading {\n    flex: none;\n    padding: 12px 16px;\n    border-bottom: 2px solid;\n  }\n  .report-popup h2 { max-height: 4em; overflow-y: auto; }\n  .report-body {\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    overflow-wrap: anywhere;\n    padding: 16px 16px 32px;\n    line-height: 1.6;\n    font-size: var(--adm-font-size-7);\n\n    p, dd, strong { white-space: pre-wrap; }\n    h3 { margin: 0 0 4px; font-size: 1em; }\n    section, article { margin-bottom: 16px; }\n    section section { margin: 8px 0 0 12px; }\n    dl, dd { margin: 0; }\n    dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }\n    dt { color: var(--adm-color-text-secondary); }\n  }\n  .report-table {\n    overflow-x: auto;\n    margin-bottom: 16px;\n    font-size: var(--adm-font-size-5);\n\n    table { border-collapse: collapse; width: 100%; }\n    th, td { padding: 8px; text-align: start; white-space: pre; border-bottom: 1px solid var(--adm-color-border); }\n    th { background: var(--adm-color-fill-content); }\n    .report-abnormal { background: rgba(255, 49, 65, .12); }\n  }\n}\n";
 		// src_client/views/reports/TabMedInfo.tsx
-		function TabMedInfo({ t }) {
+		function TabMedInfo() {
+			const { t } = useApp();
 			const { data, failure, loading } = usePatients();
 			if (failure) return /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				...failure,
-				retry: failure.retry ?? loadPatients,
-				t
+				retry: failure.retry ?? loadPatients
 			});
 			if (loading || !data) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取患者档案…`) });
 			if (!data.current) {
@@ -18620,11 +18602,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(PatientReports, {
 				key: data.bindingId + "/" + data.current.key,
 				bindingId: data.bindingId,
-				patientKey: data.current.key,
-				t
+				patientKey: data.current.key
 			});
 		}
-		function PatientReports({ bindingId, patientKey, t }) {
+		function PatientReports({ bindingId, patientKey }) {
+			const { t } = useApp();
 			const navigate = useNavigate();
 			const [reports, setReports] = (0, react$1.useState)();
 			const [error, setError] = (0, react$1.useState)();
@@ -18655,8 +18637,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			]);
 			if (error) return /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: error,
-				retry: () => setAttempt(attempt + 1),
-				t
+				retry: () => setAttempt(attempt + 1)
 			});
 			if (!reports) return /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取报告…`) });
 			if (!reports.length) return /* @__PURE__ */ react$1.default.createElement(error_block_default, {
@@ -18664,10 +18645,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				title: t(`暂无报告`),
 				description: null
 			});
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("style", null, TabMedInfo_default), /* @__PURE__ */ react$1.default.createElement(ReportList, {
-				reports,
-				t
-			}));
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("style", null, TabMedInfo_default), /* @__PURE__ */ react$1.default.createElement(ReportList, { reports }));
 		}
 		// src_client/views/upload-med/AiSessions.tsx
 		var batchLabels = {
@@ -18676,9 +18654,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			completed: "已结束",
 			interrupted: "异常结束"
 		};
-		function AiSessions({ batches = [], navigation, t }) {
+		function AiSessions({ batches = [], navigation }) {
+			const { t } = useApp();
 			const { has, open } = navigation;
-			const { confirm } = useModal(t);
+			const { confirm } = useModal();
 			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
 			const active = recent.find((batch) => batch.state === "starting" || batch.state === "running");
@@ -18795,7 +18774,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"application/pdf": [".pdf"]
 			} }]
 		};
-		function TabUploadMed({ t, sessionNavigation }) {
+		function TabUploadMed({ sessionNavigation }) {
+			const { t } = useApp();
 			const [status, setStatus] = (0, react$1.useState)();
 			const [statusError, setStatusError] = (0, react$1.useState)();
 			const [progress, setProgress] = (0, react$1.useState)();
@@ -18916,7 +18896,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				}
 			}
 			const uploadDisabled = !status?.current || !!statusError || !!progress;
-			const { confirm, alert } = useModal(t);
+			const { confirm, alert } = useModal();
 			function confirmFolder(count, duplicates, name) {
 				const title = t(`批量导入医疗报告`);
 				const summary = t(`待处理文件 {count} 个，重复文件 {duplicates} 个。`).replace("{count}", String(count)).replace("{duplicates}", String(duplicates));
@@ -18947,17 +18927,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				size: "small",
 				disabled: uploadDisabled,
 				onClick: () => void uploadFiles(true)
-			}, t(`文件夹`))), progress && /* @__PURE__ */ react$1.default.createElement(Progress, { label: progress }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: feedback.error,
-				t
-			}) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t(`已提交`), " ", feedback.uploaded, " · ", t(`重复`), " ", feedback.duplicates, " · ", t(`失败`), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			}, t(`文件夹`))), progress && /* @__PURE__ */ react$1.default.createElement(Progress, { label: progress }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, { message: feedback.error }) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t(`已提交`), " ", feedback.uploaded, " · ", t(`重复`), " ", feedback.duplicates, " · ", t(`失败`), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: statusError,
-				retry: () => refresh.current(),
-				t
+				retry: () => refresh.current()
 			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取解析状态…`) })), /* @__PURE__ */ react$1.default.createElement(AiSessions, {
 				batches: status?.batches,
-				navigation: sessionNavigation,
-				t
+				navigation: sessionNavigation
 			}), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
@@ -18991,7 +18966,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function HealthPanel(props) {
 			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-wrap" }, /* @__PURE__ */ react$1.default.createElement(HealthApp, props)));
 		}
-		function HealthApp({ t, sessionNavigation }) {
+		function HealthApp({ sessionNavigation }) {
+			const { t } = useApp();
 			const location = useLocation();
 			const navigate = useNavigate();
 			const repository = useGithub((state) => state.binding?.repository);
@@ -19014,15 +18990,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				onClick: () => navigate(-1)
 			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", null, t(title)), repository && /* @__PURE__ */ react$1.default.createElement(CurrentPatientLink, {
 				key: repository.id,
-				t,
 				active: path === "/me/patients"
 			})), /* @__PURE__ */ react$1.default.createElement(Routes, null, /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/",
 				element: /* @__PURE__ */ react$1.default.createElement(Startup, {
 					key: location.key,
 					enteringPanel: !!location.state?.enteringPanel,
-					refresh: !!location.state?.refresh,
-					t
+					refresh: !!location.state?.refresh
 				})
 			}), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/github-binding",
@@ -19031,31 +19005,26 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					fromMe,
 					initialStep: location.state?.step ?? 1,
 					onDone: () => navigate("/records", { replace: true }),
-					onBindingChanged,
-					t
+					onBindingChanged
 				})
 			}), /* @__PURE__ */ react$1.default.createElement(Route, { element: repository ? /* @__PURE__ */ react$1.default.createElement(BoundPanel, {
 				key: repository.id,
-				repository,
-				t
+				repository
 			}) : /* @__PURE__ */ react$1.default.createElement(Navigate, {
 				replace: true,
 				to: "/"
 			}) }, /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/records",
-				element: /* @__PURE__ */ react$1.default.createElement(TabMedInfo, { t })
+				element: /* @__PURE__ */ react$1.default.createElement(TabMedInfo, null)
 			}), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/upload",
-				element: /* @__PURE__ */ react$1.default.createElement(TabUploadMed, {
-					t,
-					sessionNavigation
-				})
+				element: /* @__PURE__ */ react$1.default.createElement(TabUploadMed, { sessionNavigation })
 			}), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/me",
-				element: /* @__PURE__ */ react$1.default.createElement(TabMe, { t })
+				element: /* @__PURE__ */ react$1.default.createElement(TabMe, null)
 			}), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "/me/patients",
-				element: /* @__PURE__ */ react$1.default.createElement(Patients, { t })
+				element: /* @__PURE__ */ react$1.default.createElement(Patients, null)
 			})), /* @__PURE__ */ react$1.default.createElement(Route, {
 				path: "*",
 				element: /* @__PURE__ */ react$1.default.createElement(Navigate, {
@@ -19064,7 +19033,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				})
 			})));
 		}
-		function CurrentPatientLink({ t, active }) {
+		function CurrentPatientLink({ active }) {
+			const { t } = useApp();
 			const { data, failure } = usePatients();
 			(0, react$1.useEffect)(() => {
 				loadPatients();
@@ -19079,13 +19049,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				title: `${label} · ${name}`
 			}, /* @__PURE__ */ react$1.default.createElement("span", null, label), /* @__PURE__ */ react$1.default.createElement("strong", null, name));
 		}
-		function BoundPanel({ repository, t }) {
+		function BoundPanel({ repository }) {
+			const { t } = useApp();
 			const { pathname } = useLocation();
 			const navigate = useNavigate();
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(Outlet, null))), /* @__PURE__ */ react$1.default.createElement(SyncFeedback, {
-				key: repository.localProjectPath,
-				t
-			}), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react$1.default.createElement("nav", {
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-main" }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(Outlet, null))), /* @__PURE__ */ react$1.default.createElement(SyncFeedback, { key: repository.localProjectPath }), tabs.some((tab) => tab.path === pathname) && /* @__PURE__ */ react$1.default.createElement("nav", {
 				className: "health-nav",
 				"aria-label": t(`医疗报告管理导航`),
 				onKeyDown: activateKeyboardAction
@@ -34686,10 +34654,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				ctx,
 				t,
 				sessionNavigation
-			} }, /* @__PURE__ */ react$1.default.createElement(HealthPanel, {
-				t,
-				sessionNavigation
-			}))));
+			} }, /* @__PURE__ */ react$1.default.createElement(HealthPanel, { sessionNavigation }))));
 			ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
 				name: "sidebar.panellist",
 				id: panelId,
