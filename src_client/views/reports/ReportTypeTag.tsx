@@ -14,11 +14,13 @@ export function ReportTypeTag(props: Props) {
   const text = t(label)
   if (props.size === 'small') {
     const { checked, onClick } = props
-    return <AntButton size="small" aria-pressed={checked} onClick={onClick}
-      style={{ '--border-color': color, '--background-color': checked ? color : 'transparent',
-        '--text-color': checked ? '#fff' : color }}>
-      {checked && '✓ '}{text}
-    </AntButton>
+    return (
+        <AntButton size="mini" aria-pressed={checked} onClick={onClick}
+        style={{ '--border-color': color, '--background-color': checked ? color : 'transparent',
+            '--text-color': checked ? '#fff' : color }}>
+        {checked && '✓ '}{text}
+        </AntButton>
+    )
   }
   return <AntTag color={color}>{text}</AntTag>
 }

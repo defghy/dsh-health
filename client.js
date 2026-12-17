@@ -18250,7 +18250,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			if (props.size === "small") {
 				const { checked, onClick } = props;
 				return /* @__PURE__ */ react$1.default.createElement(button_default, {
-					size: "small",
+					size: "mini",
 					"aria-pressed": checked,
 					onClick,
 					style: {
