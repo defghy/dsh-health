@@ -124,7 +124,14 @@ const css = `
         .adm-button { width: 28px; height: 28px; min-height: 0; padding: 0; font-size: 22px; }
       }
 
-      h2 { max-height: 4em; overflow-y: auto; }
+      .report-title {
+        display: block;
+        max-height: 4em;
+        overflow-y: auto;
+
+        .adm-tag { float: left; margin: 2px 8px 0 0; }
+      }
+      h2 { max-height: none; overflow: visible; }
     }
     &:has(.report-popup) .health-main { overflow: hidden; }
 
