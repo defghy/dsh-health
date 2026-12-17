@@ -56,7 +56,10 @@ export function ReportList({ reports }: { reports: HealthReport[] }) {
     </div>
     {visible.map(({ id, report, time }) => {
       return <AntCard key={id} className="health-card report-card">
-        <div className="report-heading"><h2>{report.name}</h2><ReportTypeTag type={report.type} /></div>
+        <div className="report-title">
+          <ReportTypeTag type={report.type} />
+          <h2>{report.name}</h2>
+        </div>
         <p className="health-muted">{time?.text ?? t(`时间未知`)}</p>
         <div className="health-actions">
           <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>

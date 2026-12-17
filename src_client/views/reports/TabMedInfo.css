@@ -4,9 +4,9 @@
   .report-types .adm-button { padding-inline: 2px; }
   .report-card .health-muted { margin-block: 6px 12px; }
   .report-card .health-actions { justify-content: flex-end; }
-  .report-heading { display: flex; align-items: center; gap: 12px; }
-  .report-heading h2 { flex: 1; min-width: 0; }
-  .report-heading .adm-tag, .report-heading button { flex: none; }
+  .report-heading, .report-title { display: flex; align-items: center; gap: 8px; }
+  .report-title, .report-title h2 { flex: 1; min-width: 0; }
+  .report-title .adm-tag, .report-heading button { flex: none; }
 
   /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
   .report-calendar, .report-popup {
@@ -28,8 +28,10 @@
   }
   .report-popup .report-heading {
     flex: none;
-    padding: 12px 16px;
+    padding: 6px 4px;
     border-bottom: 2px solid;
+
+    .adm-button { width: 44px; height: 44px; padding: 0; font-size: 22px; }
   }
   .report-popup h2 { max-height: 4em; overflow-y: auto; }
   .report-body {

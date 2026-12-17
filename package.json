@@ -49,6 +49,7 @@
     "@types/react-dom": "~19.3",
     "@types/wicg-file-system-access": "^2023.10.7",
     "antd-mobile": "^5.43.0",
+    "antd-mobile-icons": "^0.3.0",
     "date-fns": "^4.4.0",
     "es-toolkit": "^1.54.0",
     "eruda": "3.4.3",

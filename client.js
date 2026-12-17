@@ -3977,6 +3977,38 @@ window.__ModuleLoader__.load({
 				fillRule: "nonzero"
 			}))));
 		}
+		// node_modules/.pnpm/antd-mobile-icons@0.3.0/node_modules/antd-mobile-icons/es/LeftOutline.js
+		function LeftOutline(props) {
+			return /*#__PURE__*/ react.createElement("svg", Object.assign({
+				width: "1em",
+				height: "1em",
+				viewBox: "0 0 48 48",
+				xmlns: "http://www.w3.org/2000/svg",
+				xmlnsXlink: "http://www.w3.org/1999/xlink"
+			}, props, {
+				style: Object.assign({ verticalAlign: "-0.125em" }, props.style),
+				className: ["antd-mobile-icon", props.className].filter(Boolean).join(" ")
+			}), /*#__PURE__*/ react.createElement("g", {
+				id: "LeftOutline-LeftOutline",
+				stroke: "none",
+				strokeWidth: 1,
+				fill: "none",
+				fillRule: "evenodd"
+			}, /*#__PURE__*/ react.createElement("g", { id: "LeftOutline-编组" }, /*#__PURE__*/ react.createElement("rect", {
+				id: "LeftOutline-矩形",
+				fill: "#FFFFFF",
+				opacity: 0,
+				x: 0,
+				y: 0,
+				width: 48,
+				height: 48
+			}), /*#__PURE__*/ react.createElement("path", {
+				d: "M31.7053818,5.11219264 L13.5234393,22.6612572 L13.5234393,22.6612572 C12.969699,23.2125856 12.9371261,24.0863155 13.4257204,24.6755735 L13.5234393,24.7825775 L31.7045714,42.8834676 C31.7795345,42.9580998 31.8810078,43 31.9867879,43 L35.1135102,43 C35.3344241,43 35.5135102,42.8209139 35.5135102,42.6 C35.5135102,42.4936115 35.4711279,42.391606 35.3957362,42.316542 L16.7799842,23.7816937 L16.7799842,23.7816937 L35.3764658,5.6866816 C35.5347957,5.53262122 35.5382568,5.27937888 35.3841964,5.121049 C35.3088921,5.04365775 35.205497,5 35.0975148,5 L31.9831711,5 C31.8795372,5 31.7799483,5.04022164 31.7053818,5.11219264 Z",
+				id: "LeftOutline-路径",
+				fill: "currentColor",
+				fillRule: "nonzero"
+			}))));
+		}
 		// node_modules/.pnpm/antd-mobile-icons@0.3.0/node_modules/antd-mobile-icons/es/QuestionCircleOutline.js
 		function QuestionCircleOutline(props) {
 			return /*#__PURE__*/ react.createElement("svg", Object.assign({
@@ -18508,11 +18540,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "report-heading",
 				style: { borderColor: color }
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement(button_default, {
-				size: "small",
-				ref: (button) => button?.nativeElement?.focus({ preventScroll: true }),
+			}, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				fill: "none",
+				"aria-label": t(`返回`),
 				onClick: onClose
-			}, t(`关闭`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
+			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
 		}
 		// src_client/views/reports/ReportList.tsx
 		/** 已归档的报告仅在本地排序、筛选和查看。 */
@@ -18578,7 +18610,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return /* @__PURE__ */ react$1.default.createElement(card_default, {
 					key: id,
 					className: "health-card report-card"
-				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-heading" }, /* @__PURE__ */ react$1.default.createElement("h2", null, report.name), /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type })), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, time?.text ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				}, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTypeTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name)), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, time?.text ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 					size: "mini",
 					disabled: true
 				}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -18598,7 +18630,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}));
 		}
 		// src_client/views/reports/TabMedInfo.css?inline
-		var TabMedInfo_default = ".health-panel {\n  .report-dates .adm-button { padding-inline: 8px; }\n  .report-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }\n  .report-types .adm-button { padding-inline: 2px; }\n  .report-card .health-muted { margin-block: 6px 12px; }\n  .report-card .health-actions { justify-content: flex-end; }\n  .report-heading { display: flex; align-items: center; gap: 12px; }\n  .report-heading h2 { flex: 1; min-width: 0; }\n  .report-heading .adm-tag, .report-heading button { flex: none; }\n\n  /* 限制组件库的 fixed 弹层及遮罩在面板内。 */\n  .report-calendar, .report-popup {\n    position: absolute;\n    inset: 0;\n    contain: layout;\n    touch-action: auto !important;\n  }\n  &:has(.report-popup, .report-calendar) .health-main { overflow: hidden; }\n  .report-calendar .adm-popup-body { display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-footer { flex: none; }\n  .report-popup .adm-popup-body {\n    box-sizing: border-box;\n    height: 100%;\n    padding-top: var(--dsh-frame-top-clearance, 0px);\n    display: flex;\n    flex-direction: column;\n  }\n  .report-popup .report-heading {\n    flex: none;\n    padding: 12px 16px;\n    border-bottom: 2px solid;\n  }\n  .report-popup h2 { max-height: 4em; overflow-y: auto; }\n  .report-body {\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    overflow-wrap: anywhere;\n    padding: 16px 16px 32px;\n    line-height: 1.6;\n    font-size: var(--adm-font-size-7);\n\n    p, dd, strong { white-space: pre-wrap; }\n    h3 { margin: 0 0 4px; font-size: 1em; }\n    section, article { margin-bottom: 16px; }\n    section section { margin: 8px 0 0 12px; }\n    dl, dd { margin: 0; }\n    dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }\n    dt { color: var(--adm-color-text-secondary); }\n  }\n  .report-table {\n    overflow-x: auto;\n    margin-bottom: 16px;\n    font-size: var(--adm-font-size-5);\n\n    table { border-collapse: collapse; width: 100%; }\n    th, td { padding: 8px; text-align: start; white-space: pre; border-bottom: 1px solid var(--adm-color-border); }\n    th { background: var(--adm-color-fill-content); }\n    .report-abnormal { background: rgba(255, 49, 65, .12); }\n  }\n}\n";
+		var TabMedInfo_default = ".health-panel {\n  .report-dates .adm-button { padding-inline: 8px; }\n  .report-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }\n  .report-types .adm-button { padding-inline: 2px; }\n  .report-card .health-muted { margin-block: 6px 12px; }\n  .report-card .health-actions { justify-content: flex-end; }\n  .report-heading, .report-title { display: flex; align-items: center; gap: 8px; }\n  .report-title, .report-title h2 { flex: 1; min-width: 0; }\n  .report-title .adm-tag, .report-heading button { flex: none; }\n\n  /* 限制组件库的 fixed 弹层及遮罩在面板内。 */\n  .report-calendar, .report-popup {\n    position: absolute;\n    inset: 0;\n    contain: layout;\n    touch-action: auto !important;\n  }\n  &:has(.report-popup, .report-calendar) .health-main { overflow: hidden; }\n  .report-calendar .adm-popup-body { display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }\n  .report-calendar .adm-calendar-picker-footer { flex: none; }\n  .report-popup .adm-popup-body {\n    box-sizing: border-box;\n    height: 100%;\n    padding-top: var(--dsh-frame-top-clearance, 0px);\n    display: flex;\n    flex-direction: column;\n  }\n  .report-popup .report-heading {\n    flex: none;\n    padding: 6px 4px;\n    border-bottom: 2px solid;\n\n    .adm-button { width: 44px; height: 44px; padding: 0; font-size: 22px; }\n  }\n  .report-popup h2 { max-height: 4em; overflow-y: auto; }\n  .report-body {\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    overflow-wrap: anywhere;\n    padding: 16px 16px 32px;\n    line-height: 1.6;\n    font-size: var(--adm-font-size-7);\n\n    p, dd, strong { white-space: pre-wrap; }\n    h3 { margin: 0 0 4px; font-size: 1em; }\n    section, article { margin-bottom: 16px; }\n    section section { margin: 8px 0 0 12px; }\n    dl, dd { margin: 0; }\n    dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }\n    dt { color: var(--adm-color-text-secondary); }\n  }\n  .report-table {\n    overflow-x: auto;\n    margin-bottom: 16px;\n    font-size: var(--adm-font-size-5);\n\n    table { border-collapse: collapse; width: 100%; }\n    th, td { padding: 8px; text-align: start; white-space: pre; border-bottom: 1px solid var(--adm-color-border); }\n    th { background: var(--adm-color-fill-content); }\n    .report-abnormal { background: rgba(255, 49, 65, .12); }\n  }\n}\n";
 		// src_client/views/reports/TabMedInfo.tsx
 		function TabMedInfo() {
 			const { t } = useApp();

@@ -1,4 +1,5 @@
 import React from 'react'
+import { CloseCircleFill, LeftOutline } from 'antd-mobile-icons'
 import { appEl, useApp } from '@client/global'
 import { ReportType, type HealthReport } from '@host/types'
 import { reportMeta } from './reportModel'
@@ -54,8 +55,13 @@ export function ReportDetail({ report, onClose }: { report: HealthReport; onClos
   const Detail = detailComponents[report.type] as React.FC<Props<HealthReport>>
   return <AntPopup visible getContainer={() => appEl} className="report-popup" mask={false}>
     <div className="report-heading" style={{ borderColor: color }}>
-      <h2>{report.name}</h2><ReportTypeTag type={report.type} />
-      <AntButton size="small" ref={button => button?.nativeElement?.focus({ preventScroll: true })} onClick={onClose}>{t(`关闭`)}</AntButton>
+      <AntButton fill="none" aria-label={t(`返回`)} onClick={onClose}>
+        <LeftOutline aria-hidden="true" />
+      </AntButton>
+      <div className="report-title">
+        <ReportTypeTag type={report.type} />
+        <h2>{report.name}</h2>
+      </div>
     </div>
     <div className="report-body">
       <Detail report={report} />
