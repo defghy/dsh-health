@@ -4,7 +4,7 @@ import { appEl, useApp } from '@client/global'
 import { ReportType, type HealthReport } from '@host/types'
 import { reportMeta } from './reportModel'
 import { ReportTag } from './ReportTag'
-import { type Props, hasText, useFields } from '@client/views/reports/details/shared'
+import { type Props, hasText, Fields } from '@client/views/reports/details/shared'
 import { DetailLab } from '@client/views/reports/details/DetailLab'
 import { DetailExam } from '@client/views/reports/details/DetailExam'
 import { DetailRecord } from '@client/views/reports/details/DetailRecord'
@@ -45,18 +45,17 @@ function ReportSummary({ report }: Props<HealthReport>) {
 }
 
 function BasicInfo({ report }: Props<HealthReport>) {
-  const fields = useFields()
   const { t } = useApp()
   return <AntCollapse>
     <AntCollapse.Panel key="basic" title={t(`基础信息`)}>
       <dl>
         <div><dt>{t(`类型`)}</dt><dd><ReportTag type={report.type} /></dd></div>
-        {fields(report, commonFields)}
-        {fields(report, extraFields[report.type])}
+        <Fields data={report} keys={commonFields} />
+        <Fields data={report} keys={extraFields[report.type]} />
       </dl>
       {report.type === ReportType.lab && report.items?.map((item, index) =>
         itemFields.some(key => hasText(item[key])) && <section key={index}>
-          <h3>{item.name}</h3><dl>{fields(item, itemFields)}</dl>
+          <h3>{item.name}</h3><dl><Fields data={item} keys={itemFields} /></dl>
         </section>)}
     </AntCollapse.Panel>
   </AntCollapse>

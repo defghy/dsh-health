@@ -1,8 +1,7 @@
 import React from 'react'
 import type { ExaminationReport } from '@host/types'
-import { type Props, useSections } from './shared'
+import { type Props, Sections } from './shared'
 
 export function DetailExam({ report }: Props<ExaminationReport>) {
-  const sections = useSections()
-  return <>{sections(report, ['part', 'resView', 'resDiag', 'resAdvice'])}</>
+  return <Sections data={report} keys={['part', 'resView', 'resDiag', 'resAdvice']} />
 }

@@ -18514,21 +18514,18 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		// src_client/views/reports/details/shared.tsx
 		var hasText = (value) => typeof value === "string" && !!value.trim();
-		function useSections() {
+		var hasAnyText = (data, keys) => keys.some((key) => hasText(data[key]));
+		function Sections({ data, keys }) {
 			const { t } = useApp();
-			return function sections(data, keys) {
-				return keys.filter((key) => hasText(data[key])).map((key) => /* @__PURE__ */ react$1.default.createElement("section", { key }, /* @__PURE__ */ react$1.default.createElement("h3", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("p", null, data[key])));
-			};
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, keys.filter((key) => hasText(data[key])).map((key) => /* @__PURE__ */ react$1.default.createElement("section", { key }, /* @__PURE__ */ react$1.default.createElement("h3", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("p", null, data[key]))));
 		}
-		function useFields() {
+		function Fields({ data, keys }) {
 			const { t } = useApp();
-			return function fields(data, keys) {
-				return keys.map((key) => {
-					const value = data[key];
-					const text = typeof value === "boolean" ? t(value ? "是" : "否") : value;
-					return hasText(text) && /* @__PURE__ */ react$1.default.createElement("div", { key }, /* @__PURE__ */ react$1.default.createElement("dt", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("dd", null, text));
-				});
-			};
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, keys.map((key) => {
+				const value = data[key];
+				const text = typeof value === "boolean" ? t(value ? "是" : "否") : value;
+				return hasText(text) && /* @__PURE__ */ react$1.default.createElement("div", { key }, /* @__PURE__ */ react$1.default.createElement("dt", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("dd", null, text));
+			}));
 		}
 		// src_client/views/reports/details/DetailLab.tsx
 		var columns = [
@@ -18585,17 +18582,18 @@ import(${JSON.stringify(manifest.entry.module)});`;
 `;
 		// src_client/views/reports/details/DetailExam.tsx
 		function DetailExam({ report }) {
-			const sections = useSections();
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, sections(report, [
-				"part",
-				"resView",
-				"resDiag",
-				"resAdvice"
-			]));
+			return /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: report,
+				keys: [
+					"part",
+					"resView",
+					"resDiag",
+					"resAdvice"
+				]
+			});
 		}
 		// src_client/views/reports/details/Medicines.tsx
 		function Medicines({ items }) {
-			const fields = useFields();
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, items?.map((item, index) => {
 				const usage = hasText(item.usage) ? item.usage : [
 					item.dose,
@@ -18603,35 +18601,49 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					item.route,
 					item.duration
 				].filter(hasText).join(" ");
-				return /* @__PURE__ */ react$1.default.createElement("article", { key: index }, /* @__PURE__ */ react$1.default.createElement("strong", null, item.name), usage && /* @__PURE__ */ react$1.default.createElement("p", null, usage), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, [
-					"specification",
-					"quantity",
-					"notes"
-				])));
+				return /* @__PURE__ */ react$1.default.createElement("article", { key: index }, /* @__PURE__ */ react$1.default.createElement("strong", null, item.name), usage && /* @__PURE__ */ react$1.default.createElement("p", null, usage), /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement(Fields, {
+					data: item,
+					keys: [
+						"specification",
+						"quantity",
+						"notes"
+					]
+				})));
 			}));
 		}
 		// src_client/views/reports/details/DetailRecord.tsx
 		function DetailRecord({ report }) {
-			const sections = useSections();
 			const { t } = useApp();
 			const diagnoses = report.diagnoses?.filter(hasText);
 			const plan = report.plan;
-			const before = plan ? sections(plan, ["examinations", "labTests"]) : [];
-			const after = plan ? sections(plan, ["treatment", "instructions"]) : [];
+			const beforeKeys = ["examinations", "labTests"];
+			const afterKeys = ["treatment", "instructions"];
 			const prescriptions = plan?.prescriptions;
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, sections(report, [
-				"chiefComplaint",
-				"presentIllness",
-				"pastMedicalHistory",
-				"drugAllergyHistory",
-				"physicalExamination",
-				"auxiliaryExaminations"
-			]), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), !!(before.length || prescriptions?.length || after.length) && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), before, !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: prescriptions })), after));
+			const hasPlan = !!plan && (hasAnyText(plan, beforeKeys) || !!prescriptions?.length || hasAnyText(plan, afterKeys));
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: report,
+				keys: [
+					"chiefComplaint",
+					"presentIllness",
+					"pastMedicalHistory",
+					"drugAllergyHistory",
+					"physicalExamination",
+					"auxiliaryExaminations"
+				]
+			}), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), hasPlan && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: plan,
+				keys: beforeKeys
+			}), !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: prescriptions })), /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: plan,
+				keys: afterKeys
+			})));
 		}
 		// src_client/views/reports/details/DetailPrescription.tsx
 		function DetailPrescription({ report }) {
-			const sections = useSections();
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, { items: report.items }), sections(report, ["pharmacistAdvice"]));
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, { items: report.items }), /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: report,
+				keys: ["pharmacistAdvice"]
+			}));
 		}
 		// src_client/views/reports/ReportDetail.tsx
 		var commonFields = [
@@ -18720,12 +18732,20 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "report-summary" }, items);
 		}
 		function BasicInfo({ report }) {
-			const fields = useFields();
 			const { t } = useApp();
 			return /* @__PURE__ */ react$1.default.createElement(collapse_default, null, /* @__PURE__ */ react$1.default.createElement(collapse_default.Panel, {
 				key: "basic",
 				title: t(`基础信息`)
-			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`类型`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }))), fields(report, commonFields), fields(report, extraFields[report.type])), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, fields(item, itemFields))))));
+			}, /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement("div", null, /* @__PURE__ */ react$1.default.createElement("dt", null, t(`类型`)), /* @__PURE__ */ react$1.default.createElement("dd", null, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }))), /* @__PURE__ */ react$1.default.createElement(Fields, {
+				data: report,
+				keys: commonFields
+			}), /* @__PURE__ */ react$1.default.createElement(Fields, {
+				data: report,
+				keys: extraFields[report.type]
+			})), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement(Fields, {
+				data: item,
+				keys: itemFields
+			}))))));
 		}
 		var detailComponents = {
 			[ReportType.lab]: DetailLab,
