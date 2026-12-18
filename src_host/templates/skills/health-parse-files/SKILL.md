@@ -20,13 +20,13 @@ description: 将医疗检验报告、检查报告、病历和处方单归档为�
       - 无法识别报告时，将 `$reports` 设为 `[]`，通过 `$reason` 写明原因，尽量控制在 20 字以内。
    - 图片裁剪数据 $corp：裁剪掉除报告外的背景无效图
       - 仅针对图片；
-      - $reports 存在时有此值；
+      - $reports 存在时有此值；非必需；
       - 数据格式：`{ "left": 0.08, "top": 0.12, "right": 0.93, "bottom": 0.91 }`
 
 2. 从仓库根目录为每份文件运行以下脚本。
 
    ```text
-   node .agents/skills/health-parse-files/scripts/update_health.mjs --raw <$file> --reports <$reports> --curr-patient-key <$currPatientKey> --curr-patient-name <$currPatientName> --reason <$reason>
+   node .agents/skills/health-parse-files/scripts/update_health.mjs --raw <$file> --corp <$corp> <$corp> --reports <$reports> --curr-patient-key <$currPatientKey> --curr-patient-name <$currPatientName> --reason <$reason>
    ```
 
    说明：
