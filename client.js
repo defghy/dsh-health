@@ -16994,15 +16994,19 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					});
 				});
 			}
-			function popup({ content: Content, afterClose, ...props }) {
+			function popup(options) {
+				const { content: Content, props, afterClose, ...popupProps } = options;
 				const { close } = renderImperatively(/* @__PURE__ */ react$1.default.createElement(popup_default, {
-					...props,
+					...popupProps,
 					getContainer: () => appEl,
 					afterClose: () => {
 						closes.current.delete(close);
 						afterClose?.();
 					}
-				}, /* @__PURE__ */ react$1.default.createElement(AppContext, { value: app }, /* @__PURE__ */ react$1.default.createElement(Content, { close: () => close() }))));
+				}, /* @__PURE__ */ react$1.default.createElement(AppContext, { value: app }, /* @__PURE__ */ react$1.default.createElement(Content, {
+					...props,
+					close: () => close()
+				}))));
 				closes.current.add(close);
 				return { close };
 			}
@@ -18868,10 +18872,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			function showDetail(trigger) {
 				popup({
 					mask: false,
-					content: ({ close }) => /* @__PURE__ */ react$1.default.createElement(ReportDetail, {
-						report,
-						close
-					}),
+					props: { report },
+					content: ReportDetail,
 					afterClose: () => trigger.focus({ preventScroll: true })
 				});
 			}

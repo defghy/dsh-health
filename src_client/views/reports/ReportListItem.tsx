@@ -25,7 +25,8 @@ export function ReportListItem({ report, time }: Props) {
   function showDetail(trigger: HTMLButtonElement) {
     popup({
       mask: false,
-      content: ({ close }) => <ReportDetail report={report} close={close} />,
+      props: { report },
+      content: ReportDetail,
       afterClose: () => trigger.focus({ preventScroll: true }),
     })
   }
