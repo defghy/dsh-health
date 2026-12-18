@@ -12487,7 +12487,8 @@ async function observeMedicalSession(ctx, batch, signal) {
 			}));
 			let accepted = false;
 			let turn;
-			let requestTurn;
+			let started = false;
+			let outcome;
 			for (const event of observation.events) switch (event.type) {
 				case "agent/inbox/spliced":
 					if (event.data.inserted.some((message) => matchesRequest(message.source, batch.requestId))) accepted = true;
@@ -12495,20 +12496,21 @@ async function observeMedicalSession(ctx, batch, signal) {
 				case "user/message":
 					if (matchesRequest(event.data.source, batch.requestId)) {
 						accepted = true;
-						requestTurn = turn;
+						started = true;
 					}
 					break;
 				case "turn/start":
+					outcome = void 0;
 					turn = event.data.turn;
 					break;
 				case "turn/end":
-					if (requestTurn === event.data.turn) return {
-						accepted,
-						outcome: event.data.reason.kind === "completed" ? "completed" : "interrupted"
-					};
+					if (started && turn === event.data.turn) outcome = event.data.reason.kind === "completed" ? "completed" : "interrupted";
 					turn = void 0;
 			}
-			return { accepted };
+			return {
+				accepted,
+				outcome
+			};
 		} catch (_) {
 			_usingCtx$1.e = _;
 		} finally {
@@ -12693,7 +12695,7 @@ var MedicalWorker = class {
 			return next;
 		});
 		if (!batch || !this.validBinding()) return false;
-		const outcome = batch.terminal ?? await this.runSession(batch);
+		const outcome = await this.runSession(batch);
 		if (outcome) await this.settle(batch, outcome);
 		return true;
 	}
@@ -12710,6 +12712,7 @@ var MedicalWorker = class {
 	async runSession(batch) {
 		const signal = this.lifetime.signal;
 		const agent = medicalAgent(this.ctx, batch);
+		const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal]);
 		if (agent?.status === "running") {
 			if (batch.state === "starting" && !this.pauses) {
 				if ((await observeMedicalSession(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, (record) => {
@@ -12717,14 +12720,18 @@ var MedicalWorker = class {
 				});
 			}
 			if (this.pauses) agent.cancel({ kind: "user" });
-			const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal]);
 			await waitForIdle(agent.whenIdle(), waitSignal);
 			if (waitSignal.aborted) return;
 		}
-		if (agent && medicalAgent(this.ctx, batch) === agent) await this.ctx.sessions.flush(agent.session);
+		if (agent && medicalAgent(this.ctx, batch) === agent) {
+			if (await waitForIdle(this.ctx.subagents.waitForTreeWork(agent), waitSignal) || waitSignal.aborted) return;
+			await this.ctx.sessions.flush(agent.session);
+		}
 		const observed = await observeMedicalSession(this.ctx, batch, signal);
+		const current = medicalAgent(this.ctx, batch);
+		if (current !== agent || current?.status === "running") return;
 		if (observed.outcome) return observed.outcome;
-		if (medicalAgent(this.ctx, batch)?.status === "running") return;
+		if (!observed.accepted && batch.terminal) return batch.terminal;
 		if (observed.accepted || batch.state === "running" || this.pauses) return "interrupted";
 		try {
 			if (!this.validBinding()) return;
@@ -12741,7 +12748,6 @@ var MedicalWorker = class {
 		} catch (error) {
 			if (signal.aborted) return;
 			const latest = await observeMedicalSession(this.ctx, batch, signal);
-			if (latest.outcome) return latest.outcome;
 			if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== "running") return "interrupted";
 			if (!latest.accepted) throw error;
 		}
@@ -12766,7 +12772,7 @@ var MedicalWorker = class {
 function waitForIdle(idle, signal) {
 	if (signal.aborted) return Promise.resolve();
 	return new Promise((resolve, reject) => {
-		const stop = () => resolve();
+		const stop = () => resolve(void 0);
 		signal.addEventListener("abort", stop, { once: true });
 		idle.then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
 	});
@@ -26406,6 +26412,7 @@ var inject = [
 	"workspaceRegistry",
 	"sessionController",
 	"agents",
+	"subagents",
 	"sessionQuery",
 	"sessions",
 	"permissionPresets"

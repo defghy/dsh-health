@@ -9,7 +9,7 @@ export function apply(ctx) {
     },
   })
   ctx.provide('credentials', { async readRecord() {} })
-  for (const name of ['workspaceRegistry', 'sessionController', 'agents', 'sessionQuery', 'sessions', 'permissionPresets']) {
+  for (const name of ['workspaceRegistry', 'sessionController', 'agents', 'subagents', 'sessionQuery', 'sessions', 'permissionPresets']) {
     ctx.provide(name, {})
   }
 }

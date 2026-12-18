@@ -210,6 +210,67 @@ testParsing('medical queue uses FIFO batches of 50 and the patient selected at e
   assert.equal((await readRawFiles(host))[payload.files[0]].state, 'parsing')
 })
 
+testParsing('medical queue waits for child work and the parent follow-up turn', async ({ dsh, host, patient }) => {
+  await patient.upload('first.pdf', 'one')
+  await promptCount(dsh, 1)
+  await patient.upload('second.pdf', 'two')
+  const { sessionId } = dsh.prompts[0]
+  const record = dsh.session(sessionId)
+  const children = Promise.withResolvers()
+  const waiting = Promise.withResolvers()
+  dsh.waitForTreeWork = agent => {
+    assert.equal(agent, record.agent)
+    waiting.resolve()
+    return children.promise
+  }
+  dsh.end(sessionId, 'completed')
+  await waiting.promise
+  assert.equal((await medicalStatus(host)).batches[0].state, 'running')
+  assert.equal(dsh.prompts.length, 1)
+
+  const followUp = Promise.withResolvers()
+  const idle = Promise.withResolvers()
+  record.events.push({ type: 'turn/start', data: { turn: 2 } })
+  record.agent.status = 'running'
+  record.agent.whenIdle = () => {
+    followUp.resolve()
+    return idle.promise
+  }
+  record.resolveIdle = idle.resolve
+  dsh.waitForTreeWork = undefined
+  children.resolve(true)
+  await followUp.promise
+  assert.equal(dsh.prompts.length, 1)
+  dsh.end(sessionId, 'aborted', 2)
+  await promptCount(dsh, 2)
+  assert.equal((await medicalStatus(host)).batches[0].state, 'interrupted')
+})
+
+testParsing('recovery waits for live child work even with a cached terminal result', async ({ dsh, host, patient }) => {
+  const { id } = patient.repository
+  await patient.upload('first.pdf', 'one')
+  await batchState(host, 0, 'running')
+  host.stop()
+  const queue = await readQueue(host, id)
+  queue.batches[0].terminal = 'interrupted'
+  await writeFile(queuePath(host, id), JSON.stringify(queue))
+  dsh.end(queue.batches[0].sessionId, 'completed')
+
+  const children = Promise.withResolvers()
+  const waiting = Promise.withResolvers()
+  dsh.waitForTreeWork = () => {
+    waiting.resolve()
+    return children.promise
+  }
+  host.restart()
+  await waiting.promise
+  assert.equal((await medicalStatus(host)).batches[0].state, 'running')
+  dsh.waitForTreeWork = undefined
+  children.resolve(true)
+  await batchState(host, 0, 'completed')
+  assert.equal(dsh.prompts.length, 1)
+})
+
 testParsing('medical sessions recover before prompt, after acceptance, while running and after interruption', async ({ dsh, host, patient }) => {
   const { id } = patient.repository
   const create = Promise.withResolvers()

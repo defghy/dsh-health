@@ -9,7 +9,7 @@ import { installSkills } from './templates/skills/install'
 import './routes'
 
 export const inject = [
-  'connection', 'credentials', 'workspaceRegistry', 'sessionController', 'agents', 'sessionQuery', 'sessions', 'permissionPresets',
+  'connection', 'credentials', 'workspaceRegistry', 'sessionController', 'agents', 'subagents', 'sessionQuery', 'sessions', 'permissionPresets',
 ]
 
 export function apply(ctx: Context) {

@@ -30,9 +30,9 @@ export function mockMedicalDsh() {
       record.resolveIdle = idle.resolve
     }
   }
-  dsh.end = (id, kind) => {
+  dsh.end = (id, kind, turn = 1) => {
     const record = dsh.session(id)
-    record.events.push({ type: 'turn/end', data: { turn: 1, reason: { kind } } })
+    record.events.push({ type: 'turn/end', data: { turn, reason: { kind } } })
     record.agent.status = 'idle'
     record.resolveIdle?.()
   }
@@ -69,6 +69,7 @@ export function mockMedicalDsh() {
     permissionPresets: {
       set(session, preset) { dsh.session(session.id).preset = preset },
     },
+    subagents: { async waitForTreeWork(agent) { return dsh.waitForTreeWork?.(agent) ?? false } },
     agents: { get: id => dsh.sessions.get(id)?.agent },
     sessions: { async flush() { return true } },
   }

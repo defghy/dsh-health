@@ -7,6 +7,7 @@ import type { MedicalBatch } from './queue'
 type SessionId = Parameters<Context['agents']['get']>[0]
 type PromptRequest = Parameters<Context['sessionController']['prompt']>[0]
 
+/** 从解析请求开始，按主会话最后一轮的结束原因判断结果。 */
 export async function observeMedicalSession(ctx: Context, batch: MedicalBatch, signal: AbortSignal) {
   try {
     using observation = await ctx.sessionQuery.observeSession(batch.sessionId as SessionId, {
@@ -14,7 +15,8 @@ export async function observeMedicalSession(ctx: Context, batch: MedicalBatch, s
     })
     let accepted = false
     let turn: number | undefined
-    let requestTurn: number | undefined
+    let started = false
+    let outcome: MedicalBatch['terminal']
     for (const event of observation.events) {
       switch (event.type) {
         case 'agent/inbox/spliced':
@@ -23,21 +25,22 @@ export async function observeMedicalSession(ctx: Context, batch: MedicalBatch, s
         case 'user/message':
           if (matchesRequest(event.data.source, batch.requestId)) {
             accepted = true
-            requestTurn = turn
+            started = true
           }
           break
         case 'turn/start':
+          outcome = undefined
           turn = event.data.turn
           break
         case 'turn/end':
-          if (requestTurn === event.data.turn) {
-            return { accepted, outcome: event.data.reason.kind === 'completed' ? 'completed' as const : 'interrupted' as const }
+          if (started && turn === event.data.turn) {
+            outcome = event.data.reason.kind === 'completed' ? 'completed' : 'interrupted'
           }
           turn = undefined
           break
       }
     }
-    return { accepted }
+    return { accepted, outcome }
   } catch (error) {
     if ((error as { code?: string })?.code === 'SESSION_QUERY_SESSION_NOT_FOUND') return { accepted: false }
     throw error
