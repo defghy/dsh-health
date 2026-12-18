@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { randomUUID } from 'node:crypto'
 import { link, lstat, mkdir, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
@@ -50,6 +51,38 @@ function resolveRawFile(file, rawDirectory) {
   return file === basename(file) ? resolve(rawDirectory, file) : resolve(file)
 }
 
+/** 仅压缩 JPEG，解码失败或体积未减小时沿用原件。 */
+async function compressJpeg(source, size) {
+  if (!/\.jpe?g$/i.test(source)) return
+  try {
+    const url = await readFile('.git/dsh-health/host.url', 'utf8').catch(() => import.meta.url)
+    const sharp = createRequire(url)('sharp')
+    sharp.concurrency(1)
+    sharp.cache(false)
+    const image = sharp(source)
+    if ((await image.metadata()).format !== 'jpeg') return
+    const compressed = await image.rotate()
+      .resize(2048, 2048, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 85 })
+      .toBuffer()
+    if (compressed.length < size) return compressed
+  } catch (error) {
+    console.warn('JPEG 压缩失败，保留原件', error.message)
+  }
+}
+
+/** 先在暂存目录写完整图片，再用硬链接发布，避免覆盖已有归档。 */
+async function archiveFile(source, destination, compressed) {
+  if (!compressed) return link(source, destination)
+  const temporary = join(dirname(source), `.update-health-${randomUUID()}.tmp`)
+  try {
+    await writeFile(temporary, compressed, { flag: 'wx', mode: 0o600 })
+    await link(temporary, destination)
+  } finally {
+    await rm(temporary, { force: true })
+  }
+}
+
 /** 检查既有归档，计算重跑时仍需补写的报告。 */
 async function prepareArchive(source, original, file, patientKey, reportsByType) {
   const users = resolve('users')
@@ -62,8 +95,13 @@ async function prepareArchive(source, original, file, patientKey, reportsByType)
   const destination = join(archiveDirectory, basename(source))
   const archived = await statIfExists(destination)
   if (!original && !archived?.isFile()) throw new Error(`找不到原始文件：${source}`)
-  if (original && archived && (!archived.isFile() || archived.dev !== original.dev || archived.ino !== original.ino)) {
-    throw new Error(`同名文件已归档：${destination}`)
+  const sameFile = archived?.dev === original?.dev && archived?.ino === original?.ino
+  const compressed = original && !sameFile ? await compressJpeg(source, original.size) : undefined
+  if (original && archived && !sameFile) {
+    // 压缩归档与原件的 inode 不同，中断重试时核对压缩后的内容。
+    if (!archived.isFile() || !compressed || !compressed.equals(await readFile(destination))) {
+      throw new Error(`同名文件已归档：${destination}`)
+    }
   }
 
   const updates = []
@@ -90,7 +128,7 @@ async function prepareArchive(source, original, file, patientKey, reportsByType)
   }
 
   if (!original && updates.length) throw new Error(`找不到原始文件：${source}`)
-  return { destination, archived, updates }
+  return { destination, archived, updates, compressed }
 }
 
 async function writeJson(path, value, scratch) {
@@ -145,8 +183,8 @@ async function archiveReports(source, original, reports, patientKey, patientName
     }
   }
   const reportsByType = groupReports(name, reports, patientKey, patientName)
-  const { destination, archived, updates } = await prepareArchive(source, original, name, patientKey, reportsByType)
-  if (!archived) await link(source, destination)
+  const { destination, archived, updates, compressed } = await prepareArchive(source, original, name, patientKey, reportsByType)
+  if (!archived) await archiveFile(source, destination, compressed)
   const scratch = dirname(source)
   for (const { reportPath, reports } of updates) await writeJson(reportPath, reports, scratch)
 }

@@ -13028,6 +13028,7 @@ async function installSkills(projectPath) {
 		await installFile(projectPath, path, `./src_host/templates/${file}`);
 		paths.push(path);
 	}
+	await writeAtomic(await repositoryStatePath(projectPath, "host.url"), import.meta.url);
 	return paths;
 }
 async function installFile(projectPath, relative, source) {

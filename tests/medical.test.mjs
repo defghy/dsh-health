@@ -417,3 +417,35 @@ testParsing('medical queue pauses for patient deletion and both forms of disconn
   assert.equal((await removingPat).login, null)
   assert.equal(dsh.sessions.size, 3)
 })
+
+test('installed archive script compresses JPEG, handles retries and preserves other files', async ({ host, patient }) => {
+  const { default: sharp } = await import('sharp')
+  const source = join(host.local, 'raw')
+  const archive = join(host.local, 'users', 'alice', 'raw')
+  await mkdir(source, { recursive: true })
+  const reports = [{ type: 'lab', name: 'Lab', items: [] }]
+  const jpeg = await sharp({ create: { width: 3072, height: 1536, channels: 3, background: 'white' } })
+    .withMetadata({ orientation: 6 }).jpeg().toBuffer()
+  const run = name => runMedicalScript(host.local, name, reports)
+  const file = 'report.JPG'
+  await writeFile(join(source, file), jpeg)
+  run(file)
+  const result = await readFile(join(archive, file))
+  assert.ok(result.length < jpeg.length)
+  const meta = await sharp(result).metadata()
+  assert.deepEqual([meta.width, meta.height, meta.exif], [1024, 2048, undefined])
+
+  await writeFile(join(source, file), jpeg)
+  run(file)
+  assert.equal(JSON.parse(await readFile(join(host.local, 'users', 'alice', 'lab.json'), 'utf8')).length, 1)
+  await writeFile(join(source, file), 'conflicting upload')
+  assert.throws(() => run(file), /同名文件已归档/)
+  assert.deepEqual(await readFile(join(archive, file)), result)
+
+  const small = await sharp(jpeg).resize(16).jpeg({ quality: 20 }).toBuffer()
+  for (const [name, bytes] of [['small.jpeg', small], ['broken.jpg', Buffer.from('invalid')], ['scan.png', jpeg]]) {
+    await writeFile(join(source, name), bytes)
+    run(name)
+    assert.deepEqual(await readFile(join(archive, name)), bytes)
+  }
+})

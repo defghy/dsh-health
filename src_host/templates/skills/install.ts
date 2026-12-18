@@ -1,6 +1,6 @@
 import { lstat, mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { writeAtomic } from '@host/store/repository'
+import { repositoryStatePath, writeAtomic } from '@host/store/repository'
 import { isMissing } from '@host/utils/paths'
 
 const files = [
@@ -16,6 +16,9 @@ export async function installSkills(projectPath: string) {
     await installFile(projectPath, path, `./src_host/templates/${file}`)
     paths.push(path)
   }
+  // 归档脚本在独立仓库运行，插件依赖的本机路径不随仓库同步。
+  const hostPath = await repositoryStatePath(projectPath, 'host.url')
+  await writeAtomic(hostPath, import.meta.url)
   return paths
 }
 
