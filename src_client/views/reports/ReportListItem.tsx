@@ -3,7 +3,7 @@ import { useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
 import { ReportType, type HealthReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
-import { ReportTags } from './ReportTag'
+import { ReportTag } from './ReportTag'
 
 type Props = {
   report: HealthReport
@@ -21,6 +21,8 @@ export function ReportListItem({ report, time }: Props) {
   const { t } = useApp()
   const { popup } = useModal()
   const title = titleGetters[report.type](report as any)
+  const dept = report.dept?.trim() || report.orderDept?.trim()
+  const hospital = report.hospital?.trim()
 
   function showDetail(trigger: HTMLButtonElement) {
     popup({
@@ -34,8 +36,12 @@ export function ReportListItem({ report, time }: Props) {
   return <AntCard className="health-card report-item">
     <style href="dsh-health-report-item" precedence="default">{css}</style>
     <div className="report-title">
-      <ReportTags report={report} />
+      <ReportTag type={report.type} />
       <h2>{title}</h2>
+    </div>
+    <div className="report-tags">
+      {dept && <ReportTag type="dept" name={dept} />}
+      {hospital && <ReportTag type="hospital" name={hospital} />}
     </div>
     <div className="health-actions">
       <span className="health-muted">{time ?? t(`时间未知`)}</span>
