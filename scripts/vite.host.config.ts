@@ -11,6 +11,7 @@ export default defineConfig({
     copyPublicDir: false,
     target: 'node20',
     rolldownOptions: {
+      external: ['sharp'],
       output: {
         entryFileNames: 'index.js',
         codeSplitting: false,

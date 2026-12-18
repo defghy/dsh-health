@@ -67,7 +67,7 @@ const css = `
     .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
     .report-title { display: flex; align-items: center; gap: 8px; }
     .report-title, .report-title h2 { flex: 1; min-width: 0; }
-    .report-tags { display: flex; align-items: center; gap: 4px; flex: none; }
+    .report-tags { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
 
     /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
     .report-calendar {

@@ -18526,9 +18526,14 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		function ReportTags({ report }) {
 			const dept = report.dept?.trim() || report.orderDept?.trim();
-			return /* @__PURE__ */ react$1.default.createElement("span", { className: "report-tags" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), dept && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
+			const hospital = report.hospital?.trim();
+			if (!dept && !hospital) return null;
+			return /* @__PURE__ */ react$1.default.createElement("span", { className: "report-tags" }, dept && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
 				type: "dept",
 				name: dept
+			}), hospital && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
+				type: "hospital",
+				name: hospital
 			}));
 		}
 		// src_client/views/reports/details/shared.tsx
@@ -18823,7 +18828,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
       }
 
       .report-title {
-        display: block;
+        display: flex;
+        align-items: center;
         max-height: 4em;
         overflow-y: auto;
 
@@ -18882,7 +18888,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item" }, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-report-item",
 				precedence: "default"
-			}, css$1), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTags, { report }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, css$1), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)), /* @__PURE__ */ react$1.default.createElement(ReportTags, { report }), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "mini",
 				disabled: true
 			}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -19036,7 +19042,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
     .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
     .report-title { display: flex; align-items: center; gap: 8px; }
     .report-title, .report-title h2 { flex: 1; min-width: 0; }
-    .report-tags { display: flex; align-items: center; gap: 4px; flex: none; }
+    .report-tags { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
 
     /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
     .report-calendar {

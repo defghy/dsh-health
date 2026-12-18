@@ -125,7 +125,8 @@ const css = `
       }
 
       .report-title {
-        display: block;
+        display: flex;
+        align-items: center;
         max-height: 4em;
         overflow-y: auto;
 
