@@ -16922,7 +16922,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function usePatients() {
 			return useStore(patientStore);
 		}
-		// src_client/hooks/useModal.ts
+		// src_client/hooks/useModal.tsx
 		function modalContainer(title) {
 			const container = document.createElement("div");
 			container.setAttribute("role", "dialog");
@@ -16934,7 +16934,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			};
 		}
 		function useModal() {
-			const { t } = useApp();
+			const app = useApp();
+			const { t } = app;
 			const location = useLocation();
 			const closes = (0, react$1.useRef)(/* @__PURE__ */ new Set());
 			(0, react$1.useEffect)(() => {
@@ -16993,9 +16994,22 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					});
 				});
 			}
+			function popup({ content: Content, afterClose, ...props }) {
+				const { close } = renderImperatively(/* @__PURE__ */ react$1.default.createElement(popup_default, {
+					...props,
+					getContainer: () => appEl,
+					afterClose: () => {
+						closes.current.delete(close);
+						afterClose?.();
+					}
+				}, /* @__PURE__ */ react$1.default.createElement(AppContext, { value: app }, /* @__PURE__ */ react$1.default.createElement(Content, { close: () => close() }))));
+				closes.current.add(close);
+				return { close };
+			}
 			return {
 				confirm,
-				alert
+				alert,
+				popup
 			};
 		}
 		// src_client/views/auth/GithubAuth.tsx
@@ -18753,44 +18767,42 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			[ReportType.record]: DetailRecord,
 			[ReportType.prescription]: DetailPrescription
 		};
-		function ReportDetail({ report, onClose }) {
+		function ReportDetail({ report, close }) {
 			const { t } = useApp();
 			const { color } = reportMeta[report.type];
 			const Detail = detailComponents[report.type];
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("style", {
+			return /* @__PURE__ */ react$1.default.createElement("div", { className: "report-detail" }, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-report-detail",
 				precedence: "default"
-			}, css$2), /* @__PURE__ */ react$1.default.createElement(popup_default, {
-				visible: true,
-				getContainer: () => appEl,
-				className: "report-popup",
-				mask: false
-			}, /* @__PURE__ */ react$1.default.createElement("div", {
+			}, css$2), /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "report-heading",
 				style: { borderColor: color }
 			}, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				fill: "none",
 				"aria-label": t(`返回`),
-				onClick: onClose,
+				onClick: close,
 				size: "small"
-			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(ReportSummary, { report }), /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report }))));
+			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(ReportSummary, { report }), /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
 		}
 		var css$2 = `
   .health-wrap > .health-panel {
-    /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
-    .report-popup {
+    /* 将详情弹层限制在健康面板内。 */
+    .adm-popup:has(.report-detail) {
       position: absolute;
       inset: 0;
       contain: layout;
       touch-action: auto !important;
 
-      .adm-popup-body {
-        box-sizing: border-box;
-        height: 100%;
-        padding-top: var(--dsh-frame-top-clearance, 0px);
-        display: flex;
-        flex-direction: column;
-      }
+      .adm-popup-body { height: 100%; }
+    }
+    &:has(.report-detail) .health-main { overflow: hidden; }
+
+    .report-detail {
+      box-sizing: border-box;
+      height: 100%;
+      padding-top: var(--dsh-frame-top-clearance, 0px);
+      display: flex;
+      flex-direction: column;
 
       .report-heading {
         display: flex;
@@ -18812,34 +18824,33 @@ import(${JSON.stringify(manifest.entry.module)});`;
         .adm-tag { float: left; margin: 2px 8px 0 0; }
       }
       h2 { max-height: none; overflow: visible; }
-    }
-    &:has(.report-popup) .health-main { overflow: hidden; }
 
-    .report-body {
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      overflow-wrap: anywhere;
-      padding: 16px 8px 32px 4px;
-      line-height: 1.6;
-      font-size: var(--adm-font-size-7);
+      .report-body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+        padding: 16px 8px 32px 4px;
+        line-height: 1.6;
+        font-size: var(--adm-font-size-7);
 
-      p, dd, strong { white-space: pre-wrap; }
-      h3 { margin: 0 0 4px; font-size: 1em; }
-      section, article { margin-bottom: 16px; }
-      section section { margin: 8px 0 0 12px; }
-      dl, dd { margin: 0; }
-      dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }
-      dt { color: var(--adm-color-text-secondary); }
-    }
-    .report-summary {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 16px;
-      margin-bottom: 12px;
-      font-size: 14px;
-      > span { color: var(--adm-color-text); }
-      .report-summary-label { color: var(--adm-color-text-secondary); }
-      .adm-tag { margin-left: 4px; font-size: 14px; vertical-align: baseline; }
+        p, dd, strong { white-space: pre-wrap; }
+        h3 { margin: 0 0 4px; font-size: 1em; }
+        section, article { margin-bottom: 16px; }
+        section section { margin: 8px 0 0 12px; }
+        dl, dd { margin: 0; }
+        dl > div { display: grid; grid-template-columns: 32% 1fr; gap: 8px; padding-block: 4px; }
+        dt { color: var(--adm-color-text-secondary); }
+      }
+      .report-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        margin-bottom: 12px;
+        font-size: 14px;
+        > span { color: var(--adm-color-text); }
+        .report-summary-label { color: var(--adm-color-text-secondary); }
+        .adm-tag { margin-left: 4px; font-size: 14px; vertical-align: baseline; }
+      }
     }
   }
 `;
@@ -18852,8 +18863,18 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		};
 		function ReportListItem({ report, time }) {
 			const { t } = useApp();
-			const [detailTrigger, setDetailTrigger] = (0, react$1.useState)();
+			const { popup } = useModal();
 			const title = titleGetters[report.type](report);
+			function showDetail(trigger) {
+				popup({
+					mask: false,
+					content: ({ close }) => /* @__PURE__ */ react$1.default.createElement(ReportDetail, {
+						report,
+						close
+					}),
+					afterClose: () => trigger.focus({ preventScroll: true })
+				});
+			}
 			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item" }, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-report-item",
 				precedence: "default"
@@ -18863,14 +18884,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "mini",
 				color: "primary",
-				onClick: (event) => setDetailTrigger(event.currentTarget)
-			}, t(`查看详情`))), detailTrigger && /* @__PURE__ */ react$1.default.createElement(ReportDetail, {
-				report,
-				onClose: () => {
-					setDetailTrigger(void 0);
-					detailTrigger.focus({ preventScroll: true });
-				}
-			}));
+				onClick: (event) => showDetail(event.currentTarget)
+			}, t(`查看详情`))));
 		}
 		var css$1 = `
   .health-wrap > .health-panel {

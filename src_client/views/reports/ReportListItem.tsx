@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { useApp } from '@client/global'
-import { ReportType, type HealthReport, type MedicalRecord, type PrescriptionReport } from '@host/types'
+import { useModal } from '@client/hooks/useModal'
+import { ReportType, type HealthReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
 import { ReportTags } from './ReportTag'
 
@@ -18,8 +19,16 @@ const titleGetters = {
 
 export function ReportListItem({ report, time }: Props) {
   const { t } = useApp()
-  const [detailTrigger, setDetailTrigger] = useState<HTMLButtonElement>()
+  const { popup } = useModal()
   const title = titleGetters[report.type](report as any)
+
+  function showDetail(trigger: HTMLButtonElement) {
+    popup({
+      mask: false,
+      content: ({ close }) => <ReportDetail report={report} close={close} />,
+      afterClose: () => trigger.focus({ preventScroll: true }),
+    })
+  }
 
   return <AntCard className="health-card report-item">
     <style href="dsh-health-report-item" precedence="default">{css}</style>
@@ -31,12 +40,8 @@ export function ReportListItem({ report, time }: Props) {
       <span className="health-muted">{time ?? t(`时间未知`)}</span>
       <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>
       <AntButton size="mini" color="primary"
-        onClick={event => setDetailTrigger(event.currentTarget)}>{t(`查看详情`)}</AntButton>
+        onClick={event => showDetail(event.currentTarget)}>{t(`查看详情`)}</AntButton>
     </div>
-    {detailTrigger && <ReportDetail report={report} onClose={() => {
-      setDetailTrigger(undefined)
-      detailTrigger.focus({ preventScroll: true })
-    }} />}
   </AntCard>
 }
 
