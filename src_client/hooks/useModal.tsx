@@ -4,7 +4,7 @@ import { Modal as AntModal, type ModalShowProps, type PopupProps } from 'antd-mo
 import { renderImperatively } from 'antd-mobile/es/utils/render-imperatively'
 import { AppContext, appEl, useApp } from '@client/global'
 
-type PopupOptions<P, Props = Omit<P, 'close'>> = Pick<PopupProps, 'className' | 'mask' | 'afterClose'> & {
+type PopupOptions<P, Props = Omit<P, 'close'>> = Pick<PopupProps, 'className' | 'mask' | 'position' | 'afterClose'> & {
   content: React.ComponentType<P>
 } & ({} extends Props ? { props?: Props } : { props: Props })
 
@@ -82,9 +82,9 @@ export function useModal() {
 
   // 指令式弹层挂载在独立的 React 根节点，需要重新提供应用上下文。
   function popup<P extends { close: () => void }>(options: PopupOptions<P>) {
-    const { content: Content, props, afterClose, ...popupProps } = options
+    const { content: Content, props, position = 'right', afterClose, ...popupProps } = options
     const { close } = renderImperatively(
-      <AntPopup {...popupProps} getContainer={() => appEl} afterClose={() => {
+      <AntPopup {...popupProps} position={position} getContainer={() => appEl} afterClose={() => {
         closes.current.delete(close)
         afterClose?.()
       }}>

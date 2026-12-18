@@ -98,9 +98,10 @@ const css = `
       position: absolute;
       inset: 0;
       contain: layout;
+      overflow: clip;
       touch-action: auto !important;
 
-      .adm-popup-body { height: 100%; }
+      .adm-popup-body { width: 100%; height: 100%; }
     }
     &:has(.report-detail) .health-main { overflow: hidden; }
 
