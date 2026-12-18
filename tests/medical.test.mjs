@@ -173,6 +173,21 @@ testParsing('multiple selected documents enter the queue before parsing and repo
   assert.deepEqual((await medicalStatus(host)).counts, { queued: 0, parsing: 2, succeeded: 0, failed: 0 })
 })
 
+testParsing('only DeepSeek parsing sessions use low reasoning effort', async ({ dsh, patient }) => {
+  dsh.defaultModel = { provider: 'opencode-go', model: 'deepseek-v4.1-flash', reasoningEffort: 'high' }
+  await patient.upload('first.pdf', 'one')
+  await promptCount(dsh, 1)
+  const { sessionId } = dsh.prompts[0]
+  assert.deepEqual(dsh.session(sessionId).selection, { ...dsh.defaultModel, reasoningEffort: 'low' })
+  assert.equal(dsh.defaultModel.reasoningEffort, 'high')
+
+  dsh.defaultModel = { provider: 'opencode-go', model: 'other-model', reasoningEffort: 'high' }
+  await patient.upload('second.pdf', 'two')
+  dsh.end(sessionId, 'completed')
+  await promptCount(dsh, 2)
+  assert.equal(dsh.session(dsh.prompts[1].sessionId).selection, undefined)
+})
+
 testParsing('medical queue uses FIFO batches of 50 and the patient selected at each start', async ({ dsh, host, repository }) => {
   await host.post('patients', { action: 'add', key: 'bob', name: 'Bob', operationId: 'add-bob' })
   await host.post('patients', { action: 'select', key: 'alice' })

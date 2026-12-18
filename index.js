@@ -12531,6 +12531,11 @@ async function createMedicalSession(ctx, cwd, batch) {
 	});
 	const agent = ctx.agents.get(session.sessionId);
 	if (!agent) throw new Error("未找到资料解析会话");
+	const selection = agent.model.current();
+	if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) agent.model.select({
+		...selection,
+		reasoningEffort: "low"
+	});
 	ctx.permissionPresets.set(agent.session, "danger-full-access");
 	await ctx.sessionController.rename({
 		sessionId: session.sessionId,

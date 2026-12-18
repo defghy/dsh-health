@@ -8,6 +8,10 @@ export function mockMedicalDsh() {
       record.agent = {
         status: 'idle',
         session: { id },
+        model: {
+          current: () => record.selection ?? dsh.defaultModel,
+          select: selection => { record.selection = selection },
+        },
         whenIdle: () => record.idle ?? Promise.resolve(),
         cancel(cause) {
           dsh.cancellations.push({ id, cause })

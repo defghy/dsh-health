@@ -55,6 +55,11 @@ export async function createMedicalSession(ctx: Context, cwd: string, batch: Med
   const session = await ctx.sessionController.create({ cwd, sessionId: batch.sessionId as SessionId })
   const agent = ctx.agents.get(session.sessionId)
   if (!agent) throw new Error('未找到资料解析会话')
+  // 只调整本次解析会话，避免覆盖 DSH 的默认模型配置。
+  const selection = agent.model.current()
+  if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) {
+    agent.model.select({ ...selection, reasoningEffort: 'low' as typeof selection.reasoningEffort })
+  }
   ctx.permissionPresets.set(agent.session, 'danger-full-access')
   await ctx.sessionController.rename({
     sessionId: session.sessionId,
