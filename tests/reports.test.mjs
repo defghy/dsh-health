@@ -7,7 +7,7 @@ import { test } from './fixtures.mjs'
 const medical = 'medical'
 
 test('medical archive resolves the report patient and recovers interrupted writes', async ({ root }) => {
-  const script = new URL('../src_host/templates/skills/health-parse-files/scripts/update_health.mjs', import.meta.url).pathname
+  const script = new URL('../src_host/templates/skills/health-parse-files/scripts/update_health.mts', import.meta.url).pathname
   await mkdir(join(root, 'raw'))
   await writeFile(join(root, 'user.json'), JSON.stringify([{ key: 'alice', name: 'Alice' }, { key: 'bob', name: 'Bob' }]))
   function run(raw, reports, ...options) {

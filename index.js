@@ -13018,7 +13018,8 @@ async function finishPatientWrite(repository, path, state, pending) {
 // src_host/templates/skills/install.ts
 var files$1 = [
 	"types/health.ts",
-	"skills/health-parse-files/scripts/update_health.mjs",
+	"skills/health-parse-files/scripts/update_health.mts",
+	"skills/health-parse-files/scripts/utils.mts",
 	"skills/health-parse-files/SKILL.md"
 ];
 async function installSkills(projectPath) {

@@ -5,7 +5,8 @@ import { isMissing } from '@host/utils/paths'
 
 const files = [
   'types/health.ts',
-  'skills/health-parse-files/scripts/update_health.mjs',
+  'skills/health-parse-files/scripts/update_health.mts',
+  'skills/health-parse-files/scripts/utils.mts',
   'skills/health-parse-files/SKILL.md',
 ]
 
