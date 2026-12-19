@@ -8,6 +8,7 @@ import { ensureDirectory, pdfCachePath, writeJson } from './utils.mts'
 type Block = { type: 'text', content: string } | { type: 'image', path: string }
 type Page = { page: number, blocks: Block[] }
 type Part = { x: number, y: number } & ({ text: string, width: number, height: number } | { path: string })
+type Crop = { left: number, top: number, width: number, height: number }
 type Pixels = { width: number, height: number, kind: number, data: Uint8Array | Uint8ClampedArray }
 type PDFPage = import('pdfjs-dist').PDFPageProxy
 
@@ -69,15 +70,28 @@ async function readBlocks(page: PDFPage, directory: string) {
   }
 
   let count = 0
-  async function saveImage(image: Pixels, crop?: { left: number, top: number, width: number, height: number }) {
+  // 先排除小图和细长装饰条，再用白底灰度缩略图识别浅色背景。
+  async function saveImage(image: Pixels, crop?: Crop) {
     if (!image?.data) throw new Error(`第 ${page.pageNumber} 页图片解码失败`)
     const { width, height, kind } = image
+    const size = crop ?? image
+    const short = Math.min(size.width, size.height)
+    if (short < 300 || Math.max(size.width, size.height) > short * 5) return
+
     const channels = kind === ImageKind.GRAYSCALE_1BPP ? 1 : kind === ImageKind.RGB_24BPP ? 3 : 4
+    const output = sharp(channels === 1 ? unpackMono(image) : image.data, { raw: { width, height, channels } })
+    if (crop) output.extract(crop)
+    const gray = await output.clone().flatten({ background: 'white' }).greyscale()
+      .resize({ width: 800, withoutEnlargement: true }).raw().toBuffer()
+    let dark = 0
+    for (const value of gray) {
+      if (value < 160 && ++dark >= gray.length * 0.001) break
+    }
+    if (dark < gray.length * 0.001) return
+
     const name = `${page.pageNumber}-${++count}.png`
     const temporary = join(directory, randomUUID())
     try {
-      const output = sharp(channels === 1 ? unpackMono(image) : image.data, { raw: { width, height, channels } })
-      if (crop) output.extract(crop)
       await output.png().toFile(temporary)
       await rename(temporary, join(directory, name))
     } finally {
@@ -86,7 +100,24 @@ async function readBlocks(page: PDFPage, directory: string) {
     return name
   }
 
-  function place(path: string, matrix: number[]) {
+  // 同一张图可能绘制多次，先按本次绘制面积筛选，再复用像素检测结果。
+  const saved = new Map<string, string | undefined>()
+  async function place(source: string | Pixels, matrix: number[], crop?: Crop) {
+    const [a, b, c, d] = matrix
+    if (Math.abs(a * d - b * c) < viewport.width * viewport.height * 0.2) return
+
+    let path: string | undefined
+    if (typeof source === 'string') {
+      if (!saved.has(source)) {
+        const objects = source.startsWith('g_') ? page.commonObjs : page.objs
+        const image = await new Promise<Pixels>(resolve => objects.get(source, resolve))
+        saved.set(source, await saveImage(image))
+      }
+      path = saved.get(source)
+    } else {
+      path = await saveImage(source, crop)
+    }
+    if (!path) return
     const bounds = [Infinity, Infinity, -Infinity, -Infinity]
     Util.axialAlignedBoundingBox([0, 0, 1, 1], matrix, bounds)
     parts.push({ x: bounds[0], y: bounds[1], path })
@@ -95,7 +126,6 @@ async function readBlocks(page: PDFPage, directory: string) {
   // 跟踪 PDF 图形状态栈，包括嵌套表单、重复绘制和 PDF.js 合并的内联图片。
   const { fnArray, argsArray } = await page.getOperatorList()
   const stack: number[][] = []
-  const saved = new Map<string, string>()
   let matrix = viewport.transform
   for (const [i, op] of fnArray.entries()) {
     const args = argsArray[i] ?? []
@@ -108,25 +138,17 @@ async function readBlocks(page: PDFPage, directory: string) {
     } else if (op === OPS.transform) {
       matrix = Util.transform(matrix, args)
     } else if (op === OPS.paintImageXObject || op === OPS.paintImageXObjectRepeat) {
-      let path = saved.get(arg)
-      if (!path) {
-        const objects = arg.startsWith('g_') ? page.commonObjs : page.objs
-        const image = await new Promise<Pixels>(resolve => objects.get(arg, resolve))
-        path = await saveImage(image)
-        saved.set(arg, path)
-      }
-      if (op === OPS.paintImageXObject) place(path, matrix)
+      if (op === OPS.paintImageXObject) await place(arg, matrix)
       else {
         for (let j = 0; j < positions.length; j += 2) {
-          place(path, Util.transform(matrix, [second, 0, 0, third, positions[j], positions[j + 1]]))
+          await place(arg, Util.transform(matrix, [second, 0, 0, third, positions[j], positions[j + 1]]))
         }
       }
     } else if (op === OPS.paintInlineImageXObject) {
-      place(await saveImage(arg), matrix)
+      await place(arg, matrix)
     } else if (op === OPS.paintInlineImageXObjectGroup) {
       for (const { x, y, w, h, transform } of second) {
-        const path = await saveImage(arg, { left: x, top: y, width: w, height: h })
-        place(path, Util.transform(matrix, transform))
+        await place(arg, Util.transform(matrix, transform), { left: x, top: y, width: w, height: h })
       }
     }
   }
