@@ -16096,6 +16096,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			repoDownloadFailed: "连接github失败，检查网络。",
 			repoAccessDenied: "无法访问仓库。请检查 PAT 是否已授权该仓库及所需的 Contents 权限（下载需读取，推送需读写）。",
 			githubRateLimited: "GitHub 请求过于频繁，请稍后重试。",
+			repoInstallFailed: "安装健康项目依赖失败。请检查 pnpm 是否可用及网络连接后重试。",
 			repoSkillFailed: "未能安装仓库的健康管理技能模板。请检查本地目录后重试。",
 			repoInvalid: "仓库信息无效。只能绑定当前账号下的 health 仓库。",
 			repoLocalError: "无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。",
@@ -16294,6 +16295,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"连接github失败，检查网络。": "Failed to connect to GitHub. Check your network connection.",
 			"无法访问仓库。请检查 PAT 是否已授权该仓库及所需的 Contents 权限（下载需读取，推送需读写）。": "Check that your PAT has access to this repository and Contents permissions (read for downloads, read and write for pushes).",
 			"GitHub 请求过于频繁，请稍后重试。": "GitHub rate limit reached. Try again later.",
+			"安装健康项目依赖失败。请检查 pnpm 是否可用及网络连接后重试。": "Could not install project dependencies. Check that pnpm is available and your network is connected, then try again.",
 			"未能安装仓库的健康管理技能模板。请检查本地目录后重试。": "Could not install the Health skill. Check the local repository folder and try again.",
 			"仓库信息无效。只能绑定当前账号下的 health 仓库。": "The repository is invalid. Only the health repository under the authorized account can be linked.",
 			"无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。": "Could not read or set up the local repository. Check DSH directory permissions and available space.",
@@ -18318,7 +18320,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function subMonths(date, amount, options) {
 			return addMonths(date, -amount, options);
 		}
-		// src_host/templates/types/health.ts
+		// src_host/templates/repo/types/health.ts
 		var ReportType = {
 			lab: "lab",
 			exam: "exam",

@@ -13,7 +13,7 @@ test('patient operations, workspace ownership, cleanup and remote history', asyn
   assert.equal((await host.post(repo, { action: 'download', fullName: 'tester/health' })).error, 'repoDownloadFailed')
   const { id, branch } = await host.start()
   assert.equal(branch, 'main')
-  await assert.rejects(access(join(host.local, '.gitignore')), { code: 'ENOENT' })
+  await access(join(host.local, 'node_modules/sharp'))
   assert.equal((await host.post('workspace', { action: 'status', bindingId: id })).workspace, null)
   host.failWorkspaceCreate(true)
   assert.equal((await host.post('workspace', { action: 'create', bindingId: id })).error, 'workspaceCreateFailed')

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { access, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { reqPreviewMedicalFiles, reqUploadMedicalFiles } from '../src_client/api.ts'
@@ -38,7 +38,7 @@ test('medical upload validates the binding, patient and single-file request befo
   await assert.rejects(access(join(host.local, 'parse.json')), { code: 'ENOENT' })
 })
 
-test.extend({ template: 'ignored' })('medical upload atomically registers unique names and recovers an orphaned original', async ({ host, patient }) => {
+test('medical upload atomically registers unique names and recovers an orphaned original', async ({ host, patient }) => {
   const { id } = patient.repository
   const savedName = `报告_${createHash('md5').update('report').digest('hex')}.PDF`
   await mkdir(join(host.local, 'raw'))
@@ -376,7 +376,7 @@ testParsing('medical settlement preserves script results and recovers from a ses
   assert.deepEqual((await readRawFiles(host))[failure], { state: 'parsing' })
 })
 
-testParsing.extend({ template: 'ignored' })('medical sync recovers the handoff, merges edits and excludes raw queue data', async ({ dsh, host, github }) => {
+testParsing('medical sync recovers the handoff, merges edits and excludes raw queue data', async ({ dsh, host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
   const { id } = await host.start()
   // 等启动时的医疗索引写入完成，再触发独立的 Git 同步队列。
@@ -496,7 +496,6 @@ testParsing('medical queue pauses for patient deletion and both forms of disconn
 })
 
 test('installed archive script compresses JPEG, handles retries and preserves other files', async ({ host, patient }) => {
-  await symlink(process.cwd() + '/node_modules', join(host.local, 'node_modules'), 'dir')
   const { default: sharp } = await import('sharp')
   const source = join(host.local, 'raw')
   const archive = join(host.local, 'users', 'alice', 'raw')

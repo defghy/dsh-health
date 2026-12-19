@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { http } from 'msw'
+import { server } from './helpers/github.mjs'
 import { vi } from 'vitest'
 import { auth, repo } from './helpers/host.mjs'
 import { git } from './helpers/git.mjs'
@@ -28,6 +30,8 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   const repository = await host.start('download')
   const { id } = repository
   assert.equal(repository.localProjectPath, checkout)
+  await access(join(checkout, 'node_modules/sharp'))
+  assert.ok((await readFile(join(checkout, 'node_modules/install-args'), 'utf8')).includes('--registry=https://registry.npmmirror.com/'))
   assert.equal(github.createCount(), 1)
   assert.equal(github.pushCount(), 0)
   for (const [file, source] of [['.gitignore', 'gitignore.template'], ['rawfiles.json', 'rawfiles.json'], ['user.json', 'user.json']]) {
@@ -36,7 +40,7 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   }
   await assert.rejects(access(join(host.local, 'gitignore.template')), { code: 'ENOENT' })
   assert.equal(git(host.local, 'check-ignore', 'raw/report.pdf'), 'raw/report.pdf')
-  assert.equal(git(host.local, 'check-ignore', 'node_modules/sharp/index.js'), 'node_modules/sharp/index.js')
+  assert.equal(git(host.local, 'check-ignore', 'node_modules/sharp'), 'node_modules/sharp')
   assert.throws(() => git(host.local, 'check-ignore', 'users/alice/raw/report.pdf'), { status: 1 })
   assert.deepEqual(await host.post('patients', { action: 'list' }), { ok: true, bindingId: id, patients: [], current: null })
   github.mode('hold')
@@ -176,9 +180,12 @@ testMissingRepo('create rechecks a pending repository that disappeared from GitH
 
   assert.equal((await host.post(repo, { action: 'download', fullName: 'tester/health' })).error, 'repoAccessDenied')
   github.mode({ path: '/info/refs', status: 503 })
+  server.use(http.get('https://registry.npmmirror.com/-/ping', () => Response.error()))
   const repository = await host.start('create')
+  assert.doesNotMatch(await readFile(join(checkout, 'node_modules/install-args'), 'utf8'), /--registry/)
   assert.equal(github.createCount(), 2)
   assert.equal(repository.localProjectPath, checkout)
+  await access(join(checkout, 'node_modules/sharp'))
   assert.equal(repository.branch, 'main')
   assert.equal(git(checkout, 'symbolic-ref', 'HEAD'), 'refs/heads/main')
   await access(join(checkout, '.agents/skills/health-parse-files/SKILL.md'))

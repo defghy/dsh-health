@@ -18,6 +18,8 @@ const repository = api + '/repos/tester/health'
 const error = status => new Response(null, { status })
 
 export const server = setupServer(
+  http.get('https://registry.npmjs.org/-/ping', () => error(503)),
+  http.get('https://registry.npmmirror.com/-/ping', () => new Response()),
   http.get(user, ({ request }) => {
     switch (request.headers.get('authorization')) {
       case 'Bearer test_other_pat': return Response.json({ login: 'other', id: 2 })

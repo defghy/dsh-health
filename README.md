@@ -4,6 +4,8 @@
 
 # 使用
 
+插件新建或下载健康项目时会自动执行 `pnpm install`，请确保 DSH 能调用 pnpm。
+
 1. dsh安装plugin: `dsh-health`
 2. 按照指引将本人github权限(pat)授权给`dsh-health`，创建私人项目
 3. 患者新建，管理

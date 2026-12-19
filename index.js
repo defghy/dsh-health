@@ -13107,6 +13107,33 @@ async function handleAuthorization(request) {
 	}).catch(() => void 0);
 	return Response.json(result);
 }
+// src_host/utils/pnpm.ts
+var registries = ["https://registry.npmjs.org/", "https://registry.npmmirror.com/"];
+async function getRegistry() {
+	const signal = AbortSignal.timeout(1500);
+	return Promise.any(registries.map(async (registry) => {
+		const response = await fetch(`${registry}-/ping`, {
+			signal,
+			redirect: "error"
+		});
+		if (!response.ok) throw new Error(`Registry ping failed: ${response.status}`);
+		return registry;
+	})).catch(() => void 0);
+}
+async function installDependencies(cwd) {
+	const registry = await getRegistry();
+	const args = [
+		"install",
+		"--ignore-scripts",
+		"--ignore-pnpmfile",
+		"--ignore-workspace"
+	];
+	if (registry) args.push(`--registry=${registry}`);
+	await promisify(execFile)("pnpm", args, {
+		cwd,
+		shell: process.platform === "win32"
+	});
+}
 // src_host/templates/copy-repo.ts
 async function copyRepositoryTemplate({ localProjectPath: dir, branch }) {
 	if (await readBranch(dir, branch)) return [];
@@ -13179,6 +13206,10 @@ async function bindRepository(fullName, payload) {
 	const skillFiles = await installSkills(repository.localProjectPath).catch((error) => {
 		console.warn("[dsh-health] Skill installation failed", error);
 		throw new RepositoryFailure("repoSkillFailed");
+	});
+	await installDependencies(repository.localProjectPath).catch((error) => {
+		console.warn("[dsh-health] pnpm install failed", error);
+		throw new RepositoryFailure("repoInstallFailed");
 	});
 	await (await repositorySync(repository)).enqueueChangedFiles([...templateFiles, ...skillFiles]);
 	await saveGitHubSettings({
@@ -13675,7 +13706,7 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
-// src_host/templates/types/health.ts
+// src_host/templates/repo/types/health.ts
 var ReportType = {
 	lab: "lab",
 	exam: "exam",

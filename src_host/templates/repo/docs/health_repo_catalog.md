@@ -1,6 +1,6 @@
 # Health 项目目录
 
-克隆或下载项目后，在仓库根目录执行 `pnpm install`，安装图片裁剪和压缩所需的 `sharp`。
+插件新建或下载项目时会自动安装依赖。手动克隆或下载后，在仓库根目录执行 `pnpm install`，安装图片裁剪和压缩所需的 `sharp`。
 
 ```text
 health/                          # Health 项目的 Git 仓库根目录

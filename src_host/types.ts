@@ -1,8 +1,8 @@
-import type { Patient, HealthReport } from '@host/templates/types/health'
+import type { Patient, HealthReport } from '@host/templates/repo/types/health'
 
 export type { Patient }
-export type { HealthReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/types/health'
-export { ReportType } from '@host/templates/types/health'
+export type { HealthReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/repo/types/health'
+export { ReportType } from '@host/templates/repo/types/health'
 
 export type ReportsResult =
   | { ok: true; bindingId: string; patientKey: string; reports: HealthReport[] }
@@ -63,6 +63,7 @@ export type RepositoryError =
   | 'storageUnavailable'
   | 'repoCreateFailed'
   | 'repoDownloadFailed'
+  | 'repoInstallFailed'
   | 'repoSkillFailed'
   | 'repoInvalid'
   | 'repoLocalError'
