@@ -1,9 +1,11 @@
 {
   "name": "@yuhufe/dsh-health",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Collect and manage medical reports in DeepSeek Harness to support diagnosis.",
   "type": "module",
-  "engines": { "dsh": "^0.3.0-rc.2" },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,9 +21,18 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "src_host/templates/"],
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "src_host/templates/"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
