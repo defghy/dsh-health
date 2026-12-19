@@ -1,9 +1,9 @@
 import type { Stats } from 'node:fs'
-import { lstat, readFile, unlink } from 'node:fs/promises'
+import { lstat, readFile, rm, unlink } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { ReportType, type HealthReport, type Patient } from '../../../../types/health.ts'
-import { archiveFile, compressImage, ensureDirectory, statIfExists, writeJson, type CropBox } from './utils.mts'
+import { archiveFile, compressImage, ensureDirectory, pdfCachePath, statIfExists, writeJson, type CropBox } from './utils.mts'
 
 type ArchivedReport = HealthReport & { rawFile: string }
 type RawEntry = { state: string, reason?: string, exifCreateDate?: string }
@@ -183,6 +183,17 @@ async function updateHealth() {
 
   await archiveReports(source, original, reports, crop, ...patient)
   await publishResult(source, original, { state: 'succeeded' })
+
+  // 归档已提交，清理缓存失败不应让 Agent 重复归档。
+  if (/\.pdf$/i.test(source)) {
+    try {
+      if ((await statIfExists('.cache'))?.isDirectory() && (await statIfExists('.cache/pdf'))?.isDirectory()) {
+        await rm(pdfCachePath(source), { recursive: true, force: true })
+      }
+    } catch (error) {
+      console.warn('PDF 缓存清理失败', error)
+    }
+  }
 }
 
 updateHealth().catch(error => {

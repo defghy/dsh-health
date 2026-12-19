@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { link, lstat, mkdir, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, extname, join } from 'node:path'
+import { basename, dirname, extname, join } from 'node:path'
 
 export type CropBox = { left: number, top: number, right: number, bottom: number }
 
@@ -74,4 +74,10 @@ export async function writeJson(path: string, value: unknown, scratch: string) {
   } finally {
     await rm(temporaryPath, { force: true })
   }
+}
+
+export function pdfCachePath(source: string) {
+  const name = basename(source, extname(source))
+  if (!name || name === '.' || name === '..') throw new Error('PDF 缓存目录名无效')
+  return join('.cache', 'pdf', name)
 }
