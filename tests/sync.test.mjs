@@ -36,6 +36,7 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   }
   await assert.rejects(access(join(host.local, 'gitignore.template')), { code: 'ENOENT' })
   assert.equal(git(host.local, 'check-ignore', 'raw/report.pdf'), 'raw/report.pdf')
+  assert.equal(git(host.local, 'check-ignore', 'node_modules/sharp/index.js'), 'node_modules/sharp/index.js')
   assert.throws(() => git(host.local, 'check-ignore', 'users/alice/raw/report.pdf'), { status: 1 })
   assert.deepEqual(await host.post('patients', { action: 'list' }), { ok: true, bindingId: id, patients: [], current: null })
   github.mode('hold')
@@ -46,6 +47,7 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   assert.equal(git(github.remotePath, 'rev-list', '--count', 'main'), '1')
   assert.equal(git(github.remotePath, 'show', 'main:.gitignore'),
     (await readFile(new URL('../src_host/templates/repo/gitignore.template', import.meta.url), 'utf8')).trim())
+  assert.ok(JSON.parse(git(github.remotePath, 'show', 'main:package.json')).dependencies.sharp)
   assert.equal(git(github.remotePath, 'show', 'main:rawfiles.json'), '{}')
   assert.deepEqual(JSON.parse(git(github.remotePath, 'show', 'main:user.json')), [])
 

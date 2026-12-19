@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { reqPreviewMedicalFiles, reqUploadMedicalFiles } from '../src_client/api.ts'
@@ -496,6 +496,7 @@ testParsing('medical queue pauses for patient deletion and both forms of disconn
 })
 
 test('installed archive script compresses JPEG, handles retries and preserves other files', async ({ host, patient }) => {
+  await symlink(process.cwd() + '/node_modules', join(host.local, 'node_modules'), 'dir')
   const { default: sharp } = await import('sharp')
   const source = join(host.local, 'raw')
   const archive = join(host.local, 'users', 'alice', 'raw')

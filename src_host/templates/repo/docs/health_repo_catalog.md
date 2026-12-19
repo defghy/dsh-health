@@ -1,8 +1,11 @@
 # Health 项目目录
 
+克隆或下载项目后，在仓库根目录执行 `pnpm install`，安装图片裁剪和压缩所需的 `sharp`。
+
 ```text
 health/                          # Health 项目的 Git 仓库根目录
 ├── AGENTS.md                    # 向代理说明仓库用途和目录结构
+├── package.json                 # 归档脚本的 npm 依赖
 ├── user.json                    # 保存患者档案列表，每条档案包含患者标识 key 和姓名 name
 ├── rawfiles.json                # 按原始文件名记录解析状态、失败原因和可选的拍摄时间 exifCreateDate（YYYY-MM-DD HH:mm:ss）
 ├── raw/                         # 暂存上传后待处理的医疗资料原件

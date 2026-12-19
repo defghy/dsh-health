@@ -1,6 +1,5 @@
-import { createRequire } from 'node:module'
 import { randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { link, lstat, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, extname, join } from 'node:path'
 
 export type CropBox = { left: number, top: number, right: number, bottom: number }
@@ -34,8 +33,7 @@ export async function compressImage(source: string, size: number, corp?: CropBox
   const jpeg = /\.jpe?g$/i.test(source)
   if (!jpeg && !(corp && /\.(png|webp)$/i.test(source))) return
   try {
-    const url = await readFile('.git/dsh-health/host.url', 'utf8').catch(() => import.meta.url)
-    const sharp: typeof import('sharp').default = createRequire(url)('sharp')
+    const { default: sharp } = await import('sharp')
     sharp.concurrency(1)
     sharp.cache(false)
     const image = sharp(source)
