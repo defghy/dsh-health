@@ -8,12 +8,12 @@ import { authorize } from './authorize'
 import { disconnectAuthorization } from './disconnect'
 import { getAuthorizationStatus } from './status'
 
-type AuthorizationPayload = { action?: string; pat?: unknown; bindingId?: unknown }
+type AuthorizationPayload = { action?: string; pat?: unknown }
 
 export async function handleAuthorization(request: Request) {
   const payload = await parseActionRequest<AuthorizationPayload>(request)
   const result = await (payload?.action === 'disconnect'
-    ? disconnectAuthorization(payload.bindingId)
+    ? disconnectAuthorization()
     : repoQueue.add(() => payload?.action === 'authorize' ? authorize(payload.pat) : getAuthorizationStatus())
   ).catch((): AuthorizationResult => ({ ok: false, error: 'storageUnavailable' }))
 

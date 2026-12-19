@@ -1,22 +1,23 @@
-import { onInitCtx, repoQueue } from '@host/global'
+import { onInitCtx } from '@host/global'
 import type { MedicalUploadResult } from '@host/types'
-import { parseActionRequest } from '@host/routes/utils'
+import { getReports } from './reports'
 import { getMedicalStatus } from './status'
 import { uploadMedicalBatch } from './upload/batch'
 import { uploadMedicalFile } from './upload/single'
 
-/** 按 action 分发资料状态查询与原件上传。 */
+/** 按 action 分发报告读取、资料状态查询与原件上传。 */
 async function handleMedical(request: Request) {
   const action = new URL(request.url).searchParams.get('action')
   switch (action) {
-    case 'status': {
-      const payload = await parseActionRequest<{ bindingId: string }>(request)
-      return Response.json(await repoQueue.add(() => getMedicalStatus(payload?.bindingId)))
-    }
+    case 'reports':
+      return Response.json(await getReports())
+    case 'status':
+      return Response.json(await getMedicalStatus())
     case 'upload':
       return uploadMedicalFile(request)
+    case 'preview-batch':
     case 'upload-batch':
-      return uploadMedicalBatch(request)
+      return uploadMedicalBatch(request, action)
     default:
       return Response.json({ ok: false, error: 'medicalFileInvalid' } satisfies MedicalUploadResult)
   }

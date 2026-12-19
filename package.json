@@ -1,13 +1,18 @@
 {
   "name": "@yuhufe/dsh-health",
-  "version": "0.1.0",
-  "private": true,
-  "description": "A DeepSeek Harness Health panel with GitHub PAT authorization.",
+  "version": "0.1.1",
+  "description": "Collect and manage medical reports in DeepSeek Harness to support diagnosis.",
   "type": "module",
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
   "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
     "build": "tsc --noEmit && node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
     "tgz": "npm run build && npm pack",
+    "pub": "npm version patch --no-git-tag-version && npm run build && npm publish --access public",
     "typecheck": "tsc --noEmit"
   },
   "exports": {
@@ -16,9 +21,18 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "types/health.ts", "src_host/templates/"],
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "src_host/templates/"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
@@ -31,23 +45,38 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.1.0",
-    "@deepseek-ai/dsh-api-session-controller": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-connection": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-credentials": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-session-query": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-workspace": "0.2.2-rc.5",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/cordis-plugin-include": "1.2.0",
+    "@deepseek-ai/cordis-plugin-loader": "1.2.0",
+    "@deepseek-ai/dsh-api-session-controller": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-connection": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-loader-smoke": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-permission-presets": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-query": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-subagent": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-workspace": "0.3.0-rc.2",
     "@types/node": "^22.13.9",
-    "@types/react": "^18.3.0",
+    "@types/react": "~19.3",
+    "@types/react-dom": "~19.3",
     "@types/wicg-file-system-access": "^2023.10.7",
     "antd-mobile": "^5.43.0",
-    "isomorphic-git": "1.44.19",
+    "antd-mobile-icons": "^0.3.0",
+    "date-fns": "^4.4.0",
+    "es-toolkit": "^1.54.0",
+    "eruda": "3.4.3",
+    "exifreader": "^4.58.0",
+    "isomorphic-git": "^1.45.12",
+    "msw": "^3.0.11",
     "p-queue": "^9.3.5",
-    "react": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-router": "7",
+    "sharp": "^0.35.5",
     "typescript": "^6.0.3",
     "unplugin-react-auto-components": "0.2.8",
     "vite": "^8.4.1",
+    "vitest": "^5.1.2",
     "zustand": "^5"
   }
 }

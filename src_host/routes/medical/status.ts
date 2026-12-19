@@ -1,16 +1,16 @@
 import { getBinding } from '@host/binding'
-import { readMedicalState } from '@host/medical/queue'
+import { readMedicalSnapshot } from '@host/medical/queue'
 import type { MedicalStatusResult } from '@host/types'
 import { PatientFailure, parsePatients, readPatientFile } from '@host/routes/patients/state'
 import { selectedPatient } from '@host/routes/patients/utils'
 
 /** 汇总当前绑定仓库的原件处理状态。 */
-export async function getMedicalStatus(bindingId?: string): Promise<MedicalStatusResult> {
+export async function getMedicalStatus(): Promise<MedicalStatusResult> {
   try {
     const repository = await getBinding()
-    if (!repository || repository.id !== bindingId) return { ok: false, error: 'bindingChanged' }
+    if (!repository) return { ok: false, error: 'bindingChanged' }
     const current = selectedPatient(repository, parsePatients(await readPatientFile(repository)))
-    const { queue, rawFiles } = await readMedicalState(repository)
+    const { queue, rawFiles } = await readMedicalSnapshot(repository)
     const counts = { queued: 0, parsing: 0, succeeded: 0, failed: 0 }
     for (const file of Object.values(rawFiles)) counts[file.state]++
     return {

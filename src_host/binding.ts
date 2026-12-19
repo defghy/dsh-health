@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import { lstat, realpath, rm } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
@@ -34,13 +33,6 @@ export async function checkAuthorization(pat?: string) {
   return { ...result, cleanup: cleanupResult() }
 }
 
-function configuredFullName() {
-  const { repositoryUrl, binding, initializing } = getGitHubSettings()
-  if (binding) return binding.fullName
-  if (initializing) return initializing.fullName
-  return repositoryUrl?.startsWith(githubUrl) ? repositoryUrl.slice(githubUrl.length).replace(/\.git$/, '') : null
-}
-
 class InvalidRepositoryPath extends Error {}
 
 export async function normalizeManagedDirectory(path: string) {
@@ -70,25 +62,16 @@ export async function validCheckout(path: string, fullName: string) {
 
 export async function getBinding(): Promise<GitHubRepository | null> {
   if (!user) return null
-  const { binding, localProjectPath, cleanup } = getGitHubSettings()
-  if (cleanup) return null
+  const { binding, cleanup } = getGitHubSettings()
+  if (!binding || cleanup) return null
   const expectedName = fixedRepositoryName(user.login)
-  const configured = configuredFullName()
-  if (!isFullName(configured) || configured.toLowerCase() !== expectedName.toLowerCase()) return null
-  const path = binding?.localProjectPath ?? localProjectPath
-  if (!path) return null
-  const branch = await validCheckout(path, expectedName)
-  if (!branch || (binding && binding.branch !== branch)) return null
-  if (binding) return binding
-
-  const migrated = { id: randomUUID(), fullName: expectedName, localProjectPath: path, branch }
-  await saveGitHubSettings({ binding: migrated })
-  return migrated
+  if (!isFullName(binding.fullName) || binding.fullName.toLowerCase() !== expectedName.toLowerCase()) return null
+  const branch = await validCheckout(binding.localProjectPath, expectedName)
+  return branch && branch === binding.branch ? binding : null
 }
 
 export function hasConfiguredRepository() {
-  const { binding, localProjectPath, repositoryUrl } = getGitHubSettings()
-  return !!(binding || localProjectPath || repositoryUrl)
+  return !!getGitHubSettings().binding
 }
 
 export function cleanupResult(): CleanupResult {
@@ -96,19 +79,12 @@ export function cleanupResult(): CleanupResult {
   return cleanup ? { state: cleanup.state, path: cleanup.path } : null
 }
 
-export function matchesBinding(id: unknown) {
-  // Older requests omit the ID. Current Clients scope a confirmation to the binding that was displayed.
-  return id === undefined || id === (getGitHubSettings().binding?.id ?? null)
-}
-
 export async function disconnectBinding(removePat: boolean) {
-  const { binding, localProjectPath, workspace, cleanup, pat, initializing } = getGitHubSettings()
-  const path = binding?.localProjectPath ?? localProjectPath ?? initializing?.localProjectPath
+  const { binding, workspace, cleanup, pat, initializing } = getGitHubSettings()
+  const path = binding?.localProjectPath ?? initializing?.localProjectPath
   const owned = workspace && workspace.bindingId === binding?.id ? workspace : null
   await saveGitHubSettings({
     pat: removePat ? null : pat,
-    repositoryUrl: null,
-    localProjectPath: null,
     binding: null,
     initializing: null,
     workspace: null,

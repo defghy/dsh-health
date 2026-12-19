@@ -1,26 +1,19 @@
-import { randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
+import type { Stats } from 'node:fs'
+import { lstat, readFile, unlink } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
+import { ReportType, type HealthReport, type Patient } from '../../../types/health.ts'
+import { archiveFile, compressImage, ensureDirectory, statIfExists, writeJson, type CropBox } from './utils.mts'
 
+type ArchivedReport = HealthReport & { rawFile: string }
+type RawEntry = { state: string, reason?: string, exifCreateDate?: string }
+
+const reportTypes = Object.values(ReportType)
 const pathSegment = /^[a-z][a-z0-9_-]*$/
 
-async function statIfExists(path) {
-  try {
-    return await lstat(path)
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error
-  }
-}
-
-async function ensureDirectory(path) {
-  await mkdir(path, { recursive: true })
-  if (!(await lstat(path)).isDirectory()) throw new Error(`不是目录：${path}`)
-}
-
 /** 用首条报告匹配患者档案，缺少患者信息时使用当前患者。 */
-async function resolvePatient(report, fallbackKey, fallbackName) {
-  const patients = JSON.parse(await readFile('user.json', 'utf8'))
+async function resolvePatient(report: HealthReport, fallbackKey?: string, fallbackName?: string): Promise<[string, string] | undefined> {
+  const patients: Patient[] = JSON.parse(await readFile('user.json', 'utf8'))
   if (!Array.isArray(patients)) throw new Error('user.json 必须包含患者数组')
   const key = report.patientKey
   const name = typeof report.patientName === 'string' ? report.patientName.trim() : ''
@@ -33,23 +26,27 @@ async function resolvePatient(report, fallbackKey, fallbackName) {
   if (patients.some(patient => patient.key === fallbackKey)) return [fallbackKey, fallbackName]
 }
 
-function groupReports(file, reports, patientKey, patientName) {
+function groupReports(file: string, reports: HealthReport[], patientKey: string, patientName: string) {
   if (typeof patientKey !== 'string' || !pathSegment.test(patientKey)) throw new Error('patientKey 无效')
 
-  const reportsByType = new Map()
+  const reportsByType = new Map<ReportType, ArchivedReport[]>()
   for (const report of reports) {
-    if (!reportsByType.has(report.type)) reportsByType.set(report.type, [])
-    reportsByType.get(report.type).push({ ...report, patientKey, patientName, rawFile: file })
+    const group = reportsByType.get(report.type) ?? []
+    group.push({ ...report, patientKey, patientName, rawFile: file })
+    reportsByType.set(report.type, group)
   }
   return reportsByType
 }
 
-function resolveRawFile(file, rawDirectory) {
+function resolveRawFile(file: string, rawDirectory: string) {
   return file === basename(file) ? resolve(rawDirectory, file) : resolve(file)
 }
 
 /** 检查既有归档，计算重跑时仍需补写的报告。 */
-async function prepareArchive(source, original, file, patientKey, reportsByType) {
+async function prepareArchive(
+  source: string, original: Stats | undefined, file: string, patientKey: string,
+  reportsByType: Map<ReportType, ArchivedReport[]>, corp?: CropBox,
+) {
   const users = resolve('users')
   await ensureDirectory(users)
   const patientDirectory = join(users, patientKey)
@@ -60,8 +57,13 @@ async function prepareArchive(source, original, file, patientKey, reportsByType)
   const destination = join(archiveDirectory, basename(source))
   const archived = await statIfExists(destination)
   if (!original && !archived?.isFile()) throw new Error(`找不到原始文件：${source}`)
-  if (original && archived && (!archived.isFile() || archived.dev !== original.dev || archived.ino !== original.ino)) {
-    throw new Error(`同名文件已归档：${destination}`)
+  const sameFile = archived?.dev === original?.dev && archived?.ino === original?.ino
+  const compressed = original && !sameFile ? await compressImage(source, original.size, corp) : undefined
+  if (original && archived && !sameFile) {
+    // 压缩归档与原件的 inode 不同，中断重试时核对压缩后的内容。
+    if (!archived.isFile() || !compressed || !compressed.equals(await readFile(destination))) {
+      throw new Error(`同名文件已归档：${destination}`)
+    }
   }
 
   const updates = []
@@ -69,7 +71,7 @@ async function prepareArchive(source, original, file, patientKey, reportsByType)
     const reportPath = join(patientDirectory, `${type}.json`)
     const reportInfo = await statIfExists(reportPath)
     if (reportInfo && !reportInfo.isFile()) throw new Error(`不是普通文件：${reportPath}`)
-    const reports = reportInfo ? JSON.parse(await readFile(reportPath, 'utf8')) : []
+    const reports: ArchivedReport[] = reportInfo ? JSON.parse(await readFile(reportPath, 'utf8')) : []
     if (!Array.isArray(reports)) throw new Error(`报告文件必须包含 JSON 数组：${reportPath}`)
 
     let missing = incoming
@@ -88,20 +90,10 @@ async function prepareArchive(source, original, file, patientKey, reportsByType)
   }
 
   if (!original && updates.length) throw new Error(`找不到原始文件：${source}`)
-  return { destination, archived, updates }
+  return { destination, archived, updates, compressed }
 }
 
-async function writeJson(path, value, scratch) {
-  const temporaryPath = join(scratch, `.update-health-${randomUUID()}.tmp`)
-  try {
-    await writeFile(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' })
-    await rename(temporaryPath, path)
-  } finally {
-    await rm(temporaryPath, { force: true })
-  }
-}
-
-async function readRawFiles(indexPath) {
+async function readRawFiles(indexPath: string): Promise<Record<string, RawEntry>> {
   const stat = await statIfExists(indexPath)
   if (!stat) return {}
   if (!stat.isFile()) throw new Error('rawfiles.json 必须是普通文件')
@@ -111,7 +103,7 @@ async function readRawFiles(indexPath) {
 }
 
 /** 在索引落盘后移除原件，移除失败时恢复原状态。 */
-async function publishResult(source, original, result) {
+async function publishResult(source: string, original: Stats | undefined, result: RawEntry) {
   const indexPath = resolve('rawfiles.json')
   const index = await readRawFiles(indexPath)
   const file = basename(source)
@@ -121,23 +113,33 @@ async function publishResult(source, original, result) {
   }
 
   const scratch = dirname(source)
-  await writeJson(indexPath, { ...index, [file]: result }, scratch)
+  await writeJson(indexPath, { ...index, [file]: { ...previous, ...result } }, scratch)
   if (!original) return
   try {
     await unlink(source)
   } catch (error) {
-    if (error.code === 'ENOENT') return
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return
     await writeJson(indexPath, index, scratch)
     throw error
   }
 }
 
 /** 写入患者的报告，同一份原件重跑时只补写缺少的条目。 */
-async function archiveReports(source, original, reports, patientKey, patientName) {
+async function archiveReports(
+  source: string, original: Stats | undefined, reports: HealthReport[], corp: CropBox | undefined,
+  patientKey: string, patientName: string,
+) {
   const name = basename(source)
+  const index = await readRawFiles(resolve('rawfiles.json'))
+  const date = index[name]?.exifCreateDate?.slice(0, 10)
+  if (date) {
+    for (const report of reports) {
+      if (!report.date?.trim()) report.date = date
+    }
+  }
   const reportsByType = groupReports(name, reports, patientKey, patientName)
-  const { destination, archived, updates } = await prepareArchive(source, original, name, patientKey, reportsByType)
-  if (!archived) await link(source, destination)
+  const { destination, archived, updates, compressed } = await prepareArchive(source, original, name, patientKey, reportsByType, corp)
+  if (!archived) await archiveFile(source, destination, compressed)
   const scratch = dirname(source)
   for (const { reportPath, reports } of updates) await writeJson(reportPath, reports, scratch)
 }
@@ -145,7 +147,7 @@ async function archiveReports(source, original, reports, patientKey, patientName
 /** 按单份原件归档报告或记录失败，并更新索引。 */
 async function updateHealth() {
   const { values } = parseArgs({
-    options: { raw: { type: 'string' }, reports: { type: 'string' }, reason: { type: 'string' },
+    options: { corp: { type: 'string' }, raw: { type: 'string' }, reports: { type: 'string' }, reason: { type: 'string' },
       'curr-patient-key': { type: 'string' }, 'curr-patient-name': { type: 'string' },
       'patient-key': { type: 'string' }, 'patient-name': { type: 'string' } },
   })
@@ -153,14 +155,15 @@ async function updateHealth() {
   const fallbackKey = values['curr-patient-key'] ?? values['patient-key']
   const fallbackName = values['curr-patient-name'] ?? values['patient-name']
   if (!file || !reportsJson) {
-    throw new Error('用法：node update_health.mjs --raw <file> --reports <HealthReport[]> --curr-patient-key <key> --curr-patient-name <name> [--reason <原因>]')
+    throw new Error('用法：node update_health.mts --raw <file> --reports <HealthReport[]> --curr-patient-key <key> --curr-patient-name <name> [--corp <JSON>] [--reason <原因>]')
   }
-  const reports = JSON.parse(reportsJson)
+  const corp: CropBox | undefined = values.corp === undefined ? undefined : JSON.parse(values.corp)
+  const reports: HealthReport[] = JSON.parse(reportsJson)
   if (!Array.isArray(reports)) throw new Error('--reports 必须是 JSON 数组')
   const reason = values.reason?.trim()
   if (!reports.length && !reason) throw new Error('报告为空时必须提供 --reason')
   for (const [index, report] of reports.entries()) {
-    if (!['lab', 'exam', 'record', 'prescription'].includes(report?.type)) {
+    if (!reportTypes.includes(report?.type)) {
       throw new Error(`第 ${index + 1} 条报告的 type 无效`)
     }
   }
@@ -178,7 +181,7 @@ async function updateHealth() {
     return
   }
 
-  await archiveReports(source, original, reports, ...patient)
+  await archiveReports(source, original, reports, corp, ...patient)
   await publishResult(source, original, { state: 'succeeded' })
 }
 

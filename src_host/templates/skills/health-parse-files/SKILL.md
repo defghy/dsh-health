@@ -1,6 +1,6 @@
 ---
 name: health-parse-files
-description: 将医院的检验报告、检查报告、病历和处方单归档为结构化 JSON，并保存原件。
+description: 将医疗检验报告、检查报告、病历和处方单归档为结构化 JSON，并保存原件。
 ---
 
 # 报告文件解析
@@ -14,13 +14,20 @@ description: 将医院的检验报告、检查报告、病历和处方单归档�
 
 ## 单文件 $file 处理
 
-1. 读取本技能的 `references/health.ts`，读取 $file。把 $file 转换为 $reports，类型为`HealthReport[]`。请注意
-   - 一份 $file 可能包含多条报告，比如体检报告pdf。
-   - 无法识别报告时，将 `$reports` 设为 `[]`，通过 `$reason` 写明原因，尽量控制在 20 字以内。
+1. 读取 `types/health.ts`，读取 $file，生成如下信息。把 $file 转换为 $reports，类型为`HealthReport[]`。请注意
+   - $reports: 类型为`HealthReport[]`
+      - 一份 $file 可能包含多条报告，比如：体检报告pdf；一张照片包含多份报告；等。
+      - 无法识别报告时，将 `$reports` 设为 `[]`，通过 `$reason` 写明原因，尽量控制在 20 字以内。
+   - 图片裁剪数据 $corp：裁剪掉除报告外的背景无效图
+      - 仅针对 JPEG、PNG 和 WebP 静态图片；
+      - 仅在识别到报告且边界明确时提供。保留所有报告及少量边距，否则省略 `--corp`。
+      - 以图片转正后的左上角为原点，左右边界按宽度、上下边界按高度归一化到 0～1。
+      - 数据格式：`{ "left": 0.08, "top": 0.12, "right": 0.93, "bottom": 0.91 }`
+
 2. 从仓库根目录为每份文件运行以下脚本。
 
    ```text
-   node .agents/skills/health-parse-files/scripts/update_health.mjs --raw <$file> --reports <$reports> --curr-patient-key <$currPatientKey> --curr-patient-name <$currPatientName> --reason <$reason>
+   node .agents/skills/health-parse-files/scripts/update_health.mts --raw <$file> --corp <$corp> --reports <$reports> --curr-patient-key <$currPatientKey> --curr-patient-name <$currPatientName> --reason <$reason>
    ```
 
    说明：

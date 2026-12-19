@@ -6,5 +6,5 @@ export async function createRepository(fullName: string, requestedName: unknown)
   if (requestedName !== undefined && !matchesRepositoryName(fullName, requestedName)) {
     return { ok: false, error: 'repoInvalid' }
   }
-  return bindRepository(fullName, 'create')
+  return bindRepository(fullName, { action: 'create' })
 }

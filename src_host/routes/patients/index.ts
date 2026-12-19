@@ -12,9 +12,9 @@ import { renamePatient } from './rename'
 import { selectPatient } from './select'
 import { parsePatients, PatientFailure, readPatientFile } from './state'
 
-async function loadPatientState(bindingId?: string) {
+async function loadPatientState() {
   const repository = await getBinding()
-  if (!repository || (bindingId !== undefined && bindingId !== repository.id)) {
+  if (!repository) {
     throw new PatientFailure('bindingChanged')
   }
   const journal = await resumePatientWrite(repository)
@@ -23,12 +23,12 @@ async function loadPatientState(bindingId?: string) {
 }
 
 async function handlePatients(request: Request) {
-  const payload = await parseActionRequest<PatientRequest & { bindingId?: string }>(request)
+  const payload = await parseActionRequest<PatientRequest>(request)
   try {
     if (!payload) throw new PatientFailure('bindingChanged')
     if (payload.action === 'delete') {
       const result = await withMedicalQueuePaused(async () => {
-        const state = await loadPatientState(payload.bindingId)
+        const state = await loadPatientState()
         const { completed } = patientMutation(state.journal, payload)
         if (!completed) {
           if (!state.patients.some(patient => patient.key === payload.key)) throw new PatientFailure('patientMissing')
@@ -37,7 +37,7 @@ async function handlePatients(request: Request) {
         return {
           pause: !completed,
           async run() {
-            return deletePatient(await loadPatientState(state.repository.id), payload)
+            return deletePatient(await loadPatientState(), payload)
           },
         }
       })
@@ -45,7 +45,7 @@ async function handlePatients(request: Request) {
     }
 
     const result = await repoQueue.add(async (): Promise<PatientResult> => {
-      const state = await loadPatientState(payload.bindingId)
+      const state = await loadPatientState()
       switch (payload.action) {
         case 'list':
           return listPatients(state)

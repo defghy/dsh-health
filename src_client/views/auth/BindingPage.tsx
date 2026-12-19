@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react'
+import { useApp } from '@client/global'
 import { Navigate } from 'react-router'
 import { Progress, RequestError } from '@client/components/Controls'
-import type { Translate } from '@client/components/Controls'
 import { bindingErrorMessage, useGithub } from '@client/store/github'
 import { GithubBinding } from './GithubBinding'
 
 /** GitHub 绑定页，从「我的」进入时先刷新绑定状态，再显示绑定流程。 */
-export function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }: {
-  fromMe: boolean; initialStep: 1 | 2; onDone: () => void; onBindingChanged: () => void; t: Translate
+export function BindingPage({ fromMe, initialStep, onDone, onBindingChanged }: {
+  fromMe: boolean; initialStep: 1 | 2; onDone: () => void; onBindingChanged: () => void
 }) {
+  const { t } = useApp()
   const hasBinding = useGithub(state => !!state.binding)
   const readBinding = useGithub(state => state.readBinding)
   const [checked, setChecked] = useState(!fromMe)
@@ -30,11 +31,11 @@ export function BindingPage({ fromMe, initialStep, onDone, onBindingChanged, t }
 
   function renderContent() {
     if (error) {
-      return <RequestError message={error} retry={() => void load()} t={t} />
+      return <RequestError message={error} retry={() => void load()} />
     } else if (!checked) {
-      return <Progress label={t('loading')} />
+      return <Progress label={t(`正在检查 GitHub 授权和仓库…`)} />
     } else {
-      return <GithubBinding initialStep={initialStep} onDone={onDone} onBindingChanged={onBindingChanged} t={t} />
+      return <GithubBinding initialStep={initialStep} onDone={onDone} onBindingChanged={onBindingChanged} />
     }
   }
 

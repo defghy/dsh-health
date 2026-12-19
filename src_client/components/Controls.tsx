@@ -1,4 +1,6 @@
 import React from 'react'
+import { useApp } from '@client/global'
+import { errorMessages } from '@client/messages'
 
 export type Translate = (key: string) => string
 
@@ -11,11 +13,12 @@ export function activateKeyboardAction(event: React.KeyboardEvent<HTMLElement>) 
   if (!event.repeat) item.click()
 }
 
-export function RequestError({ message, retry, t }: { message: string; retry?: () => void; t: Translate }) {
+export function RequestError({ message, retry }: { message: string; retry?: () => void }) {
+  const { t } = useApp()
   return (
     <div className="health-feedback" role="alert">
-      <span>{t(message)}</span>
-      {retry && <AntButton size="small" color="primary" fill="outline" onClick={retry}>{t('retry')}</AntButton>}
+      <span>{t(errorMessages[message])}</span>
+      {retry && <AntButton size="small" color="primary" fill="outline" onClick={retry}>{t(`重试`)}</AntButton>}
     </div>
   )
 }

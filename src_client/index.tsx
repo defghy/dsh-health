@@ -1,30 +1,23 @@
 import React from 'react'
-import type { ComponentType } from 'react'
-import type { Translate } from './components/Controls'
+import { createRoot } from 'react-dom/client'
+import { unstableSetRender } from 'antd-mobile'
+import type { ClientContext } from './types'
+import { AppContext, type SessionNavigation } from './global'
 import { HealthPanel } from './HealthPanel'
 import { dictionaries } from './messages'
 import { installParseSessionFilter } from './sessions'
-import type { SessionNavigation } from './views/upload-med/AiSessions'
-import type { SessionService, WorkspaceService } from './sessions'
+import eruda from 'eruda'
 
-interface ClientContext {
-  effect(setup: () => () => void, label: string): () => void
-  sessions: SessionService
-  workspaces: WorkspaceService
-  uiWorkspace: { openSession(sessionId: string): void }
-  locale: {
-    register(namespace: string, dictionaries: Record<string, Record<string, string>>): () => void
-    bind(namespace: string): (key: string) => string
+eruda.init()
+// React 19 下为 antd-mobile 的 Modal 和 Toast 提供独立渲染入口。
+unstableSetRender((node, container) => {
+  const root = createRoot(container)
+  root.render(node)
+  return async () => {
+    await new Promise(resolve => setTimeout(resolve, 0))
+    root.unmount()
   }
-  slots: {
-    inject(name: 'main' | 'sidebar.panellist', setup: () => () => void): void
-    register(options: { name: 'main'; key: string; locale: string }, component: ComponentType<{ t: Translate }>): () => void
-    register(
-      options: { name: 'sidebar.panellist'; id: string; label: () => string; locale: string },
-      component: typeof HealthIcon
-    ): () => void
-  }
-}
+})
 
 const panelId = 'dsh-health'
 const locale = 'health'
@@ -61,7 +54,11 @@ export function apply(ctx: ClientContext) {
         key: panelId,
         locale,
       },
-      props => <HealthPanel {...props} sessionNavigation={sessionNavigation} />
+      ({ t }) => (
+        <AppContext value={{ ctx, t, sessionNavigation }}>
+          <HealthPanel />
+        </AppContext>
+      )
     )
   )
 
@@ -70,7 +67,7 @@ export function apply(ctx: ClientContext) {
       {
         name: 'sidebar.panellist',
         id: panelId,
-        label: () => t('panel'),
+        label: () => t(`Health · 医疗报告`),
         locale,
       },
       HealthIcon

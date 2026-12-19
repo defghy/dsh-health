@@ -1,10 +1,10 @@
-import type { RepositoryResult } from '@host/types'
+import type { DownloadPayload, RepositoryResult } from '@host/types'
 import { bindRepository } from './bind'
 import { matchesRepositoryName } from './utils'
 
-export async function downloadRepository(fullName: string, requestedName: unknown): Promise<RepositoryResult> {
-  if (!matchesRepositoryName(fullName, requestedName)) {
+export async function downloadRepository(fullName: string, payload: DownloadPayload): Promise<RepositoryResult> {
+  if (!matchesRepositoryName(fullName, payload.fullName)) {
     return { ok: false, error: 'repoInvalid' }
   }
-  return bindRepository(fullName, 'download')
+  return bindRepository(fullName, payload)
 }

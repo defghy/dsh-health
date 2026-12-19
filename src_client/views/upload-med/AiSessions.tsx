@@ -1,50 +1,46 @@
-import React, { useState } from 'react'
+import React from 'react'
+import { useApp } from '@client/global'
 import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
 import { activateKeyboardAction } from '@client/components/Controls'
-import type { Translate } from '@client/components/Controls'
+import { useModal } from '@client/hooks/useModal'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
 
-export type SessionNavigation = {
-  /** Whether the Session is still part of the Client catalog. */
-  has: (sessionId: string) => boolean
-  open: (sessionId: string) => void
-}
-
 const batchLabels: Record<MedicalBatchState, string> = {
-  starting: 'medicalBatchStarting',
-  running: 'medicalBatchRunning',
-  completed: 'medicalBatchCompleted',
-  interrupted: 'medicalBatchInterrupted',
+  starting: '正在启动',
+  running: '运行中',
+  completed: '已结束',
+  interrupted: '异常结束',
 }
 
-export function AiSessions({ batches = [], navigation, t }: {
-  batches?: Batch[]; navigation: SessionNavigation; t: Translate
-}) {
-  const { has, open } = navigation
-  const [selected, setSelected] = useState<string>()
-  const [openFailed, setOpenFailed] = useState(false)
+export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
+  const { t, sessionNavigation } = useApp()
+  const { has, open } = sessionNavigation
+  const { confirm } = useModal()
   const recent = batches.slice(-3).reverse()
 
   const latest = recent[0]
-  const title = t('medicalAiSessions')
-  const confirmTitle = t('medicalOpenSessionConfirm')
+  const active = recent.find(batch => batch.state === 'starting' || batch.state === 'running')
+  const title = t(`医疗报告解析-会话`)
 
-  function close() {
-    setSelected(undefined)
-    setOpenFailed(false)
-  }
-
-  function confirmOpen() {
-    if (!selected || !has(selected)) {
-      setOpenFailed(true)
-      return
-    }
-    try {
-      open(selected)
-      close()
-    } catch {
-      setOpenFailed(true)
+  async function confirmOpen(sessionId: string) {
+    let content = t(`进行中的解析会在后台继续。`)
+    while (true) {
+      const result = await confirm({
+        title: t(`在 DSH 中打开此会话？`),
+        content,
+        confirmText: t(`打开会话`),
+      })
+      if (result === 'cancel') return
+      if (has(sessionId)) {
+        try {
+          open(sessionId)
+          return
+        } catch {
+          // 会话打开失败时允许重试。
+        }
+      }
+      content = t(`无法打开此会话。请确认会话仍可用。`)
     }
   }
 
@@ -60,32 +56,24 @@ export function AiSessions({ batches = [], navigation, t }: {
       {latest && (
         <div onKeyDown={activateKeyboardAction}>
           <AntCard className="health-card" bodyClassName="health-stack">
-            <h2>{title}</h2>
+            <h2 className="health-sessions-title">
+              {title}
+              {active && (
+                <span className="health-session-progress" aria-hidden="true">
+                  {t(batchLabels[active.state])}<AntDotLoading className="health-loading-indicator" color="primary" />
+                </span>
+              )}
+            </h2>
             <AntList className="health-inset-list">
               {recent.map(batch => (
                 <AntList.Item key={batch.id} className="health-keyboard-action" tabIndex={0} aria-haspopup="dialog"
-                  extra={t(batchLabels[batch.state])} onClick={() => setSelected(batch.sessionId)}>
+                  extra={t(batchLabels[batch.state])} onClick={() => confirmOpen(batch.sessionId)}>
                   {fileCount(batch)}
                 </AntList.Item>
               ))}
             </AntList>
           </AntCard>
         </div>
-      )}
-      {selected && (
-        <AntDialog
-          visible
-          aria-label={confirmTitle}
-          title={confirmTitle}
-          content={<>
-            <p>{t('medicalOpenSessionHelp')}</p>
-            {openFailed && <p role="alert">{t('medicalOpenSessionFailed')}</p>}
-          </>}
-          actions={[[
-            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: close },
-            { key: 'confirm', text: t('medicalOpenSession'), bold: true, onClick: confirmOpen },
-          ]]}
-        />
       )}
       <style>{styles}</style>
     </>
@@ -94,6 +82,17 @@ export function AiSessions({ batches = [], navigation, t }: {
 
 const styles = `
 .health-panel {
+  .health-sessions-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .health-session-progress {
+    color: var(--adm-color-primary);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
   .health-visually-hidden {
     position: absolute;
     width: 1px;

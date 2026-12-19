@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
+import { useApp } from '@client/global'
 import type { WorkspaceRegistration, WorkspaceResult } from '@host/types'
 import { reqCreateWorkspace, reqDeleteWorkspace, reqWorkspaceStatus } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
-import type { Translate } from '@client/components/Controls'
+import { useModal } from '@client/hooks/useModal'
 import { BindingRequestError, bindingErrorMessage } from '@client/store/github'
 
 function unwrapWorkspace(result: WorkspaceResult) {
@@ -10,13 +11,14 @@ function unwrapWorkspace(result: WorkspaceResult) {
   return result.workspace
 }
 
-export function WorkspaceStep({ onDone, onBindingChanged, t }: {
-  onDone: () => void; onBindingChanged: () => void; t: Translate
+export function WorkspaceStep({ onDone, onBindingChanged }: {
+  onDone: () => void; onBindingChanged: () => void
 }) {
+  const { t } = useApp()
   const [workspace, setWorkspace] = useState<WorkspaceRegistration | null>()
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState<string>()
-  const [confirmDelete, setConfirmDelete] = useState(false)
+  const { confirm } = useModal()
 
   useEffect(() => { void load() }, [])
 
@@ -36,9 +38,12 @@ export function WorkspaceStep({ onDone, onBindingChanged, t }: {
 
   async function update(action: 'create' | 'delete') {
     if (busy) return
-    setConfirmDelete(false)
+    if (action === 'delete') {
+      const result = await confirm({ title: deleteTitle, content: t(`将移除 DSH 工作区登记。仓库、本地资料和 DSH 会话历史会保留。`), danger: true })
+      if (result === 'cancel') return
+    }
     setError(undefined)
-    setBusy(action === 'create' ? 'workspaceCreating' : 'workspaceDeleting')
+    setBusy(action === 'create' ? '正在登记工作区…' : '正在删除工作区登记…')
     try {
       const result = await (action === 'create'
         ? reqCreateWorkspace()
@@ -53,41 +58,30 @@ export function WorkspaceStep({ onDone, onBindingChanged, t }: {
 
   const retry = error === 'bindingChanged' ? onBindingChanged
     : error === 'workspaceChanged' || (error && workspace === undefined) ? reload : undefined
-  const deleteTitle = t('workspaceDelete')
+  const deleteTitle = t(`删除工作区`)
 
   return (
     <>
-      {workspace && <p>{t('workspaceRegistered')} · <strong>{workspace.title}</strong></p>}
-      {workspace === null && <p className="health-muted">{t('workspaceOptional')}</p>}
+      {workspace && <p>{t(`已登记工作区`)} · <strong>{workspace.title}</strong></p>}
+      {workspace === null && <p className="health-muted">{t(`登记后可在 DSH 工作区内使用健康管理技能。`)}</p>}
       {busy && <Progress label={t(busy)} />}
-      {workspace === undefined && !error && <Progress label={t('workspaceLoading')} />}
-      {error && <RequestError message={error} t={t} retry={retry} />}
+      {workspace === undefined && !error && <Progress label={t(`正在读取工作区登记…`)} />}
+      {error && <RequestError message={error} retry={retry} />}
       <div className="health-actions">
         {workspace === null && (
           <AntButton disabled={!!busy || error === 'bindingChanged'} onClick={() => update('create')}>
-            {t('workspaceCreate')}
+            {t(`新建工作区`)}
           </AntButton>
         )}
         {workspace?.canDelete && (
           <AntButton color="danger" fill="outline"
-            disabled={!!busy || error === 'bindingChanged' || error === 'workspaceChanged'} onClick={() => setConfirmDelete(true)}>
+            disabled={!!busy || error === 'bindingChanged' || error === 'workspaceChanged'}
+            onClick={() => update('delete')}>
             {deleteTitle}
           </AntButton>
         )}
-        <AntButton color="primary" onClick={onDone}>{t('finishBinding')}</AntButton>
+        <AntButton color="primary" onClick={onDone}>{t(`完成`)}</AntButton>
       </div>
-      {confirmDelete && (
-        <AntDialog
-          visible
-          aria-label={deleteTitle}
-          title={deleteTitle}
-          content={<p>{t('workspaceDeleteNotice')}</p>}
-          actions={[[
-            { key: 'cancel', text: t('cancel'), className: 'health-dialog-cancel', onClick: () => setConfirmDelete(false) },
-            { key: 'confirm', text: deleteTitle, danger: true, bold: true, onClick: () => update('delete') },
-          ]]}
-        />
-      )}
     </>
   )
 }

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { lstat } from 'node:fs/promises'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-subagent'
 import { getBinding, normalizeManagedDirectory } from '@host/binding'
 import { getCtx, repoQueue } from '@host/global'
 import { parsePatients, readPatientFile } from '@host/routes/patients/state'
@@ -9,7 +10,7 @@ import { selectedPatient } from '@host/routes/patients/utils'
 import { getGitHubSettings } from '@host/store/github'
 import type { GitHubRepository } from '@host/types'
 import { isMissing } from '@host/utils/paths'
-import { readMedicalState, saveMedicalQueue } from './queue'
+import { activeMedicalBatch, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
 import { createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
 
@@ -38,7 +39,7 @@ export function stopMedicalQueue(bindingId?: string) {
 // Prepare and recheck under the repository lock. Waiting outside it lets status reads
 // and the worker's final settlement continue while a confirmation is being applied.
 export async function withMedicalQueuePaused<T>(prepare: () => Promise<{
-  run(bindingId: string | null): Promise<T>
+  run(): Promise<T>
   pause?: boolean
 }>) {
   const { bindingId, run, current, release } = await repoQueue.add(async () => {
@@ -62,7 +63,12 @@ export async function withMedicalQueuePaused<T>(prepare: () => Promise<{
   })
   try {
     await current?.wait()
-    return await repoQueue.add(() => run(bindingId))
+    return await repoQueue.add(async () => {
+      if (bindingId !== (getGitHubSettings().binding?.id ?? null)) {
+        return { ok: false, error: 'bindingChanged' } as const
+      }
+      return run()
+    })
   } finally {
     release?.()
   }
@@ -132,11 +138,12 @@ class MedicalWorker {
       if (!this.validBinding()) return
       const state = await readMedicalState(this.repository)
       const { queue } = state
-      const active = queue.batches.find(batch => batch.bindingId === this.repository.id
-        && (batch.state === 'starting' || batch.state === 'running'))
+      const active = activeMedicalBatch(queue, this.repository.id)
       if (active || this.pauses) return active
 
-      const pending = queue.files.filter(file => file.state === 'queued').slice(0, 50)
+      // 仓库索引中的成功状态优先于本地排队记录。
+      const pending = queue.files.filter(file => file.state === 'queued'
+        && state.rawFiles[file.savedName]?.state !== 'succeeded').slice(0, 50)
       if (!pending.length || (await getBinding())?.id !== this.repository.id) return
       const patient = selectedPatient(this.repository, parsePatients(await readPatientFile(this.repository)))
       if (!patient) return
@@ -155,7 +162,7 @@ class MedicalWorker {
     })
     if (!batch || !this.validBinding()) return false
 
-    const outcome = batch.terminal ?? await this.runSession(batch)
+    const outcome = await this.runSession(batch)
     if (outcome) await this.settle(batch, outcome)
     return true
   }
@@ -171,25 +178,32 @@ class MedicalWorker {
     })
   }
 
+  /** 等待主会话及其子任务结束，再判断批次结果。 */
   private async runSession(batch: MedicalBatch): Promise<MedicalBatch['terminal']> {
     const signal = this.lifetime.signal
     const agent = medicalAgent(this.ctx, batch)
+    const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal])
     if (agent?.status === 'running') {
       if (batch.state === 'starting' && !this.pauses) {
         const observed = await observeMedicalSession(this.ctx, batch, signal)
         if (observed.accepted) await this.updateBatch(batch, record => { record.state = 'running' })
       }
       if (this.pauses) agent.cancel({ kind: 'user' })
-      const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal])
       await waitForIdle(agent.whenIdle(), waitSignal)
       if (waitSignal.aborted) return
     }
 
-    // A live observation may contain events that have yet to reach the persisted log.
-    if (agent && medicalAgent(this.ctx, batch) === agent) await this.ctx.sessions.flush(agent.session)
+    if (agent && medicalAgent(this.ctx, batch) === agent) {
+      // 子任务回传结果时可能唤醒主会话，下一次循环重新等待主会话空闲。
+      if (await waitForIdle(this.ctx.subagents.waitForTreeWork(agent), waitSignal) || waitSignal.aborted) return
+      await this.ctx.sessions.flush(agent.session)
+    }
     const observed = await observeMedicalSession(this.ctx, batch, signal)
+    const current = medicalAgent(this.ctx, batch)
+    if (current !== agent || current?.status === 'running') return
     if (observed.outcome) return observed.outcome
-    if (medicalAgent(this.ctx, batch)?.status === 'running') return
+    // 旧队列缓存的结果仅在无法从会话恢复请求时兜底。
+    if (!observed.accepted && batch.terminal) return batch.terminal
     if (observed.accepted || batch.state === 'running' || this.pauses) return 'interrupted'
 
     try {
@@ -206,7 +220,6 @@ class MedicalWorker {
       if (signal.aborted) return
       // Admission can fail after the Session recorded the request. Recheck the log before settling.
       const latest = await observeMedicalSession(this.ctx, batch, signal)
-      if (latest.outcome) return latest.outcome
       if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== 'running') return 'interrupted'
       if (!latest.accepted) throw error
     }
@@ -229,10 +242,10 @@ class MedicalWorker {
   }
 }
 
-function waitForIdle(idle: Promise<void>, signal: AbortSignal) {
+function waitForIdle<T>(idle: Promise<T>, signal: AbortSignal) {
   if (signal.aborted) return Promise.resolve()
-  return new Promise<void>((resolve, reject) => {
-    const stop = () => resolve()
+  return new Promise<T | undefined>((resolve, reject) => {
+    const stop = () => resolve(undefined)
     signal.addEventListener('abort', stop, { once: true })
     idle.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop))
   })

@@ -41,12 +41,13 @@ interface ReportBase {
     files?: string[]; // 原报告文件路径
 }
 
-export enum ReportType {
-    lab = 'lab',
-    exam = 'exam',
-    record = 'record',
-    prescription = 'prescription',
-}
+export const ReportType = {
+    lab: 'lab',
+    exam: 'exam',
+    record: 'record',
+    prescription: 'prescription',
+} as const
+export type ReportType = (typeof ReportType)[keyof typeof ReportType]
 
 // 单项检验结果
 export interface LabResultItem {
@@ -65,7 +66,7 @@ export interface LabResultItem {
 
 // 检验单
 export interface LabReport extends ReportBase {
-    type: ReportType.lab; // 检验单标记
+    type: typeof ReportType.lab; // 检验单标记
     sample?: string; // 表头标本类型
     sampleNo?: string; // 标本编号
     sampleState?: string; // 标本状态
@@ -78,7 +79,7 @@ export interface LabReport extends ReportBase {
 
 // 检查单
 export interface ExaminationReport extends ReportBase {
-    type: ReportType.exam; // 检查单标记
+    type: typeof ReportType.exam; // 检查单标记
     part?: string; // 检查部位
     examAt?: string; // 实际检查时间
     examiner?: string; // 检查执行人姓名
@@ -102,7 +103,7 @@ export interface PrescriptionItem {
 
 // 病历
 export interface MedicalRecord extends ReportBase {
-    type: ReportType.record; // 病历标记
+    type: typeof ReportType.record; // 病历标记
     visitedAt?: string; // 就诊日期或时间，保留原精度
     physician?: string; // 病历签名医师姓名
     chiefComplaint: string; // 主诉
@@ -123,7 +124,7 @@ export interface MedicalRecord extends ReportBase {
 
 // 处方单
 export interface PrescriptionReport extends ReportBase {
-    type: ReportType.prescription; // 处方单标记
+    type: typeof ReportType.prescription; // 处方单标记
     category?: string; // 处方类别，如普通
     copyType?: string; // 联别标记，如底方
     institutionCode?: string; // 定点医疗机构编码

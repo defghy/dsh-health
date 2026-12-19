@@ -1,8 +1,9 @@
 import fs from 'node:fs'
-import { clone as gitClone, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
+import { clone as gitClone, Errors, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
 import gitHttp from 'isomorphic-git/http/node'
+import { REPO_BRANCH } from './global'
 import { getGitHubSettings } from './store/github'
-import type { AuthorizationError, GitHubUser, RepositoryError } from './types'
+import type { AuthorizationError, CheckoutOptions, GitHubUser, RepositoryAccessError, RepositoryError } from './types'
 
 type GitHubFailure = { ok: false; error: AuthorizationError }
 type GitHubRequestOptions = { method: 'GET'; signal?: AbortSignal } | { method: 'POST'; body: object; signal?: AbortSignal }
@@ -83,13 +84,27 @@ export function fixedRepositoryName(login: string) {
   return fullName
 }
 
+function accessError(status: number): RepositoryAccessError | undefined {
+  if (status === 401) return 'invalidPat'
+  if (status === 403 || status === 404) return 'repoAccessDenied'
+  if (status === 429) return 'githubRateLimited'
+}
+
+// 等 isomorphic-git 完成首次 401 认证协商后，只处理最终失败。
+export function gitAccessError(error: unknown): RepositoryAccessError | undefined {
+  if (error instanceof Errors.HttpError) return accessError(error.data.statusCode)
+  if (error instanceof RepositoryFailure) {
+    const code = error.error
+    if (code === 'invalidPat' || code === 'repoAccessDenied' || code === 'githubRateLimited') return code
+  }
+}
+
 async function requestRepository(path: string, failure: RepositoryError, options?: GitHubRequestOptions) {
   try {
     const response = await requestGitHub(path, options)
     if (response.ok || response.status === 404) return response
     await response.body?.cancel()
-    if (response.status === 401) throw new RepositoryFailure('invalidPat')
-    if ([403, 429].includes(response.status)) throw new RepositoryFailure('repoAccessDenied')
+    throw new RepositoryFailure(accessError(response.status) ?? failure)
   } catch (error) {
     if (error instanceof RepositoryFailure) throw error
   }
@@ -98,11 +113,10 @@ async function requestRepository(path: string, failure: RepositoryError, options
 
 async function parseRepository(response: Response, expectedName: string, failure: RepositoryError) {
   const data = await response.json().catch(() => null)
-  if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase()
-    || typeof data.default_branch !== 'string' || !data.default_branch) {
+  if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase()) {
     throw new RepositoryFailure(failure)
   }
-  return { fullName: expectedName, branch: data.default_branch as string }
+  return { fullName: expectedName, branch: REPO_BRANCH }
 }
 
 export async function createRepository(fullName: string) {
@@ -132,7 +146,7 @@ function gitTransport(cancellation?: AbortSignal) {
       request: (request: Parameters<typeof gitHttp.request>[0]) => gitHttp.request({
         ...request,
         signal,
-        fetchOptions: { ...request.fetchOptions, followRedirects: false },
+        fetchOptions: { ...request.fetchOptions, timeout: 5_000, followRedirects: false },
       }),
     },
     onAuth: () => ({ username: 'x-access-token', password: pat }),
@@ -157,20 +171,27 @@ export async function getRemoteBranch(fullName: string, branch: string, signal?:
 
 export async function remoteContains(fullName: string, candidate: string, tip: string, signal: AbortSignal) {
   if (candidate === tip) return true
-  const response = await requestGitHub(`/repos/${fullName}/compare/${candidate}...${tip}`, { method: 'GET', signal })
+  const response = await requestRepository(`/repos/${fullName}/compare/${candidate}...${tip}`, 'repoDownloadFailed', { method: 'GET', signal })
   if (response.status === 404) {
     await response.body?.cancel()
     return false
-  }
-  if (!response.ok) {
-    await response.body?.cancel()
-    throw new Error('Could not verify remote history')
   }
   const { status } = await response.json()
   return status === 'ahead' || status === 'identical'
 }
 
-export async function cloneRepository(fullName: string, localProjectPath: string, branch: string) {
+// 浅克隆项目，切换阶段和阶段完成时立即输出进度。
+export async function cloneRepository(options: CheckoutOptions) {
+  const { fullName, localProjectPath, branch, onProgress } = options
+  const prefix = '[dsh-health] git clone'
+  let lastPhase = ''
+  let lastLoaded = -1
+  let lastLog = 0
+  function log(message: string, percent?: number) {
+    console.info(prefix, message)
+    onProgress?.({ message, percent })
+  }
+  log('Connecting to GitHub...')
   try {
     await gitClone({
       fs,
@@ -181,9 +202,22 @@ export async function cloneRepository(fullName: string, localProjectPath: string
       depth: 1,
       singleBranch: true,
       noTags: true,
+      onProgress({ phase, loaded, total }) {
+        const now = Date.now()
+        if (phase === lastPhase) {
+          if (loaded === lastLoaded || (loaded !== total && now - lastLog < 1000)) return
+        }
+        lastPhase = phase
+        lastLoaded = loaded
+        lastLog = now
+        const percent = total ? Math.floor(loaded / total * 100) : undefined
+        log(total ? `${phase} ${percent}% (${loaded}/${total})` : `${phase} ${loaded}`, percent)
+      },
     })
-  } catch {
-    throw new RepositoryFailure('repoDownloadFailed')
+    log('Clone complete. Setting up repository...')
+  } catch (error) {
+    console.warn(prefix, 'Failed')
+    throw new RepositoryFailure(gitAccessError(error) ?? 'repoDownloadFailed')
   }
 }
 

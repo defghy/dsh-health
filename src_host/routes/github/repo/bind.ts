@@ -4,7 +4,7 @@ import { lstat, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { init, setConfig, writeRef } from 'isomorphic-git'
 import {
-  cloneRepository, createRepository, getRemoteBranch, getRepository, githubUrl, RepositoryFailure,
+  cloneRepository, createRepository, getRepository, githubUrl, readBranch, RepositoryFailure,
 } from '@host/api-github'
 import { getBinding, hasConfiguredRepository, retryCleanup } from '@host/binding'
 import { getHealthRepositoriesDirectory } from '@host/utils/paths'
@@ -13,10 +13,11 @@ import { getGitHubSettings, saveGitHubSettings } from '@host/store/github'
 import { wakeMedicalQueue } from '@host/medical/worker'
 import { copyRepositoryTemplate } from '@host/templates/copy-repo'
 import { installSkills } from '@host/templates/skills/install'
-import type { GitHubRepository, RepositoryResult } from '@host/types'
+import type { CheckoutOptions, DownloadPayload, RepositoryResult } from '@host/types'
 
 // 查找或创建远端仓库，清理本地旧目录后完成绑定。
-export async function bindRepository(fullName: string, action: 'create' | 'download'): Promise<RepositoryResult> {
+export async function bindRepository(fullName: string, payload: DownloadPayload | { action: 'create' }): Promise<RepositoryResult> {
+  const { action } = payload
   const existing = await getBinding()
   if (existing) return { ok: true, action, repository: existing }
   if (hasConfiguredRepository()) return { ok: false, error: 'bindingRequiresDisconnect' }
@@ -41,7 +42,11 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
   const repository = { ...remote, id: randomUUID(), localProjectPath: join(root, `health_${timestamp}`) }
   await saveGitHubSettings({ initializing: repository })
 
-  await initializeCheckout(root, repository, !existingRemote)
+  await initializeCheckout(root, {
+    ...repository,
+    isNewRemote: !existingRemote,
+    onProgress: action === 'download' ? payload.onProgress : undefined,
+  })
   const templateFiles = await copyRepositoryTemplate(repository)
   const skillFiles = await installSkills(repository.localProjectPath).catch(error => {
     console.warn('[dsh-health] Skill installation failed', error)
@@ -53,8 +58,6 @@ export async function bindRepository(fullName: string, action: 'create' | 'downl
     binding: repository,
     initializing: null,
     cleanup: null,
-    repositoryUrl: `${githubUrl}${repository.fullName}`,
-    localProjectPath: repository.localProjectPath,
   }).catch(async error => {
     await stopRepositorySync()
     throw error
@@ -70,21 +73,21 @@ async function clearCheckoutDirectories(root: string) {
 }
 
 // 在临时目录初始化 Git，完成后再发布到本地仓库路径。
-async function initializeCheckout(root: string, { localProjectPath: dir, fullName, branch }: GitHubRepository, isNewRemote: boolean) {
+async function initializeCheckout(root: string, checkout: CheckoutOptions & { isNewRemote: boolean }) {
+  const { localProjectPath: dir, fullName, branch, isNewRemote } = checkout
   const temporary = await mkdtemp(join(root, '.health-'))
   try {
     const options = { fs, dir: temporary }
-    // 刚创建的远端没有提交，Git 服务可能还未完成仓库注册。
-    const tip = isNewRemote ? null : await getRemoteBranch(fullName, branch).catch(error => {
-      console.warn('[dsh-health] Could not read the remote Git branch', error instanceof Error ? error.message : error)
-      throw new RepositoryFailure('repoDownloadFailed')
-    })
-    if (tip) await cloneRepository(fullName, temporary, branch)
-    else {
+    if (isNewRemote) {
       await init({ ...options, defaultBranch: branch })
-      await writeRef({ ...options, ref: 'HEAD', value: `refs/heads/${branch}`, symbolic: true, force: true })
       await setConfig({ ...options, path: 'remote.origin.url', value: `${githubUrl}${fullName}.git` })
       await setConfig({ ...options, path: 'remote.origin.fetch', value: '+refs/heads/*:refs/remotes/origin/*' })
+    } else {
+      await cloneRepository({ ...checkout, localProjectPath: temporary })
+    }
+    // 空仓库 clone 后没有检出分支，只需在本地补齐 HEAD 和跟踪配置。
+    if (isNewRemote || !await readBranch(temporary, branch)) {
+      await writeRef({ ...options, ref: 'HEAD', value: `refs/heads/${branch}`, symbolic: true, force: true })
       await setConfig({ ...options, path: `branch.${branch}.remote`, value: 'origin' })
       await setConfig({ ...options, path: `branch.${branch}.merge`, value: `refs/heads/${branch}` })
     }

@@ -1,11 +1,13 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
+import type {} from '@deepseek-ai/dsh-permission-presets'
 import type {} from '@deepseek-ai/dsh-session-query'
 import type { MedicalBatch } from './queue'
 
 type SessionId = Parameters<Context['agents']['get']>[0]
 type PromptRequest = Parameters<Context['sessionController']['prompt']>[0]
 
+/** 从解析请求开始，按主会话最后一轮的结束原因判断结果。 */
 export async function observeMedicalSession(ctx: Context, batch: MedicalBatch, signal: AbortSignal) {
   try {
     using observation = await ctx.sessionQuery.observeSession(batch.sessionId as SessionId, {
@@ -13,7 +15,8 @@ export async function observeMedicalSession(ctx: Context, batch: MedicalBatch, s
     })
     let accepted = false
     let turn: number | undefined
-    let requestTurn: number | undefined
+    let started = false
+    let outcome: MedicalBatch['terminal']
     for (const event of observation.events) {
       switch (event.type) {
         case 'agent/inbox/spliced':
@@ -22,21 +25,22 @@ export async function observeMedicalSession(ctx: Context, batch: MedicalBatch, s
         case 'user/message':
           if (matchesRequest(event.data.source, batch.requestId)) {
             accepted = true
-            requestTurn = turn
+            started = true
           }
           break
         case 'turn/start':
+          outcome = undefined
           turn = event.data.turn
           break
         case 'turn/end':
-          if (requestTurn === event.data.turn) {
-            return { accepted, outcome: event.data.reason.kind === 'completed' ? 'completed' as const : 'interrupted' as const }
+          if (started && turn === event.data.turn) {
+            outcome = event.data.reason.kind === 'completed' ? 'completed' : 'interrupted'
           }
           turn = undefined
           break
       }
     }
-    return { accepted }
+    return { accepted, outcome }
   } catch (error) {
     if ((error as { code?: string })?.code === 'SESSION_QUERY_SESSION_NOT_FOUND') return { accepted: false }
     throw error
@@ -47,8 +51,21 @@ function matchesRequest(source: { kind: string }, requestId: string) {
   return source.kind === 'user' && 'rpcId' in source && source.rpcId === requestId
 }
 
-export function createMedicalSession(ctx: Context, cwd: string, batch: MedicalBatch) {
-  return ctx.sessionController.create({ cwd, sessionId: batch.sessionId as SessionId })
+export async function createMedicalSession(ctx: Context, cwd: string, batch: MedicalBatch) {
+  const session = await ctx.sessionController.create({ cwd, sessionId: batch.sessionId as SessionId })
+  const agent = ctx.agents.get(session.sessionId)
+  if (!agent) throw new Error('未找到资料解析会话')
+  // 只调整本次解析会话，避免覆盖 DSH 的默认模型配置。
+  const selection = agent.model.current()
+  if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) {
+    agent.model.select({ ...selection, reasoningEffort: 'low' as typeof selection.reasoningEffort })
+  }
+  ctx.permissionPresets.set(agent.session, 'danger-full-access')
+  await ctx.sessionController.rename({
+    sessionId: session.sessionId,
+    title: `资料解析json - ${batch.patient.name}（${batch.files.length}份）`,
+  }).catch(() => {}) // 设置标题失败时仍继续解析文件
+  return session
 }
 
 export function submitMedicalPrompt(ctx: Context, batch: MedicalBatch, signal: AbortSignal) {

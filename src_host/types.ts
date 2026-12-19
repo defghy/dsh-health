@@ -1,10 +1,16 @@
-import type { Patient } from '../types/health'
+import type { Patient, HealthReport } from '@host/templates/types/health'
 
 export type { Patient }
+export type { HealthReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/types/health'
+export { ReportType } from '@host/templates/types/health'
+
+export type ReportsResult =
+  | { ok: true; bindingId: string; patientKey: string; reports: HealthReport[] }
+  | { ok: false; error: 'bindingChanged' | 'patientMissing' | 'reportsReadFailed' }
 
 export type AuthorizationRequest =
   | { action: 'status' }
-  | { action: 'disconnect'; bindingId?: string | null }
+  | { action: 'disconnect' }
   | { action: 'authorize'; pat: string }
 
 export type AuthorizationError =
@@ -36,19 +42,28 @@ export interface GitHubRepository {
   branch: string
 }
 
+export type DownloadProgress = { message: string; percent?: number }
+export type ReportDownload = (progress: DownloadProgress) => void
+
+export type DownloadPayload = { action: 'download'; fullName: string; onProgress?: ReportDownload }
+export type CheckoutOptions = Pick<GitHubRepository, 'fullName' | 'localProjectPath' | 'branch'> & {
+  onProgress?: ReportDownload
+}
+
 export type RepositoryRequest =
   | { action: 'status' | 'find' | 'retryCleanup' }
-  | { action: 'disconnect'; bindingId?: string | null }
-  | { action: 'download'; fullName: string }
+  | { action: 'disconnect' }
+  | DownloadPayload
   | { action: 'create'; fullName?: string }
 
+export type RepositoryAccessError = 'invalidPat' | 'repoAccessDenied' | 'githubRateLimited'
+
 export type RepositoryError =
-  | 'invalidPat'
+  | RepositoryAccessError
   | 'storageUnavailable'
   | 'repoCreateFailed'
   | 'repoDownloadFailed'
   | 'repoSkillFailed'
-  | 'repoAccessDenied'
   | 'repoInvalid'
   | 'repoLocalError'
   | 'bindingRequiresDisconnect'
@@ -56,11 +71,11 @@ export type RepositoryError =
   | 'bindingChanged'
 
 export type RepositoryResult =
-  | { ok: true; action: 'status'; repository: GitHubRepository | null; disconnectBindingId: string | null; needsDisconnect: boolean; cleanup: CleanupResult }
+  | { ok: true; action: 'status'; repository: GitHubRepository | null; needsDisconnect: boolean; cleanup: CleanupResult }
   | { ok: true; action: 'find'; fullName: string; available: boolean }
   | { ok: true; action: 'create' | 'download'; repository: GitHubRepository }
   | { ok: true; action: 'disconnect' | 'retryCleanup'; cleanup: CleanupResult }
-  | { ok: false; error: RepositoryError; cleanup?: CleanupResult }
+  | { ok: false; error: RepositoryError }
 
 export type WorkspaceRequest =
   | { action: 'status' | 'create'; bindingId?: string }
@@ -102,7 +117,7 @@ export type PatientResult =
 
 export type SyncStatus =
   | { state: 'idle' | 'pending' | 'running' }
-  | { state: 'failed'; error: 'syncCommitFailed' | 'syncPushFailed' | 'syncConflict' | 'syncStorageFailed' }
+  | { state: 'failed'; error: RepositoryAccessError | 'syncCommitFailed' | 'syncPushFailed' | 'syncConflict' | 'syncStorageFailed' }
 
 export type SyncResult =
   | { ok: true; status: SyncStatus }
@@ -110,6 +125,15 @@ export type SyncResult =
 
 export type MedicalFileState = 'queued' | 'parsing' | 'succeeded' | 'failed'
 export type MedicalBatchState = 'starting' | 'running' | 'completed' | 'interrupted'
+
+export interface MedicalFile {
+  originalName: string
+  savedName: string
+  sequence: number
+  state: MedicalFileState
+  exifCreateDate?: string
+  batchId?: string
+}
 
 export type MedicalError =
   | PatientError
@@ -130,6 +154,13 @@ export type MedicalStatusResult = MedicalFailureResult | {
 }
 
 export type MedicalUploadResult = MedicalFailureResult | { ok: true; duplicate: boolean; state: MedicalFileState }
+
+export type MedicalPreviewResult = MedicalFailureResult | {
+  ok: true
+  files: { name: string; index: number }[]
+  duplicates: number
+  failed: number
+}
 
 export type MedicalUploadBatchResult = MedicalFailureResult | {
   ok: true

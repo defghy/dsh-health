@@ -1,55 +1,40 @@
 import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import { promisify } from 'node:util'
-import { currentBranch, deleteRef, readCommit, writeCommit, writeRef } from 'isomorphic-git'
-import { getRemoteBranch, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
-import { repoQueue } from '@host/global'
+import { currentBranch, writeCommit } from 'isomorphic-git'
+import PQueue from 'p-queue'
+import { getRemoteBranch, gitAccessError, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
 import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
 import type { GitHubRepository, SyncStatus } from '@host/types'
+import { waitTime } from './wait-time'
 
 const exec = promisify(execFile)
 const interval = 20_000
-const candidateRef = 'refs/dsh-health/sync'
-const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
-type Candidate = { base: string | null; oid: string; needsIndexUpdate?: boolean }
-type Batch = { due: number; candidate?: Candidate }
+type Batch = { due: number }
 interface State {
   bindingId: string
-  lastStart: number
   medicalBatchId?: string
-  pending?: { due: number }
+  pending?: Batch
   active?: Batch
   error?: SyncError
 }
-type SavedState = Omit<State, 'active'> & { active?: Batch & { edits?: unknown } }
 
 let worker: RepositorySync | undefined
 
-// 持有仓库锁时登记同步，等批次开始再暂存当前工作区的变更。
+// 只登记同步，批次开始时再读取工作区。
 export async function sync(repository: GitHubRepository, medicalBatchId?: string) {
   const target = await repositorySync(repository)
   await target.enqueue(medicalBatchId)
 }
 
 export async function repositorySync(repository: GitHubRepository) {
-  if (worker?.repository.id === repository.id) return worker
+  if (worker?.repository.id === repository.id && worker.repository.localProjectPath === repository.localProjectPath) return worker
   if (worker) await stopRepositorySync()
   const path = await repositoryStatePath(repository.localProjectPath, 'sync.json')
-  const saved = await readLocalState<SavedState>(path)
-  const state: State = { bindingId: repository.id, lastStart: 0 }
-  if (saved?.bindingId === repository.id) {
-    state.lastStart = saved.lastStart
-    state.medicalBatchId = saved.medicalBatchId
-    state.error = saved.error
-    if (saved.pending) state.pending = { due: saved.pending.due }
-    if (saved.active) {
-      const { due, candidate, edits } = saved.active
-      state.active = { due, candidate: candidate && edits ? { ...candidate, needsIndexUpdate: true } : candidate }
-    }
-  }
+  const saved = await readLocalState<State>(path)
+  const state = saved?.bindingId === repository.id ? saved : { bindingId: repository.id }
   worker = new RepositorySync(repository, path, state)
-  worker.schedule()
   return worker
 }
 
@@ -60,12 +45,16 @@ export async function stopRepositorySync() {
 }
 
 class RepositorySync {
-  private timer?: ReturnType<typeof setTimeout>
-  private running = false
+  private sendQueue = new PQueue({ concurrency: 1 })
+  private writes = new PQueue({ concurrency: 1 })
+  private running?: Promise<void>
   private controller = new AbortController()
-  private network?: Promise<void>
 
-  constructor(readonly repository: GitHubRepository, private path: string, private state: State) {}
+  constructor(readonly repository: GitHubRepository, private path: string, private state: State) {
+    // 首批在下一轮事件循环执行，合并启动期间登记的变更。
+    void this.sendQueue.add(() => waitTime(0))
+    this.queueSend()
+  }
 
   status(): SyncStatus {
     if (this.state.error) return { state: 'failed', error: this.state.error }
@@ -75,12 +64,12 @@ class RepositorySync {
 
   async enqueue(medicalBatchId?: string) {
     if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return
-    // 新的变更进来时顺带清掉上次失败状态，下一次上传即可自动重试，而不是一直停在错误里。
-    await this.save({
-      ...this.state, error: undefined, medicalBatchId: medicalBatchId ?? this.state.medicalBatchId,
-      pending: this.state.pending ?? { due: Date.now() },
-    })
-    this.schedule()
+    await this.save(state => ({
+      error: undefined,
+      medicalBatchId: medicalBatchId ?? state.medicalBatchId,
+      pending: state.pending ?? { due: Date.now() },
+    }))
+    this.queueSend()
   }
 
   async enqueueChangedFiles(paths: string[]) {
@@ -91,32 +80,36 @@ class RepositorySync {
 
   async retry() {
     if (this.state.error) {
-      await this.save({ ...this.state, error: undefined })
-      this.schedule()
+      await this.save(() => ({ error: undefined }))
+      this.queueSend()
     }
     return this.status()
   }
 
   async stop() {
     this.controller.abort()
-    clearTimeout(this.timer)
-    await this.network?.catch(() => undefined)
+    // 停止时只等当前 Git 操作结束，跳过剩余的节流时间。
+    await this.running
+    await this.writes.onIdle()
   }
 
-  schedule() {
-    if ((!this.state.active && !this.state.pending) || this.timer || this.running || this.state.error || this.controller.signal.aborted) return
-    // 从上一批实际开始的时间计算窗口，窗口内的新变更共用下一批。
-    const deadline = this.state.lastStart + interval
-    this.timer = setTimeout(() => {
-      this.timer = undefined
-      void this.run()
-    }, Math.max(0, deadline - Date.now()))
-    this.timer.unref?.()
+  // 最多保留一个待执行批次，提交推送和 20 秒等待同时开始。
+  private queueSend() {
+    if (this.sendQueue.size || this.state.error || (!this.state.active && !this.state.pending)) return
+    void this.sendQueue.add(async () => {
+      if (this.controller.signal.aborted || this.state.error) return
+      this.running = this.commitAndPush()
+      await Promise.all([waitTime(interval), this.running])
+    })
   }
 
-  private async save(state: State) {
-    await writeAtomic(this.path, JSON.stringify(state))
-    this.state = state
+  // 入队和推送完成可能同时更新 sync.json，轮到写入时再合并最新状态。
+  private save(patch: (state: State) => Partial<State>) {
+    return this.writes.add(async () => {
+      const next = { ...this.state, ...patch(this.state) }
+      await writeAtomic(this.path, JSON.stringify(next))
+      this.state = next
+    })
   }
 
   private async git(...args: string[]) {
@@ -125,94 +118,69 @@ class RepositorySync {
     return stdout.trim()
   }
 
-  // 锁内更新本地提交，锁外推送，回到锁内保存结果。
-  private async run() {
-    let phase: SyncError = 'syncCommitFailed'
-    this.running = true
+  // 同一批次串行完成本地提交和远端推送，失败时保留批次供重试。
+  private async commitAndPush() {
+    let phase: SyncError = 'syncStorageFailed'
     try {
-      const prepared = await repoQueue.add(async () => {
-        if (this.controller.signal.aborted || this.state.error) return
-        const batch = this.state.active ?? this.state.pending
-        if (!batch) return
-        phase = 'syncStorageFailed'
-        await this.save({
-          ...this.state,
-          active: batch,
-          pending: this.state.active ? this.state.pending : undefined,
-          lastStart: Date.now(),
-        })
-        phase = 'syncCommitFailed'
-        return { candidate: await this.prepare() }
-      })
-      if (!prepared || this.controller.signal.aborted) return
-      if (prepared.candidate) {
-        phase = 'syncPushFailed'
-        this.network = this.send(prepared.candidate)
-        await this.network
-      }
-      await repoQueue.add(async () => {
-        if (this.controller.signal.aborted) return
-        phase = 'syncStorageFailed'
-        await this.save({ ...this.state, active: undefined })
-        if (prepared.candidate) await deleteRef({ fs, dir: this.repository.localProjectPath, ref: candidateRef }).catch(() => undefined)
-      })
+      await this.save(state => ({
+        active: state.active ?? state.pending,
+        pending: state.active ? state.pending : undefined,
+      }))
+      phase = 'syncCommitFailed'
+      await this.prepare()
+      if (this.controller.signal.aborted) return
+      phase = 'syncPushFailed'
+      await this.send()
+      if (this.controller.signal.aborted) return
+      phase = 'syncStorageFailed'
+      await this.save(() => ({ active: undefined }))
+      this.queueSend()
     } catch (error) {
-      await repoQueue.add(async () => {
-        if (this.controller.signal.aborted) return
-        const failed = { ...this.state, error: error instanceof SyncConflict ? 'syncConflict' as const : phase }
-        await this.save(failed).catch(() => { this.state = failed })
-      })
+      if (this.controller.signal.aborted) return
+      const reason = error instanceof SyncConflict ? 'syncConflict' : gitAccessError(error) ?? phase
+      await this.save(() => ({ error: reason })).catch(() => { this.state.error = reason })
     } finally {
-      this.network = undefined
-      this.running = false
-      this.schedule()
+      this.running = undefined
     }
   }
 
-  // 暂存工作区的最新内容，失败重试时沿用已生成的本地 commit。
+  // 暂存工作区当前所有未提交内容，生成一次新的本地提交。
   private async prepare() {
     const { localProjectPath: dir, branch } = this.repository
-    const { candidate, due } = this.state.active
     if (await currentBranch({ fs, dir }) !== branch) throw new SyncConflict('Local branch changed')
-    const base = await readBranch(dir, branch)
-    if (candidate) {
-      if (base === candidate.oid) return candidate
-      if (base !== candidate.base) throw new SyncConflict('Local branch changed')
-      if (candidate.needsIndexUpdate) await this.git('read-tree', '-m', base ?? emptyTree, candidate.oid)
-      await this.updateBranch(candidate)
-      return candidate
-    }
-
-    // 已有仓库可能缺少模板的忽略规则，暂存时也排除待解析原件和旧队列。
-    await this.git('add', '--all', '--', '.', ':(top,exclude)raw', ':(top,exclude)parse.json')
+    if (!await this.git('status', '--porcelain', '--untracked-files=all')) return
+    // 此处提交所有，否则可能和ignore冲突导致add返回错误
+    await this.git('add', '--all', '--', '.')
     const tree = await this.git('write-tree')
-    const previousTree = base ? (await readCommit({ fs, dir, oid: base })).commit.tree : emptyTree
-    if (tree === previousTree) return
-    const timestamp = Math.floor(Math.min(due, this.state.lastStart) / 1000)
+    const base = await readBranch(dir, branch)
+    const due = this.state.active?.due ?? Date.now()
+    const timestamp = Math.floor(Math.min(due, Date.now()) / 1000)
     const author = { name: 'DSH Health', email: 'dsh-health@localhost', timestamp, timezoneOffset: 0 }
     const oid = await writeCommit({
       fs, dir, commit: { tree, parent: base ? [base] : [], author, committer: author, message: 'Update Health repository' },
     })
-    await writeRef({ fs, dir, ref: candidateRef, value: oid, force: true })
-    const prepared = { base, oid }
-    await this.save({ ...this.state, active: { ...this.state.active, candidate: prepared } })
-    await this.updateBranch(prepared)
-    return prepared
+    await this.updateBranch(oid, base)
   }
 
-  private async updateBranch({ base, oid }: Candidate) {
+  private async updateBranch(oid: string, base: string | null) {
     await this.git('update-ref', `refs/heads/${this.repository.branch}`, oid, base ?? '0'.repeat(40))
   }
 
-  private async send(candidate: Candidate) {
+  private isAncestor(ancestor: string, descendant: string) {
+    return this.git('merge-base', '--is-ancestor', ancestor, descendant).then(() => true, () => false)
+  }
+
+  private async send() {
     const { fullName, localProjectPath, branch } = this.repository
     const { signal } = this.controller
+    const local = await readBranch(localProjectPath, branch)
     const tip = await getRemoteBranch(fullName, branch, signal)
-    if (tip !== candidate.base) {
-      if (tip && await remoteContains(fullName, candidate.oid, tip, signal)) return
+    if (!local || local === tip) return
+    if (tip && !await this.isAncestor(tip, local)) {
+      if (await remoteContains(fullName, local, tip, signal)) return
       throw new SyncConflict('Remote branch moved')
     }
     signal.throwIfAborted()
-    await pushRepository(fullName, localProjectPath, branch, candidateRef, signal, candidate.base)
+    await pushRepository(fullName, localProjectPath, branch, `refs/heads/${branch}`, signal, tip)
   }
 }

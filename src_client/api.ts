@@ -1,15 +1,19 @@
 import type {
-  AuthorizationResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, RepositoryResult, SyncResult, WorkspaceResult,
+  AuthorizationResult, MedicalPreviewResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, ReportDownload, ReportsResult, RepositoryResult, SyncResult, WorkspaceResult,
 } from '@host/types'
 
-async function postJson<TResult>(path: string, body: Record<string, unknown> = {}): Promise<TResult> {
+async function post(path: string, body: Record<string, unknown>) {
   const response = await fetch(`api/dsh-health/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)
-  return response.json()
+  return response
+}
+
+async function postJson<TResult>(path: string, body: Record<string, unknown> = {}): Promise<TResult> {
+  return (await post(path, body)).json()
 }
 
 /** 查询 GitHub 授权状态。 */
@@ -18,8 +22,8 @@ export function reqAuthStatus() {
 }
 
 /** 解除 GitHub 授权。 */
-export function reqDisconnectAuth(bindingId?: string | null) {
-  return postJson<AuthorizationResult>('github/auth?action=disconnect', { bindingId })
+export function reqDisconnectAuth() {
+  return postJson<AuthorizationResult>('github/auth?action=disconnect')
 }
 
 /** 使用 PAT 授权 GitHub。 */
@@ -43,13 +47,26 @@ export function reqRetryRepoCleanup() {
 }
 
 /** 解除仓库绑定。 */
-export function reqDisconnectRepo(bindingId?: string | null) {
-  return postJson<RepositoryResult>('github/repo?action=disconnect', { bindingId })
+export function reqDisconnectRepo() {
+  return postJson<RepositoryResult>('github/repo?action=disconnect')
 }
 
-/** 下载仓库。 */
-export function reqDownloadRepo(fullName: string) {
-  return postJson<RepositoryResult>('github/repo?action=download', { fullName })
+// 按行读取下载进度，保留跨网络分块的半行数据。
+export async function reqDownloadRepo(fullName: string, report: ReportDownload): Promise<RepositoryResult> {
+  const response = await post('github/repo?action=download', { fullName })
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let pending = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) throw new Error('Missing download result')
+    const lines = (pending + value).split('\n')
+    pending = lines.pop()
+    for (const line of lines) {
+      const event = JSON.parse(line)
+      if (event.result) return event.result
+      report(event.progress)
+    }
+  }
 }
 
 /** 创建仓库。 */
@@ -98,8 +115,8 @@ export function reqRenamePatient(key: string, name: string, operationId: string)
 }
 
 /** 删除患者。 */
-export function reqDeletePatient(key: string, operationId: string, bindingId: string) {
-  return postJson<PatientResult>('patients?action=delete', { key, operationId, bindingId })
+export function reqDeletePatient(key: string, operationId: string) {
+  return postJson<PatientResult>('patients?action=delete', { key, operationId })
 }
 
 /** 查询 Git 同步状态。 */
@@ -112,15 +129,26 @@ export function reqRetrySync() {
   return postJson<SyncResult>('sync?action=retry')
 }
 
-export function reqMedicalStatus(bindingId: string) {
-  return postJson<MedicalStatusResult>('medical?action=status', { bindingId })
+export function reqMedicalStatus() {
+  return postJson<MedicalStatusResult>('medical?action=status')
 }
 
-export async function reqUploadMedicalFiles(bindingId: string, files: File[]): Promise<MedicalUploadBatchResult> {
+export function reqPreviewMedicalFiles(files: File[]) {
+  return postMedicalFiles<MedicalPreviewResult>('preview-batch', files)
+}
+
+export function reqUploadMedicalFiles(files: File[]) {
+  return postMedicalFiles<MedicalUploadBatchResult>('upload-batch', files)
+}
+
+async function postMedicalFiles<T>(action: 'preview-batch' | 'upload-batch', files: File[]): Promise<T> {
   const body = new FormData()
-  body.set('bindingId', bindingId)
   for (const file of files) body.append('file', file)
-  const response = await fetch('api/dsh-health/medical?action=upload-batch', { method: 'POST', body })
+  const response = await fetch(`api/dsh-health/medical?action=${action}`, { method: 'POST', body })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)
   return response.json()
+}
+
+export function reqReports() {
+  return postJson<ReportsResult>('medical?action=reports')
 }

@@ -1,7 +1,7 @@
 import { fixedRepositoryName, RepositoryFailure } from '@host/api-github'
 import { getVerifiedUser } from '@host/binding'
 import { repoQueue } from '@host/global'
-import type { RepositoryRequest, RepositoryResult } from '@host/types'
+import type { DownloadPayload, RepositoryRequest, RepositoryResult } from '@host/types'
 import { parseActionRequest } from '@host/routes/utils'
 import { createRepository } from './create'
 import { disconnectRepository } from './disconnect'
@@ -13,11 +13,34 @@ import { getRepositoryStatus } from './status'
 export async function handleRepository(request: Request) {
   const payload = await parseActionRequest<RepositoryRequest>(request)
   if (payload?.action === 'disconnect') {
-    const result = await disconnectRepository(payload.bindingId)
+    const result = await disconnectRepository()
       .catch((): RepositoryResult => ({ ok: false, error: 'repoLocalError' }))
     return Response.json(result)
   }
-  const result = await repoQueue.add(async (): Promise<RepositoryResult> => {
+  if (payload?.action === 'download') return streamDownload(payload)
+  return Response.json(await runRepositoryAction(payload))
+}
+
+// 每次下载独立发送进度，最后一行返回绑定结果。页面关闭后仍允许绑定完成。
+function streamDownload(payload: DownloadPayload) {
+  const encoder = new TextEncoder()
+  let cancelled = false
+  const body = new ReadableStream({
+    async start(controller) {
+      const send = (data: unknown) => {
+        if (!cancelled) controller.enqueue(encoder.encode(JSON.stringify(data) + '\n'))
+      }
+      const result = await runRepositoryAction({ ...payload, onProgress: progress => send({ progress }) })
+      send({ result })
+      if (!cancelled) controller.close()
+    },
+    cancel() { cancelled = true },
+  })
+  return new Response(body, { headers: { 'Content-Type': 'application/x-ndjson' } })
+}
+
+function runRepositoryAction(payload: RepositoryRequest | null) {
+  return repoQueue.add(async (): Promise<RepositoryResult> => {
     try {
       if (payload?.action === 'retryCleanup') return await retryRepositoryCleanup()
 
@@ -30,7 +53,7 @@ export async function handleRepository(request: Request) {
         case 'find':
           return await findRepository(fullName)
         case 'download':
-          return await downloadRepository(fullName, payload.fullName)
+          return await downloadRepository(fullName, payload)
         case 'create':
           return await createRepository(fullName, payload.fullName)
         default:
@@ -40,5 +63,4 @@ export async function handleRepository(request: Request) {
       return { ok: false, error: error instanceof RepositoryFailure ? error.error : 'repoLocalError' }
     }
   })
-  return Response.json(result)
 }

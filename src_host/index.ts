@@ -8,7 +8,9 @@ import { stopMedicalQueue, wakeMedicalQueue } from './medical/worker'
 import { installSkills } from './templates/skills/install'
 import './routes'
 
-export const inject = ['connection', 'credentials', 'workspaceRegistry', 'sessionController', 'agents', 'sessionQuery', 'sessions']
+export const inject = [
+  'connection', 'credentials', 'workspaceRegistry', 'sessionController', 'agents', 'subagents', 'sessionQuery', 'sessions', 'permissionPresets',
+]
 
 export function apply(ctx: Context) {
   ctx.effect(() => initCtx(ctx), 'health: Host context')
