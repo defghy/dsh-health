@@ -1,0 +1,33 @@
+---
+name: github-pr
+description: 当用户说“生成pr”“生成 PR”“写 PR 描述”或要求创建、更新 GitHub PR 文案时使用。根据当前分支合入 main 的实际差异生成中文标题和改动描述。
+---
+
+# 生成当前分支合入 main 的 PR
+
+“生成pr”默认在对话中给出可复制的标题和 Markdown 正文。仅在用户明确要求发布、创建或更新时写入 GitHub。GitHub 操作统一使用 `gh`，不擅自提交、推送或合并。
+
+## 确定改动范围
+
+- 用 `git branch --show-current` 获取源分支，用 `git status --short --branch` 检查工作区。目标分支固定为 `main`，不从已有 PR 或仓库默认分支推断。若当前就在 `main` 或 HEAD 处于分离状态，提示用户指定源分支。
+- 用 `gh api repos/{owner}/{repo}/commits/main --jq .sha` 获取远端 main 的提交。用 `git cat-file -e <sha>` 确认本地可用，以下用该 SHA 作为 `<base>`。若缺少目标提交且 HEAD 已推送，可用 `gh api "repos/{owner}/{repo}/compare/<main的SHA>...<HEAD的SHA>" -H 'Accept: application/vnd.github.diff'` 查看差异。若只能使用本地的 `origin/main`，注明基准可能过期。无法确定基准时说明原因。
+- 本地比较用 `git diff --stat <base>...HEAD`、`git diff <base>...HEAD` 和 `git log --oneline <base>..HEAD`。默认仅描述已提交的差异。未提交的改动单独提醒。没有差异时说明比较范围，避免生成空泛文案。
+
+## 撰写描述
+
+先读最终差异，再用相关源码、测试、OpenSpec 变更提案及关联 Issue 核对意图。大范围改动按功能分批阅读。只写实际落地的行为，避免逐条复述提交或罗列文件。
+
+标题用一句中文概括主要变化。正文放在单独的 Markdown 代码块中，优先使用仓库 PR 模板。没有模板时，以 `## 主要改动` 为核心，按需补充背景、影响范围和验证方式。小改动用一两条即可。
+
+- 每条说明在哪个场景下，行为发生了什么变化。修复问题时写清触发条件和修复后的结果。
+- 跨端变动说明客户端操作与 Host 接口如何配合。涉及 `src_host/templates` 时，核实新建仓库与已有仓库分别受什么影响。
+- 仅记录有依据的测试结果。待验证场景用未勾选的清单表示。避免推测需求、关联 Issue 或泄露凭据和个人健康数据。
+
+## 发布
+
+用 `gh pr list --state open --base main --head "<当前分支>"` 查找同方向的 PR。核实远端源分支与分析的提交一致。
+
+- 用户明确要求创建且没有同方向的开放 PR 时，用 `gh pr create --base main --head "<当前分支>" --title "<标题>" --body-file <临时文件>` 创建。
+- 用户明确要求更新时，用 `gh pr view <编号> --json title,body,baseRefName,headRefName,headRefOid` 核对分支、提交和最新正文。保留人工说明、截图、链接和勾选状态，用 `gh pr edit <编号> --body-file <临时文件>` 更新正文。
+
+完成后核对并返回 PR 链接。
