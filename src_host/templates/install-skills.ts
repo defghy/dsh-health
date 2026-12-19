@@ -1,25 +1,27 @@
-import { lstat, mkdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { lstat, mkdir, readdir, readFile } from 'node:fs/promises'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { writeAtomic } from '@host/store/repository'
 import { isMissing } from '@host/utils/paths'
 
-const files = [
-  'types/health.ts',
-  'skills/health-parse-files/scripts/update_health.mts',
-  'skills/health-parse-files/scripts/utils.mts',
-  'skills/health-parse-files/SKILL.md',
-]
+export const templateRoot = fileURLToPath(new URL('./src_host/templates/repo/', import.meta.url))
+export const skillsDir = join(templateRoot, '.agents/skills')
+export const healthType = join(templateRoot, 'types/health.ts')
 
+// 按模板中的相对路径安装类型和所有技能文件，已存在的文件也交给同步队列检查。
 export async function installSkills(projectPath: string) {
+  const entries = await readdir(skillsDir, { recursive: true, withFileTypes: true })
+  const files = [healthType, ...entries.filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))]
   const paths: string[] = []
-  for (const file of files) {
-    const path = `.agents/${file}`
-    await installFile(projectPath, path, `./src_host/templates/${file}`)
+  for (const source of files) {
+    const path = relative(templateRoot, source).split(sep).join('/')
+    await installFile(projectPath, path, source)
     paths.push(path)
   }
   return paths
 }
 
+// 逐级检查目标目录，只替换内容或权限需要更新的普通文件。
 async function installFile(projectPath: string, relative: string, source: string) {
   let parent = projectPath
   for (const name of relative.split('/').slice(0, -1)) {
@@ -33,7 +35,7 @@ async function installFile(projectPath: string, relative: string, source: string
   }
 
   const target = join(projectPath, relative)
-  const contents = await readFile(new URL(source, import.meta.url), 'utf8')
+  const contents = await readFile(source, 'utf8')
   const previous = await lstat(target).catch(error => {
     if (!isMissing(error)) throw error
   })

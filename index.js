@@ -13026,18 +13026,19 @@ async function finishPatientWrite(repository, path, state, pending) {
 	state.pending = void 0;
 	await writeAtomic(path, JSON.stringify(state));
 }
-// src_host/templates/skills/install.ts
-var files$1 = [
-	"types/health.ts",
-	"skills/health-parse-files/scripts/update_health.mts",
-	"skills/health-parse-files/scripts/utils.mts",
-	"skills/health-parse-files/SKILL.md"
-];
+// src_host/templates/install-skills.ts
+var templateRoot = fileURLToPath(new URL("./src_host/templates/repo/", import.meta.url));
+var skillsDir = join(templateRoot, ".agents/skills");
+var healthType = join(templateRoot, "types/health.ts");
 async function installSkills(projectPath) {
+	const files = [healthType, ...(await readdir(skillsDir, {
+		recursive: true,
+		withFileTypes: true
+	})).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))];
 	const paths = [];
-	for (const file of files$1) {
-		const path = `.agents/${file}`;
-		await installFile(projectPath, path, `./src_host/templates/${file}`);
+	for (const source of files) {
+		const path = relative(templateRoot, source).split(sep).join("/");
+		await installFile(projectPath, path, source);
 		paths.push(path);
 	}
 	return paths;
@@ -13054,7 +13055,7 @@ async function installFile(projectPath, relative, source) {
 		if (!(await lstat(parent)).isDirectory()) throw new Error("Invalid skill directory");
 	}
 	const target = join(projectPath, relative);
-	const contents = await readFile(new URL(source, import.meta.url), "utf8");
+	const contents = await readFile(source, "utf8");
 	const previous = await lstat(target).catch((error) => {
 		if (!isMissing(error)) throw error;
 	});
@@ -13137,16 +13138,16 @@ async function installDependencies(cwd) {
 // src_host/templates/copy-repo.ts
 async function copyRepositoryTemplate({ localProjectPath: dir, branch }) {
 	if (await readBranch(dir, branch)) return [];
-	const source = fileURLToPath(new URL("./src_host/templates/repo/", import.meta.url));
-	const gitignore = join(source, "gitignore.template");
+	const gitignore = join(templateRoot, "gitignore.template");
 	const paths = [".gitignore"];
-	await cp(source, dir, {
+	await cp(templateRoot, dir, {
 		recursive: true,
 		force: false,
 		async filter(path) {
+			if (path === skillsDir || path === healthType) return false;
 			if (path === gitignore || basename(path).toLowerCase() === ".git") return false;
 			const info = await lstat(path);
-			if (info.isFile()) paths.push(relative(source, path).split(sep).join("/"));
+			if (info.isFile()) paths.push(relative(templateRoot, path).split(sep).join("/"));
 			return info.isFile() || info.isDirectory();
 		}
 	});

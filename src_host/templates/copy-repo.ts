@@ -1,13 +1,12 @@
 import { cp, lstat } from 'node:fs/promises'
 import { basename, join, relative, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { readBranch } from '@host/api-github'
 import type { GitHubRepository } from '@host/types'
+import { templateRoot as source, skillsDir, healthType } from './install-skills'
 
 // 将模板复制到尚无提交的项目，重试时保留已存在的文件。
 export async function copyRepositoryTemplate({ localProjectPath: dir, branch }: GitHubRepository) {
   if (await readBranch(dir, branch)) return []
-  const source = fileURLToPath(new URL('./src_host/templates/repo/', import.meta.url))
   // npm 会处理包内名为 .gitignore 的文件，复制时再恢复文件名。
   const gitignore = join(source, 'gitignore.template')
   const paths = ['.gitignore']
@@ -15,6 +14,8 @@ export async function copyRepositoryTemplate({ localProjectPath: dir, branch }: 
     recursive: true,
     force: false,
     async filter(path) {
+      // 技能及其类型由 installSkills 统一安装。
+      if (path === skillsDir || path === healthType) return false
       if (path === gitignore || basename(path).toLowerCase() === '.git') return false
       const info = await lstat(path)
       if (info.isFile()) paths.push(relative(source, path).split(sep).join('/'))

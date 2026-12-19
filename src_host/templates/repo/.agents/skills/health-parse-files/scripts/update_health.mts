@@ -2,7 +2,7 @@ import type { Stats } from 'node:fs'
 import { lstat, readFile, unlink } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { ReportType, type HealthReport, type Patient } from '../../../repo/types/health.ts'
+import { ReportType, type HealthReport, type Patient } from '../../../../types/health.ts'
 import { archiveFile, compressImage, ensureDirectory, statIfExists, writeJson, type CropBox } from './utils.mts'
 
 type ArchivedReport = HealthReport & { rawFile: string }

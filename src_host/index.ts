@@ -5,7 +5,7 @@ import { initCtx, repoQueue } from './global'
 import { repositorySync } from './utils/repository-sync'
 import { resumePatientWrite } from './routes/patients/journal'
 import { stopMedicalQueue, wakeMedicalQueue } from './medical/worker'
-import { installSkills } from './templates/skills/install'
+import { installSkills } from '@host/templates/install-skills'
 import './routes'
 
 export const inject = [

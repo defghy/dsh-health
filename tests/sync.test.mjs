@@ -200,16 +200,18 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
   const skill = '.agents/skills/health-parse-files/'
   const instructions = `${skill}SKILL.md`
   const script = `${skill}scripts/update_health.mts`
-  const schema = '.agents/types/health.ts'
+  const schema = 'types/health.ts'
+  const reference = `${skill}references/crop.md`
+  const currentReference = await readFile(new URL(`../src_host/templates/repo/${reference}`, import.meta.url), 'utf8')
   const currentInstructions = await readFile(join(host.local, instructions), 'utf8')
   const currentScript = await readFile(join(host.local, script), 'utf8')
-  const currentSchema = await readFile(new URL('../src_host/templates/types/health.ts', import.meta.url), 'utf8')
+  const currentSchema = await readFile(new URL('../src_host/templates/repo/types/health.ts', import.meta.url), 'utf8')
   assert.equal(await readFile(join(host.local, schema), 'utf8'), currentSchema)
 
   await writeFile(join(host.local, instructions), 'Older instructions\n')
   await writeFile(join(host.local, script), '// Older script\n')
   git(host.local, 'add', instructions, script)
-  git(host.local, 'rm', schema)
+  git(host.local, 'rm', schema, reference)
   git(host.local, 'commit', '-m', 'Older skill templates')
   git(host.local, 'push', github.remotePath, 'main')
   // A prior startup may have installed a file before recording it for sync.
@@ -228,6 +230,7 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
   await syncState(host, id, 'idle')
   assert.equal(git(github.remotePath, 'show', `main:${instructions}`), currentInstructions.trim())
   assert.equal(git(github.remotePath, 'show', `main:${script}`), currentScript.trim())
+  assert.equal(git(github.remotePath, 'show', `main:${reference}`), currentReference.trim())
   assert.equal(git(github.remotePath, 'show', `main:${schema}`), currentSchema.trim())
   assert.equal(git(host.local, 'status', '--porcelain'), '')
   assert.equal(git(github.remotePath, 'show', 'main:unrelated.txt'), 'latest version at sync time')
