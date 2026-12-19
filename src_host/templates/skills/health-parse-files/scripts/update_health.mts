@@ -45,7 +45,7 @@ function resolveRawFile(file: string, rawDirectory: string) {
 /** 检查既有归档，计算重跑时仍需补写的报告。 */
 async function prepareArchive(
   source: string, original: Stats | undefined, file: string, patientKey: string,
-  reportsByType: Map<ReportType, ArchivedReport[]>, corp?: CropBox,
+  reportsByType: Map<ReportType, ArchivedReport[]>, crop?: CropBox,
 ) {
   const users = resolve('users')
   await ensureDirectory(users)
@@ -58,7 +58,7 @@ async function prepareArchive(
   const archived = await statIfExists(destination)
   if (!original && !archived?.isFile()) throw new Error(`找不到原始文件：${source}`)
   const sameFile = archived?.dev === original?.dev && archived?.ino === original?.ino
-  const compressed = original && !sameFile ? await compressImage(source, original.size, corp) : undefined
+  const compressed = original && !sameFile ? await compressImage(source, original.size, crop) : undefined
   if (original && archived && !sameFile) {
     // 压缩归档与原件的 inode 不同，中断重试时核对压缩后的内容。
     if (!archived.isFile() || !compressed || !compressed.equals(await readFile(destination))) {
@@ -126,7 +126,7 @@ async function publishResult(source: string, original: Stats | undefined, result
 
 /** 写入患者的报告，同一份原件重跑时只补写缺少的条目。 */
 async function archiveReports(
-  source: string, original: Stats | undefined, reports: HealthReport[], corp: CropBox | undefined,
+  source: string, original: Stats | undefined, reports: HealthReport[], crop: CropBox | undefined,
   patientKey: string, patientName: string,
 ) {
   const name = basename(source)
@@ -138,7 +138,7 @@ async function archiveReports(
     }
   }
   const reportsByType = groupReports(name, reports, patientKey, patientName)
-  const { destination, archived, updates, compressed } = await prepareArchive(source, original, name, patientKey, reportsByType, corp)
+  const { destination, archived, updates, compressed } = await prepareArchive(source, original, name, patientKey, reportsByType, crop)
   if (!archived) await archiveFile(source, destination, compressed)
   const scratch = dirname(source)
   for (const { reportPath, reports } of updates) await writeJson(reportPath, reports, scratch)
@@ -147,7 +147,7 @@ async function archiveReports(
 /** 按单份原件归档报告或记录失败，并更新索引。 */
 async function updateHealth() {
   const { values } = parseArgs({
-    options: { corp: { type: 'string' }, raw: { type: 'string' }, reports: { type: 'string' }, reason: { type: 'string' },
+    options: { crop: { type: 'string' }, raw: { type: 'string' }, reports: { type: 'string' }, reason: { type: 'string' },
       'curr-patient-key': { type: 'string' }, 'curr-patient-name': { type: 'string' },
       'patient-key': { type: 'string' }, 'patient-name': { type: 'string' } },
   })
@@ -155,9 +155,9 @@ async function updateHealth() {
   const fallbackKey = values['curr-patient-key'] ?? values['patient-key']
   const fallbackName = values['curr-patient-name'] ?? values['patient-name']
   if (!file || !reportsJson) {
-    throw new Error('用法：node update_health.mts --raw <file> --reports <HealthReport[]> --curr-patient-key <key> --curr-patient-name <name> [--corp <JSON>] [--reason <原因>]')
+    throw new Error('用法：node update_health.mts --raw <file> --reports <HealthReport[]> --curr-patient-key <key> --curr-patient-name <name> [--crop <JSON>] [--reason <原因>]')
   }
-  const corp: CropBox | undefined = values.corp === undefined ? undefined : JSON.parse(values.corp)
+  const crop: CropBox | undefined = values.crop === undefined ? undefined : JSON.parse(values.crop)
   const reports: HealthReport[] = JSON.parse(reportsJson)
   if (!Array.isArray(reports)) throw new Error('--reports 必须是 JSON 数组')
   const reason = values.reason?.trim()
@@ -181,7 +181,7 @@ async function updateHealth() {
     return
   }
 
-  await archiveReports(source, original, reports, corp, ...patient)
+  await archiveReports(source, original, reports, crop, ...patient)
   await publishResult(source, original, { state: 'succeeded' })
 }
 

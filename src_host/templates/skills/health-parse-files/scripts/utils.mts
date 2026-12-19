@@ -18,9 +18,9 @@ export async function ensureDirectory(path: string) {
 }
 
 /** 按转正后的图片尺寸向外取整，坐标无效时跳过裁剪。 */
-function cropRegion(corp: CropBox | undefined, { width, height }: { width: number, height: number }) {
-  if (!corp) return
-  const { left, top, right, bottom } = corp
+function cropRegion(crop: CropBox | undefined, { width, height }: { width: number, height: number }) {
+  if (!crop) return
+  const { left, top, right, bottom } = crop
   if (![left, top, right, bottom].every(value => Number.isFinite(value) && value >= 0 && value <= 1)
       || left >= right || top >= bottom) return
   const x = Math.floor(left * width)
@@ -29,9 +29,9 @@ function cropRegion(corp: CropBox | undefined, { width, height }: { width: numbe
 }
 
 /** 先按显示方向裁剪，再缩放压缩。未指定裁剪时仅处理 JPEG。 */
-export async function compressImage(source: string, size: number, corp?: CropBox): Promise<Buffer | undefined> {
+export async function compressImage(source: string, size: number, crop?: CropBox): Promise<Buffer | undefined> {
   const jpeg = /\.jpe?g$/i.test(source)
-  if (!jpeg && !(corp && /\.(png|webp)$/i.test(source))) return
+  if (!jpeg && !(crop && /\.(png|webp)$/i.test(source))) return
   try {
     const { default: sharp } = await import('sharp')
     sharp.concurrency(1)
@@ -39,7 +39,7 @@ export async function compressImage(source: string, size: number, corp?: CropBox
     const image = sharp(source)
     const metadata = await image.metadata()
     if (metadata.format !== (jpeg ? 'jpeg' : extname(source).slice(1).toLowerCase()) || (metadata.pages ?? 1) > 1) return
-    const region = cropRegion(corp, metadata.autoOrient)
+    const region = cropRegion(crop, metadata.autoOrient)
     if (!jpeg && !region) return
     image.autoOrient()
     if (region) image.extract(region)
