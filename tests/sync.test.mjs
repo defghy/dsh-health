@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { http } from 'msw'
+import { server } from './helpers/github.mjs'
 import { vi } from 'vitest'
 import { auth, repo } from './helpers/host.mjs'
 import { git } from './helpers/git.mjs'
@@ -28,6 +30,10 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   const repository = await host.start('download')
   const { id } = repository
   assert.equal(repository.localProjectPath, checkout)
+  await access(join(checkout, 'node_modules/sharp'))
+  const installArgs = (await readFile(join(checkout, 'node_modules/install-args'), 'utf8')).trim().split(' ')
+  assert.ok(installArgs.includes('--registry=https://registry.npmmirror.com/'))
+  assert.ok(installArgs.includes('--lockfile=false'))
   assert.equal(github.createCount(), 1)
   assert.equal(github.pushCount(), 0)
   for (const [file, source] of [['.gitignore', 'gitignore.template'], ['rawfiles.json', 'rawfiles.json'], ['user.json', 'user.json']]) {
@@ -36,7 +42,8 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   }
   await assert.rejects(access(join(host.local, 'gitignore.template')), { code: 'ENOENT' })
   assert.equal(git(host.local, 'check-ignore', 'raw/report.pdf'), 'raw/report.pdf')
-  assert.equal(git(host.local, 'check-ignore', 'node_modules/sharp/index.js'), 'node_modules/sharp/index.js')
+  assert.equal(git(host.local, 'check-ignore', 'node_modules/sharp'), 'node_modules/sharp')
+  assert.equal(git(host.local, 'check-ignore', 'pnpm-lock.yaml'), 'pnpm-lock.yaml')
   assert.throws(() => git(host.local, 'check-ignore', 'users/alice/raw/report.pdf'), { status: 1 })
   assert.deepEqual(await host.post('patients', { action: 'list' }), { ok: true, bindingId: id, patients: [], current: null })
   github.mode('hold')
@@ -176,9 +183,12 @@ testMissingRepo('create rechecks a pending repository that disappeared from GitH
 
   assert.equal((await host.post(repo, { action: 'download', fullName: 'tester/health' })).error, 'repoAccessDenied')
   github.mode({ path: '/info/refs', status: 503 })
+  server.use(http.get('https://registry.npmmirror.com/-/ping', () => Response.error()))
   const repository = await host.start('create')
+  assert.doesNotMatch(await readFile(join(checkout, 'node_modules/install-args'), 'utf8'), /--registry/)
   assert.equal(github.createCount(), 2)
   assert.equal(repository.localProjectPath, checkout)
+  await access(join(checkout, 'node_modules/sharp'))
   assert.equal(repository.branch, 'main')
   assert.equal(git(checkout, 'symbolic-ref', 'HEAD'), 'refs/heads/main')
   await access(join(checkout, '.agents/skills/health-parse-files/SKILL.md'))
@@ -193,16 +203,18 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
   const skill = '.agents/skills/health-parse-files/'
   const instructions = `${skill}SKILL.md`
   const script = `${skill}scripts/update_health.mts`
-  const schema = '.agents/types/health.ts'
+  const schema = 'types/health.ts'
+  const reference = `${skill}references/crop.md`
+  const currentReference = await readFile(new URL(`../src_host/templates/repo/${reference}`, import.meta.url), 'utf8')
   const currentInstructions = await readFile(join(host.local, instructions), 'utf8')
   const currentScript = await readFile(join(host.local, script), 'utf8')
-  const currentSchema = await readFile(new URL('../src_host/templates/types/health.ts', import.meta.url), 'utf8')
+  const currentSchema = await readFile(new URL('../src_host/templates/repo/types/health.ts', import.meta.url), 'utf8')
   assert.equal(await readFile(join(host.local, schema), 'utf8'), currentSchema)
 
   await writeFile(join(host.local, instructions), 'Older instructions\n')
   await writeFile(join(host.local, script), '// Older script\n')
   git(host.local, 'add', instructions, script)
-  git(host.local, 'rm', schema)
+  git(host.local, 'rm', schema, reference)
   git(host.local, 'commit', '-m', 'Older skill templates')
   git(host.local, 'push', github.remotePath, 'main')
   // A prior startup may have installed a file before recording it for sync.
@@ -221,6 +233,7 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
   await syncState(host, id, 'idle')
   assert.equal(git(github.remotePath, 'show', `main:${instructions}`), currentInstructions.trim())
   assert.equal(git(github.remotePath, 'show', `main:${script}`), currentScript.trim())
+  assert.equal(git(github.remotePath, 'show', `main:${reference}`), currentReference.trim())
   assert.equal(git(github.remotePath, 'show', `main:${schema}`), currentSchema.trim())
   assert.equal(git(host.local, 'status', '--porcelain'), '')
   assert.equal(git(github.remotePath, 'show', 'main:unrelated.txt'), 'latest version at sync time')
@@ -275,4 +288,56 @@ testEmptyRepo('sync reports Git access errors during branch lookup and push and 
   vi.advanceTimersByTime(20000)
   await syncState(host, id, 'idle')
   assert.equal(git(github.remotePath, 'rev-list', '--count', 'main'), '1')
+})
+
+test('pull only fast-forwards a clean checkout of the current binding', async ({ host, github, repository, root }) => {
+  await syncState(host, repository.id, 'idle')
+  const check = () => host.post('sync', { action: 'checkPull' })
+  const pull = () => host.post('sync', { action: 'pull' })
+  const unchanged = { ok: true, updated: false }
+  assert.deepEqual(await check(), { ok: true, needsPull: false })
+  const other = join(root, 'other')
+  git(root, 'clone', '-b', 'main', github.remotePath, other)
+  async function updateRemote(content) {
+    await writeFile(join(other, 'remote.txt'), content)
+    git(other, 'add', 'remote.txt')
+    git(other, 'commit', '-m', content)
+    git(other, 'push', 'origin', 'main')
+  }
+  await updateRemote('new')
+  assert.deepEqual(await check(), { ok: true, needsPull: true })
+  assert.notEqual(git(host.local, 'rev-parse', 'HEAD'), git(other, 'rev-parse', 'HEAD'))
+  // 远端检查结束后启动归档，即使工作区仍然干净也不能拉取。
+  const queueDir = join(host.repositories, '.state', repository.id)
+  await mkdir(queueDir, { recursive: true })
+  const setBatch = state => writeFile(join(queueDir, 'parse.json'), JSON.stringify({
+    version: 1,
+    files: [{ originalName: 'a.pdf', savedName: 'a.pdf', sequence: 1, state: 'parsing' }],
+    batches: [{ id: 'batch', bindingId: repository.id, state, files: ['a.pdf'],
+      patient: { key: 'alice', name: 'Alice' }, sessionId: 'session', requestId: 'request' }],
+  }))
+  for (const state of ['starting', 'running']) {
+    await setBatch(state)
+    assert.deepEqual(await pull(), unchanged)
+    assert.deepEqual(await check(), { ok: true, needsPull: false })
+  }
+  await setBatch('completed')
+  assert.deepEqual(await check(), { ok: true, needsPull: true })
+  const draft = join(host.local, 'draft.txt')
+  await writeFile(draft, 'local')
+  assert.deepEqual(await check(), { ok: true, needsPull: false })
+  assert.deepEqual(await pull(), unchanged)
+  await rm(draft)
+  assert.deepEqual(await pull(), { ok: true, updated: true })
+  assert.equal(await readFile(join(host.local, 'remote.txt'), 'utf8'), 'new')
+  assert.equal(git(host.local, 'status', '--porcelain'), '')
+  assert.deepEqual(await pull(), unchanged)
+  assert.deepEqual(await check(), { ok: true, needsPull: false })
+  git(host.local, 'commit', '--allow-empty', '-m', 'local')
+  const local = git(host.local, 'rev-parse', 'HEAD')
+  assert.deepEqual(await check(), { ok: true, needsPull: false })
+  await updateRemote('diverged')
+  assert.deepEqual(await check(), { ok: true, needsPull: true })
+  assert.deepEqual(await pull(), { ok: false, error: 'syncConflict' })
+  assert.equal(git(host.local, 'rev-parse', 'HEAD'), local)
 })

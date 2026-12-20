@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { access, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { reqPreviewMedicalFiles, reqUploadMedicalFiles } from '../src_client/api.ts'
@@ -16,11 +16,11 @@ const queuePath = (host, id) => join(dirname(host.local), '.state', id, 'parse.j
 const readQueue = (host, id) => readFile(queuePath(host, id), 'utf8').then(JSON.parse)
 const readRawFiles = host => readFile(join(host.local, 'rawfiles.json'), 'utf8').then(JSON.parse)
 
-function runMedicalScript(root, raw, reports, reason, corp) {
+function runMedicalScript(root, raw, reports, reason, crop) {
   const script = join(root, '.agents', 'skills', 'health-parse-files', 'scripts', 'update_health.mts')
   const args = [script, '--raw', raw, '--reports', JSON.stringify(reports),
     '--curr-patient-key', 'alice', '--curr-patient-name', 'Alice']
-  if (corp !== undefined) args.push('--corp', JSON.stringify(corp))
+  if (crop !== undefined) args.push('--crop', JSON.stringify(crop))
   if (reason !== undefined) args.push('--reason', reason)
   execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' })
 }
@@ -38,7 +38,7 @@ test('medical upload validates the binding, patient and single-file request befo
   await assert.rejects(access(join(host.local, 'parse.json')), { code: 'ENOENT' })
 })
 
-test.extend({ template: 'ignored' })('medical upload atomically registers unique names and recovers an orphaned original', async ({ host, patient }) => {
+test('medical upload atomically registers unique names and recovers an orphaned original', async ({ host, patient }) => {
   const { id } = patient.repository
   const savedName = `报告_${createHash('md5').update('report').digest('hex')}.PDF`
   await mkdir(join(host.local, 'raw'))
@@ -376,7 +376,7 @@ testParsing('medical settlement preserves script results and recovers from a ses
   assert.deepEqual((await readRawFiles(host))[failure], { state: 'parsing' })
 })
 
-testParsing.extend({ template: 'ignored' })('medical sync recovers the handoff, merges edits and excludes raw queue data', async ({ dsh, host, github }) => {
+testParsing('medical sync recovers the handoff, merges edits and excludes raw queue data', async ({ dsh, host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
   const { id } = await host.start()
   // 等启动时的医疗索引写入完成，再触发独立的 Git 同步队列。
@@ -496,7 +496,6 @@ testParsing('medical queue pauses for patient deletion and both forms of disconn
 })
 
 test('installed archive script compresses JPEG, handles retries and preserves other files', async ({ host, patient }) => {
-  await symlink(process.cwd() + '/node_modules', join(host.local, 'node_modules'), 'dir')
   const { default: sharp } = await import('sharp')
   const source = join(host.local, 'raw')
   const archive = join(host.local, 'users', 'alice', 'raw')
@@ -520,7 +519,7 @@ test('installed archive script compresses JPEG, handles retries and preserves ot
   assert.throws(() => run(file), /同名文件已归档/)
   assert.deepEqual(await readFile(join(archive, file)), result)
 
-  const corp = { left: 0.25, top: 0, right: 0.75, bottom: 0.5 }
+  const crop = { left: 0.25, top: 0, right: 0.75, bottom: 0.5 }
   const cropped = async (name, bytes, box) => {
     await writeFile(join(source, name), bytes)
     runMedicalScript(host.local, name, reports, undefined, box)
@@ -528,11 +527,11 @@ test('installed archive script compresses JPEG, handles retries and preserves ot
     return [width, height, format]
   }
   // 转正后为 1536 × 3072，先缩放再裁剪会错误地得到 512 × 1024。
-  assert.deepEqual(await cropped('crop.jpg', jpeg, corp), [768, 1536, 'jpeg'])
-  assert.deepEqual(await cropped('invalid.jpg', jpeg, { ...corp, right: 0 }), [1024, 2048, 'jpeg'])
+  assert.deepEqual(await cropped('crop.jpg', jpeg, crop), [768, 1536, 'jpeg'])
+  assert.deepEqual(await cropped('invalid.jpg', jpeg, { ...crop, right: 0 }), [1024, 2048, 'jpeg'])
   for (const format of ['png', 'webp']) {
     const bytes = await sharp(jpeg).resize(100, 50).toFormat(format).toBuffer()
-    assert.deepEqual(await cropped(`crop.${format}`, bytes, corp), [50, 25, format])
+    assert.deepEqual(await cropped(`crop.${format}`, bytes, crop), [50, 25, format])
   }
 
   const small = await sharp(jpeg).resize(16).jpeg({ quality: 20 }).toBuffer()

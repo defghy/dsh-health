@@ -18,9 +18,8 @@ async function prepare(root, name, branch = 'main') {
   await mkdir(join(seed, 'users', 'alice'), { recursive: true })
   await writeFile(join(seed, 'users', 'alice', 'report.txt'), 'synthetic test report')
   await writeFile(join(seed, 'user.json'), '[{"key":"alice","name":"Alice"}]\n')
-  if (name === 'ignored') {
-    await copyFile(new URL('../src_host/templates/repo/gitignore.template', import.meta.url), join(seed, '.gitignore'))
-  }
+  await copyFile(new URL('../src_host/templates/repo/package.json', import.meta.url), join(seed, 'package.json'))
+  await copyFile(new URL('../src_host/templates/repo/gitignore.template', import.meta.url), join(seed, '.gitignore'))
   git(seed, 'add', '.')
   git(seed, 'commit', '-m', 'Initial test data')
   git(seed, 'push', remotePath, branch)
@@ -89,7 +88,6 @@ export default async function setup(project) {
   try {
     await prepare(root, 'empty')
     await prepare(root, 'seeded')
-    await prepare(root, 'ignored')
     await prepare(root, 'trunk', 'trunk')
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')

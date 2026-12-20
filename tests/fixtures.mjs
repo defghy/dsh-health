@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
-import { inject, test as base } from 'vitest'
+import { inject, test as base, vi } from 'vitest'
 import { createGithub } from './helpers/github.mjs'
 import { createHost, uploadReport } from './helpers/host.mjs'
 import { mockMedicalDsh } from './helpers/dsh.mjs'
@@ -23,6 +23,17 @@ export const test = base.extend({
   github: async ({ root, template }, use) => use(await createGithub(root, inject('gitServer'), template)),
   dsh: async ({ medicalAgent }, use) => use(medicalAgent ? mockMedicalDsh() : undefined),
   host: async ({ root, github, dsh }, use) => {
+    // 用本地命令验证安装目录和参数，避免测试访问 npm。
+    await writeFile(join(root, 'pnpm'), `#!/bin/sh
+set -e
+test "$1" = install
+test -f package.json
+mkdir -p node_modules
+echo "$@" > node_modules/install-args
+ln -s "$HEALTH_TEST_SHARP" node_modules/sharp
+`, { mode: 0o755 })
+    vi.stubEnv('HEALTH_TEST_SHARP', join(process.cwd(), 'node_modules/sharp'))
+    vi.stubEnv('PATH', root + ':' + process.env.PATH)
     const host = createHost(join(root, 'profile'), dsh)
     try {
       await use(host)

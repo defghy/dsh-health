@@ -1,14 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { throttle } from 'es-toolkit'
+import { loadPatients } from '@client/store/patients'
 import { errorMessages } from '@client/messages'
 import type { SyncStatus } from '@host/types'
 import { appEl, useApp } from '@client/global'
-import { reqRetrySync, reqSyncStatus } from '@client/api'
+import { reqCheckPull, reqPull, reqRetrySync, reqSyncStatus } from '@client/api'
 import { RequestError } from './Controls'
 
 export function SyncFeedback() {
   const { t } = useApp()
   const [status, setStatus] = useState<SyncStatus>()
   const [error, setError] = useState<string>()
+  const [pulling, setPulling] = useState(false)
+  const [pullError, setPullError] = useState<string>()
+  const pullNow = useRef<() => void>(() => {})
   const [retrying, setRetrying] = useState(false)
   // Bumped when a fresh answer must win over a poll that is already in flight.
   const freshness = useRef(0)
@@ -16,8 +21,8 @@ export function SyncFeedback() {
 
   useEffect(() => {
     let active = true
-    let timer: ReturnType<typeof setTimeout>
-    async function refresh() {
+    // 请求结束后再预约下一次执行，避免慢请求重叠。
+    const refresh = throttle(async () => {
       const stamp = freshness.current
       try {
         const result = await reqSyncStatus()
@@ -30,17 +35,44 @@ export function SyncFeedback() {
       } catch {
         if (active && stamp === freshness.current) setError('syncReadFailed')
       } finally {
-        if (active) timer = setTimeout(refresh, 2000)
+        if (active) refresh()
       }
-    }
-    pollNow.current = () => {
-      clearTimeout(timer)
-      void refresh()
-    }
-    void refresh()
+    }, 2000)
+
+    const pull = throttle(async () => {
+      try {
+        const check = await reqCheckPull()
+        if (!active) return
+        if (check.ok === false) {
+          setPullError(check.error === 'bindingChanged' ? undefined : check.error)
+          return
+        }
+        setPullError(undefined)
+        if (!check.needsPull) return
+
+        setPulling(true)
+        const result = await reqPull()
+        if (!active) return
+        if (result.ok === false) setPullError(result.error === 'bindingChanged' ? undefined : result.error)
+        else if (result.updated) void loadPatients()
+      } catch {
+        if (active) setPullError('repoDownloadFailed')
+      } finally {
+        if (active) {
+          setPulling(false)
+          pull()
+        }
+      }
+    }, 60_000)
+
+    pollNow.current = refresh.flush
+    pullNow.current = pull.flush
+    refresh()
+    pull()
     return () => {
       active = false
-      clearTimeout(timer)
+      refresh.cancel()
+      pull.cancel()
     }
   }, [])
 
@@ -61,11 +93,15 @@ export function SyncFeedback() {
     }
   }
 
-  if (!error && (!status || status.state === 'idle')) return null
+  if (!pulling && !error && !pullError && (!status || status.state === 'idle')) return null
 
-  const failure = error ?? (status?.state === 'failed' ? status.error : undefined)
-  const label = t(failure ? errorMessages[failure] : status?.state === 'running' ? '正在同步到 GitHub…' : '本地变更等待同步到 GitHub')
-  const retryAction = error ? pollNow.current : retrying ? undefined : retry
+  const failure = pulling ? undefined : error ?? (status?.state === 'failed' ? status.error : pullError)
+  const label = t(pulling ? '正在拉取远程数据'
+    : failure ? errorMessages[failure]
+    : status?.state === 'running' ? '正在同步到 GitHub…' : '本地变更等待同步到 GitHub')
+  const retryAction = error ? pollNow.current
+    : status?.state === 'failed' ? (retrying ? undefined : retry)
+    : pullNow.current
 
   return (
     <>
@@ -76,7 +112,7 @@ export function SyncFeedback() {
           getContainer={() => appEl}
           content={failure ? <RequestError message={failure} retry={retryAction} /> : <span role="status">{label}</span>}
         >
-          <AntButton fill="none" block className="health-sync-trigger" aria-label={label} aria-busy={status?.state === 'running'}>
+          <AntButton fill="none" block className="health-sync-trigger" aria-label={label} aria-busy={pulling || status?.state === 'running'}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 7v5h-5M4 17v-5h5" />

@@ -10,7 +10,7 @@ const columns = [
   { key: 'abbr', width: 40 },
   { key: 'result', width: 48 },
   { key: 'unit', width: 48 },
-  { key: 'flag', width: 28 },
+  { key: 'flag', width: 32 },
   { key: 'refRange', width: 90 },
 ] as const
 

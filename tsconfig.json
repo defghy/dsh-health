@@ -27,6 +27,6 @@
     "lib": ["esnext", "dom", "dom.iterable", "scripthost"],
     "types": ["node", "vite/client", "wicg-file-system-access"]
   },
-  "include": ["src_client", "src_host", "scripts/*.config.ts"],
+  "include": ["src_client", "src_host", "scripts/*.config.ts", "src_host/templates/repo/.agents/skills"],
   "exclude": ["node_modules/**"]
 }

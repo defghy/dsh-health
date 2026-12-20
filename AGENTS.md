@@ -17,13 +17,18 @@
 - 不主动增加防御性逻辑、状态管理和边界处理。
 - 在满足当前业务需求的前提下，优先选择代码量更少、逻辑更直接的实现。
 
+## 单仓库绑定原则
+
+- Health 同一时间只绑定一个 Git 仓库。业务接口默认操作当前绑定的仓库。
+- Host 通过 `@host/binding` 的 `getBinding()` 获取当前仓库。客户端无需在组件间传递 `bindingId` 或在请求中携带它来指定仓库。
+
 # src_host 
 
 ## 别名：@host
 
 别名（如 `@host/types`、`@host/medical/queue`、`@host/routes/utils`）
 
-`src_host` 内部跨目录引用统一用 `@host/*`，同目录模块用 `./xxx`；`src_client` 引用 Host 端模块或类型也用 `@host/*`。`src_host/templates/types/health.ts` 经 `src_host/types.ts` 转出（`export type { Patient }`），其他文件从 `@host/types` 引用。
+`src_host` 内部跨目录引用统一用 `@host/*`，同目录模块用 `./xxx`；`src_client` 引用 Host 端模块或类型也用 `@host/*`。`src_host/templates/repo/types/health.ts` 经 `src_host/types.ts` 转出（`export type { Patient }`），其他文件从 `@host/types` 引用。
 
 ## 目录
 
@@ -37,9 +42,11 @@ src_host/
 ├── store/          # 管理 GitHub 凭据和仓库设置的读取、保存与缓存
 ├── utils/          # Host 各模块共用的工具方法
 └── templates/      # 健康管理项目的初始化模板
-    ├── repo/       # 复制到新仓库的初始文件，包括 AGENTS.md 和目录说明
-    ├── types/      # Host 和技能模板共用的健康数据类型
-    └── skills/     # 项目初始化时安装的技能模板及安装逻辑
+    ├── copy-repo.ts          # 初始化空仓库
+    ├── install-skills.ts     # 绑定仓库和启动时安装或更新技能及类型
+    └── repo/                 # 与目标仓库保持相同的目录结构
+        ├── types/health.ts   # Host 和技能共用的健康数据类型
+        └── .agents/skills/   # 项目级技能及其脚本和参考资料
 ```
 
 # src_client

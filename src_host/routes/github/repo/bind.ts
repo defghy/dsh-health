@@ -8,11 +8,12 @@ import {
 } from '@host/api-github'
 import { getBinding, hasConfiguredRepository, retryCleanup } from '@host/binding'
 import { getHealthRepositoriesDirectory } from '@host/utils/paths'
+import { installDependencies } from '@host/utils/pnpm'
 import { repositorySync, stopRepositorySync } from '@host/utils/repository-sync'
 import { getGitHubSettings, saveGitHubSettings } from '@host/store/github'
 import { wakeMedicalQueue } from '@host/medical/worker'
 import { copyRepositoryTemplate } from '@host/templates/copy-repo'
-import { installSkills } from '@host/templates/skills/install'
+import { installSkills } from '@host/templates/install-skills'
 import type { CheckoutOptions, DownloadPayload, RepositoryResult } from '@host/types'
 
 // 查找或创建远端仓库，清理本地旧目录后完成绑定。
@@ -51,6 +52,10 @@ export async function bindRepository(fullName: string, payload: DownloadPayload 
   const skillFiles = await installSkills(repository.localProjectPath).catch(error => {
     console.warn('[dsh-health] Skill installation failed', error)
     throw new RepositoryFailure('repoSkillFailed')
+  })
+  await installDependencies(repository.localProjectPath).catch(error => {
+    console.warn('[dsh-health] pnpm install failed', error)
+    throw new RepositoryFailure('repoInstallFailed')
   })
   const worker = await repositorySync(repository)
   await worker.enqueueChangedFiles([...templateFiles, ...skillFiles])
