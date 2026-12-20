@@ -2,6 +2,21 @@
   "name": "@yuhufe/dsh-health",
   "version": "0.1.2",
   "description": "Collect and manage medical reports in DeepSeek Harness to support diagnosis.",
+  "author": "defghy",
+  "homepage": "https://github.com/defghy/dsh-health#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/defghy/dsh-health.git"
+  },
+  "bugs": {
+    "url": "https://github.com/defghy/dsh-health/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "medical-records",
+    "healthcare"
+  ],
   "type": "module",
   "engines": {
     "dsh": "^0.3.0-rc.2"
