@@ -19976,7 +19976,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			},
 			{
 				key: "flag",
-				width: 28
+				width: 32
 			},
 			{
 				key: "refRange",
