@@ -13101,11 +13101,13 @@ function applyPending(rawFiles, queue) {
 		};
 	}
 }
-async function readMedicalSnapshot(repository) {
-	const path = await medicalQueuePath(repository.id).catch((error) => {
+async function readMedicalQueue(bindingId) {
+	return readQueue(await medicalQueuePath(bindingId).catch((error) => {
 		if (!isMissing(error)) throw error;
-	});
-	const [queue, index] = await Promise.all([readQueue(path), readRawFiles(repository)]);
+	}));
+}
+async function readMedicalSnapshot(repository) {
+	const [queue, index] = await Promise.all([readMedicalQueue(repository.id), readRawFiles(repository)]);
 	const rawFiles = index ?? Object.create(null);
 	if (queue.pendingRawFiles) applyPending(rawFiles, queue);
 	for (const file of queue.files) rawFiles[file.savedName] ??= {
@@ -13896,7 +13898,8 @@ async function installDependencies(cwd) {
 		"install",
 		"--ignore-scripts",
 		"--ignore-pnpmfile",
-		"--ignore-workspace"
+		"--ignore-workspace",
+		"--lockfile=false"
 	];
 	if (registry) args.push(`--registry=${registry}`);
 	await promisify(execFile)("pnpm", args, {
@@ -14461,6 +14464,13 @@ async function pullRepository(action) {
 			if ((await getBinding())?.id !== repository.id) return {
 				ok: false,
 				error: "bindingChanged"
+			};
+			if (activeMedicalBatch(await readMedicalQueue(repository.id), repository.id)) return action === "checkPull" ? {
+				ok: true,
+				needsPull: false
+			} : {
+				ok: true,
+				updated: false
 			};
 			const worker = await repositorySync(repository);
 			if (action === "checkPull") return {

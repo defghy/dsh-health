@@ -2,6 +2,7 @@ import { getRemoteBranchHead, gitAccessError, SyncConflict } from '@host/api-git
 import { repositorySync } from '@host/utils/repository-sync'
 import { getBinding } from '@host/binding'
 import { onInitCtx, repoQueue } from '@host/global'
+import { activeMedicalBatch, readMedicalQueue } from '@host/medical/queue'
 import type { PullCheckResult, PullResult, SyncResult } from '@host/types'
 import { parseActionRequest } from '@host/routes/utils'
 import { retrySync } from './retry'
@@ -15,6 +16,10 @@ async function pullRepository(action: 'checkPull' | 'pull'): Promise<PullCheckRe
     const tip = action === 'checkPull' ? await getRemoteBranchHead(repository.fullName, repository.branch) : null
     return await repoQueue.add(async (): Promise<PullCheckResult | PullResult> => {
       if ((await getBinding())?.id !== repository.id) return { ok: false, error: 'bindingChanged' }
+      // 归档会话在队列外写文件，检查和实际拉取都要避开活动批次。
+      if (activeMedicalBatch(await readMedicalQueue(repository.id), repository.id)) {
+        return action === 'checkPull' ? { ok: true, needsPull: false } : { ok: true, updated: false }
+      }
       const worker = await repositorySync(repository)
       if (action === 'checkPull') return { ok: true, needsPull: !!tip && await worker.needsPull(tip) }
       return { ok: true, updated: await worker.pull() }

@@ -122,13 +122,17 @@ function applyPending(rawFiles: RawFiles, queue: MedicalQueue) {
   }
 }
 
-/** 状态查询只读现有文件，不创建目录或触发同步。 */
-export async function readMedicalSnapshot(repository: GitHubRepository) {
-  const path = await medicalQueuePath(repository.id).catch(error => {
+export async function readMedicalQueue(bindingId: string) {
+  const path = await medicalQueuePath(bindingId).catch(error => {
     if (!isMissing(error)) throw error
     return undefined
   })
-  const [queue, index] = await Promise.all([readQueue(path), readRawFiles(repository)])
+  return readQueue(path)
+}
+
+/** 状态查询只读现有文件，不创建目录或触发同步。 */
+export async function readMedicalSnapshot(repository: GitHubRepository) {
+  const [queue, index] = await Promise.all([readMedicalQueue(repository.id), readRawFiles(repository)])
   const rawFiles: RawFiles = index ?? Object.create(null)
   if (queue.pendingRawFiles) applyPending(rawFiles, queue)
   for (const file of queue.files) rawFiles[file.savedName] ??= { state: file.state, exifCreateDate: file.exifCreateDate }
