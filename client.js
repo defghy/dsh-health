@@ -46,9 +46,9 @@ window.__ModuleLoader__.load({
 		react = __toESM(react);
 		react_dom = __toESM(react_dom);
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/can-use-dom.js
-		var canUseDom$1 = !!(typeof window !== "undefined" && typeof document !== "undefined" && window.document && window.document.createElement);
+		var canUseDom = !!(typeof window !== "undefined" && typeof document !== "undefined" && window.document && window.document.createElement);
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/global/index.js
-		if (canUseDom$1) document.addEventListener("touchstart", () => {}, true);
+		if (canUseDom) document.addEventListener("touchstart", () => {}, true);
 		// node_modules/.pnpm/tslib@2.9.1/node_modules/tslib/tslib.es6.mjs
 		function __rest(s, e) {
 			var t = {};
@@ -341,6 +341,8 @@ window.__ModuleLoader__.load({
 			};
 			return memoizedFn.current;
 		};
+		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useUpdateEffect/index.js
+		var useUpdateEffect_default = createUpdateEffect(react.useEffect);
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/utils/depsAreSame.js
 		function depsAreSame(oldDeps, deps) {
 			if (oldDeps === deps) return true;
@@ -360,6 +362,439 @@ window.__ModuleLoader__.load({
 				fnRef.current();
 			}, []);
 		};
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObject.js
+		var require_isObject = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			/**
+			* Checks if `value` is the
+			* [language type](http://www.ecma-international.org/ecma-262/7.0/#sec-ecmascript-language-types)
+			* of `Object`. (e.g. arrays, functions, objects, regexes, `new Number(0)`, and `new String('')`)
+			*
+			* @static
+			* @memberOf _
+			* @since 0.1.0
+			* @category Lang
+			* @param {*} value The value to check.
+			* @returns {boolean} Returns `true` if `value` is an object, else `false`.
+			* @example
+			*
+			* _.isObject({});
+			* // => true
+			*
+			* _.isObject([1, 2, 3]);
+			* // => true
+			*
+			* _.isObject(_.noop);
+			* // => true
+			*
+			* _.isObject(null);
+			* // => false
+			*/
+			function isObject(value) {
+				var type = typeof value;
+				return value != null && (type == "object" || type == "function");
+			}
+			module.exports = isObject;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_freeGlobal.js
+		var require__freeGlobal = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			module.exports = typeof global == "object" && global && global.Object === Object && global;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_root.js
+		var require__root = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var freeGlobal = require__freeGlobal();
+			/** Detect free variable `self`. */
+			var freeSelf = typeof self == "object" && self && self.Object === Object && self;
+			module.exports = freeGlobal || freeSelf || Function("return this")();
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/now.js
+		var require_now = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var root = require__root();
+			/**
+			* Gets the timestamp of the number of milliseconds that have elapsed since
+			* the Unix epoch (1 January 1970 00:00:00 UTC).
+			*
+			* @static
+			* @memberOf _
+			* @since 2.4.0
+			* @category Date
+			* @returns {number} Returns the timestamp.
+			* @example
+			*
+			* _.defer(function(stamp) {
+			*   console.log(_.now() - stamp);
+			* }, _.now());
+			* // => Logs the number of milliseconds it took for the deferred invocation.
+			*/
+			var now = function() {
+				return root.Date.now();
+			};
+			module.exports = now;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_trimmedEndIndex.js
+		var require__trimmedEndIndex = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			/** Used to match a single whitespace character. */
+			var reWhitespace = /\s/;
+			/**
+			* Used by `_.trim` and `_.trimEnd` to get the index of the last non-whitespace
+			* character of `string`.
+			*
+			* @private
+			* @param {string} string The string to inspect.
+			* @returns {number} Returns the index of the last non-whitespace character.
+			*/
+			function trimmedEndIndex(string) {
+				var index = string.length;
+				while (index-- && reWhitespace.test(string.charAt(index)));
+				return index;
+			}
+			module.exports = trimmedEndIndex;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseTrim.js
+		var require__baseTrim = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var trimmedEndIndex = require__trimmedEndIndex();
+			/** Used to match leading whitespace. */
+			var reTrimStart = /^\s+/;
+			/**
+			* The base implementation of `_.trim`.
+			*
+			* @private
+			* @param {string} string The string to trim.
+			* @returns {string} Returns the trimmed string.
+			*/
+			function baseTrim(string) {
+				return string ? string.slice(0, trimmedEndIndex(string) + 1).replace(reTrimStart, "") : string;
+			}
+			module.exports = baseTrim;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_Symbol.js
+		var require__Symbol = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			module.exports = require__root().Symbol;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_getRawTag.js
+		var require__getRawTag = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var Symbol = require__Symbol();
+			/** Used for built-in method references. */
+			var objectProto = Object.prototype;
+			/** Used to check objects for own properties. */
+			var hasOwnProperty = objectProto.hasOwnProperty;
+			/**
+			* Used to resolve the
+			* [`toStringTag`](http://ecma-international.org/ecma-262/7.0/#sec-object.prototype.tostring)
+			* of values.
+			*/
+			var nativeObjectToString = objectProto.toString;
+			/** Built-in value references. */
+			var symToStringTag = Symbol ? Symbol.toStringTag : void 0;
+			/**
+			* A specialized version of `baseGetTag` which ignores `Symbol.toStringTag` values.
+			*
+			* @private
+			* @param {*} value The value to query.
+			* @returns {string} Returns the raw `toStringTag`.
+			*/
+			function getRawTag(value) {
+				var isOwn = hasOwnProperty.call(value, symToStringTag), tag = value[symToStringTag];
+				try {
+					value[symToStringTag] = void 0;
+					var unmasked = true;
+				} catch (e) {}
+				var result = nativeObjectToString.call(value);
+				if (unmasked) {
+					if (isOwn) value[symToStringTag] = tag;
+					else delete value[symToStringTag];
+				}
+				return result;
+			}
+			module.exports = getRawTag;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_objectToString.js
+		var require__objectToString = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			/**
+			* Used to resolve the
+			* [`toStringTag`](http://ecma-international.org/ecma-262/7.0/#sec-object.prototype.tostring)
+			* of values.
+			*/
+			var nativeObjectToString = Object.prototype.toString;
+			/**
+			* Converts `value` to a string using `Object.prototype.toString`.
+			*
+			* @private
+			* @param {*} value The value to convert.
+			* @returns {string} Returns the converted string.
+			*/
+			function objectToString(value) {
+				return nativeObjectToString.call(value);
+			}
+			module.exports = objectToString;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_baseGetTag.js
+		var require__baseGetTag = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var Symbol = require__Symbol();
+			var getRawTag = require__getRawTag();
+			var objectToString = require__objectToString();
+			/** `Object#toString` result references. */
+			var nullTag = "[object Null]";
+			var undefinedTag = "[object Undefined]";
+			/** Built-in value references. */
+			var symToStringTag = Symbol ? Symbol.toStringTag : void 0;
+			/**
+			* The base implementation of `getTag` without fallbacks for buggy environments.
+			*
+			* @private
+			* @param {*} value The value to query.
+			* @returns {string} Returns the `toStringTag`.
+			*/
+			function baseGetTag(value) {
+				if (value == null) return value === void 0 ? undefinedTag : nullTag;
+				return symToStringTag && symToStringTag in Object(value) ? getRawTag(value) : objectToString(value);
+			}
+			module.exports = baseGetTag;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isObjectLike.js
+		var require_isObjectLike = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			/**
+			* Checks if `value` is object-like. A value is object-like if it's not `null`
+			* and has a `typeof` result of "object".
+			*
+			* @static
+			* @memberOf _
+			* @since 4.0.0
+			* @category Lang
+			* @param {*} value The value to check.
+			* @returns {boolean} Returns `true` if `value` is object-like, else `false`.
+			* @example
+			*
+			* _.isObjectLike({});
+			* // => true
+			*
+			* _.isObjectLike([1, 2, 3]);
+			* // => true
+			*
+			* _.isObjectLike(_.noop);
+			* // => false
+			*
+			* _.isObjectLike(null);
+			* // => false
+			*/
+			function isObjectLike(value) {
+				return value != null && typeof value == "object";
+			}
+			module.exports = isObjectLike;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/isSymbol.js
+		var require_isSymbol = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var baseGetTag = require__baseGetTag();
+			var isObjectLike = require_isObjectLike();
+			/** `Object#toString` result references. */
+			var symbolTag = "[object Symbol]";
+			/**
+			* Checks if `value` is classified as a `Symbol` primitive or object.
+			*
+			* @static
+			* @memberOf _
+			* @since 4.0.0
+			* @category Lang
+			* @param {*} value The value to check.
+			* @returns {boolean} Returns `true` if `value` is a symbol, else `false`.
+			* @example
+			*
+			* _.isSymbol(Symbol.iterator);
+			* // => true
+			*
+			* _.isSymbol('abc');
+			* // => false
+			*/
+			function isSymbol(value) {
+				return typeof value == "symbol" || isObjectLike(value) && baseGetTag(value) == symbolTag;
+			}
+			module.exports = isSymbol;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/toNumber.js
+		var require_toNumber = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var baseTrim = require__baseTrim();
+			var isObject = require_isObject();
+			var isSymbol = require_isSymbol();
+			/** Used as references for various `Number` constants. */
+			var NAN = NaN;
+			/** Used to detect bad signed hexadecimal string values. */
+			var reIsBadHex = /^[-+]0x[0-9a-f]+$/i;
+			/** Used to detect binary string values. */
+			var reIsBinary = /^0b[01]+$/i;
+			/** Used to detect octal string values. */
+			var reIsOctal = /^0o[0-7]+$/i;
+			/** Built-in method references without a dependency on `root`. */
+			var freeParseInt = parseInt;
+			/**
+			* Converts `value` to a number.
+			*
+			* @static
+			* @memberOf _
+			* @since 4.0.0
+			* @category Lang
+			* @param {*} value The value to process.
+			* @returns {number} Returns the number.
+			* @example
+			*
+			* _.toNumber(3.2);
+			* // => 3.2
+			*
+			* _.toNumber(Number.MIN_VALUE);
+			* // => 5e-324
+			*
+			* _.toNumber(Infinity);
+			* // => Infinity
+			*
+			* _.toNumber('3.2');
+			* // => 3.2
+			*/
+			function toNumber(value) {
+				if (typeof value == "number") return value;
+				if (isSymbol(value)) return NAN;
+				if (isObject(value)) {
+					var other = typeof value.valueOf == "function" ? value.valueOf() : value;
+					value = isObject(other) ? other + "" : other;
+				}
+				if (typeof value != "string") return value === 0 ? value : +value;
+				value = baseTrim(value);
+				var isBinary = reIsBinary.test(value);
+				return isBinary || reIsOctal.test(value) ? freeParseInt(value.slice(2), isBinary ? 2 : 8) : reIsBadHex.test(value) ? NAN : +value;
+			}
+			module.exports = toNumber;
+		}));
+		// node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/debounce.js
+		var require_debounce = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var isObject = require_isObject();
+			var now = require_now();
+			var toNumber = require_toNumber();
+			/** Error message constants. */
+			var FUNC_ERROR_TEXT = "Expected a function";
+			var nativeMax = Math.max;
+			var nativeMin = Math.min;
+			/**
+			* Creates a debounced function that delays invoking `func` until after `wait`
+			* milliseconds have elapsed since the last time the debounced function was
+			* invoked. The debounced function comes with a `cancel` method to cancel
+			* delayed `func` invocations and a `flush` method to immediately invoke them.
+			* Provide `options` to indicate whether `func` should be invoked on the
+			* leading and/or trailing edge of the `wait` timeout. The `func` is invoked
+			* with the last arguments provided to the debounced function. Subsequent
+			* calls to the debounced function return the result of the last `func`
+			* invocation.
+			*
+			* **Note:** If `leading` and `trailing` options are `true`, `func` is
+			* invoked on the trailing edge of the timeout only if the debounced function
+			* is invoked more than once during the `wait` timeout.
+			*
+			* If `wait` is `0` and `leading` is `false`, `func` invocation is deferred
+			* until to the next tick, similar to `setTimeout` with a timeout of `0`.
+			*
+			* See [David Corbacho's article](https://css-tricks.com/debouncing-throttling-explained-examples/)
+			* for details over the differences between `_.debounce` and `_.throttle`.
+			*
+			* @static
+			* @memberOf _
+			* @since 0.1.0
+			* @category Function
+			* @param {Function} func The function to debounce.
+			* @param {number} [wait=0] The number of milliseconds to delay.
+			* @param {Object} [options={}] The options object.
+			* @param {boolean} [options.leading=false]
+			*  Specify invoking on the leading edge of the timeout.
+			* @param {number} [options.maxWait]
+			*  The maximum time `func` is allowed to be delayed before it's invoked.
+			* @param {boolean} [options.trailing=true]
+			*  Specify invoking on the trailing edge of the timeout.
+			* @returns {Function} Returns the new debounced function.
+			* @example
+			*
+			* // Avoid costly calculations while the window size is in flux.
+			* jQuery(window).on('resize', _.debounce(calculateLayout, 150));
+			*
+			* // Invoke `sendMail` when clicked, debouncing subsequent calls.
+			* jQuery(element).on('click', _.debounce(sendMail, 300, {
+			*   'leading': true,
+			*   'trailing': false
+			* }));
+			*
+			* // Ensure `batchLog` is invoked once after 1 second of debounced calls.
+			* var debounced = _.debounce(batchLog, 250, { 'maxWait': 1000 });
+			* var source = new EventSource('/stream');
+			* jQuery(source).on('message', debounced);
+			*
+			* // Cancel the trailing debounced invocation.
+			* jQuery(window).on('popstate', debounced.cancel);
+			*/
+			function debounce(func, wait, options) {
+				var lastArgs, lastThis, maxWait, result, timerId, lastCallTime, lastInvokeTime = 0, leading = false, maxing = false, trailing = true;
+				if (typeof func != "function") throw new TypeError(FUNC_ERROR_TEXT);
+				wait = toNumber(wait) || 0;
+				if (isObject(options)) {
+					leading = !!options.leading;
+					maxing = "maxWait" in options;
+					maxWait = maxing ? nativeMax(toNumber(options.maxWait) || 0, wait) : maxWait;
+					trailing = "trailing" in options ? !!options.trailing : trailing;
+				}
+				function invokeFunc(time) {
+					var args = lastArgs, thisArg = lastThis;
+					lastArgs = lastThis = void 0;
+					lastInvokeTime = time;
+					result = func.apply(thisArg, args);
+					return result;
+				}
+				function leadingEdge(time) {
+					lastInvokeTime = time;
+					timerId = setTimeout(timerExpired, wait);
+					return leading ? invokeFunc(time) : result;
+				}
+				function remainingWait(time) {
+					var timeSinceLastCall = time - lastCallTime, timeSinceLastInvoke = time - lastInvokeTime, timeWaiting = wait - timeSinceLastCall;
+					return maxing ? nativeMin(timeWaiting, maxWait - timeSinceLastInvoke) : timeWaiting;
+				}
+				function shouldInvoke(time) {
+					var timeSinceLastCall = time - lastCallTime, timeSinceLastInvoke = time - lastInvokeTime;
+					return lastCallTime === void 0 || timeSinceLastCall >= wait || timeSinceLastCall < 0 || maxing && timeSinceLastInvoke >= maxWait;
+				}
+				function timerExpired() {
+					var time = now();
+					if (shouldInvoke(time)) return trailingEdge(time);
+					timerId = setTimeout(timerExpired, remainingWait(time));
+				}
+				function trailingEdge(time) {
+					timerId = void 0;
+					if (trailing && lastArgs) return invokeFunc(time);
+					lastArgs = lastThis = void 0;
+					return result;
+				}
+				function cancel() {
+					if (timerId !== void 0) clearTimeout(timerId);
+					lastInvokeTime = 0;
+					lastArgs = lastCallTime = lastThis = timerId = void 0;
+				}
+				function flush() {
+					return timerId === void 0 ? result : trailingEdge(now());
+				}
+				function debounced() {
+					var time = now(), isInvoking = shouldInvoke(time);
+					lastArgs = arguments;
+					lastThis = this;
+					lastCallTime = time;
+					if (isInvoking) {
+						if (timerId === void 0) return leadingEdge(lastCallTime);
+						if (maxing) {
+							clearTimeout(timerId);
+							timerId = setTimeout(timerExpired, wait);
+							return invokeFunc(lastCallTime);
+						}
+					}
+					if (timerId === void 0) timerId = setTimeout(timerExpired, wait);
+					return result;
+				}
+				debounced.cancel = cancel;
+				debounced.flush = flush;
+				return debounced;
+			}
+			module.exports = debounce;
+		}));
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/utils/isBrowser.js
 		var isBrowser$2 = !!(typeof window !== "undefined" && window.document && window.document.createElement);
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useMount/index.js
@@ -481,11 +916,11 @@ window.__ModuleLoader__.load({
 			}, [...Array.isArray(eventName) ? eventName : [eventName], enabled], target);
 		};
 		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/dayjs.min.js
-		var require_dayjs_min = /* @__PURE__ */ __commonJSMin(((exports, module, this$4) => {
+		var require_dayjs_min = /* @__PURE__ */ __commonJSMin(((exports, module, this$6) => {
 			var define;
 			(function(t, e) {
 				"object" == typeof exports && "undefined" != typeof module ? module.exports = e() : "function" == typeof define && define.amd ? define(e) : (t = "undefined" != typeof globalThis ? globalThis : t || self).dayjs = e();
-			})(this$4, (function() {
+			})(this$6, (function() {
 				"use strict";
 				var t = 1e3, e = 6e4, n = 36e5, r = "millisecond", i = "second", s = "minute", u = "hour", a = "day", o = "week", c = "month", f = "quarter", h = "year", d = "date", l = "Invalid Date", $ = /^(\d{4})[-/]?(\d{1,2})?[-/]?(\d{0,2})[Tt\s]*(\d{1,2})?:?(\d{1,2})?:?(\d{1,2})?[.:]?(\d+)?$/, y = /\[([^\]]+)]|YYYY|YY|M{1,4}|D{1,2}|d{1,4}|H{1,2}|h{1,2}|a|A|m{1,2}|s{1,2}|Z{1,2}|SSS/g, M = {
 					name: "en",
@@ -778,6 +1213,144 @@ window.__ModuleLoader__.load({
 				}, O.en = D[g], O.Ls = D, O.p = {}, O;
 			}));
 		}));
+		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/utils/lodash-polyfill.js
+		var import_debounce = /* @__PURE__ */ __toESM(require_debounce());
+		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useDebounceFn/index.js
+		function useDebounceFn(fn, options) {
+			var _a;
+			const fnRef = useLatest(fn);
+			const wait = (_a = options === null || options === void 0 ? void 0 : options.wait) !== null && _a !== void 0 ? _a : 1e3;
+			const debounced = (0, react.useMemo)(() => (0, import_debounce.default)((...args) => {
+				return fnRef.current(...args);
+			}, wait, options), []);
+			useUnmount(() => {
+				debounced.cancel();
+			});
+			return {
+				run: debounced,
+				cancel: debounced.cancel,
+				flush: debounced.flush
+			};
+		}
+		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useDebounceEffect/index.js
+		function useDebounceEffect(effect, deps, options) {
+			const [flag, setFlag] = (0, react.useState)({});
+			const { run } = useDebounceFn(() => {
+				setFlag({});
+			}, options);
+			(0, react.useEffect)(() => {
+				return run();
+			}, deps);
+			useUpdateEffect_default(effect, [flag]);
+		}
+		// node_modules/.pnpm/react-fast-compare@3.2.4/node_modules/react-fast-compare/index.js
+		var require_react_fast_compare = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+			var hasElementType = typeof Element !== "undefined";
+			var hasMap = typeof Map === "function";
+			var hasSet = typeof Set === "function";
+			var hasArrayBuffer = typeof ArrayBuffer === "function" && !!ArrayBuffer.isView;
+			var hasDataView = typeof DataView === "function";
+			var durationFields = [
+				"years",
+				"months",
+				"weeks",
+				"days",
+				"hours",
+				"minutes",
+				"seconds",
+				"milliseconds",
+				"microseconds",
+				"nanoseconds"
+			];
+			/**
+			* @param {any} a
+			* @param {any} b
+			* @returns {boolean}
+			*/
+			function equal(a, b) {
+				if (a === b) return true;
+				if (a && b && typeof a == "object" && typeof b == "object") {
+					if (a.constructor !== b.constructor) return false;
+					var length, i, keys;
+					if (Array.isArray(a)) {
+						length = a.length;
+						if (length != b.length) return false;
+						for (i = length; i-- !== 0;) if (!equal(a[i], b[i])) return false;
+						return true;
+					}
+					var it;
+					if (hasMap && a instanceof Map && b instanceof Map) {
+						if (a.size !== b.size) return false;
+						it = a.entries();
+						while (!(i = it.next()).done) if (!b.has(i.value[0])) return false;
+						it = a.entries();
+						while (!(i = it.next()).done) if (!equal(i.value[1], b.get(i.value[0]))) return false;
+						return true;
+					}
+					if (hasSet && a instanceof Set && b instanceof Set) {
+						if (a.size !== b.size) return false;
+						it = a.entries();
+						while (!(i = it.next()).done) if (!b.has(i.value[0])) return false;
+						return true;
+					}
+					if (hasDataView && a instanceof DataView && b instanceof DataView) {
+						length = a.byteLength;
+						if (length !== b.byteLength) return false;
+						for (i = length; i-- !== 0;) if (a.getUint8(i) !== b.getUint8(i)) return false;
+						return true;
+					}
+					if (hasArrayBuffer && ArrayBuffer.isView(a) && ArrayBuffer.isView(b)) {
+						length = a.length;
+						if (length != b.length) return false;
+						for (i = length; i-- !== 0;) if (a[i] !== b[i]) return false;
+						return true;
+					}
+					if (a.constructor === RegExp) return a.source === b.source && a.flags === b.flags;
+					var tag;
+					if (a.valueOf !== Object.prototype.valueOf && typeof a.valueOf === "function" && typeof b.valueOf === "function") {
+						tag = Object.prototype.toString.call(a);
+						if (tag.indexOf("[object Temporal.") !== 0) return a.valueOf() === b.valueOf();
+						if (typeof a.equals === "function") return a.equals(b);
+						if (tag === "[object Temporal.Duration]") {
+							for (i = durationFields.length; i-- !== 0;) if (a[durationFields[i]] !== b[durationFields[i]]) return false;
+							return true;
+						}
+					}
+					if (a.toString !== Object.prototype.toString && typeof a.toString === "function" && typeof b.toString === "function") return a.toString() === b.toString();
+					keys = Object.keys(a);
+					length = keys.length;
+					if (length !== Object.keys(b).length) return false;
+					for (i = length; i-- !== 0;) if (!Object.prototype.hasOwnProperty.call(b, keys[i])) return false;
+					if (hasElementType && a instanceof Element) return false;
+					for (i = length; i-- !== 0;) {
+						if ((keys[i] === "_owner" || keys[i] === "__v" || keys[i] === "__o") && a.$$typeof) continue;
+						if (!equal(a[keys[i]], b[keys[i]])) return false;
+					}
+					return true;
+				}
+				return a !== a && b !== b;
+			}
+			/**
+			* Deep equality check, tuned for React elements.
+			*
+			* @template [A=any]
+			* @template [B=any]
+			* @param {A} a
+			* @param {B} b
+			* @returns {boolean}
+			*/
+			module.exports = function isEqual(a, b) {
+				try {
+					return equal(a, b);
+				} catch (error) {
+					if ((error.message || "").match(/stack|recursion/i)) {
+						console.warn("react-fast-compare cannot handle circular refs");
+						return false;
+					}
+					throw error;
+				}
+			};
+		}));
 		// node_modules/.pnpm/ahooks@3.11.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/ahooks/es/useInViewport/index.js
 		function useInViewport(target, options) {
 			const _a = options || {}, { callback } = _a, option = __rest(_a, ["callback"]);
@@ -819,8 +1392,6 @@ window.__ModuleLoader__.load({
 			}, []);
 			return unmountedRef;
 		};
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/mask/mask.css
-		var import_dayjs_min = /* @__PURE__ */ __toESM(require_dayjs_min());
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/use-touch.js
 		var MIN_DISTANCE = 10;
 		function getDirection(x, y) {
@@ -874,7 +1445,7 @@ window.__ModuleLoader__.load({
 			};
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/get-scroll-parent.js
-		var defaultRoot = canUseDom$1 ? window : void 0;
+		var defaultRoot = canUseDom ? window : void 0;
 		var overflowStylePatterns = [
 			"scroll",
 			"auto",
@@ -895,7 +1466,7 @@ window.__ModuleLoader__.load({
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/supports-passive.js
 		var supportsPassive = false;
-		if (canUseDom$1) try {
+		if (canUseDom) try {
 			const opts = {};
 			Object.defineProperty(opts, "passive", { get() {
 				supportsPassive = true;
@@ -1123,7 +1694,7 @@ window.__ModuleLoader__.load({
 			num: (a) => typeof a === "number",
 			und: (a) => a === void 0
 		};
-		function isEqual$1(a, b) {
+		function isEqual$2(a, b) {
 			if (is.arr(a)) {
 				if (!is.arr(b) || a.length !== b.length) return false;
 				for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
@@ -2695,10 +3266,10 @@ window.__ModuleLoader__.load({
 				let { to = prevTo, from = prevFrom } = range;
 				if (hasFromProp && !hasToProp && (!props.default || is.und(to))) to = from;
 				if (props.reverse) [to, from] = [from, to];
-				const hasFromChanged = !isEqual$1(from, prevFrom);
+				const hasFromChanged = !isEqual$2(from, prevFrom);
 				if (hasFromChanged) anim.from = from;
 				from = getFluidValue(from);
-				const hasToChanged = !isEqual$1(to, prevTo);
+				const hasToChanged = !isEqual$2(to, prevTo);
 				if (hasToChanged) this._focus(to);
 				const hasAsyncTo = isAsyncTo(props.to);
 				const { config } = anim;
@@ -2725,10 +3296,10 @@ window.__ModuleLoader__.load({
 				if (!started) {
 					const hasValueChanged = reset || !hasAnimated(this) && hasFromChanged;
 					if (hasToChanged || hasValueChanged) {
-						finished = isEqual$1(computeGoal(value), goal);
+						finished = isEqual$2(computeGoal(value), goal);
 						started = !finished;
 					}
-					if (!isEqual$1(anim.immediate, immediate) && !immediate || !isEqual$1(config.decay, decay) || !isEqual$1(config.velocity, velocity)) started = true;
+					if (!isEqual$2(anim.immediate, immediate) && !immediate || !isEqual$2(config.decay, decay) || !isEqual$2(config.velocity, velocity)) started = true;
 				}
 				if (finished && isAnimating(this)) {
 					if (anim.changed && !reset) started = true;
@@ -2788,7 +3359,7 @@ window.__ModuleLoader__.load({
 				const value = getFluidValue(arg);
 				if (!is.und(value)) {
 					const oldNode = getAnimated(this);
-					if (!oldNode || !isEqual$1(value, oldNode.getValue())) {
+					if (!oldNode || !isEqual$2(value, oldNode.getValue())) {
 						const nodeType = getAnimatedType(value);
 						if (!oldNode || oldNode.constructor != nodeType) setAnimated(this, nodeType.create(value));
 						else oldNode.setValue(value);
@@ -2850,7 +3421,7 @@ window.__ModuleLoader__.load({
 		};
 		function checkFinished(target, to) {
 			const goal = computeGoal(to);
-			return isEqual$1(computeGoal(target.get()), goal);
+			return isEqual$2(computeGoal(target.get()), goal);
 		}
 		function createLoopUpdate(props, loop = props.loop, to = props.to) {
 			let loopRet = callProp(loop);
@@ -3326,7 +3897,7 @@ window.__ModuleLoader__.load({
 			}
 			advance(_dt) {
 				const value = this._get();
-				if (!isEqual$1(value, this.get())) {
+				if (!isEqual$2(value, this.get())) {
 					getAnimated(this).setValue(value);
 					this._onChange(value, this.idle);
 				}
@@ -3727,7 +4298,7 @@ window.__ModuleLoader__.load({
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/render-to-container.js
 		function renderToContainer(getContainer, node) {
-			if (canUseDom$1 && getContainer) {
+			if (canUseDom && getContainer) {
 				const container = resolveContainer(getContainer);
 				return (0, react_dom.createPortal)(node, container);
 			}
@@ -4118,19 +4689,19 @@ window.__ModuleLoader__.load({
 				v1[1] -= v2[1];
 			}
 		};
-		function rubberband(distance, dimension, constant) {
+		function rubberband$1(distance, dimension, constant) {
 			if (dimension === 0 || Math.abs(dimension) === 1e400) return Math.pow(distance, constant * 5);
 			return distance * dimension * constant / (dimension + constant * distance);
 		}
-		function rubberbandIfOutOfBounds(position, min, max, constant = .15) {
+		function rubberbandIfOutOfBounds$1(position, min, max, constant = .15) {
 			if (constant === 0) return clamp$1(position, min, max);
-			if (position < min) return -rubberband(min - position, max - min, constant) + min;
-			if (position > max) return +rubberband(position - max, max - min, constant) + max;
+			if (position < min) return -rubberband$1(min - position, max - min, constant) + min;
+			if (position > max) return +rubberband$1(position - max, max - min, constant) + max;
 			return position;
 		}
 		function computeRubberband(bounds, [Vx, Vy], [Rx, Ry]) {
 			const [[X0, X1], [Y0, Y1]] = bounds;
-			return [rubberbandIfOutOfBounds(Vx, X0, X1, Rx), rubberbandIfOutOfBounds(Vy, Y0, Y1, Ry)];
+			return [rubberbandIfOutOfBounds$1(Vx, X0, X1, Rx), rubberbandIfOutOfBounds$1(Vy, Y0, Y1, Ry)];
 		}
 		// node_modules/.pnpm/@use-gesture+core@10.3.0/node_modules/@use-gesture/core/dist/actions-fe213e88.esm.js
 		function _toPrimitive(input, hint) {
@@ -4262,6 +4833,19 @@ window.__ModuleLoader__.load({
 		function pointerValues(event) {
 			const valueEvent = getValueEvent(event);
 			return [valueEvent.clientX, valueEvent.clientY];
+		}
+		var LINE_HEIGHT = 40;
+		var PAGE_HEIGHT = 800;
+		function wheelValues(event) {
+			let { deltaX, deltaY, deltaMode } = event;
+			if (deltaMode === 1) {
+				deltaX *= LINE_HEIGHT;
+				deltaY *= LINE_HEIGHT;
+			} else if (deltaMode === 2) {
+				deltaX *= PAGE_HEIGHT;
+				deltaY *= PAGE_HEIGHT;
+			}
+			return [deltaX, deltaY];
 		}
 		function getEventDetails(event) {
 			const payload = {};
@@ -4887,6 +5471,13 @@ window.__ModuleLoader__.load({
 				return value;
 			}
 		});
+		function clampStateInternalMovementToBounds(state) {
+			const [ox, oy] = state.overflow;
+			const [dx, dy] = state._delta;
+			const [dirx, diry] = state._direction;
+			if (ox < 0 && dx > 0 && dirx < 0 || ox > 0 && dx < 0 && dirx > 0) state._movement[0] = state._movementBound[0];
+			if (oy < 0 && dy > 0 && diry < 0 || oy > 0 && dy < 0 && diry > 0) state._movement[1] = state._movementBound[1];
+		}
 		var pinchConfigResolver = _objectSpread2$1(_objectSpread2$1({}, commonConfigResolver), {}, {
 			device(_v, _k, { shared, pointer: { touch = false } = {} }) {
 				if (shared.target && !SUPPORT.touch && SUPPORT.gesture) return "gesture";
@@ -4927,6 +5518,35 @@ window.__ModuleLoader__.load({
 			}
 		});
 		var moveConfigResolver = _objectSpread2$1(_objectSpread2$1({}, coordinatesConfigResolver), {}, { mouseOnly: (value = true) => value });
+		var WheelEngine = class extends CoordinatesEngine {
+			constructor(...args) {
+				super(...args);
+				_defineProperty$1(this, "ingKey", "wheeling");
+			}
+			wheel(event) {
+				if (!this.state._active) this.start(event);
+				this.wheelChange(event);
+				this.timeoutStore.add("wheelEnd", this.wheelEnd.bind(this));
+			}
+			wheelChange(event) {
+				const state = this.state;
+				state._delta = wheelValues(event);
+				V.addTo(state._movement, state._delta);
+				clampStateInternalMovementToBounds(state);
+				this.compute(event);
+				this.emit();
+			}
+			wheelEnd() {
+				if (!this.state._active) return;
+				this.state._active = false;
+				this.compute();
+				this.emit();
+			}
+			bind(bindFunction) {
+				bindFunction("wheel", "", this.wheel.bind(this));
+			}
+		};
+		var wheelConfigResolver = coordinatesConfigResolver;
 		var hoverConfigResolver = _objectSpread2$1(_objectSpread2$1({}, coordinatesConfigResolver), {}, { mouseOnly: (value = true) => value });
 		var EngineMap = /* @__PURE__ */ new Map();
 		var ConfigResolverMap = /* @__PURE__ */ new Map();
@@ -4938,6 +5558,11 @@ window.__ModuleLoader__.load({
 			key: "drag",
 			engine: DragEngine,
 			resolver: dragConfigResolver
+		};
+		var wheelAction = {
+			key: "wheel",
+			engine: WheelEngine,
+			resolver: wheelConfigResolver
 		};
 		// node_modules/.pnpm/@use-gesture+core@10.3.0/node_modules/@use-gesture/core/dist/use-gesture-core.esm.js
 		function _objectWithoutPropertiesLoose$1(source, excluded) {
@@ -5179,6 +5804,10 @@ window.__ModuleLoader__.load({
 			registerAction(dragAction);
 			return useRecognizers({ drag: handler }, config || {}, "drag");
 		}
+		function useWheel(handler, config) {
+			registerAction(wheelAction);
+			return useRecognizers({ wheel: handler }, config || {}, "wheel");
+		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/popup/popup.js
 		var classPrefix$28 = `adm-popup`;
 		var defaultProps$22 = Object.assign(Object.assign({}, defaultPopupBaseProps), {
@@ -5271,6 +5900,8 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/popup/index.js
 		var popup_default = Popup;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/safe-area/safe-area.css
+		var import_react_fast_compare = /* @__PURE__ */ __toESM(require_react_fast_compare());
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/safe-area/safe-area.js
 		var classPrefix$27 = "adm-safe-area";
 		var SafeArea = (props) => {
@@ -5855,6 +6486,7 @@ window.__ModuleLoader__.load({
 			};
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/render-imperatively.js
+		var import_dayjs_min = /* @__PURE__ */ __toESM(require_dayjs_min());
 		function renderImperatively(element) {
 			const Wrapper = react.default.forwardRef((_, ref) => {
 				const [visible, setVisible] = (0, react.useState)(false);
@@ -5915,8 +6547,8 @@ window.__ModuleLoader__.load({
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/auto-center/index.js
 		var auto_center_default = AutoCenter;
 		// node_modules/.pnpm/staged-components@1.1.3_react@19.3.1/node_modules/staged-components/index.js
-		var require_staged_components = /* @__PURE__ */ __commonJSMin(((exports, module, this$3) => {
-			var __importDefault = this$3 && this$3.__importDefault || function(mod) {
+		var require_staged_components = /* @__PURE__ */ __commonJSMin(((exports, module, this$5) => {
+			var __importDefault = this$5 && this$5.__importDefault || function(mod) {
 				return mod && mod.__esModule ? mod : { "default": mod };
 			};
 			Object.defineProperty(exports, "__esModule", { value: true });
@@ -6127,7 +6759,7 @@ window.__ModuleLoader__.load({
 			return !!obj && typeof obj === "object" && typeof obj.then === "function";
 		}
 		function isIOS() {
-			return canUseDom$1 ? /ios|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) : false;
+			return canUseDom ? /ios|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) : false;
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/button/button.js
 		var classPrefix$22 = `adm-button`;
@@ -6188,11 +6820,11 @@ window.__ModuleLoader__.load({
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/button/index.js
 		var button_default = Button;
 		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/plugin/isoWeek.js
-		var require_isoWeek = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
+		var require_isoWeek = /* @__PURE__ */ __commonJSMin(((exports, module, this$4) => {
 			var define;
 			(function(e, t) {
 				"object" == typeof exports && "undefined" != typeof module ? module.exports = t() : "function" == typeof define && define.amd ? define(t) : (e = "undefined" != typeof globalThis ? globalThis : e || self).dayjs_plugin_isoWeek = t();
-			})(this$2, (function() {
+			})(this$4, (function() {
 				"use strict";
 				var e = "day";
 				return function(t, i, s) {
@@ -6217,7 +6849,6 @@ window.__ModuleLoader__.load({
 			}));
 		}));
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/dev-log.js
-		var import_isoWeek = /* @__PURE__ */ __toESM(require_isoWeek());
 		function devWarning(component, message) {}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/use-props-value.js
 		function usePropsValue(options) {
@@ -6234,41 +6865,8 @@ window.__ModuleLoader__.load({
 			});
 			return [stateRef.current, setState];
 		}
-		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/plugin/isSameOrBefore.js
-		var require_isSameOrBefore = /* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
-			var define;
-			(function(e, i) {
-				"object" == typeof exports && "undefined" != typeof module ? module.exports = i() : "function" == typeof define && define.amd ? define(i) : (e = "undefined" != typeof globalThis ? globalThis : e || self).dayjs_plugin_isSameOrBefore = i();
-			})(this$1, (function() {
-				"use strict";
-				return function(e, i) {
-					i.prototype.isSameOrBefore = function(e, i) {
-						return this.isSame(e, i) || this.isBefore(e, i);
-					};
-				};
-			}));
-		}));
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker-view/convert.js
-		var import_isSameOrBefore = /* @__PURE__ */ __toESM(require_isSameOrBefore());
-		function convertValueToRange(selectionMode, value) {
-			if (selectionMode === void 0 || value === null) return null;
-			if (Array.isArray(value)) return value;
-			return [value, value];
-		}
-		function convertPageToDayjs(page) {
-			return (0, import_dayjs_min.default)().year(page.year).month(page.month - 1).date(1);
-		}
-		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/hooks/useEvent.js
-		function useEvent(callback) {
-			var fnRef = react.useRef();
-			fnRef.current = callback;
-			return react.useCallback(function() {
-				var _fnRef$current;
-				for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) args[_key] = arguments[_key];
-				return (_fnRef$current = fnRef.current) === null || _fnRef$current === void 0 ? void 0 : _fnRef$current.call.apply(_fnRef$current, [fnRef].concat(args));
-			}, []);
-		}
 		// node_modules/.pnpm/@babel+runtime@7.29.17/node_modules/@babel/runtime/helpers/esm/iterableToArrayLimit.js
+		var import_isoWeek = /* @__PURE__ */ __toESM(require_isoWeek());
 		function _iterableToArrayLimit(r, t) {
 			var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];
 			if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r;
@@ -6313,15 +6911,6 @@ window.__ModuleLoader__.load({
 		function _slicedToArray(r, e) {
 			return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest();
 		}
-		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/Dom/canUseDom.js
-		function canUseDom() {
-			return !!(typeof window !== "undefined" && window.document && window.document.createElement);
-		}
-		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/hooks/useLayoutEffect.js
-		/**
-		* Wrap `React.useLayoutEffect` which will not throw warning message in test env
-		*/
-		var useInternalLayoutEffect = canUseDom() ? react.useLayoutEffect : react.useEffect;
 		// node_modules/.pnpm/@babel+runtime@7.29.17/node_modules/@babel/runtime/helpers/esm/typeof.js
 		function _typeof(o) {
 			"@babel/helpers - typeof";
@@ -6444,9 +7033,8 @@ window.__ModuleLoader__.load({
 		var require_react_is = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			module.exports = require_react_is_production_min();
 		}));
-		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/hooks/useMemo.js
-		var import_react_is = require_react_is();
 		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/React/isFragment.js
+		var import_react_is = require_react_is();
 		var REACT_ELEMENT_TYPE_18 = Symbol.for("react.element");
 		var REACT_ELEMENT_TYPE_19 = Symbol.for("react.transitional.element");
 		var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
@@ -6456,8 +7044,6 @@ window.__ModuleLoader__.load({
 		function isFragment$2(object) {
 			return object && _typeof(object) === "object" && (object.$$typeof === REACT_ELEMENT_TYPE_18 || object.$$typeof === REACT_ELEMENT_TYPE_19) && object.type === REACT_FRAGMENT_TYPE;
 		}
-		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/ref.js
-		var ReactMajorVersion = Number(react.version.split(".")[0]);
 		// node_modules/.pnpm/rc-util@5.44.4_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/rc-util/es/utils/get.js
 		function get(entity, path) {
 			var current = entity;
@@ -6631,301 +7217,6 @@ window.__ModuleLoader__.load({
 		warningOnce$1.preMessage = preMessage;
 		warningOnce$1.resetWarned = resetWarned;
 		warningOnce$1.noteOnce = noteOnce;
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker-view/useSyncScroll.js
-		function useSyncScroll(current, visible, bodyRef) {
-			const rafRef = (0, react.useRef)();
-			const clean = () => {
-				if (rafRef.current) cancelAnimationFrame(rafRef.current);
-			};
-			const scrollTo = useEvent((date) => {
-				clean();
-				rafRef.current = requestAnimationFrame(() => {
-					if (bodyRef.current) {
-						const yearMonth = date.format("YYYY-M");
-						const target = bodyRef.current.querySelector(`[data-year-month="${yearMonth}"]`);
-						if (target) target.scrollIntoView({
-							block: "start",
-							inline: "nearest"
-						});
-					}
-				});
-			});
-			(0, react.useEffect)(() => {
-				if (visible && current) {
-					scrollTo(current);
-					return clean;
-				}
-			}, [current, visible]);
-			return scrollTo;
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker-view/calendar-picker-view.js
-		import_dayjs_min.default.extend(import_isoWeek.default);
-		import_dayjs_min.default.extend(import_isSameOrBefore.default);
-		var classPrefix$21 = "adm-calendar-picker-view";
-		var Context$1 = react.default.createContext({ visible: false });
-		var defaultProps$18 = {
-			weekStartsOn: "Sunday",
-			defaultValue: null,
-			allowClear: true,
-			usePopup: true,
-			selectionMode: "single"
-		};
-		var CalendarPickerView = (0, react.forwardRef)((p, ref) => {
-			var _a;
-			const bodyRef = (0, react.useRef)(null);
-			const today = (0, import_dayjs_min.default)();
-			const props = mergeProps(defaultProps$18, p);
-			const { locale } = useConfig();
-			const markItems = [...locale.Calendar.markItems];
-			if (props.weekStartsOn === "Sunday") {
-				const item = markItems.pop();
-				if (item) markItems.unshift(item);
-			}
-			const [dateRange, setDateRange] = usePropsValue({
-				value: props.value === void 0 ? void 0 : convertValueToRange(props.selectionMode, props.value),
-				defaultValue: convertValueToRange(props.selectionMode, props.defaultValue),
-				onChange: (v) => {
-					var _a, _b;
-					if (props.selectionMode === "single") (_a = props.onChange) === null || _a === void 0 || _a.call(props, v ? v[0] : null);
-					else if (props.selectionMode === "range") (_b = props.onChange) === null || _b === void 0 || _b.call(props, v);
-				}
-			});
-			const [intermediate, setIntermediate] = (0, react.useState)(false);
-			const [current, setCurrent] = (0, react.useState)(() => (0, import_dayjs_min.default)(dateRange ? dateRange[0] : today).date(1));
-			const onDateChange = (v) => {
-				if (v) setCurrent((0, import_dayjs_min.default)(v[0]).date(1));
-				setDateRange(v);
-			};
-			const showHeader = props.title !== false;
-			const scrollTo = useSyncScroll(current, (0, react.useContext)(Context$1).visible, bodyRef);
-			const [defaultMin, setDefaultMin] = (0, react.useState)(current);
-			const [defaultMax, setDefaultMax] = (0, react.useState)(() => current.add(6, "month"));
-			(0, react.useEffect)(() => {
-				if (dateRange) {
-					const [startDate, endDate] = dateRange;
-					if (!props.min && startDate && (0, import_dayjs_min.default)(startDate).isBefore(defaultMin)) setDefaultMin((0, import_dayjs_min.default)(startDate).date(1));
-					if (!props.max && endDate && (0, import_dayjs_min.default)(endDate).isAfter(defaultMax)) setDefaultMax((0, import_dayjs_min.default)(endDate).endOf("month"));
-				}
-			}, [dateRange]);
-			const maxDay = (0, react.useMemo)(() => props.max ? (0, import_dayjs_min.default)(props.max) : defaultMax, [props.max, defaultMax]);
-			const minDay = (0, react.useMemo)(() => props.min ? (0, import_dayjs_min.default)(props.min) : defaultMin, [props.min, defaultMin]);
-			(0, react.useImperativeHandle)(ref, () => ({
-				jumpTo: (pageOrPageGenerator) => {
-					let page;
-					if (typeof pageOrPageGenerator === "function") page = pageOrPageGenerator({
-						year: current.year(),
-						month: current.month() + 1
-					});
-					else page = pageOrPageGenerator;
-					const next = convertPageToDayjs(page);
-					setCurrent(next);
-					scrollTo(next);
-				},
-				jumpToToday: () => {
-					const next = (0, import_dayjs_min.default)().date(1);
-					setCurrent(next);
-					scrollTo(next);
-				},
-				getDateRange: () => dateRange
-			}));
-			const header = react.default.createElement("div", { className: `${classPrefix$21}-header` }, react.default.createElement("div", { className: `${classPrefix$21}-title` }, (_a = props.title) !== null && _a !== void 0 ? _a : locale.Calendar.title));
-			function renderBody() {
-				var _a;
-				const cells = [];
-				let monthIterator = minDay;
-				while (monthIterator.isSameOrBefore(maxDay, "month")) {
-					const year = monthIterator.year();
-					const month = monthIterator.month() + 1;
-					const renderMap = {
-						year,
-						month
-					};
-					const yearMonth = `${year}-${month}`;
-					const presetEmptyCellCount = props.weekStartsOn === "Monday" ? monthIterator.date(1).isoWeekday() - 1 : monthIterator.date(1).isoWeekday();
-					const presetEmptyCells = presetEmptyCellCount == 7 ? null : Array(presetEmptyCellCount).fill(null).map((_, index) => react.default.createElement("div", {
-						key: index,
-						className: `${classPrefix$21}-cell`
-					}));
-					cells.push(react.default.createElement("div", {
-						key: yearMonth,
-						"data-year-month": yearMonth
-					}, react.default.createElement("div", { className: `${classPrefix$21}-title` }, (_a = locale.Calendar.yearAndMonth) === null || _a === void 0 ? void 0 : _a.replace(/\${(.*?)}/g, (_, variable) => {
-						var _a;
-						return (_a = renderMap[variable]) === null || _a === void 0 ? void 0 : _a.toString();
-					})), react.default.createElement("div", { className: `${classPrefix$21}-cells` }, presetEmptyCells, Array(monthIterator.daysInMonth()).fill(null).map((_, index) => {
-						const d = monthIterator.date(index + 1);
-						let isSelect = false;
-						let isBegin = false;
-						let isEnd = false;
-						let isSelectRowBegin = false;
-						let isSelectRowEnd = false;
-						if (dateRange) {
-							const [begin, end] = dateRange;
-							isBegin = d.isSame(begin, "day");
-							isEnd = d.isSame(end, "day");
-							isSelect = isBegin || isEnd || d.isAfter(begin, "day") && d.isBefore(end, "day");
-							if (isSelect) {
-								isSelectRowBegin = (cells.length % 7 === 0 || d.isSame(d.startOf("month"), "day")) && !isBegin;
-								isSelectRowEnd = (cells.length % 7 === 6 || d.isSame(d.endOf("month"), "day")) && !isEnd;
-							}
-						}
-						const disabled = props.shouldDisableDate ? props.shouldDisableDate(d.toDate()) : maxDay && d.isAfter(maxDay, "day") || minDay && d.isBefore(minDay, "day");
-						const renderTop = () => {
-							var _a;
-							if (props.renderTop === false) return null;
-							const contentWrapper = (content) => react.default.createElement("div", { className: `${classPrefix$21}-cell-top` }, content);
-							const top = (_a = props.renderTop) === null || _a === void 0 ? void 0 : _a.call(props, d.toDate());
-							if (top) return contentWrapper(top);
-							if (props.selectionMode === "range") {
-								if (isBegin && isEnd) return contentWrapper(locale.Calendar.startAndEnd);
-								if (isBegin) return contentWrapper(locale.Calendar.start);
-								if (isEnd) return contentWrapper(locale.Calendar.end);
-							}
-							if (d.isSame(today, "day") && !isSelect) return contentWrapper(locale.Calendar.today);
-							return contentWrapper(null);
-						};
-						const renderBottom = () => {
-							var _a;
-							if (props.renderBottom === false) return null;
-							return react.default.createElement("div", { className: `${classPrefix$21}-cell-bottom` }, (_a = props.renderBottom) === null || _a === void 0 ? void 0 : _a.call(props, d.toDate()));
-						};
-						return react.default.createElement("div", {
-							key: d.valueOf(),
-							className: (0, import_classnames.default)(`${classPrefix$21}-cell`, {
-								[`${classPrefix$21}-cell-today`]: d.isSame(today, "day"),
-								[`${classPrefix$21}-cell-selected`]: isSelect,
-								[`${classPrefix$21}-cell-selected-begin`]: isBegin,
-								[`${classPrefix$21}-cell-selected-end`]: isEnd,
-								[`${classPrefix$21}-cell-selected-row-begin`]: isSelectRowBegin,
-								[`${classPrefix$21}-cell-selected-row-end`]: isSelectRowEnd,
-								[`${classPrefix$21}-cell-disabled`]: !!disabled
-							}),
-							onClick: () => {
-								if (!props.selectionMode) return;
-								if (disabled) return;
-								const date = d.toDate();
-								function shouldClear() {
-									if (!props.allowClear) return false;
-									if (!dateRange) return false;
-									const [begin, end] = dateRange;
-									return d.isSame(begin, "date") && d.isSame(end, "day");
-								}
-								if (props.selectionMode === "single") {
-									if (props.allowClear && shouldClear()) {
-										onDateChange(null);
-										return;
-									}
-									onDateChange([date, date]);
-								} else if (props.selectionMode === "range") {
-									if (!dateRange) {
-										onDateChange([date, date]);
-										setIntermediate(true);
-										return;
-									}
-									if (shouldClear()) {
-										onDateChange(null);
-										setIntermediate(false);
-										return;
-									}
-									if (intermediate) {
-										const another = dateRange[0];
-										onDateChange(another > date ? [date, another] : [another, date]);
-										setIntermediate(false);
-									} else {
-										onDateChange([date, date]);
-										setIntermediate(true);
-									}
-								}
-							}
-						}, renderTop(), react.default.createElement("div", { className: `${classPrefix$21}-cell-date` }, props.renderDate ? props.renderDate(d.toDate()) : d.date()), renderBottom());
-					}))));
-					monthIterator = monthIterator.add(1, "month");
-				}
-				return cells;
-			}
-			const body = react.default.createElement("div", {
-				className: `${classPrefix$21}-body`,
-				ref: bodyRef
-			}, renderBody());
-			const mark = react.default.createElement("div", { className: `${classPrefix$21}-mark` }, markItems.map((item, index) => react.default.createElement("div", {
-				key: index,
-				className: `${classPrefix$21}-mark-cell`
-			}, item)));
-			return withNativeProps(props, react.default.createElement("div", { className: classPrefix$21 }, showHeader && header, mark, body));
-		});
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker-view/index.js
-		var calendar_picker_view_default = CalendarPickerView;
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/divider/divider.js
-		var classPrefix$20 = `adm-divider`;
-		var defaultProps$17 = {
-			contentPosition: "center",
-			direction: "horizontal"
-		};
-		var Divider = (p) => {
-			const props = mergeProps(defaultProps$17, p);
-			return withNativeProps(props, react.default.createElement("div", { className: (0, import_classnames.default)(classPrefix$20, `${classPrefix$20}-${props.direction}`, `${classPrefix$20}-${props.contentPosition}`) }, props.children && react.default.createElement("div", { className: `${classPrefix$20}-content` }, props.children)));
-		};
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/divider/index.js
-		var divider_default = Divider;
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker/calendar-picker.js
-		var classPrefix$19 = "adm-calendar-picker";
-		var defaultProps$16 = {
-			weekStartsOn: "Sunday",
-			defaultValue: null,
-			allowClear: true,
-			usePopup: true,
-			selectionMode: "single"
-		};
-		var CalendarPicker = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$16, p);
-			const { locale } = useConfig();
-			const calendarRef = ref !== null && ref !== void 0 ? ref : (0, react.useRef)(null);
-			const { visible, confirmText, popupClassName, popupStyle, popupBodyStyle, forceRender, closeOnMaskClick, onClose, onConfirm, onMaskClick, getContainer } = props, calendarViewProps = __rest(props, [
-				"visible",
-				"confirmText",
-				"popupClassName",
-				"popupStyle",
-				"popupBodyStyle",
-				"forceRender",
-				"closeOnMaskClick",
-				"onClose",
-				"onConfirm",
-				"onMaskClick",
-				"getContainer"
-			]);
-			const viewContext = react.default.useMemo(() => ({ visible: !!visible }), [visible]);
-			const footer = react.default.createElement("div", { className: `${classPrefix$19}-footer` }, react.default.createElement(divider_default, null), react.default.createElement("div", { className: `${classPrefix$19}-footer-bottom` }, react.default.createElement(button_default, {
-				color: "primary",
-				onClick: () => {
-					var _a, _b, _c, _d;
-					const dateRange = (_b = (_a = calendarRef.current) === null || _a === void 0 ? void 0 : _a.getDateRange()) !== null && _b !== void 0 ? _b : null;
-					if (props.selectionMode === "single") (_c = props.onConfirm) === null || _c === void 0 || _c.call(props, dateRange ? dateRange[0] : null);
-					else if (props.selectionMode === "range") (_d = props.onConfirm) === null || _d === void 0 || _d.call(props, dateRange);
-					onClose === null || onClose === void 0 || onClose();
-				}
-			}, confirmText !== null && confirmText !== void 0 ? confirmText : locale.Calendar.confirm)));
-			return withNativeProps(props, react.default.createElement("div", { className: classPrefix$19 }, react.default.createElement(popup_default, {
-				visible,
-				className: (0, import_classnames.default)(`${classPrefix$19}-popup`, popupClassName),
-				showCloseButton: true,
-				forceRender: ref ? true : forceRender,
-				style: popupStyle,
-				bodyStyle: Object.assign({
-					borderTopLeftRadius: "8px",
-					borderTopRightRadius: "8px",
-					minHeight: "80vh",
-					overflow: "auto"
-				}, popupBodyStyle),
-				onClose,
-				onMaskClick: () => {
-					onMaskClick === null || onMaskClick === void 0 || onMaskClick();
-					if (closeOnMaskClick) onClose === null || onClose === void 0 || onClose();
-				},
-				getContainer
-			}, react.default.createElement(Context$1.Provider, { value: viewContext }, react.default.createElement(calendar_picker_view_default, Object.assign({ ref: calendarRef }, calendarViewProps))), footer)));
-		});
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/calendar-picker/index.js
-		var calendar_picker_default = CalendarPicker;
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/use-mutation-effect.js
 		function observe(element, options, callback) {
 			if (element && typeof MutationObserver !== "undefined") {
@@ -6963,31 +7254,260 @@ window.__ModuleLoader__.load({
 			handle(children);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/card/card.js
-		var classPrefix$18 = `adm-card`;
+		var classPrefix$21 = `adm-card`;
 		var Card = (props) => {
 			const renderHeader = () => {
 				if (!(props.title || props.extra)) return null;
 				return react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$18}-header`, props.headerClassName),
+					className: (0, import_classnames.default)(`${classPrefix$21}-header`, props.headerClassName),
 					style: props.headerStyle,
 					onClick: props.onHeaderClick
-				}, props.icon && react.default.createElement("div", { className: `${classPrefix$18}-header-icon` }, props.icon), react.default.createElement("div", { className: `${classPrefix$18}-header-title` }, props.title), props.extra && react.default.createElement("div", { className: `${classPrefix$18}-header-extra` }, props.extra));
+				}, props.icon && react.default.createElement("div", { className: `${classPrefix$21}-header-icon` }, props.icon), react.default.createElement("div", { className: `${classPrefix$21}-header-title` }, props.title), props.extra && react.default.createElement("div", { className: `${classPrefix$21}-header-extra` }, props.extra));
 			};
 			const renderBody = () => {
 				if (!props.children) return null;
 				return react.default.createElement("div", {
-					className: (0, import_classnames.default)(`${classPrefix$18}-body`, props.bodyClassName),
+					className: (0, import_classnames.default)(`${classPrefix$21}-body`, props.bodyClassName),
 					style: props.bodyStyle,
 					onClick: props.onBodyClick
 				}, props.children);
 			};
 			return withNativeProps(props, react.default.createElement("div", {
-				className: classPrefix$18,
+				className: classPrefix$21,
 				onClick: props.onClick
 			}, renderHeader(), renderBody()));
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/card/index.js
 		var card_default = Card;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/rubberband.js
+		function rubberband(distance, dimension, constant) {
+			return distance * dimension * constant / (dimension + constant * distance);
+		}
+		function rubberbandIfOutOfBounds(position, min, max, dimension, constant = .15) {
+			if (constant === 0) return bound(position, min, max);
+			if (position < min) return -rubberband(min - position, dimension, constant) + min;
+			if (position > max) return +rubberband(position - max, dimension, constant) + max;
+			return position;
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/measure-css-length.js
+		function measureCSSLength(raw) {
+			if (raw === null || raw === void 0 || raw === "") return 0;
+			const withUnit = raw.trim();
+			if (withUnit.endsWith("px")) return parseFloat(withUnit);
+			else if (withUnit.endsWith("rem")) return parseFloat(withUnit) * parseFloat(window.getComputedStyle(document.documentElement).fontSize);
+			else if (withUnit.endsWith("vw")) return parseFloat(withUnit) * window.innerWidth / 100;
+			else return 0;
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/picker-view/wheel.js
+		var classPrefix$20 = `adm-picker-view`;
+		var Wheel = (0, react.memo)((props) => {
+			const { value, column, renderLabel } = props;
+			function onSelect(val) {
+				props.onSelect(val, props.index);
+			}
+			const [{ y }, api] = useSpring(() => ({
+				from: { y: 0 },
+				config: {
+					tension: 400,
+					mass: .8
+				}
+			}));
+			const draggingRef = (0, react.useRef)(false);
+			const rootRef = (0, react.useRef)(null);
+			const itemHeightMeasureRef = (0, react.useRef)(null);
+			const itemHeight = (0, react.useRef)(34);
+			useIsomorphicLayoutEffect$2(() => {
+				const itemHeightMeasure = itemHeightMeasureRef.current;
+				if (!itemHeightMeasure) return;
+				itemHeight.current = measureCSSLength(window.getComputedStyle(itemHeightMeasure).getPropertyValue("height"));
+			});
+			useIsomorphicLayoutEffect$2(() => {
+				if (draggingRef.current) return;
+				if (value === null) return;
+				const targetIndex = column.findIndex((item) => item.value === value);
+				if (targetIndex < 0) return;
+				const finalPosition = targetIndex * -itemHeight.current;
+				api.start({
+					y: finalPosition,
+					immediate: y.goal !== finalPosition
+				});
+			}, [value, column]);
+			useIsomorphicLayoutEffect$2(() => {
+				if (column.length === 0) {
+					if (value !== null) onSelect(null);
+				} else if (!column.some((item) => item.value === value)) onSelect(column[0].value);
+			}, [column, value]);
+			function scrollSelect(index) {
+				const finalPosition = index * -itemHeight.current;
+				api.start({ y: finalPosition });
+				const item = column[index];
+				if (!item) return;
+				onSelect(item.value);
+			}
+			const handleGestureState = (state) => {
+				const { direction: [, direction], distance: [, distance], velocity: [, velocity], offset: [, offset], last } = state;
+				return {
+					direction,
+					distance,
+					velocity,
+					offset,
+					last
+				};
+			};
+			const handleDrag = (state) => {
+				draggingRef.current = true;
+				const min = -((column.length - 1) * itemHeight.current);
+				const max = 0;
+				const { direction, last, velocity, offset } = handleGestureState(state);
+				if (last) {
+					draggingRef.current = false;
+					const boundNum = bound(offset + velocity * direction * 50, min, max);
+					scrollSelect(-Math.round(boundNum / itemHeight.current));
+				} else {
+					const position = offset;
+					api.start({ y: rubberbandIfOutOfBounds(position, min, max, itemHeight.current * 50, .2) });
+				}
+			};
+			const handleWheel = (state) => {
+				draggingRef.current = true;
+				const min = -((column.length - 1) * itemHeight.current);
+				const max = 0;
+				const { direction, last, velocity, distance } = handleGestureState(state);
+				const whellDir = -direction;
+				const scrollY = y.get();
+				if (last) {
+					draggingRef.current = false;
+					const speed = velocity * whellDir * 50;
+					const boundNum = bound(scrollY + distance * whellDir + speed, min, max);
+					scrollSelect(-Math.round(boundNum / itemHeight.current));
+				} else {
+					const position = scrollY + distance * whellDir;
+					api.start({ y: rubberbandIfOutOfBounds(position, min, max, itemHeight.current * 50, .2) });
+				}
+			};
+			useDrag((state) => {
+				state.event.stopPropagation();
+				handleDrag(state);
+			}, {
+				axis: "y",
+				from: () => [0, y.get()],
+				filterTaps: true,
+				pointer: { touch: true },
+				target: rootRef
+			});
+			useWheel((state) => {
+				state.event.stopPropagation();
+				handleWheel(state);
+			}, {
+				target: props.mouseWheel ? rootRef : void 0,
+				axis: "y",
+				from: () => [0, y.get()],
+				preventDefault: true,
+				eventOptions: supportsPassive ? { passive: false } : void 0
+			});
+			let selectedIndex = null;
+			function renderAccessible() {
+				if (selectedIndex === null) return null;
+				const current = column[selectedIndex];
+				const previousIndex = selectedIndex - 1;
+				const nextIndex = selectedIndex + 1;
+				const previous = column[previousIndex];
+				const next = column[nextIndex];
+				return react.default.createElement("div", { className: `${classPrefix$20}-column-accessible` }, react.default.createElement("div", {
+					className: `${classPrefix$20}-column-accessible-current`,
+					role: "button",
+					"aria-label": current ? `当前选择的是：${current.label}` : "当前未选择"
+				}, "-"), react.default.createElement("div", {
+					className: `${classPrefix$20}-column-accessible-button`,
+					onClick: () => {
+						if (!previous) return;
+						scrollSelect(previousIndex);
+					},
+					role: previous ? "button" : "text",
+					"aria-label": !previous ? "没有上一项" : `选择上一项：${previous.label}`
+				}, "-"), react.default.createElement("div", {
+					className: `${classPrefix$20}-column-accessible-button`,
+					onClick: () => {
+						if (!next) return;
+						scrollSelect(nextIndex);
+					},
+					role: next ? "button" : "text",
+					"aria-label": !next ? "没有下一项" : `选择下一项：${next.label}`
+				}, "-"));
+			}
+			return react.default.createElement("div", { className: `${classPrefix$20}-column` }, react.default.createElement("div", {
+				className: `${classPrefix$20}-item-height-measure`,
+				ref: itemHeightMeasureRef
+			}), react.default.createElement(animated.div, {
+				ref: rootRef,
+				style: { translateY: y },
+				className: `${classPrefix$20}-column-wheel`,
+				"aria-hidden": true
+			}, column.map((item, index) => {
+				var _a;
+				const selected = props.value === item.value;
+				if (selected) selectedIndex = index;
+				function handleClick() {
+					draggingRef.current = false;
+					scrollSelect(index);
+				}
+				return react.default.createElement("div", {
+					key: (_a = item.key) !== null && _a !== void 0 ? _a : item.value,
+					"data-selected": selected,
+					className: (0, import_classnames.default)(`${classPrefix$20}-column-item`, { [`${classPrefix$20}-column-item-active`]: selected }),
+					onClick: handleClick,
+					"aria-hidden": !selected,
+					"aria-label": selected ? "active" : ""
+				}, react.default.createElement("div", { className: `${classPrefix$20}-column-item-label` }, renderLabel(item)));
+			})), renderAccessible());
+		}, (prev, next) => {
+			if (prev.index !== next.index) return false;
+			if (prev.value !== next.value) return false;
+			if (prev.onSelect !== next.onSelect) return false;
+			if (prev.renderLabel !== next.renderLabel) return false;
+			if (prev.mouseWheel !== next.mouseWheel) return false;
+			if (!(0, import_react_fast_compare.default)(prev.column, next.column)) return false;
+			return true;
+		});
+		Wheel.displayName = "Wheel";
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/with-cache.js
+		function withCache(generate) {
+			let cache = null;
+			return () => {
+				if (cache === null) cache = generate();
+				return cache;
+			};
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/picker-view/columns-extend.js
+		function generateColumnsExtend(rawColumns, val) {
+			const columns = withCache(() => {
+				return (typeof rawColumns === "function" ? rawColumns(val) : rawColumns).map((column) => column.map((item) => typeof item === "string" ? {
+					label: item,
+					value: item
+				} : item));
+			});
+			const items = withCache(() => {
+				return val.map((v, index) => {
+					var _a;
+					const column = columns()[index];
+					if (!column) return null;
+					return (_a = column.find((item) => item.value === v)) !== null && _a !== void 0 ? _a : null;
+				});
+			});
+			return {
+				get columns() {
+					return columns();
+				},
+				get items() {
+					return items();
+				}
+			};
+		}
+		function useColumnsExtend(rawColumns, value) {
+			return (0, react.useMemo)(() => generateColumnsExtend(rawColumns, value), [rawColumns, value]);
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/picker/picker-utils.js
+		var defaultRenderLabel = (item) => item.label;
 		// node_modules/.pnpm/use-sync-external-store@1.7.0_react@19.3.1/node_modules/use-sync-external-store/cjs/use-sync-external-store-shim.production.js
 		/**
 		* @license React
@@ -7068,17 +7588,17 @@ window.__ModuleLoader__.load({
 			return (0, import_shim.useSyncExternalStore)(subscribe, isMotionReduced, isMotionReduced);
 		}
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/spin-loading/spin-loading.js
-		var classPrefix$17 = "adm-spin-loading";
+		var classPrefix$19 = "adm-spin-loading";
 		var colorRecord$1 = {
 			default: "var(--adm-color-weak)",
 			primary: "var(--adm-color-primary)",
 			white: "var(--adm-color-white)"
 		};
-		var defaultProps$15 = { color: "default" };
+		var defaultProps$18 = { color: "default" };
 		var circumference = 94.2477796076937;
 		var SpinLoading = (0, react.memo)((p) => {
 			var _a;
-			const props = mergeProps(defaultProps$15, p);
+			const props = mergeProps(defaultProps$18, p);
 			const { percent } = useSpring({
 				cancel: useMotionReduced(),
 				loop: { reverse: true },
@@ -7087,16 +7607,16 @@ window.__ModuleLoader__.load({
 				config: { duration: 1200 }
 			});
 			return withNativeProps(props, react.default.createElement(animated.div, {
-				className: classPrefix$17,
+				className: classPrefix$19,
 				style: {
 					"--color": (_a = colorRecord$1[props.color]) !== null && _a !== void 0 ? _a : props.color,
 					"--percent": percent
 				}
 			}, react.default.createElement("svg", {
-				className: `${classPrefix$17}-svg`,
+				className: `${classPrefix$19}-svg`,
 				viewBox: "0 0 32 32"
 			}, react.default.createElement(animated.circle, {
-				className: `${classPrefix$17}-fill`,
+				className: `${classPrefix$19}-fill`,
 				fill: "transparent",
 				strokeWidth: "2",
 				strokeDasharray: circumference,
@@ -7109,6 +7629,197 @@ window.__ModuleLoader__.load({
 		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/spin-loading/index.js
 		var spin_loading_default = SpinLoading;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/picker-view/picker-view.js
+		var classPrefix$18 = `adm-picker-view`;
+		var defaultProps$17 = {
+			defaultValue: [],
+			renderLabel: defaultRenderLabel,
+			mouseWheel: false,
+			loadingContent: react.default.createElement("div", { className: `${classPrefix$18}-loading-content` }, react.default.createElement(spin_loading_default, null))
+		};
+		var PickerView = (0, react.memo)((p) => {
+			const props = mergeProps(defaultProps$17, p);
+			const [innerValue, setInnerValue] = (0, react.useState)(props.value === void 0 ? props.defaultValue : props.value);
+			(0, react.useEffect)(() => {
+				if (props.value === void 0) return;
+				if (props.value === innerValue) return;
+				setInnerValue(props.value);
+			}, [props.value]);
+			(0, react.useEffect)(() => {
+				if (props.value === innerValue) return;
+				const timeout = window.setTimeout(() => {
+					if (props.value !== void 0 && props.value !== innerValue) setInnerValue(props.value);
+				}, 1e3);
+				return () => {
+					window.clearTimeout(timeout);
+				};
+			}, [props.value, innerValue]);
+			const extend = useColumnsExtend(props.columns, innerValue);
+			const columns = extend.columns;
+			useDebounceEffect(() => {
+				var _a;
+				if (props.value === innerValue) return;
+				(_a = props.onChange) === null || _a === void 0 || _a.call(props, innerValue, extend);
+			}, [innerValue], {
+				wait: 0,
+				leading: false,
+				trailing: true
+			});
+			const handleSelect = (0, react.useCallback)((val, index) => {
+				setInnerValue((prev) => {
+					const next = [...prev];
+					next[index] = val;
+					return next;
+				});
+			}, []);
+			return withNativeProps(props, react.default.createElement("div", { className: `${classPrefix$18}` }, props.loading ? props.loadingContent : react.default.createElement(react.default.Fragment, null, columns.map((column, index) => react.default.createElement(Wheel, {
+				key: index,
+				index,
+				column,
+				value: innerValue[index],
+				onSelect: handleSelect,
+				renderLabel: props.renderLabel,
+				mouseWheel: props.mouseWheel
+			})), react.default.createElement("div", { className: `${classPrefix$18}-mask` }, react.default.createElement("div", { className: `${classPrefix$18}-mask-top` }), react.default.createElement("div", { className: `${classPrefix$18}-mask-middle` }), react.default.createElement("div", { className: `${classPrefix$18}-mask-bottom` })))));
+		});
+		PickerView.displayName = "PickerView";
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/picker-view/index.js
+		var picker_view_default = PickerView;
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/picker/picker.js
+		var classPrefix$17 = `adm-picker`;
+		var defaultProps$16 = {
+			defaultValue: [],
+			closeOnMaskClick: true,
+			renderLabel: defaultRenderLabel,
+			destroyOnClose: false,
+			forceRender: false
+		};
+		var Picker = (0, react.memo)((0, react.forwardRef)((p, ref) => {
+			var _a;
+			const { locale } = useConfig();
+			const props = mergeProps(defaultProps$16, {
+				confirmText: locale.common.confirm,
+				cancelText: locale.common.cancel
+			}, p);
+			const [visible, setVisible] = usePropsValue({
+				value: props.visible,
+				defaultValue: false,
+				onChange: (v) => {
+					var _a;
+					if (v === false) (_a = props.onClose) === null || _a === void 0 || _a.call(props);
+				}
+			});
+			const actions = {
+				toggle: () => {
+					setVisible((v) => !v);
+				},
+				open: () => {
+					setVisible(true);
+				},
+				close: () => {
+					setVisible(false);
+				}
+			};
+			(0, react.useImperativeHandle)(ref, () => actions);
+			const [value, setValue] = usePropsValue(Object.assign(Object.assign({}, props), { onChange: (val) => {
+				var _a;
+				const extend = generateColumnsExtend(props.columns, val);
+				(_a = props.onConfirm) === null || _a === void 0 || _a.call(props, val, extend);
+			} }));
+			const extend = useColumnsExtend(props.columns, value);
+			const [innerValue, setInnerValue] = (0, react.useState)(value);
+			(0, react.useEffect)(() => {
+				if (innerValue !== value) setInnerValue(value);
+			}, [visible]);
+			(0, react.useEffect)(() => {
+				if (!visible) setInnerValue(value);
+			}, [value]);
+			const onChange = useMemoizedFn((val, ext) => {
+				var _a;
+				setInnerValue(val);
+				if (visible) (_a = props.onSelect) === null || _a === void 0 || _a.call(props, val, ext);
+			});
+			const pickerElement = withNativeProps(props, react.default.createElement("div", { className: classPrefix$17 }, react.default.createElement("div", { className: `${classPrefix$17}-header` }, react.default.createElement("a", {
+				role: "button",
+				className: `${classPrefix$17}-header-button`,
+				onClick: () => {
+					var _a;
+					(_a = props.onCancel) === null || _a === void 0 || _a.call(props);
+					setVisible(false);
+				}
+			}, props.cancelText), react.default.createElement("div", { className: `${classPrefix$17}-header-title` }, props.title), react.default.createElement("a", {
+				role: "button",
+				className: (0, import_classnames.default)(`${classPrefix$17}-header-button`, props.loading && `${classPrefix$17}-header-button-disabled`),
+				onClick: () => {
+					if (props.loading) return;
+					setValue(innerValue, true);
+					setVisible(false);
+				},
+				"aria-disabled": props.loading
+			}, props.confirmText)), react.default.createElement("div", { className: `${classPrefix$17}-body` }, react.default.createElement(picker_view_default, {
+				loading: props.loading,
+				loadingContent: props.loadingContent,
+				columns: props.columns,
+				renderLabel: props.renderLabel,
+				value: innerValue,
+				mouseWheel: props.mouseWheel,
+				onChange
+			}))));
+			const popupElement = react.default.createElement(popup_default, {
+				style: props.popupStyle,
+				className: (0, import_classnames.default)(`${classPrefix$17}-popup`, props.popupClassName),
+				visible,
+				position: "bottom",
+				onMaskClick: () => {
+					var _a;
+					if (!props.closeOnMaskClick) return;
+					(_a = props.onCancel) === null || _a === void 0 || _a.call(props);
+					setVisible(false);
+				},
+				getContainer: props.getContainer,
+				destroyOnClose: props.destroyOnClose,
+				afterShow: props.afterShow,
+				afterClose: props.afterClose,
+				onClick: props.onClick,
+				forceRender: props.forceRender,
+				stopPropagation: props.stopPropagation
+			}, pickerElement, react.default.createElement(safe_area_default, { position: "bottom" }));
+			return react.default.createElement(react.default.Fragment, null, popupElement, (_a = props.children) === null || _a === void 0 ? void 0 : _a.call(props, extend.items, actions));
+		}));
+		Picker.displayName = "Picker";
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/picker/prompt.js
+		function prompt$1(props) {
+			return new Promise((resolve) => {
+				const Wrapper = () => {
+					const [visible, setVisible] = (0, react.useState)(false);
+					(0, react.useEffect)(() => {
+						setVisible(true);
+					}, []);
+					return react.default.createElement(Picker, Object.assign({}, props, {
+						visible,
+						onConfirm: (val, extend) => {
+							var _a;
+							(_a = props.onConfirm) === null || _a === void 0 || _a.call(props, val, extend);
+							resolve(val);
+						},
+						onClose: () => {
+							var _a;
+							(_a = props.onClose) === null || _a === void 0 || _a.call(props);
+							setVisible(false);
+							resolve(null);
+						},
+						afterClose: () => {
+							var _a;
+							(_a = props.afterClose) === null || _a === void 0 || _a.call(props);
+							unmount();
+						}
+					}));
+				};
+				const unmount = renderToBody(react.default.createElement(Wrapper, null));
+			});
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/picker/index.js
+		var picker_default = attachPropertiesToComponent(Picker, { prompt: prompt$1 });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/hooks/useFieldNames.js
 		var useFieldNames = (fieldNames = {}) => {
 			return (0, react.useMemo)(() => {
@@ -7123,9 +7834,9 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/list/list.js
 		var classPrefix$16 = `adm-list`;
-		var defaultProps$14 = { mode: "default" };
+		var defaultProps$15 = { mode: "default" };
 		var List$1 = (0, react.forwardRef)((p, ref) => {
-			const props = mergeProps(defaultProps$14, p);
+			const props = mergeProps(defaultProps$15, p);
 			const nativeElementRef = (0, react.useRef)(null);
 			(0, react.useImperativeHandle)(ref, () => ({ get nativeElement() {
 				return nativeElementRef.current;
@@ -7161,10 +7872,10 @@ window.__ModuleLoader__.load({
 		var list_default = attachPropertiesToComponent(List$1, { Item: ListItem });
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/center-popup/center-popup.js
 		var classPrefix$14 = "adm-center-popup";
-		var defaultProps$13 = Object.assign(Object.assign({}, defaultPopupBaseProps), { getContainer: null });
+		var defaultProps$14 = Object.assign(Object.assign({}, defaultPopupBaseProps), { getContainer: null });
 		var CenterPopup = (props) => {
 			const { popup: componentConfig = {} } = useConfig();
-			const mergedProps = mergeProps(defaultProps$13, componentConfig, props);
+			const mergedProps = mergeProps(defaultProps$14, componentConfig, props);
 			const unmountedRef = useUnmountedRef();
 			const style = useSpring({
 				scale: mergedProps.visible ? 1 : .8,
@@ -7360,6 +8071,486 @@ window.__ModuleLoader__.load({
 		};
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/collapse/index.js
 		var collapse_default = attachPropertiesToComponent(Collapse, { Panel: CollapsePanel });
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker/util.js
+		var TILL_NOW = "TILL_NOW";
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker/date-picker-date-utils.js
+		var precisionRankRecord$2 = {
+			year: 0,
+			month: 1,
+			day: 2,
+			hour: 3,
+			minute: 4,
+			second: 5
+		};
+		function getMonthDays(year, month) {
+			return new Date(Date.UTC(year, month, 0)).getUTCDate();
+		}
+		function generateDatePickerColumns$3(selected, min, max, precision, renderLabel, filter, tillNow) {
+			const ret = [];
+			const minYear = min.getFullYear();
+			const minMonth = min.getMonth() + 1;
+			const minDay = min.getDate();
+			const minHour = min.getHours();
+			const minMinute = min.getMinutes();
+			const minSecond = min.getSeconds();
+			const maxYear = max.getFullYear();
+			const maxMonth = max.getMonth() + 1;
+			const maxDay = max.getDate();
+			const maxHour = max.getHours();
+			const maxMinute = max.getMinutes();
+			const maxSecond = max.getSeconds();
+			const rank = precisionRankRecord$2[precision];
+			const selectedYear = parseInt(selected[0]);
+			const selectedMonth = parseInt(selected[1]);
+			const selectedDay = parseInt(selected[2]);
+			const selectedHour = parseInt(selected[3]);
+			const selectedMinute = parseInt(selected[4]);
+			const selectedSecond = parseInt(selected[5]);
+			const isInMinYear = selectedYear === minYear;
+			const isInMaxYear = selectedYear === maxYear;
+			const isInMinMonth = isInMinYear && selectedMonth === minMonth;
+			const isInMaxMonth = isInMaxYear && selectedMonth === maxMonth;
+			const isInMinDay = isInMinMonth && selectedDay === minDay;
+			const isInMaxDay = isInMaxMonth && selectedDay === maxDay;
+			const isInMinHour = isInMinDay && selectedHour === minHour;
+			const isInMaxHour = isInMaxDay && selectedHour === maxHour;
+			const isInMinMinute = isInMinHour && selectedMinute === minMinute;
+			const isInMaxMinute = isInMaxHour && selectedMinute === maxMinute;
+			const generateColumn = (from, to, precision) => {
+				let column = [];
+				for (let i = from; i <= to; i++) column.push(i);
+				const prefix = selected.slice(0, precisionRankRecord$2[precision]);
+				const currentFilter = filter === null || filter === void 0 ? void 0 : filter[precision];
+				if (currentFilter && typeof currentFilter === "function") column = column.filter((i) => currentFilter(i, { get date() {
+					return convertStringArrayToDate$3([...prefix, i.toString()]);
+				} }));
+				return column;
+			};
+			if (rank >= precisionRankRecord$2.year) {
+				const years = generateColumn(minYear, maxYear, "year");
+				ret.push(years.map((v) => ({
+					label: renderLabel("year", v, { selected: selectedYear === v }),
+					value: v.toString()
+				})));
+			}
+			if (rank >= precisionRankRecord$2.month) {
+				const months = generateColumn(isInMinYear ? minMonth : 1, isInMaxYear ? maxMonth : 12, "month");
+				ret.push(months.map((v) => ({
+					label: renderLabel("month", v, { selected: selectedMonth === v }),
+					value: v.toString()
+				})));
+			}
+			if (rank >= precisionRankRecord$2.day) {
+				const days = generateColumn(isInMinMonth ? minDay : 1, isInMaxMonth ? maxDay : getMonthDays(selectedYear, selectedMonth), "day");
+				ret.push(days.map((v) => ({
+					label: renderLabel("day", v, { selected: selectedDay === v }),
+					value: v.toString()
+				})));
+			}
+			if (rank >= precisionRankRecord$2.hour) {
+				const hours = generateColumn(isInMinDay ? minHour : 0, isInMaxDay ? maxHour : 23, "hour");
+				ret.push(hours.map((v) => ({
+					label: renderLabel("hour", v, { selected: selectedHour === v }),
+					value: v.toString()
+				})));
+			}
+			if (rank >= precisionRankRecord$2.minute) {
+				const minutes = generateColumn(isInMinHour ? minMinute : 0, isInMaxHour ? maxMinute : 59, "minute");
+				ret.push(minutes.map((v) => ({
+					label: renderLabel("minute", v, { selected: selectedMinute === v }),
+					value: v.toString()
+				})));
+			}
+			if (rank >= precisionRankRecord$2.second) {
+				const seconds = generateColumn(isInMinMinute ? minSecond : 0, isInMaxMinute ? maxSecond : 59, "second");
+				ret.push(seconds.map((v) => ({
+					label: renderLabel("second", v, { selected: selectedSecond === v }),
+					value: v.toString()
+				})));
+			}
+			if (tillNow) {
+				ret[0].push({
+					label: renderLabel("now", null, { selected: selected[0] === TILL_NOW }),
+					value: TILL_NOW
+				});
+				if ("TILL_NOW" === (selected === null || selected === void 0 ? void 0 : selected[0])) for (let i = 1; i < ret.length; i += 1) ret[i] = [];
+			}
+			return ret;
+		}
+		function convertDateToStringArray$3(date) {
+			if (!date) return [];
+			return [
+				date.getFullYear().toString(),
+				(date.getMonth() + 1).toString(),
+				date.getDate().toString(),
+				date.getHours().toString(),
+				date.getMinutes().toString(),
+				date.getSeconds().toString()
+			];
+		}
+		function convertStringArrayToDate$3(value) {
+			var _a, _b, _c, _d, _e, _f;
+			const yearString = (_a = value[0]) !== null && _a !== void 0 ? _a : "1900";
+			const monthString = (_b = value[1]) !== null && _b !== void 0 ? _b : "1";
+			const dateString = (_c = value[2]) !== null && _c !== void 0 ? _c : "1";
+			const hourString = (_d = value[3]) !== null && _d !== void 0 ? _d : "0";
+			const minuteString = (_e = value[4]) !== null && _e !== void 0 ? _e : "0";
+			const secondString = (_f = value[5]) !== null && _f !== void 0 ? _f : "0";
+			return new Date(parseInt(yearString), parseInt(monthString) - 1, parseInt(dateString), parseInt(hourString), parseInt(minuteString), parseInt(secondString));
+		}
+		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/plugin/quarterOfYear.js
+		var require_quarterOfYear = /* @__PURE__ */ __commonJSMin(((exports, module, this$3) => {
+			var define;
+			(function(t, n) {
+				"object" == typeof exports && "undefined" != typeof module ? module.exports = n() : "function" == typeof define && define.amd ? define(n) : (t = "undefined" != typeof globalThis ? globalThis : t || self).dayjs_plugin_quarterOfYear = n();
+			})(this$3, (function() {
+				"use strict";
+				var t = "month", n = "quarter";
+				return function(e, i) {
+					var r = i.prototype;
+					r.quarter = function(t) {
+						return this.$utils().u(t) ? Math.ceil((this.month() + 1) / 3) : this.month(this.month() % 3 + 3 * (t - 1));
+					};
+					var s = r.add;
+					r.add = function(e, i) {
+						return e = Number(e), this.$utils().p(i) === n ? this.add(3 * e, t) : s.bind(this)(e, i);
+					};
+					var u = r.startOf;
+					r.startOf = function(e, i) {
+						var r = this.$utils(), s = !!r.u(i) || i;
+						if (r.p(e) === n) {
+							var o = this.quarter() - 1;
+							return s ? this.month(3 * o).startOf(t).startOf("day") : this.month(3 * o + 2).endOf(t).endOf("day");
+						}
+						return u.bind(this)(e, i);
+					};
+				};
+			}));
+		}));
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker/date-picker-quarter-utils.js
+		var import_quarterOfYear = /* @__PURE__ */ __toESM(require_quarterOfYear());
+		import_dayjs_min.default.extend(import_quarterOfYear.default);
+		var precisionRankRecord$1 = {
+			year: 0,
+			quarter: 1
+		};
+		function generateDatePickerColumns$2(selected, min, max, precision, renderLabel, filter) {
+			const ret = [];
+			const minYear = min.getFullYear();
+			const maxYear = max.getFullYear();
+			const rank = precisionRankRecord$1[precision];
+			const selectedYear = parseInt(selected[0]);
+			const isInMinYear = selectedYear === minYear;
+			const isInMaxYear = selectedYear === maxYear;
+			const minDay = (0, import_dayjs_min.default)(min);
+			const maxDay = (0, import_dayjs_min.default)(max);
+			const minQuarter = minDay.quarter();
+			const maxQuarter = maxDay.quarter();
+			const selectedQuarter = parseInt(selected[1]);
+			const generateColumn = (from, to, precision) => {
+				let column = [];
+				for (let i = from; i <= to; i++) column.push(i);
+				const prefix = selected.slice(0, precisionRankRecord$1[precision]);
+				const currentFilter = filter === null || filter === void 0 ? void 0 : filter[precision];
+				if (currentFilter && typeof currentFilter === "function") column = column.filter((i) => currentFilter(i, { get date() {
+					return convertStringArrayToDate$2([...prefix, i.toString()]);
+				} }));
+				return column;
+			};
+			if (rank >= precisionRankRecord$1.year) {
+				const years = generateColumn(minYear, maxYear, "year");
+				ret.push(years.map((v) => ({
+					label: renderLabel("year", v, { selected: selectedYear === v }),
+					value: v.toString()
+				})));
+			}
+			if (rank >= precisionRankRecord$1.quarter) {
+				const quarters = generateColumn(isInMinYear ? minQuarter : 1, isInMaxYear ? maxQuarter : 4, "quarter");
+				ret.push(quarters.map((v) => ({
+					label: renderLabel("quarter", v, { selected: selectedQuarter === v }),
+					value: v.toString()
+				})));
+			}
+			return ret;
+		}
+		function convertDateToStringArray$2(date) {
+			if (!date) return [];
+			const day = (0, import_dayjs_min.default)(date);
+			return [day.year().toString(), day.quarter().toString()];
+		}
+		function convertStringArrayToDate$2(value) {
+			var _a, _b;
+			const yearString = (_a = value[0]) !== null && _a !== void 0 ? _a : "1900";
+			const quarterString = (_b = value[1]) !== null && _b !== void 0 ? _b : "1";
+			return (0, import_dayjs_min.default)().year(parseInt(yearString)).quarter(parseInt(quarterString)).hour(0).minute(0).second(0).toDate();
+		}
+		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/plugin/isLeapYear.js
+		var require_isLeapYear = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
+			var define;
+			(function(e, t) {
+				"object" == typeof exports && "undefined" != typeof module ? module.exports = t() : "function" == typeof define && define.amd ? define(t) : (e = "undefined" != typeof globalThis ? globalThis : e || self).dayjs_plugin_isLeapYear = t();
+			})(this$2, (function() {
+				"use strict";
+				return function(e, t) {
+					t.prototype.isLeapYear = function() {
+						return this.$y % 4 == 0 && this.$y % 100 != 0 || this.$y % 400 == 0;
+					};
+				};
+			}));
+		}));
+		// node_modules/.pnpm/dayjs@1.11.23/node_modules/dayjs/plugin/isoWeeksInYear.js
+		var require_isoWeeksInYear = /* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
+			var define;
+			(function(e, n) {
+				"object" == typeof exports && "undefined" != typeof module ? module.exports = n() : "function" == typeof define && define.amd ? define(n) : (e = "undefined" != typeof globalThis ? globalThis : e || self).dayjs_plugin_isoWeeksInYear = n();
+			})(this$1, (function() {
+				"use strict";
+				return function(e, n) {
+					n.prototype.isoWeeksInYear = function() {
+						var e = this.isLeapYear(), n = this.endOf("y").day();
+						return 4 === n || e && 5 === n ? 53 : 52;
+					};
+				};
+			}));
+		}));
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker/date-picker-week-utils.js
+		var import_isLeapYear = /* @__PURE__ */ __toESM(require_isLeapYear());
+		var import_isoWeeksInYear = /* @__PURE__ */ __toESM(require_isoWeeksInYear());
+		import_dayjs_min.default.extend(import_isoWeek.default);
+		import_dayjs_min.default.extend(import_isoWeeksInYear.default);
+		import_dayjs_min.default.extend(import_isLeapYear.default);
+		var precisionRankRecord = {
+			year: 0,
+			week: 1,
+			"week-day": 2
+		};
+		function generateDatePickerColumns$1(selected, min, max, precision, renderLabel, filter) {
+			const ret = [];
+			const minDay = (0, import_dayjs_min.default)(min);
+			const maxDay = (0, import_dayjs_min.default)(max);
+			const minYear = minDay.isoWeekYear();
+			const maxYear = maxDay.isoWeekYear();
+			const rank = precisionRankRecord[precision];
+			const selectedYear = parseInt(selected[0]);
+			const isInMinYear = selectedYear === minYear;
+			const isInMaxYear = selectedYear === maxYear;
+			const minWeek = minDay.isoWeek();
+			const maxWeek = maxDay.isoWeek();
+			const minWeekday = minDay.isoWeekday();
+			const maxWeekday = maxDay.isoWeekday();
+			const selectedWeek = parseInt(selected[1]);
+			const selectedWeekday = parseInt(selected[2]);
+			const isInMinWeek = isInMinYear && selectedWeek === minWeek;
+			const isInMaxWeek = isInMaxYear && selectedWeek === maxWeek;
+			const selectedYearWeeks = (0, import_dayjs_min.default)(`${selectedYear}-01-01`).isoWeeksInYear();
+			const generateColumn = (from, to, precision) => {
+				let column = [];
+				for (let i = from; i <= to; i++) column.push(i);
+				const prefix = selected.slice(0, precisionRankRecord[precision]);
+				const currentFilter = filter === null || filter === void 0 ? void 0 : filter[precision];
+				if (currentFilter && typeof currentFilter === "function") column = column.filter((i) => currentFilter(i, { get date() {
+					return convertStringArrayToDate$1([...prefix, i.toString()]);
+				} }));
+				return column;
+			};
+			if (rank >= precisionRankRecord.year) {
+				const years = generateColumn(minYear, maxYear, "year");
+				ret.push(years.map((v) => ({
+					label: renderLabel("year", v, { selected: selectedYear === v }),
+					value: v.toString()
+				})));
+			}
+			if (rank >= precisionRankRecord.week) {
+				const weeks = generateColumn(isInMinYear ? minWeek : 1, isInMaxYear ? maxWeek : selectedYearWeeks, "week");
+				ret.push(weeks.map((v) => ({
+					label: renderLabel("week", v, { selected: selectedWeek === v }),
+					value: v.toString()
+				})));
+			}
+			if (rank >= precisionRankRecord["week-day"]) {
+				const weeks = generateColumn(isInMinWeek ? minWeekday : 1, isInMaxWeek ? maxWeekday : 7, "week-day");
+				ret.push(weeks.map((v) => ({
+					label: renderLabel("week-day", v, { selected: selectedWeekday === v }),
+					value: v.toString()
+				})));
+			}
+			return ret;
+		}
+		function convertDateToStringArray$1(date) {
+			if (!date) return [];
+			const day = (0, import_dayjs_min.default)(date);
+			return [
+				day.isoWeekYear().toString(),
+				day.isoWeek().toString(),
+				day.isoWeekday().toString()
+			];
+		}
+		function convertStringArrayToDate$1(value) {
+			var _a, _b, _c;
+			const yearString = (_a = value[0]) !== null && _a !== void 0 ? _a : "1900";
+			const weekString = (_b = value[1]) !== null && _b !== void 0 ? _b : "1";
+			const weekdayString = (_c = value[2]) !== null && _c !== void 0 ? _c : "1";
+			return (0, import_dayjs_min.default)(`${parseInt(yearString)}-01-04`).isoWeek(parseInt(weekString)).isoWeekday(parseInt(weekdayString)).hour(0).minute(0).second(0).toDate();
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker/date-picker-utils.js
+		var precisionLengthRecord = {
+			year: 1,
+			month: 2,
+			day: 3,
+			hour: 4,
+			minute: 5,
+			second: 6
+		};
+		var convertDateToStringArray = (date, precision) => {
+			if (precision.includes("week")) return convertDateToStringArray$1(date);
+			else if (precision.includes("quarter")) return convertDateToStringArray$2(date);
+			else {
+				const datePrecision = precision;
+				return convertDateToStringArray$3(date).slice(0, precisionLengthRecord[datePrecision]);
+			}
+		};
+		var convertStringArrayToDate = (value, precision) => {
+			if ((value === null || value === void 0 ? void 0 : value[0]) === "TILL_NOW") {
+				const now = /* @__PURE__ */ new Date();
+				now.tillNow = true;
+				return now;
+			}
+			if (precision.includes("week")) return convertStringArrayToDate$1(value);
+			else if (precision.includes("quarter")) return convertStringArrayToDate$2(value);
+			else return convertStringArrayToDate$3(value);
+		};
+		var generateDatePickerColumns = (selected, min, max, precision, renderLabel, filter, tillNow) => {
+			if (precision.startsWith("week")) return generateDatePickerColumns$1(selected, min, max, precision, renderLabel, filter);
+			else if (precision.startsWith("quarter")) return generateDatePickerColumns$2(selected, min, max, precision, renderLabel, filter);
+			else return generateDatePickerColumns$3(selected, min, max, precision, renderLabel, filter, tillNow);
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker-view/useRenderLabel.js
+		function useRenderLabel(renderLabel) {
+			const { locale } = useConfig();
+			return (0, react.useCallback)((type, data, info) => {
+				if (renderLabel) return renderLabel(type, data, info);
+				switch (type) {
+					case "minute":
+					case "second":
+					case "hour": return ("0" + data.toString()).slice(-2);
+					case "now": return locale.DatePicker.tillNow;
+					default: return data.toString();
+				}
+			}, [renderLabel]);
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker/date-picker.js
+		var thisYear = (/* @__PURE__ */ new Date()).getFullYear();
+		var defaultProps$13 = {
+			min: new Date((/* @__PURE__ */ new Date()).setFullYear(thisYear - 10)),
+			max: new Date((/* @__PURE__ */ new Date()).setFullYear(thisYear + 10)),
+			precision: "day",
+			defaultValue: null
+		};
+		var DatePicker = (0, react.forwardRef)((p, ref) => {
+			const props = mergeProps(defaultProps$13, p);
+			const { renderLabel } = props;
+			const [value, setValue] = usePropsValue({
+				value: props.value,
+				defaultValue: props.defaultValue,
+				onChange: (v) => {
+					var _a;
+					if (v === null) return;
+					(_a = props.onConfirm) === null || _a === void 0 || _a.call(props, v);
+				}
+			});
+			const now = (0, react.useMemo)(() => /* @__PURE__ */ new Date(), []);
+			const mergedRenderLabel = useRenderLabel(renderLabel);
+			const pickerValue = (0, react.useMemo)(() => {
+				let date = value !== null && value !== void 0 ? value : now;
+				if (date.tillNow) return [TILL_NOW];
+				date = new Date(bound(date.getTime(), props.min.getTime(), props.max.getTime()));
+				return convertDateToStringArray(date, props.precision);
+			}, [
+				value,
+				props.precision,
+				props.min,
+				props.max
+			]);
+			const onConfirm = (0, react.useCallback)((val) => {
+				const date = convertStringArrayToDate(val, props.precision);
+				setValue(date, true);
+			}, [setValue, props.precision]);
+			const onSelect = useMemoizedFn((val) => {
+				var _a;
+				const date = convertStringArrayToDate(val, props.precision);
+				(_a = props.onSelect) === null || _a === void 0 || _a.call(props, date);
+			});
+			const columns = (0, react.useCallback)((selected) => generateDatePickerColumns(selected, props.min, props.max, props.precision, mergedRenderLabel, props.filter, props.tillNow), [
+				props.min,
+				props.max,
+				props.precision,
+				mergedRenderLabel,
+				props.tillNow
+			]);
+			return withNativeProps(props, react.default.createElement(picker_default, {
+				ref,
+				columns,
+				value: pickerValue,
+				onCancel: props.onCancel,
+				onClose: props.onClose,
+				closeOnMaskClick: props.closeOnMaskClick,
+				visible: props.visible,
+				confirmText: props.confirmText,
+				cancelText: props.cancelText,
+				onConfirm,
+				onSelect,
+				getContainer: props.getContainer,
+				loading: props.loading,
+				loadingContent: props.loadingContent,
+				afterShow: props.afterShow,
+				afterClose: props.afterClose,
+				onClick: props.onClick,
+				title: props.title,
+				stopPropagation: props.stopPropagation,
+				mouseWheel: props.mouseWheel,
+				destroyOnClose: props.destroyOnClose,
+				forceRender: props.forceRender
+			}, (_, actions) => {
+				var _a;
+				return (_a = props.children) === null || _a === void 0 ? void 0 : _a.call(props, value, actions);
+			}));
+		});
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker/prompt.js
+		function prompt(props) {
+			return new Promise((resolve) => {
+				const Wrapper = () => {
+					const [visible, setVisible] = (0, react.useState)(false);
+					(0, react.useEffect)(() => {
+						setVisible(true);
+					}, []);
+					return react.default.createElement(DatePicker, Object.assign({}, props, {
+						visible,
+						onConfirm: (val) => {
+							var _a;
+							(_a = props.onConfirm) === null || _a === void 0 || _a.call(props, val);
+							resolve(val);
+						},
+						onClose: () => {
+							var _a;
+							(_a = props.onClose) === null || _a === void 0 || _a.call(props);
+							setVisible(false);
+							resolve(null);
+						},
+						afterClose: () => {
+							var _a;
+							(_a = props.afterClose) === null || _a === void 0 || _a.call(props);
+							unmount();
+						}
+					}));
+				};
+				const unmount = renderToBody(react.default.createElement(Wrapper, null));
+			});
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/date-picker/index.js
+		var date_picker_default = attachPropertiesToComponent(DatePicker, {
+			prompt,
+			DATE_NOW: TILL_NOW
+		});
 		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/components/error-block/create-error-block.js
 		var classPrefix$12 = `adm-error-block`;
 		var defaultProps$12 = { status: "default" };
@@ -12592,7 +13783,7 @@ window.__ModuleLoader__.load({
 		var tester = null;
 		function initialize() {
 			if (tenPxTester !== null) return;
-			if (!canUseDom$1 || !document.body) return;
+			if (!canUseDom || !document.body) return;
 			tenPxTester = document.createElement("div");
 			tenPxTester.className = "adm-px-tester";
 			tenPxTester.style.setProperty("--size", "10");
@@ -16142,7 +17333,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"暂无报告": "No reports yet",
 			"病历": "Record",
 			"至": "to",
-			"选择日期范围": "Select date range",
+			"开始日期": "Start date",
+			"结束日期": "End date",
+			"不限": "All dates",
+			"近3年": "Last 3 years",
 			"近3月": "Last 3 months",
 			"近6月": "Last 6 months",
 			"近1年": "Last year",
@@ -17652,144 +18846,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				} })
 			}, t(`GitHub 绑定`)))), /* @__PURE__ */ react$1.default.createElement("style", null, TabMe_default));
 		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/merge-locale.js
-		function mergeLocale(base, patch) {
-			function merge(a, b) {
-				if (typeof a !== "object" || typeof b !== "object" || Array.isArray(a) || Array.isArray(b)) return b !== void 0 ? b : a;
-				const result = {};
-				for (const key in a) if (a.hasOwnProperty(key)) result[key] = merge(a[key], b[key]);
-				return result;
-			}
-			return merge(base, patch);
-		}
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/locales/base.js
-		var typeTemplate = "${label} is not a valid ${type}";
-		var base = {
-			locale: "en",
-			common: {
-				confirm: "Confirm",
-				cancel: "Cancel",
-				loading: "Loading",
-				close: "Close"
-			},
-			Calendar: {
-				title: "Date selection",
-				confirm: "Confirm",
-				start: "start",
-				end: "end",
-				startAndEnd: "start/end",
-				today: "today",
-				markItems: [
-					"Mon",
-					"Tue",
-					"Wed",
-					"Thu",
-					"Fri",
-					"Sat",
-					"Sun"
-				],
-				yearAndMonth: "${year}/${month}"
-			},
-			Cascader: { placeholder: "Selecting" },
-			Dialog: { ok: "OK" },
-			DatePicker: { tillNow: "Till Now" },
-			ErrorBlock: {
-				default: {
-					title: "Oops, something went wrong",
-					description: "Please wait a minute and try again"
-				},
-				busy: {
-					title: "Oops, not loading",
-					description: "Try to refresh the page"
-				},
-				disconnected: {
-					title: "Network is busy",
-					description: "Try to refresh the page"
-				},
-				empty: {
-					title: "Hmm, couldn't find that...",
-					description: "Want to try a new search?"
-				}
-			},
-			Form: {
-				required: "Required",
-				optional: "Optional",
-				defaultValidateMessages: {
-					default: "Field validation error for ${label}",
-					required: "Please enter ${label}",
-					enum: "${label} must be one of [${enum}]",
-					whitespace: "${label} cannot be a blank character",
-					date: {
-						format: "${label} date format is invalid",
-						parse: "${label} cannot be converted to a date",
-						invalid: "${label} is an invalid date"
-					},
-					types: {
-						string: typeTemplate,
-						method: typeTemplate,
-						array: typeTemplate,
-						object: typeTemplate,
-						number: typeTemplate,
-						date: typeTemplate,
-						boolean: typeTemplate,
-						integer: typeTemplate,
-						float: typeTemplate,
-						regexp: typeTemplate,
-						email: typeTemplate,
-						url: typeTemplate,
-						hex: typeTemplate
-					},
-					string: {
-						len: "${label} must be ${len} characters",
-						min: "${label} must be at least ${min} characters",
-						max: "${label} must be up to ${max} characters",
-						range: "${label} must be between ${min}-${max} characters"
-					},
-					number: {
-						len: "${label} must be equal to ${len}",
-						min: "${label} must be minimum ${min}",
-						max: "${label} must be maximum ${max}",
-						range: "${label} must be between ${min}-${max}"
-					},
-					array: {
-						len: "Must be ${len} ${label}",
-						min: "At least ${min} ${label}",
-						max: "At most ${max} ${label}",
-						range: "The amount of ${label} must be between ${min}-${max}"
-					},
-					pattern: { mismatch: "${label} does not match the pattern ${pattern}" }
-				}
-			},
-			ImageUploader: {
-				uploading: "Uploading...",
-				upload: "Upload"
-			},
-			InfiniteScroll: {
-				noMore: "No more",
-				failedToLoad: "Failed to load",
-				retry: "Retry"
-			},
-			Input: { clear: "clear" },
-			Mask: { name: "Mask" },
-			Modal: { ok: "OK" },
-			NumberKeyboard: { backspace: "backspace" },
-			PasscodeInput: { name: "Passcode Input" },
-			PullToRefresh: {
-				pulling: "Scroll down to refresh",
-				canRelease: "Release to refresh immediately",
-				complete: "Refresh successful"
-			},
-			SearchBar: { name: "Search Bar" },
-			Slider: { name: "Slider" },
-			Stepper: {
-				decrease: "decrease",
-				increase: "increase"
-			},
-			Switch: { name: "Switch" },
-			Selector: { name: "Selector" }
-		};
-		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/locales/en-US.js
-		var enUS = mergeLocale(base, {});
 		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/constants.js
 		/**
 		* @constant
@@ -17928,6 +18984,58 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		*/
 		function toDate(argument, context) {
 			return constructFrom(context || argument, argument);
+		}
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/addDays.js
+		/**
+		* The {@link addDays} function options.
+		*/
+		/**
+		* @name addDays
+		* @category Day Helpers
+		* @summary Add the specified number of days to the given date.
+		*
+		* @description
+		* Add the specified number of days to the given date.
+		*
+		* **You don't need date-fns\***:
+		*
+		* Temporal has a built-in `add` method on all its classes:
+		*
+		* - [`Temporal.Instant.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/add)
+		* - [`Temporal.PlainDate.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDate/add)
+		* - [`Temporal.PlainDateTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDateTime/add)
+		* - [`Temporal.PlainTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/add)
+		* - [`Temporal.PlainYearMonth.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/add)
+		* - [`Temporal.ZonedDateTime.prototype.add()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/add)
+		*
+		* \* **Not really**, see: https://date-fns.org/you-dont-need-date-fns
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+		*
+		* @param date - The date to be changed
+		* @param amount - The amount of days to be added.
+		* @param options - An object with options
+		*
+		* @returns The new date with the days added
+		*
+		* @example
+		* // Add 10 days to 1 September 2014:
+		* const result = addDays(new Date(2014, 8, 1), 10)
+		* //=> Thu Sep 11 2014 00:00:00
+		*
+		* @example
+		* // Using Temporal:
+		* // Add 10 days to 1 September 2014:
+		* Temporal.PlainDate.from("2014-09-01").add({ days: 10 }).toString();
+		* //=> "2014-09-11"
+		*/
+		function addDays(date, amount, options) {
+			const _date = toDate(date, options?.in);
+			if (isNaN(amount)) return constructFrom(options?.in || date, NaN);
+			if (!amount) return _date;
+			_date.setDate(_date.getDate() + amount);
+			return _date;
 		}
 		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/addMonths.js
 		/**
@@ -18120,6 +19228,32 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return addLeadingZeros(Math.trunc(milliseconds * Math.pow(10, numberOfDigits - 3)), token.length);
 			}
 		};
+		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/subDays.js
+		/**
+		* The {@link subDays} function options.
+		*/
+		/**
+		* @name subDays
+		* @category Day Helpers
+		* @summary Subtract the specified number of days from the given date.
+		*
+		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
+		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
+		*
+		* @param date - The date to be changed
+		* @param amount - The amount of days to be subtracted.
+		* @param options - An object with options
+		*
+		* @returns The new date with the days subtracted
+		*
+		* @example
+		* // Subtract 10 days from 1 September 2014:
+		* const result = subDays(new Date(2014, 8, 1), 10)
+		* //=> Fri Aug 22 2014 00:00:00
+		*/
+		function subDays(date, amount, options) {
+			return addDays(date, -amount, options);
+		}
 		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/lightFormat.js
 		var formattingTokensRegExp = /(\w)\1*|''|'(''|[^'])+('|$)|./g;
 		var escapedStringRegExp = /^'([^]*?)'?$/;
@@ -18430,6 +19564,176 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		*/
 		function subMonths(date, amount, options) {
 			return addMonths(date, -amount, options);
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/utils/merge-locale.js
+		function mergeLocale(base, patch) {
+			function merge(a, b) {
+				if (typeof a !== "object" || typeof b !== "object" || Array.isArray(a) || Array.isArray(b)) return b !== void 0 ? b : a;
+				const result = {};
+				for (const key in a) if (a.hasOwnProperty(key)) result[key] = merge(a[key], b[key]);
+				return result;
+			}
+			return merge(base, patch);
+		}
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/locales/base.js
+		var typeTemplate = "${label} is not a valid ${type}";
+		var base = {
+			locale: "en",
+			common: {
+				confirm: "Confirm",
+				cancel: "Cancel",
+				loading: "Loading",
+				close: "Close"
+			},
+			Calendar: {
+				title: "Date selection",
+				confirm: "Confirm",
+				start: "start",
+				end: "end",
+				startAndEnd: "start/end",
+				today: "today",
+				markItems: [
+					"Mon",
+					"Tue",
+					"Wed",
+					"Thu",
+					"Fri",
+					"Sat",
+					"Sun"
+				],
+				yearAndMonth: "${year}/${month}"
+			},
+			Cascader: { placeholder: "Selecting" },
+			Dialog: { ok: "OK" },
+			DatePicker: { tillNow: "Till Now" },
+			ErrorBlock: {
+				default: {
+					title: "Oops, something went wrong",
+					description: "Please wait a minute and try again"
+				},
+				busy: {
+					title: "Oops, not loading",
+					description: "Try to refresh the page"
+				},
+				disconnected: {
+					title: "Network is busy",
+					description: "Try to refresh the page"
+				},
+				empty: {
+					title: "Hmm, couldn't find that...",
+					description: "Want to try a new search?"
+				}
+			},
+			Form: {
+				required: "Required",
+				optional: "Optional",
+				defaultValidateMessages: {
+					default: "Field validation error for ${label}",
+					required: "Please enter ${label}",
+					enum: "${label} must be one of [${enum}]",
+					whitespace: "${label} cannot be a blank character",
+					date: {
+						format: "${label} date format is invalid",
+						parse: "${label} cannot be converted to a date",
+						invalid: "${label} is an invalid date"
+					},
+					types: {
+						string: typeTemplate,
+						method: typeTemplate,
+						array: typeTemplate,
+						object: typeTemplate,
+						number: typeTemplate,
+						date: typeTemplate,
+						boolean: typeTemplate,
+						integer: typeTemplate,
+						float: typeTemplate,
+						regexp: typeTemplate,
+						email: typeTemplate,
+						url: typeTemplate,
+						hex: typeTemplate
+					},
+					string: {
+						len: "${label} must be ${len} characters",
+						min: "${label} must be at least ${min} characters",
+						max: "${label} must be up to ${max} characters",
+						range: "${label} must be between ${min}-${max} characters"
+					},
+					number: {
+						len: "${label} must be equal to ${len}",
+						min: "${label} must be minimum ${min}",
+						max: "${label} must be maximum ${max}",
+						range: "${label} must be between ${min}-${max}"
+					},
+					array: {
+						len: "Must be ${len} ${label}",
+						min: "At least ${min} ${label}",
+						max: "At most ${max} ${label}",
+						range: "The amount of ${label} must be between ${min}-${max}"
+					},
+					pattern: { mismatch: "${label} does not match the pattern ${pattern}" }
+				}
+			},
+			ImageUploader: {
+				uploading: "Uploading...",
+				upload: "Upload"
+			},
+			InfiniteScroll: {
+				noMore: "No more",
+				failedToLoad: "Failed to load",
+				retry: "Retry"
+			},
+			Input: { clear: "clear" },
+			Mask: { name: "Mask" },
+			Modal: { ok: "OK" },
+			NumberKeyboard: { backspace: "backspace" },
+			PasscodeInput: { name: "Passcode Input" },
+			PullToRefresh: {
+				pulling: "Scroll down to refresh",
+				canRelease: "Release to refresh immediately",
+				complete: "Refresh successful"
+			},
+			SearchBar: { name: "Search Bar" },
+			Slider: { name: "Slider" },
+			Stepper: {
+				decrease: "decrease",
+				increase: "increase"
+			},
+			Switch: { name: "Switch" },
+			Selector: { name: "Selector" }
+		};
+		// node_modules/.pnpm/antd-mobile@5.43.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/antd-mobile/es/locales/en-US.js
+		var enUS = mergeLocale(base, {});
+		// src_client/components/DateRangePicker.tsx
+		function DateRangePicker({ value, bounds, shortcuts, onChange, showFormat = "YYYY-MM-DD" }) {
+			const { t } = useApp();
+			const [min, max] = bounds;
+			const [start, end] = value ?? bounds;
+			const format = showFormat.replace(/[YD]/g, (token) => token.toLowerCase());
+			function select(range) {
+				if (!range || range[0] < range[1]) onChange(range);
+			}
+			function picker(date, title, from, to, confirm) {
+				return /* @__PURE__ */ react$1.default.createElement(date_picker_default, {
+					title,
+					value: date,
+					min: from,
+					max: to,
+					onConfirm: confirm,
+					getContainer: () => appEl,
+					destroyOnClose: true,
+					closeOnMaskClick: true,
+					mouseWheel: true
+				}, (_, actions) => /* @__PURE__ */ react$1.default.createElement(button_default, {
+					size: "small",
+					onClick: actions.open,
+					"aria-label": title
+				}, value ? lightFormat(date, format) : title, " ▾"));
+			}
+			return /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions date-range-picker" }, picker(start, t("开始日期"), min, subDays(end, 1), (day) => select([day, end])), t("至"), picker(end, t("结束日期"), addDays(start, 1), max, (day) => select([start, day])), shortcuts.map(({ title, range }) => /* @__PURE__ */ react$1.default.createElement(button_default, {
+				key: title,
+				size: "small",
+				onClick: () => select(range())
+			}, title))));
 		}
 		// src_host/templates/repo/types/health.ts
 		var ReportType = {
@@ -19027,37 +20331,30 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const rows = (0, react$1.useMemo)(() => prepareReports(reports), [reports]);
 			const [range, setRange] = (0, react$1.useState)(() => recentRange(3));
 			const [types, setTypes] = (0, react$1.useState)(reportTypes);
-			const [calendar, setCalendar] = (0, react$1.useState)(false);
 			const earliest = rows.findLast((row) => row.time)?.time.day;
 			const latest = rows[0].time?.day;
-			const [start, today] = recentRange(12);
-			const visible = rows.filter(({ report, time }) => types.includes(report.type) && time && time.day >= range[0] && time.day <= range[1]);
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions report-dates" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				size: "small",
-				onClick: () => setCalendar(true)
-			}, range.map(shortDate).join(" " + t(`至`) + " "), " ▾"), /* @__PURE__ */ react$1.default.createElement(button_default, {
-				size: "small",
-				onClick: () => setRange(recentRange(12))
-			}, t(`近1年`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
-				size: "small",
-				onClick: () => setRange(recentRange(36))
-			}, t(`近3年`))), calendar && /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(calendar_picker_default, {
-				visible: true,
-				selectionMode: "range",
-				defaultValue: range,
-				min: earliest < start ? earliest : start,
-				max: latest > today ? latest : today,
-				getContainer: () => appEl,
-				popupClassName: "report-calendar",
-				title: t(`选择日期范围`),
-				popupBodyStyle: {
-					minHeight: 0,
-					maxHeight: "100%"
-				},
-				onConfirm: (value) => value && setRange(value),
-				onClose: () => setCalendar(false),
-				closeOnMaskClick: true
-			})), /* @__PURE__ */ react$1.default.createElement(selector_default, {
+			const [start, today] = recentRange(36);
+			const visible = rows.filter(({ report, time }) => types.includes(report.type) && (!range || time && time.day >= range[0] && time.day <= range[1]));
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(DateRangePicker, {
+				showFormat: "YY-MM-DD",
+				value: range,
+				onChange: setRange,
+				bounds: [earliest < start ? earliest : start, latest > today ? latest : today],
+				shortcuts: [
+					{
+						title: t("近1年"),
+						range: () => recentRange(12)
+					},
+					{
+						title: t("近3年"),
+						range: () => recentRange(36)
+					},
+					{
+						title: t("不限"),
+						range: () => null
+					}
+				]
+			}), /* @__PURE__ */ react$1.default.createElement(selector_default, {
 				className: "report-types",
 				multiple: true,
 				columns: 4,
@@ -19147,23 +20444,20 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		var css = `
   .health-wrap > .health-panel {
-    .report-dates .adm-button { padding-inline: 8px; }
+    .date-range-picker .adm-button { padding-inline: 8px; }
     .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
     .report-title { display: flex; align-items: center; gap: 8px; }
     .report-title, .report-title h2 { flex: 1; min-width: 0; }
     .report-tags:not(:empty) { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
 
     /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
-    .report-calendar {
+    .adm-picker-popup {
       position: absolute;
       inset: 0;
       contain: layout;
       touch-action: auto !important;
     }
-    &:has(.report-calendar) .health-main { overflow: hidden; }
-    .report-calendar .adm-popup-body { display: flex; flex-direction: column; }
-    .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }
-    .report-calendar .adm-calendar-picker-footer { flex: none; }
+    &:has(.adm-picker-popup) .health-main { overflow: hidden; }
   }
 `;
 		// src_client/views/upload-med/AiSessions.tsx

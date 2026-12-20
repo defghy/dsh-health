@@ -1,3 +1,4 @@
+import type { DateRange } from '@client/components/DateRangePicker'
 import { isValid, lightFormat, parseISO, startOfDay, subMonths } from 'date-fns'
 import { ReportType, type HealthReport } from '@host/types'
 
@@ -17,7 +18,6 @@ export const reportMeta: ReportMeta = {
 }
 
 export const reportTypes = Object.values(ReportType)
-export type DateRange = [Date, Date]
 
 export function recentRange(months: number, today = new Date()): DateRange {
   const end = startOfDay(today)

@@ -63,22 +63,19 @@ function PatientReports({ bindingId, patientKey }: { bindingId: string; patientK
 
 const css = `
   .health-wrap > .health-panel {
-    .report-dates .adm-button { padding-inline: 8px; }
+    .date-range-picker .adm-button { padding-inline: 8px; }
     .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
     .report-title { display: flex; align-items: center; gap: 8px; }
     .report-title, .report-title h2 { flex: 1; min-width: 0; }
     .report-tags:not(:empty) { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
 
     /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
-    .report-calendar {
+    .adm-picker-popup {
       position: absolute;
       inset: 0;
       contain: layout;
       touch-action: auto !important;
     }
-    &:has(.report-calendar) .health-main { overflow: hidden; }
-    .report-calendar .adm-popup-body { display: flex; flex-direction: column; }
-    .report-calendar .adm-calendar-picker-view { min-height: 0; display: flex; flex-direction: column; }
-    .report-calendar .adm-calendar-picker-footer { flex: none; }
+    &:has(.adm-picker-popup) .health-main { overflow: hidden; }
   }
 `
