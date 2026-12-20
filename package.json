@@ -3,6 +3,7 @@
   "version": "0.1.3",
   "description": "Collect and manage medical reports in DeepSeek Harness to support diagnosis.",
   "author": "defghy",
+  "license": "MIT",
   "homepage": "https://github.com/defghy/dsh-health#readme",
   "repository": {
     "type": "git",
