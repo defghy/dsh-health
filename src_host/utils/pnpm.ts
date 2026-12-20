@@ -15,7 +15,7 @@ async function getRegistry() {
 
 export async function installDependencies(cwd: string) {
   const registry = await getRegistry()
-  const args = ['install', '--ignore-scripts', '--ignore-pnpmfile', '--ignore-workspace']
+  const args = ['install', '--ignore-scripts', '--ignore-pnpmfile', '--ignore-workspace', '--lockfile=false']
   if (registry) args.push(`--registry=${registry}`)
   await promisify(execFile)('pnpm', args, { cwd, shell: process.platform === 'win32' })
 }

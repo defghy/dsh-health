@@ -31,7 +31,9 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   const { id } = repository
   assert.equal(repository.localProjectPath, checkout)
   await access(join(checkout, 'node_modules/sharp'))
-  assert.ok((await readFile(join(checkout, 'node_modules/install-args'), 'utf8')).includes('--registry=https://registry.npmmirror.com/'))
+  const installArgs = (await readFile(join(checkout, 'node_modules/install-args'), 'utf8')).trim().split(' ')
+  assert.ok(installArgs.includes('--registry=https://registry.npmmirror.com/'))
+  assert.ok(installArgs.includes('--lockfile=false'))
   assert.equal(github.createCount(), 1)
   assert.equal(github.pushCount(), 0)
   for (const [file, source] of [['.gitignore', 'gitignore.template'], ['rawfiles.json', 'rawfiles.json'], ['user.json', 'user.json']]) {
@@ -41,6 +43,7 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   await assert.rejects(access(join(host.local, 'gitignore.template')), { code: 'ENOENT' })
   assert.equal(git(host.local, 'check-ignore', 'raw/report.pdf'), 'raw/report.pdf')
   assert.equal(git(host.local, 'check-ignore', 'node_modules/sharp'), 'node_modules/sharp')
+  assert.equal(git(host.local, 'check-ignore', 'pnpm-lock.yaml'), 'pnpm-lock.yaml')
   assert.throws(() => git(host.local, 'check-ignore', 'users/alice/raw/report.pdf'), { status: 1 })
   assert.deepEqual(await host.post('patients', { action: 'list' }), { ok: true, bindingId: id, patients: [], current: null })
   github.mode('hold')
@@ -304,6 +307,22 @@ test('pull only fast-forwards a clean checkout of the current binding', async ({
   await updateRemote('new')
   assert.deepEqual(await check(), { ok: true, needsPull: true })
   assert.notEqual(git(host.local, 'rev-parse', 'HEAD'), git(other, 'rev-parse', 'HEAD'))
+  // 远端检查结束后启动归档，即使工作区仍然干净也不能拉取。
+  const queueDir = join(host.repositories, '.state', repository.id)
+  await mkdir(queueDir, { recursive: true })
+  const setBatch = state => writeFile(join(queueDir, 'parse.json'), JSON.stringify({
+    version: 1,
+    files: [{ originalName: 'a.pdf', savedName: 'a.pdf', sequence: 1, state: 'parsing' }],
+    batches: [{ id: 'batch', bindingId: repository.id, state, files: ['a.pdf'],
+      patient: { key: 'alice', name: 'Alice' }, sessionId: 'session', requestId: 'request' }],
+  }))
+  for (const state of ['starting', 'running']) {
+    await setBatch(state)
+    assert.deepEqual(await pull(), unchanged)
+    assert.deepEqual(await check(), { ok: true, needsPull: false })
+  }
+  await setBatch('completed')
+  assert.deepEqual(await check(), { ok: true, needsPull: true })
   const draft = join(host.local, 'draft.txt')
   await writeFile(draft, 'local')
   assert.deepEqual(await check(), { ok: true, needsPull: false })
