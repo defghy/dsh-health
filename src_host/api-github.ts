@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { clone as gitClone, Errors, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
+import { clone as gitClone, Errors, fastForward, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
 import gitHttp from 'isomorphic-git/http/node'
 import { REPO_BRANCH } from './global'
 import { getGitHubSettings } from './store/github'
@@ -162,11 +162,25 @@ export async function readBranch(dir: string, branch: string) {
   }
 }
 
-export async function getRemoteBranch(fullName: string, branch: string, signal?: AbortSignal) {
+export async function getRemoteBranchHead(fullName: string, branch: string, signal?: AbortSignal) {
   const refs = await listServerRefs({
     ...gitTransport(signal), url: `${githubUrl}${fullName}.git`, protocolVersion: 1,
   })
   return refs.find(ref => ref.ref === `refs/heads/${branch}`)?.oid ?? null
+}
+
+export async function pullRepository(fullName: string, dir: string, branch: string, signal: AbortSignal) {
+  try {
+    await fastForward({
+      fs, dir, ...gitTransport(signal), url: `${githubUrl}${fullName}.git`,
+      remote: 'origin', ref: branch, singleBranch: true,
+    })
+  } catch (error) {
+    if (error instanceof Errors.FastForwardError || error instanceof Errors.MergeNotSupportedError) {
+      throw new SyncConflict('Remote branch diverged')
+    }
+    throw error
+  }
 }
 
 export async function remoteContains(fullName: string, candidate: string, tip: string, signal: AbortSignal) {

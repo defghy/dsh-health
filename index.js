@@ -4417,7 +4417,7 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var pako = _interopDefault(require_pako());
 	var pify = _interopDefault(require_pify());
 	_interopDefault(require_ignore());
-	_interopDefault(require_diff3());
+	var diff3Merge = _interopDefault(require_diff3());
 	var BaseError = class BaseError extends Error {
 		constructor(message) {
 			super(message);
@@ -8142,6 +8142,25 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		});
 		else return dotgit;
 	}
+	async function modified(entry, base) {
+		if (!entry && !base) return false;
+		if (entry && !base) return true;
+		if (!entry && base) return true;
+		if (await entry.type() === "tree" && await base.type() === "tree") return false;
+		if (await entry.type() === await base.type() && await entry.mode() === await base.mode() && await entry.oid() === await base.oid()) return false;
+		return true;
+	}
+	async function writeWorkingTreeEntry({ fs, dir, filepath, mode, content }) {
+		await assertNoSymlinkInLeadingPath(fs, dir, filepath);
+		const path = `${dir}/${filepath}`;
+		const symlink = mode === 40960;
+		const stats = await fs.lstat(path);
+		if (stats && !stats.isDirectory()) await fs.rm(path);
+		if (symlink) {
+			await fs.mkdir(dirname(path));
+			await fs.writelink(path, Buffer.from(content));
+		} else await fs.write(path, content, { mode });
+	}
 	async function writeObjectLoose({ fs, gitdir, object, format, oid }) {
 		if (format !== "deflated") throw new InternalError("GitObjectStoreLoose expects objects to write to be in deflated format");
 		const filepath = `${gitdir}/${`objects/${oid.slice(0, 2)}/${oid.slice(2)}`}`;
@@ -8230,6 +8249,51 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			gitdir
 		})).get(path);
 	}
+	function assignDefined(target, ...sources) {
+		for (const source of sources) if (source) for (const key of Object.keys(source)) {
+			const val = source[key];
+			if (val !== void 0) target[key] = val;
+		}
+		return target;
+	}
+	async function normalizeAuthorObject({ fs, gitdir, author, commit }) {
+		const timestamp = Math.floor(Date.now() / 1e3);
+		const normalizedAuthor = assignDefined({}, {
+			name: await _getConfig({
+				fs,
+				gitdir,
+				path: "user.name"
+			}),
+			email: await _getConfig({
+				fs,
+				gitdir,
+				path: "user.email"
+			}) || "",
+			timestamp,
+			timezoneOffset: (/* @__PURE__ */ new Date(timestamp * 1e3)).getTimezoneOffset()
+		}, commit ? commit.author : void 0, author);
+		if (normalizedAuthor.name === void 0) return;
+		return normalizedAuthor;
+	}
+	async function normalizeCommitterObject({ fs, gitdir, author, committer, commit }) {
+		const timestamp = Math.floor(Date.now() / 1e3);
+		const normalizedCommitter = assignDefined({}, {
+			name: await _getConfig({
+				fs,
+				gitdir,
+				path: "user.name"
+			}),
+			email: await _getConfig({
+				fs,
+				gitdir,
+				path: "user.email"
+			}) || "",
+			timestamp,
+			timezoneOffset: (/* @__PURE__ */ new Date(timestamp * 1e3)).getTimezoneOffset()
+		}, commit ? commit.committer : void 0, author, committer);
+		if (normalizedCommitter.name === void 0) return;
+		return normalizedCommitter;
+	}
 	async function resolveCommit({ fs, cache, gitdir, oid }) {
 		const { type, object } = await _readObject({
 			fs,
@@ -8251,6 +8315,168 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 			commit: GitCommit.from(object),
 			oid
 		};
+	}
+	async function _readCommit({ fs, cache, gitdir, oid }) {
+		const { commit, oid: commitOid } = await resolveCommit({
+			fs,
+			cache,
+			gitdir,
+			oid
+		});
+		return {
+			oid: commitOid,
+			commit: commit.parse(),
+			payload: commit.withoutSignature()
+		};
+	}
+	var EMPTY_TREE_OID = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+	async function _commit({ fs, cache, onSign, gitdir, message, author: _author, committer: _committer, signingKey, amend = false, dryRun = false, noUpdateBranch = false, disallowEmpty = false, ref, parent, tree }) {
+		let initialCommit = false;
+		let detachedHead = false;
+		if (!ref) {
+			detachedHead = !(await fs.read(`${gitdir}/HEAD`, { encoding: "utf8" })).startsWith("ref:");
+			ref = await GitRefManager.resolve({
+				fs,
+				gitdir,
+				ref: "HEAD",
+				depth: 2
+			});
+		}
+		let refOid, refCommit;
+		try {
+			refOid = await GitRefManager.resolve({
+				fs,
+				gitdir,
+				ref
+			});
+		} catch (err) {
+			if (!(err instanceof NotFoundError)) throw err;
+			initialCommit = true;
+		}
+		if (!initialCommit && (amend || disallowEmpty)) refCommit = await _readCommit({
+			fs,
+			gitdir,
+			oid: refOid,
+			cache
+		});
+		if (amend && initialCommit) throw new NoCommitError(ref);
+		const author = !amend ? await normalizeAuthorObject({
+			fs,
+			gitdir,
+			author: _author
+		}) : await normalizeAuthorObject({
+			fs,
+			gitdir,
+			author: _author,
+			commit: refCommit.commit
+		});
+		if (!author) throw new MissingNameError("author");
+		const committer = !amend ? await normalizeCommitterObject({
+			fs,
+			gitdir,
+			author,
+			committer: _committer
+		}) : await normalizeCommitterObject({
+			fs,
+			gitdir,
+			author,
+			committer: _committer,
+			commit: refCommit.commit
+		});
+		if (!committer) throw new MissingNameError("committer");
+		return GitIndexManager.acquire({
+			fs,
+			gitdir,
+			cache,
+			allowUnmerged: false
+		}, async function(index) {
+			const inode = flatFileListToDirectoryStructure(index.entries.filter((entry) => !entry.flags.intentToAdd)).get(".");
+			if (!tree) tree = await constructTree({
+				fs,
+				gitdir,
+				inode,
+				dryRun
+			});
+			if (!parent) {
+				if (!amend) parent = refOid ? [refOid] : [];
+				else parent = refCommit.commit.parent;
+			} else parent = await Promise.all(parent.map(async (p) => {
+				let oid = await GitRefManager.resolve({
+					fs,
+					gitdir,
+					ref: p
+				});
+				while (await hasObject({
+					fs,
+					cache,
+					gitdir,
+					oid
+				})) {
+					const { type, object } = await _readObject({
+						fs,
+						cache,
+						gitdir,
+						oid
+					});
+					if (type === "commit") break;
+					if (type !== "tag") throw new ObjectTypeError(oid, type, "commit");
+					oid = GitAnnotatedTag.from(object).parse().object;
+				}
+				return oid;
+			}));
+			if (disallowEmpty && !amend && (initialCommit && tree === EMPTY_TREE_OID || !initialCommit && tree === refCommit.commit.tree)) throw new EmptyCommitError();
+			if (!message) {
+				if (!amend) throw new MissingParameterError("message");
+				else message = refCommit.commit.message;
+			}
+			let comm = GitCommit.from({
+				tree,
+				parent,
+				author,
+				committer,
+				message
+			});
+			if (signingKey) comm = await GitCommit.sign(comm, onSign, signingKey);
+			const oid = await _writeObject({
+				fs,
+				gitdir,
+				type: "commit",
+				object: comm.toObject(),
+				dryRun
+			});
+			if (!noUpdateBranch && !dryRun) await GitRefManager.writeRef({
+				fs,
+				gitdir,
+				ref: detachedHead ? "HEAD" : ref,
+				value: oid
+			});
+			return oid;
+		});
+	}
+	async function constructTree({ fs, gitdir, inode, dryRun }) {
+		const children = inode.children;
+		for (const inode of children) if (inode.type === "tree") {
+			inode.metadata.mode = "040000";
+			inode.metadata.oid = await constructTree({
+				fs,
+				gitdir,
+				inode,
+				dryRun
+			});
+		}
+		const entries = children.map((inode) => ({
+			mode: inode.metadata.mode,
+			path: inode.basename,
+			oid: inode.metadata.oid,
+			type: inode.type
+		}));
+		return await _writeObject({
+			fs,
+			gitdir,
+			type: "tree",
+			object: GitTree.from(entries).toObject(),
+			dryRun
+		});
 	}
 	async function _addRemote({ fs, gitdir, remote, url, force }) {
 		if (!isValidRef(remote, true)) throw new InvalidRefNameError(remote, cleanGitRef.clean(remote));
@@ -8792,6 +9018,310 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		}
 		if (rejections.length > 0) throw new MultipleGitError(rejections);
 		return results;
+	}
+	var LINEBREAKS = /^.*(\r?\n|$)/gm;
+	function formatConflictSide(lines) {
+		const text = lines.join("");
+		return text && !text.endsWith("\n") ? `${text}\n` : text;
+	}
+	function mergeFile({ branches, contents }) {
+		const ourName = branches[1];
+		const theirName = branches[2];
+		const baseContent = contents[0];
+		const ourContent = contents[1];
+		const theirContent = contents[2];
+		const result = diff3Merge(ourContent.match(LINEBREAKS), baseContent.match(LINEBREAKS), theirContent.match(LINEBREAKS));
+		const markerSize = 7;
+		let mergedText = "";
+		let cleanMerge = true;
+		for (const item of result) {
+			if (item.ok) mergedText += item.ok.join("");
+			if (item.conflict) {
+				cleanMerge = false;
+				mergedText += `${"<".repeat(markerSize)} ${ourName}\n`;
+				mergedText += formatConflictSide(item.conflict.a);
+				mergedText += `${"=".repeat(markerSize)}\n`;
+				mergedText += formatConflictSide(item.conflict.b);
+				mergedText += `${">".repeat(markerSize)} ${theirName}\n`;
+			}
+		}
+		return {
+			cleanMerge,
+			mergedText
+		};
+	}
+	async function mergeTree({ fs, cache, dir, gitdir = join(dir, ".git"), index, ourOid, baseOid, theirOid, ourName = "ours", baseName = "base", theirName = "theirs", dryRun = false, abortOnConflict = true, mergeDriver }) {
+		const ourTree = TREE({ ref: ourOid });
+		const baseTree = TREE({ ref: baseOid });
+		const theirTree = TREE({ ref: theirOid });
+		const unmergedFiles = [];
+		const bothModified = [];
+		const deleteByUs = [];
+		const deleteByTheirs = [];
+		const results = await _walk({
+			fs,
+			cache,
+			dir,
+			gitdir,
+			trees: [
+				ourTree,
+				baseTree,
+				theirTree
+			],
+			map: async function(filepath, [ours, base, theirs]) {
+				const path = basename(filepath);
+				switch (`${await modified(ours, base)}-${await modified(theirs, base)}`) {
+					case "false-false": return {
+						mode: await base.mode(),
+						path,
+						oid: await base.oid(),
+						type: await base.type()
+					};
+					case "false-true":
+						if (!theirs && await ours.type() === "tree") return {
+							mode: await ours.mode(),
+							path,
+							oid: await ours.oid(),
+							type: await ours.type()
+						};
+						return theirs ? {
+							mode: await theirs.mode(),
+							path,
+							oid: await theirs.oid(),
+							type: await theirs.type()
+						} : void 0;
+					case "true-false":
+						if (!ours && await theirs.type() === "tree") return {
+							mode: await theirs.mode(),
+							path,
+							oid: await theirs.oid(),
+							type: await theirs.type()
+						};
+						return ours ? {
+							mode: await ours.mode(),
+							path,
+							oid: await ours.oid(),
+							type: await ours.type()
+						} : void 0;
+					case "true-true":
+						if (ours && theirs && await ours.type() === "tree" && await theirs.type() === "tree") return {
+							mode: await ours.mode(),
+							path,
+							oid: await ours.oid(),
+							type: "tree"
+						};
+						if (ours && theirs && await ours.type() === "blob" && await theirs.type() === "blob") return mergeBlobs({
+							fs,
+							gitdir,
+							path,
+							ours,
+							base,
+							theirs,
+							ourName,
+							baseName,
+							theirName,
+							mergeDriver
+						}).then(async (r) => {
+							if (!r.cleanMerge) {
+								unmergedFiles.push(filepath);
+								bothModified.push(filepath);
+								if (!abortOnConflict) {
+									let baseOid = "";
+									if (base && await base.type() === "blob") baseOid = await base.oid();
+									const ourOid = await ours.oid();
+									const theirOid = await theirs.oid();
+									index.delete({ filepath });
+									if (baseOid) index.insert({
+										filepath,
+										oid: baseOid,
+										stage: 1
+									});
+									index.insert({
+										filepath,
+										oid: ourOid,
+										stage: 2
+									});
+									index.insert({
+										filepath,
+										oid: theirOid,
+										stage: 3
+									});
+								}
+							} else if (!abortOnConflict) index.insert({
+								filepath,
+								oid: r.mergeResult.oid,
+								stats: {
+									ctime: /* @__PURE__ */ new Date(0),
+									mtime: /* @__PURE__ */ new Date(0),
+									dev: 0,
+									ino: 0,
+									mode: r.mergeResult.mode,
+									uid: 0,
+									gid: 0,
+									size: 0
+								},
+								stage: 0
+							});
+							return r.mergeResult;
+						});
+						if (base && !ours && theirs && await base.type() === "blob" && await theirs.type() === "blob") {
+							unmergedFiles.push(filepath);
+							deleteByUs.push(filepath);
+							if (!abortOnConflict) {
+								const baseOid = await base.oid();
+								const theirOid = await theirs.oid();
+								index.delete({ filepath });
+								index.insert({
+									filepath,
+									oid: baseOid,
+									stage: 1
+								});
+								index.insert({
+									filepath,
+									oid: theirOid,
+									stage: 3
+								});
+							}
+							return {
+								mode: await theirs.mode(),
+								oid: await theirs.oid(),
+								type: "blob",
+								path
+							};
+						}
+						if (base && ours && !theirs && await base.type() === "blob" && await ours.type() === "blob") {
+							unmergedFiles.push(filepath);
+							deleteByTheirs.push(filepath);
+							if (!abortOnConflict) {
+								const baseOid = await base.oid();
+								const ourOid = await ours.oid();
+								index.delete({ filepath });
+								index.insert({
+									filepath,
+									oid: baseOid,
+									stage: 1
+								});
+								index.insert({
+									filepath,
+									oid: ourOid,
+									stage: 2
+								});
+							}
+							return {
+								mode: await ours.mode(),
+								oid: await ours.oid(),
+								type: "blob",
+								path
+							};
+						}
+						if (base && !ours && !theirs && (await base.type() === "blob" || await base.type() === "tree")) return;
+						throw new MergeNotSupportedError();
+				}
+			},
+			reduce: unmergedFiles.length !== 0 && (!dir || abortOnConflict) ? void 0 : async (parent, children) => {
+				const entries = children.filter(Boolean);
+				if (!parent) return;
+				if (parent && parent.type === "tree" && entries.length === 0 && parent.path !== ".") return;
+				if (entries.length > 0 || parent.path === "." && entries.length === 0) parent.oid = await _writeObject({
+					fs,
+					gitdir,
+					type: "tree",
+					object: new GitTree(entries).toObject(),
+					dryRun
+				});
+				return parent;
+			}
+		});
+		if (unmergedFiles.length !== 0) {
+			if (dir && !abortOnConflict) await _walk({
+				fs,
+				cache,
+				dir,
+				gitdir,
+				trees: [TREE({ ref: results.oid })],
+				map: async function(filepath, [entry]) {
+					if (await entry.type() === "blob") await writeWorkingTreeEntry({
+						fs,
+						dir,
+						filepath,
+						mode: await entry.mode(),
+						content: await entry.content()
+					});
+					return true;
+				}
+			});
+			return new MergeConflictError(unmergedFiles, bothModified, deleteByUs, deleteByTheirs);
+		}
+		return results.oid;
+	}
+	async function mergeBlobs({ fs, gitdir, path, ours, base, theirs, ourName, theirName, baseName, dryRun, mergeDriver = mergeFile }) {
+		const type = "blob";
+		let baseMode = "100755";
+		let baseOid = "";
+		let baseContent = "";
+		if (base && await base.type() === "blob") {
+			baseMode = await base.mode();
+			baseOid = await base.oid();
+			baseContent = Buffer.from(await base.content()).toString("utf8");
+		}
+		const mode = baseMode === await ours.mode() ? await theirs.mode() : await ours.mode();
+		if (await ours.oid() === await theirs.oid()) return {
+			cleanMerge: true,
+			mergeResult: {
+				mode,
+				path,
+				oid: await ours.oid(),
+				type
+			}
+		};
+		if (await ours.oid() === baseOid) return {
+			cleanMerge: true,
+			mergeResult: {
+				mode,
+				path,
+				oid: await theirs.oid(),
+				type
+			}
+		};
+		if (await theirs.oid() === baseOid) return {
+			cleanMerge: true,
+			mergeResult: {
+				mode,
+				path,
+				oid: await ours.oid(),
+				type
+			}
+		};
+		const ourContent = Buffer.from(await ours.content()).toString("utf8");
+		const theirContent = Buffer.from(await theirs.content()).toString("utf8");
+		const { mergedText, cleanMerge } = await mergeDriver({
+			branches: [
+				baseName,
+				ourName,
+				theirName
+			],
+			contents: [
+				baseContent,
+				ourContent,
+				theirContent
+			],
+			path
+		});
+		return {
+			cleanMerge,
+			mergeResult: {
+				mode,
+				path,
+				oid: await _writeObject({
+					fs,
+					gitdir,
+					type: "blob",
+					object: Buffer.from(mergedText, "utf8"),
+					dryRun
+				}),
+				type
+			}
+		};
 	}
 	var abbreviateRx = /^refs\/(heads\/|tags\/|remotes\/)?(.*)/;
 	function abbreviateRef(ref) {
@@ -9802,6 +10332,213 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 		}
 		return [...common].filter((oid) => !redundant.has(oid));
 	}
+	async function _merge({ fs, cache, dir, gitdir, ours, theirs, fastForward = true, fastForwardOnly = false, dryRun = false, noUpdateBranch = false, abortOnConflict = true, message, author, committer, signingKey, onSign, mergeDriver, allowUnrelatedHistories = false }) {
+		if (ours === void 0) ours = await _currentBranch({
+			fs,
+			gitdir,
+			fullname: true
+		});
+		ours = await GitRefManager.expand({
+			fs,
+			gitdir,
+			ref: ours
+		});
+		theirs = await GitRefManager.expand({
+			fs,
+			gitdir,
+			ref: theirs
+		});
+		const ourOid = await GitRefManager.resolve({
+			fs,
+			gitdir,
+			ref: ours
+		});
+		const { oid: theirOid } = await resolveCommit({
+			fs,
+			cache,
+			gitdir,
+			oid: await GitRefManager.resolve({
+				fs,
+				gitdir,
+				ref: theirs
+			})
+		});
+		const baseOids = await _findMergeBase({
+			fs,
+			cache,
+			gitdir,
+			oids: [ourOid, theirOid]
+		});
+		if (baseOids.length !== 1) {
+			if (baseOids.length === 0 && allowUnrelatedHistories) baseOids.push("4b825dc642cb6eb9a060e54bf8d69288fbee4904");
+			else throw new MergeNotSupportedError();
+		}
+		const baseOid = baseOids[0];
+		if (baseOid === theirOid) return {
+			oid: ourOid,
+			alreadyMerged: true
+		};
+		if (fastForward && baseOid === ourOid) {
+			if (!dryRun && !noUpdateBranch) await GitRefManager.writeRef({
+				fs,
+				gitdir,
+				ref: ours,
+				value: theirOid
+			});
+			return {
+				oid: theirOid,
+				fastForward: true
+			};
+		} else {
+			if (fastForwardOnly) throw new FastForwardError();
+			const tree = await GitIndexManager.acquire({
+				fs,
+				gitdir,
+				cache,
+				allowUnmerged: false
+			}, async (index) => {
+				return mergeTree({
+					fs,
+					cache,
+					dir,
+					gitdir,
+					index,
+					ourOid,
+					theirOid,
+					baseOid,
+					ourName: abbreviateRef(ours),
+					baseName: "base",
+					theirName: abbreviateRef(theirs),
+					dryRun,
+					abortOnConflict,
+					mergeDriver
+				});
+			});
+			if (tree instanceof MergeConflictError) throw tree;
+			if (!message) message = `Merge branch '${abbreviateRef(theirs)}' into ${abbreviateRef(ours)}`;
+			return {
+				oid: await _commit({
+					fs,
+					cache,
+					gitdir,
+					message,
+					ref: ours,
+					tree,
+					parent: [ourOid, theirOid],
+					author,
+					committer,
+					signingKey,
+					onSign,
+					dryRun,
+					noUpdateBranch
+				}),
+				tree,
+				mergeCommit: true
+			};
+		}
+	}
+	async function _pull({ fs, cache, http, onProgress, onMessage, onAuth, onAuthSuccess, onAuthFailure, dir, gitdir, ref, url, remote, remoteRef, prune, pruneTags, fastForward, fastForwardOnly, corsProxy, singleBranch, headers, author, committer, signingKey }) {
+		try {
+			if (!ref) {
+				const head = await _currentBranch({
+					fs,
+					gitdir
+				});
+				if (!head) throw new MissingParameterError("ref");
+				ref = head;
+			}
+			const { fetchHead, fetchHeadDescription } = await _fetch({
+				fs,
+				cache,
+				http,
+				onProgress,
+				onMessage,
+				onAuth,
+				onAuthSuccess,
+				onAuthFailure,
+				gitdir,
+				corsProxy,
+				ref,
+				url,
+				remote,
+				remoteRef,
+				singleBranch,
+				headers,
+				prune,
+				pruneTags
+			});
+			await _merge({
+				fs,
+				cache,
+				gitdir,
+				ours: ref,
+				theirs: fetchHead,
+				fastForward,
+				fastForwardOnly,
+				message: `Merge ${fetchHeadDescription}`,
+				author,
+				committer,
+				signingKey,
+				dryRun: false,
+				noUpdateBranch: false
+			});
+			await _checkout({
+				fs,
+				cache,
+				onProgress,
+				dir,
+				gitdir,
+				ref,
+				remote,
+				noCheckout: false
+			});
+		} catch (err) {
+			err.caller = "git.pull";
+			throw err;
+		}
+	}
+	async function fastForward({ fs, http, onProgress, onMessage, onAuth, onAuthSuccess, onAuthFailure, dir, gitdir = join(dir, ".git"), ref, url, remote, remoteRef, corsProxy, singleBranch, headers = {}, cache = {} }) {
+		try {
+			assertParameter("fs", fs);
+			assertParameter("http", http);
+			assertParameter("gitdir", gitdir);
+			const thisWillNotBeUsed = {
+				name: "",
+				email: "",
+				timestamp: Date.now(),
+				timezoneOffset: 0
+			};
+			const fsp = new FileSystem(fs);
+			return await _pull({
+				fs: fsp,
+				cache,
+				http,
+				onProgress,
+				onMessage,
+				onAuth,
+				onAuthSuccess,
+				onAuthFailure,
+				dir,
+				gitdir: await discoverGitdir({
+					fsp,
+					dotgit: gitdir
+				}),
+				ref,
+				url,
+				remote,
+				remoteRef,
+				fastForwardOnly: true,
+				corsProxy,
+				singleBranch,
+				headers,
+				author: thisWillNotBeUsed,
+				committer: thisWillNotBeUsed
+			});
+		} catch (err) {
+			err.caller = "git.fastForward";
+			throw err;
+		}
+	}
 	async function getConfig({ fs, dir, gitdir = join(dir, ".git"), path }) {
 		try {
 			assertParameter("fs", fs);
@@ -10515,6 +11252,7 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 	exports.Errors = Errors;
 	exports.clone = clone;
 	exports.currentBranch = currentBranch;
+	exports.fastForward = fastForward;
 	exports.getConfig = getConfig;
 	exports.init = init;
 	exports.listServerRefs = listServerRefs;
@@ -11887,12 +12625,28 @@ async function readBranch(dir, branch) {
 		throw error;
 	}
 }
-async function getRemoteBranch(fullName, branch, signal) {
+async function getRemoteBranchHead(fullName, branch, signal) {
 	return (await (0, import_isomorphic_git.listServerRefs)({
 		...gitTransport(signal),
 		url: `https://github.com/${fullName}.git`,
 		protocolVersion: 1
 	})).find((ref) => ref.ref === `refs/heads/${branch}`)?.oid ?? null;
+}
+async function pullRepository$1(fullName, dir, branch, signal) {
+	try {
+		await (0, import_isomorphic_git.fastForward)({
+			fs,
+			dir,
+			...gitTransport(signal),
+			url: `${githubUrl}${fullName}.git`,
+			remote: "origin",
+			ref: branch,
+			singleBranch: true
+		});
+	} catch (error) {
+		if (error instanceof import_isomorphic_git.Errors.FastForwardError || error instanceof import_isomorphic_git.Errors.MergeNotSupportedError) throw new SyncConflict("Remote branch diverged");
+		throw error;
+	}
 }
 async function remoteContains(fullName, candidate, tip, signal) {
 	if (candidate === tip) return true;
@@ -12140,6 +12894,21 @@ var RepositorySync = class {
 		if (!paths.length) return;
 		if (await this.git("status", "--porcelain", "--untracked-files=all", "--", ...paths)) await this.enqueue();
 	}
+	async needsPull(tip) {
+		if (this.status().state !== "idle") return false;
+		const { localProjectPath, branch } = this.repository;
+		const local = await readBranch(localProjectPath, branch);
+		if (!local || local === tip || await this.isAncestor(tip, local)) return false;
+		return !await this.git("status", "--porcelain", "--untracked-files=all");
+	}
+	async pull() {
+		if (this.status().state !== "idle") return false;
+		const { fullName, localProjectPath: dir, branch } = this.repository;
+		const local = await readBranch(dir, branch);
+		if (!local || await this.git("status", "--porcelain", "--untracked-files=all")) return false;
+		await pullRepository$1(fullName, dir, branch, this.controller.signal);
+		return await readBranch(dir, branch) !== local;
+	}
 	async retry() {
 		if (this.state.error) {
 			await this.save(() => ({ error: void 0 }));
@@ -12245,7 +13014,7 @@ var RepositorySync = class {
 		const { fullName, localProjectPath, branch } = this.repository;
 		const { signal } = this.controller;
 		const local = await readBranch(localProjectPath, branch);
-		const tip = await getRemoteBranch(fullName, branch, signal);
+		const tip = await getRemoteBranchHead(fullName, branch, signal);
 		if (!local || local === tip) return;
 		if (tip && !await this.isAncestor(tip, local)) {
 			if (await remoteContains(fullName, local, tip, signal)) return;
@@ -13680,8 +14449,39 @@ async function getSyncStatus(repository) {
 	};
 }
 // src_host/routes/sync/index.ts
+async function pullRepository(action) {
+	try {
+		const repository = await getBinding();
+		if (!repository) return {
+			ok: false,
+			error: "bindingChanged"
+		};
+		const tip = action === "checkPull" ? await getRemoteBranchHead(repository.fullName, repository.branch) : null;
+		return await repoQueue.add(async () => {
+			if ((await getBinding())?.id !== repository.id) return {
+				ok: false,
+				error: "bindingChanged"
+			};
+			const worker = await repositorySync(repository);
+			if (action === "checkPull") return {
+				ok: true,
+				needsPull: !!tip && await worker.needsPull(tip)
+			};
+			return {
+				ok: true,
+				updated: await worker.pull()
+			};
+		});
+	} catch (error) {
+		return {
+			ok: false,
+			error: error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? "repoDownloadFailed"
+		};
+	}
+}
 async function handleSync(request) {
 	const payload = await parseActionRequest(request);
+	if (payload?.action === "checkPull" || payload?.action === "pull") return Response.json(await pullRepository(payload.action));
 	const result = await repoQueue.add(async () => {
 		try {
 			const repository = await getBinding();

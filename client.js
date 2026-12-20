@@ -16323,6 +16323,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"重试本地清理": "Retry local cleanup",
 			"正在清理本地仓库…": "Cleaning up the local repository…",
 			"本地变更等待同步到 GitHub": "Local changes are waiting to sync to GitHub",
+			"正在拉取远程数据": "Pulling remote data",
 			"正在同步到 GitHub…": "Syncing to GitHub…",
 			"无法获取同步状态。": "Could not read sync status.",
 			"无法读取或保存同步状态。请检查本地目录后重试。": "Could not read or save sync state. Check the local folder and try again.",
@@ -16401,6 +16402,119 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				className: "health-loading-indicator",
 				"aria-hidden": "true"
 			}));
+		}
+		// node_modules/.pnpm/es-toolkit@1.54.0/node_modules/es-toolkit/dist/function/throttle.mjs
+		/**
+		* Creates a throttled function that only invokes the provided function at most once
+		* per every `throttleMs` milliseconds.
+		*
+		* If you keep calling it, the first call runs right away, and after that the function runs at a steady
+		* pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop
+		* calling, the last call isn't dropped. It runs within `throttleMs` milliseconds.
+		*
+		* @template F - The type of function.
+		* @param func - The function to throttle.
+		* @param throttleMs - The number of milliseconds to throttle executions to.
+		* @returns A new throttled function that accepts the same parameters as the original function.
+		*
+		* @example
+		* const throttledFunction = throttle(() => {
+		*   console.log('Function executed');
+		* }, 1000);
+		*
+		* // Will log 'Function executed' immediately
+		* throttledFunction();
+		*
+		* // Will log 'Function executed' after 1 second
+		* throttledFunction();
+		*/
+		function throttle(func, throttleMs, { signal, edges = ["leading", "trailing"] } = {}) {
+			const leading = edges.includes("leading");
+			const trailing = edges.includes("trailing");
+			let pendingThis = void 0;
+			let pendingArgs = null;
+			let timeoutId = null;
+			const openWindow = () => {
+				if (timeoutId !== null) clearTimeout(timeoutId);
+				timeoutId = setTimeout(onWindowEnd, throttleMs);
+			};
+			const invoke = (thisArg, args) => {
+				openWindow();
+				func.apply(thisArg, args);
+			};
+			const flush = () => {
+				if (pendingArgs === null) return;
+				const thisArg = pendingThis;
+				const args = pendingArgs;
+				pendingThis = void 0;
+				pendingArgs = null;
+				invoke(thisArg, args);
+			};
+			const onWindowEnd = () => {
+				timeoutId = null;
+				flush();
+			};
+			const cancel = () => {
+				if (timeoutId !== null) {
+					clearTimeout(timeoutId);
+					timeoutId = null;
+				}
+				pendingThis = void 0;
+				pendingArgs = null;
+			};
+			const throttled = function(...args) {
+				if (signal?.aborted) return;
+				if (timeoutId === null) {
+					if (leading) {
+						invoke(this, args);
+						return;
+					}
+					openWindow();
+				}
+				if (trailing) {
+					pendingThis = this;
+					pendingArgs = args;
+				}
+			};
+			throttled.cancel = cancel;
+			throttled.flush = flush;
+			signal?.addEventListener("abort", cancel, { once: true });
+			return throttled;
+		}
+		// node_modules/.pnpm/zustand@5.1.0_@types+react@19.3.4_react@19.3.1_use-sync-external-store@1.7.0_react@19.3.1_/node_modules/zustand/esm/vanilla.mjs
+		var createStoreImpl = (createState) => {
+			let state;
+			const listeners = /* @__PURE__ */ new Set();
+			const setState = (partial, replace) => {
+				const nextState = typeof partial === "function" ? partial(state) : partial;
+				if (!Object.is(nextState, state)) {
+					const previousState = state;
+					state = (replace != null ? replace : typeof nextState !== "object" || nextState === null) ? nextState : Object.assign({}, state, nextState);
+					listeners.forEach((listener) => listener(state, previousState));
+				}
+			};
+			const getState = () => state;
+			const getInitialState = () => initialState;
+			const subscribe = (listener) => {
+				listeners.add(listener);
+				return () => listeners.delete(listener);
+			};
+			const api = {
+				setState,
+				getState,
+				getInitialState,
+				subscribe
+			};
+			const initialState = state = createState(setState, getState, api);
+			return api;
+		};
+		var createStore = ((createState) => createState ? createStoreImpl(createState) : createStoreImpl);
+		// node_modules/.pnpm/zustand@5.1.0_@types+react@19.3.4_react@19.3.1_use-sync-external-store@1.7.0_react@19.3.1_/node_modules/zustand/esm/react.mjs
+		var identity = (arg) => arg;
+		function useStore(api, selector = identity) {
+			const slice = react$1.default.useSyncExternalStore(api.subscribe, react$1.default.useCallback(() => selector(api.getState()), [api, selector]), () => selector(api.getInitialState()));
+			react$1.default.useDebugValue(slice);
+			return slice;
 		}
 		// src_client/api.ts
 		async function post(path, body) {
@@ -16513,6 +16627,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function reqSyncStatus() {
 			return postJson("sync?action=status");
 		}
+		function reqCheckPull() {
+			return postJson("sync?action=checkPull");
+		}
+		function reqPull() {
+			return postJson("sync?action=pull");
+		}
 		/** 重试 Git 同步。 */
 		function reqRetrySync() {
 			return postJson("sync?action=retry");
@@ -16538,156 +16658,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		function reqReports() {
 			return postJson("medical?action=reports");
-		}
-		// src_client/components/SyncFeedback.tsx
-		function SyncFeedback() {
-			const { t } = useApp();
-			const [status, setStatus] = (0, react$1.useState)();
-			const [error, setError] = (0, react$1.useState)();
-			const [retrying, setRetrying] = (0, react$1.useState)(false);
-			const freshness = (0, react$1.useRef)(0);
-			const pollNow = (0, react$1.useRef)(() => {});
-			(0, react$1.useEffect)(() => {
-				let active = true;
-				let timer;
-				async function refresh() {
-					const stamp = freshness.current;
-					try {
-						const result = await reqSyncStatus();
-						if (!active || stamp !== freshness.current) return;
-						if (result.ok === false) setError(result.error === "bindingChanged" ? void 0 : result.error);
-						else {
-							setError(void 0);
-							setStatus(result.status);
-						}
-					} catch {
-						if (active && stamp === freshness.current) setError("syncReadFailed");
-					} finally {
-						if (active) timer = setTimeout(refresh, 2e3);
-					}
-				}
-				pollNow.current = () => {
-					clearTimeout(timer);
-					refresh();
-				};
-				refresh();
-				return () => {
-					active = false;
-					clearTimeout(timer);
-				};
-			}, []);
-			async function retry() {
-				setRetrying(true);
-				try {
-					const result = await reqRetrySync();
-					freshness.current += 1;
-					if (result.ok === false) setError(result.error);
-					else {
-						setError(void 0);
-						setStatus(result.status);
-					}
-				} catch {
-					setError("syncReadFailed");
-				} finally {
-					setRetrying(false);
-				}
-			}
-			if (!error && (!status || status.state === "idle")) return null;
-			const failure = error ?? (status?.state === "failed" ? status.error : void 0);
-			const label = t(failure ? errorMessages[failure] : status?.state === "running" ? "正在同步到 GitHub…" : "本地变更等待同步到 GitHub");
-			const retryAction = error ? pollNow.current : retrying ? void 0 : retry;
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
-				trigger: "click",
-				placement: "top-end",
-				getContainer: () => appEl,
-				content: failure ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
-					message: failure,
-					retry: retryAction
-				}) : /* @__PURE__ */ react$1.default.createElement("span", { role: "status" }, label)
-			}, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				fill: "none",
-				block: true,
-				className: "health-sync-trigger",
-				"aria-label": label,
-				"aria-busy": status?.state === "running"
-			}, /* @__PURE__ */ react$1.default.createElement("svg", {
-				width: "24",
-				height: "24",
-				viewBox: "0 0 24 24",
-				fill: "none",
-				stroke: "currentColor",
-				strokeWidth: "2",
-				strokeLinecap: "round",
-				strokeLinejoin: "round",
-				"aria-hidden": "true"
-			}, /* @__PURE__ */ react$1.default.createElement("path", { d: "M20 7v5h-5M4 17v-5h5" }), /* @__PURE__ */ react$1.default.createElement("path", { d: "M5 8a8 8 0 0 1 13-2l2 2M4 16l2 2a8 8 0 0 0 13-2" }))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$3));
-		}
-		var styles$3 = `
-.health-panel {
-  .health-sync-bubble {
-    --initial-position-right: 16px;
-    --initial-position-bottom: calc(72px + env(safe-area-inset-bottom));
-
-    .adm-floating-bubble-boundary-outer {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-    }
-
-    .adm-floating-bubble-button { position: absolute; }
-  }
-
-  .health-sync-trigger {
-    --text-color: inherit;
-    display: grid;
-    place-items: center;
-    height: 100%;
-    padding: 0;
-    border-radius: inherit;
-
-    svg { display: block; }
-    &[aria-busy="true"] svg { animation: health-sync-spin 1s linear infinite; }
-  }
-
-  .health-sync-trigger:focus-visible { outline-offset: -3px; }
-}
-
-@keyframes health-sync-spin { to { transform: rotate(360deg); } }
-`;
-		// node_modules/.pnpm/zustand@5.1.0_@types+react@19.3.4_react@19.3.1_use-sync-external-store@1.7.0_react@19.3.1_/node_modules/zustand/esm/vanilla.mjs
-		var createStoreImpl = (createState) => {
-			let state;
-			const listeners = /* @__PURE__ */ new Set();
-			const setState = (partial, replace) => {
-				const nextState = typeof partial === "function" ? partial(state) : partial;
-				if (!Object.is(nextState, state)) {
-					const previousState = state;
-					state = (replace != null ? replace : typeof nextState !== "object" || nextState === null) ? nextState : Object.assign({}, state, nextState);
-					listeners.forEach((listener) => listener(state, previousState));
-				}
-			};
-			const getState = () => state;
-			const getInitialState = () => initialState;
-			const subscribe = (listener) => {
-				listeners.add(listener);
-				return () => listeners.delete(listener);
-			};
-			const api = {
-				setState,
-				getState,
-				getInitialState,
-				subscribe
-			};
-			const initialState = state = createState(setState, getState, api);
-			return api;
-		};
-		var createStore = ((createState) => createState ? createStoreImpl(createState) : createStoreImpl);
-		// node_modules/.pnpm/zustand@5.1.0_@types+react@19.3.4_react@19.3.1_use-sync-external-store@1.7.0_react@19.3.1_/node_modules/zustand/esm/react.mjs
-		var identity = (arg) => arg;
-		function useStore(api, selector = identity) {
-			const slice = react$1.default.useSyncExternalStore(api.subscribe, react$1.default.useCallback(() => selector(api.getState()), [api, selector]), () => selector(api.getInitialState()));
-			react$1.default.useDebugValue(slice);
-			return slice;
 		}
 		// src_client/store/github.ts
 		var BindingRequestError = class extends Error {
@@ -16924,6 +16894,147 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function usePatients() {
 			return useStore(patientStore);
 		}
+		// src_client/components/SyncFeedback.tsx
+		function SyncFeedback() {
+			const { t } = useApp();
+			const [status, setStatus] = (0, react$1.useState)();
+			const [error, setError] = (0, react$1.useState)();
+			const [pulling, setPulling] = (0, react$1.useState)(false);
+			const [pullError, setPullError] = (0, react$1.useState)();
+			const pullNow = (0, react$1.useRef)(() => {});
+			const [retrying, setRetrying] = (0, react$1.useState)(false);
+			const freshness = (0, react$1.useRef)(0);
+			const pollNow = (0, react$1.useRef)(() => {});
+			(0, react$1.useEffect)(() => {
+				let active = true;
+				const refresh = throttle(async () => {
+					const stamp = freshness.current;
+					try {
+						const result = await reqSyncStatus();
+						if (!active || stamp !== freshness.current) return;
+						if (result.ok === false) setError(result.error === "bindingChanged" ? void 0 : result.error);
+						else {
+							setError(void 0);
+							setStatus(result.status);
+						}
+					} catch {
+						if (active && stamp === freshness.current) setError("syncReadFailed");
+					} finally {
+						if (active) refresh();
+					}
+				}, 2e3);
+				const pull = throttle(async () => {
+					try {
+						const check = await reqCheckPull();
+						if (!active) return;
+						if (check.ok === false) {
+							setPullError(check.error === "bindingChanged" ? void 0 : check.error);
+							return;
+						}
+						setPullError(void 0);
+						if (!check.needsPull) return;
+						setPulling(true);
+						const result = await reqPull();
+						if (!active) return;
+						if (result.ok === false) setPullError(result.error === "bindingChanged" ? void 0 : result.error);
+						else if (result.updated) loadPatients();
+					} catch {
+						if (active) setPullError("repoDownloadFailed");
+					} finally {
+						if (active) {
+							setPulling(false);
+							pull();
+						}
+					}
+				}, 6e4);
+				pollNow.current = refresh.flush;
+				pullNow.current = pull.flush;
+				refresh();
+				pull();
+				return () => {
+					active = false;
+					refresh.cancel();
+					pull.cancel();
+				};
+			}, []);
+			async function retry() {
+				setRetrying(true);
+				try {
+					const result = await reqRetrySync();
+					freshness.current += 1;
+					if (result.ok === false) setError(result.error);
+					else {
+						setError(void 0);
+						setStatus(result.status);
+					}
+				} catch {
+					setError("syncReadFailed");
+				} finally {
+					setRetrying(false);
+				}
+			}
+			if (!pulling && !error && !pullError && (!status || status.state === "idle")) return null;
+			const failure = pulling ? void 0 : error ?? (status?.state === "failed" ? status.error : pullError);
+			const label = t(pulling ? "正在拉取远程数据" : failure ? errorMessages[failure] : status?.state === "running" ? "正在同步到 GitHub…" : "本地变更等待同步到 GitHub");
+			const retryAction = error ? pollNow.current : status?.state === "failed" ? retrying ? void 0 : retry : pullNow.current;
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
+				trigger: "click",
+				placement: "top-end",
+				getContainer: () => appEl,
+				content: failure ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+					message: failure,
+					retry: retryAction
+				}) : /* @__PURE__ */ react$1.default.createElement("span", { role: "status" }, label)
+			}, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				fill: "none",
+				block: true,
+				className: "health-sync-trigger",
+				"aria-label": label,
+				"aria-busy": pulling || status?.state === "running"
+			}, /* @__PURE__ */ react$1.default.createElement("svg", {
+				width: "24",
+				height: "24",
+				viewBox: "0 0 24 24",
+				fill: "none",
+				stroke: "currentColor",
+				strokeWidth: "2",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				"aria-hidden": "true"
+			}, /* @__PURE__ */ react$1.default.createElement("path", { d: "M20 7v5h-5M4 17v-5h5" }), /* @__PURE__ */ react$1.default.createElement("path", { d: "M5 8a8 8 0 0 1 13-2l2 2M4 16l2 2a8 8 0 0 0 13-2" }))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$3));
+		}
+		var styles$3 = `
+.health-panel {
+  .health-sync-bubble {
+    --initial-position-right: 16px;
+    --initial-position-bottom: calc(72px + env(safe-area-inset-bottom));
+
+    .adm-floating-bubble-boundary-outer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+
+    .adm-floating-bubble-button { position: absolute; }
+  }
+
+  .health-sync-trigger {
+    --text-color: inherit;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 0;
+    border-radius: inherit;
+
+    svg { display: block; }
+    &[aria-busy="true"] svg { animation: health-sync-spin 1s linear infinite; }
+  }
+
+  .health-sync-trigger:focus-visible { outline-offset: -3px; }
+}
+
+@keyframes health-sync-spin { to { transform: rotate(360deg); } }
+`;
 		// src_client/hooks/useModal.tsx
 		function modalContainer(title) {
 			const container = document.createElement("div");

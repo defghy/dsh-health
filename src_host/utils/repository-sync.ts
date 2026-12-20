@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { promisify } from 'node:util'
 import { currentBranch, writeCommit } from 'isomorphic-git'
 import PQueue from 'p-queue'
-import { getRemoteBranch, gitAccessError, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
+import { getRemoteBranchHead, gitAccessError, pullRepository, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
 import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
 import type { GitHubRepository, SyncStatus } from '@host/types'
 import { waitTime } from './wait-time'
@@ -76,6 +76,25 @@ class RepositorySync {
     if (!paths.length) return
     const changes = await this.git('status', '--porcelain', '--untracked-files=all', '--', ...paths)
     if (changes) await this.enqueue()
+  }
+
+  async needsPull(tip: string) {
+    if (this.status().state !== 'idle') return false
+    const { localProjectPath, branch } = this.repository
+    const local = await readBranch(localProjectPath, branch)
+    if (!local || local === tip || await this.isAncestor(tip, local)) return false
+    return !await this.git('status', '--porcelain', '--untracked-files=all')
+  }
+
+  // 检查和拉取之间可能产生本地改动，只快进空闲且干净的工作区。
+  async pull() {
+    if (this.status().state !== 'idle') return false
+    const { fullName, localProjectPath: dir, branch } = this.repository
+    const local = await readBranch(dir, branch)
+    if (!local || await this.git('status', '--porcelain', '--untracked-files=all')) return false
+
+    await pullRepository(fullName, dir, branch, this.controller.signal)
+    return await readBranch(dir, branch) !== local
   }
 
   async retry() {
@@ -174,7 +193,7 @@ class RepositorySync {
     const { fullName, localProjectPath, branch } = this.repository
     const { signal } = this.controller
     const local = await readBranch(localProjectPath, branch)
-    const tip = await getRemoteBranch(fullName, branch, signal)
+    const tip = await getRemoteBranchHead(fullName, branch, signal)
     if (!local || local === tip) return
     if (tip && !await this.isAncestor(tip, local)) {
       if (await remoteContains(fullName, local, tip, signal)) return

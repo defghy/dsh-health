@@ -261,6 +261,7 @@ const translations = {
   '重试本地清理': 'Retry local cleanup',
   '正在清理本地仓库…': 'Cleaning up the local repository…',
   '本地变更等待同步到 GitHub': 'Local changes are waiting to sync to GitHub',
+  '正在拉取远程数据': 'Pulling remote data',
   '正在同步到 GitHub…': 'Syncing to GitHub…',
   '无法获取同步状态。': 'Could not read sync status.',
   '无法读取或保存同步状态。请检查本地目录后重试。': 'Could not read or save sync state. Check the local folder and try again.',

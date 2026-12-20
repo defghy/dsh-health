@@ -120,6 +120,10 @@ export type SyncStatus =
   | { state: 'idle' | 'pending' | 'running' }
   | { state: 'failed'; error: RepositoryAccessError | 'syncCommitFailed' | 'syncPushFailed' | 'syncConflict' | 'syncStorageFailed' }
 
+type PullFailure = { ok: false; error: 'bindingChanged' | 'repoDownloadFailed' | 'syncConflict' | RepositoryAccessError }
+export type PullCheckResult = { ok: true; needsPull: boolean } | PullFailure
+export type PullResult = { ok: true; updated: boolean } | PullFailure
+
 export type SyncResult =
   | { ok: true; status: SyncStatus }
   | { ok: false; error: 'bindingChanged' | 'syncStorageFailed' }
