@@ -124,13 +124,13 @@ testEmptyRepo('pending local writes and commit failures can be retried without r
   await host.post(auth, { action: 'status' })
   assert.deepEqual((await host.post('patients', request)).patients, [{ key: 'alice', name: 'Alice' }])
 
-  const branchLock = join(host.local, '.git', 'refs', 'heads', 'main.lock')
-  await writeFile(branchLock, 'block updating the local branch')
+  const branchPath = join(host.local, '.git', 'refs', 'heads', branch)
+  await mkdir(branchPath) // 用目录占用分支文件路径，模拟提交写入失败。
   vi.advanceTimersByTime(20000)
   assert.equal((await syncState(host, id, 'failed')).status.error, 'syncCommitFailed')
   assert.equal(github.pushCount(), 0)
   assert.equal((await host.post('patients', { action: 'list' })).patients.length, 1)
-  await rm(branchLock)
+  await rm(branchPath, { recursive: true })
   await host.post('sync', { action: 'retry', bindingId: id })
   vi.advanceTimersByTime(19999)
   assert.equal(github.pushCount(), 0)

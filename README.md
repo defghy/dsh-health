@@ -4,8 +4,8 @@
 
 ## 使用
 
-1. dsh安装插件: `dsh-health`
-2. 按照指引将本人github权限(pat)授权给`dsh-health`，创建私人项目
+1. dsh安装插件: `@yuhufe/dsh-health`
+2. 按照指引将本人github权限(pat)写入本地，创建私人项目
 3. 新建患者
 4. 上传医疗报告（多文件，文件夹），需要agent解析
 5. 在agent工作区中提问，比如：
@@ -24,7 +24,7 @@ dsh plugin --profile web add -w @yuhufe/dsh-health
 医疗报告以及结构化数据存放在用户私人github项目中
 
 - 项目地址：`https://github.com/${user}/health`
-- 目录结果说明：[health_repo_catalog.md](https://github.com/defghy/dsh-health/blob/main/src_host/templates/repo/docs/health_repo_catalog.md)
+- 目录结构：[health_repo_catalog.md](https://github.com/defghy/dsh-health/blob/main/src_host/templates/repo/docs/health_repo_catalog.md)
 
 ## 开发
 

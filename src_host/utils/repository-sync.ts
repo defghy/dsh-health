@@ -1,14 +1,11 @@
-import { execFile } from 'node:child_process'
 import fs from 'node:fs'
-import { promisify } from 'node:util'
-import { currentBranch, writeCommit } from 'isomorphic-git'
+import { add, commit, currentBranch, isDescendent, remove, statusMatrix } from 'isomorphic-git'
 import PQueue from 'p-queue'
 import { getRemoteBranchHead, gitAccessError, pullRepository, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
 import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
 import type { GitHubRepository, SyncStatus } from '@host/types'
 import { waitTime } from './wait-time'
 
-const exec = promisify(execFile)
 const interval = 20_000
 type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
 type Batch = { due: number }
@@ -74,8 +71,7 @@ class RepositorySync {
 
   async enqueueChangedFiles(paths: string[]) {
     if (!paths.length) return
-    const changes = await this.git('status', '--porcelain', '--untracked-files=all', '--', ...paths)
-    if (changes) await this.enqueue()
+    if ((await this.changes(paths)).length) await this.enqueue()
   }
 
   async needsPull(tip: string) {
@@ -83,7 +79,7 @@ class RepositorySync {
     const { localProjectPath, branch } = this.repository
     const local = await readBranch(localProjectPath, branch)
     if (!local || local === tip || await this.isAncestor(tip, local)) return false
-    return !await this.git('status', '--porcelain', '--untracked-files=all')
+    return !(await this.changes()).length
   }
 
   // 检查和拉取之间可能产生本地改动，只快进空闲且干净的工作区。
@@ -91,7 +87,7 @@ class RepositorySync {
     if (this.status().state !== 'idle') return false
     const { fullName, localProjectPath: dir, branch } = this.repository
     const local = await readBranch(dir, branch)
-    if (!local || await this.git('status', '--porcelain', '--untracked-files=all')) return false
+    if (!local || (await this.changes()).length) return false
 
     await pullRepository(fullName, dir, branch, this.controller.signal)
     return await readBranch(dir, branch) !== local
@@ -131,10 +127,9 @@ class RepositorySync {
     })
   }
 
-  private async git(...args: string[]) {
-    const dir = this.repository.localProjectPath
-    const { stdout } = await exec('git', ['--git-dir=.git', '--work-tree=.', ...args], { cwd: dir })
-    return stdout.trim()
+  private async changes(filepaths?: string[]) {
+    const rows = await statusMatrix({ fs, dir: this.repository.localProjectPath, filepaths })
+    return rows.filter(([, head, workdir, stage]) => head !== workdir || head !== stage)
   }
 
   // 同一批次串行完成本地提交和远端推送，失败时保留批次供重试。
@@ -167,26 +162,21 @@ class RepositorySync {
   private async prepare() {
     const { localProjectPath: dir, branch } = this.repository
     if (await currentBranch({ fs, dir }) !== branch) throw new SyncConflict('Local branch changed')
-    if (!await this.git('status', '--porcelain', '--untracked-files=all')) return
-    // 此处提交所有，否则可能和ignore冲突导致add返回错误
-    await this.git('add', '--all', '--', '.')
-    const tree = await this.git('write-tree')
-    const base = await readBranch(dir, branch)
+    const changes = await this.changes()
+    if (!changes.length) return
+    // add 只遍历现存文件，已删除的文件需要从暂存区显式移除。
+    const deleted = changes.filter(([, , workdir, stage]) => !workdir && stage).map(([path]) => path)
+    if (deleted.length) await remove({ fs, dir, filepath: deleted })
+    await add({ fs, dir, filepath: '.' })
     const due = this.state.active?.due ?? Date.now()
     const timestamp = Math.floor(Math.min(due, Date.now()) / 1000)
     const author = { name: 'DSH Health', email: 'dsh-health@localhost', timestamp, timezoneOffset: 0 }
-    const oid = await writeCommit({
-      fs, dir, commit: { tree, parent: base ? [base] : [], author, committer: author, message: 'Update Health repository' },
-    })
-    await this.updateBranch(oid, base)
+    await commit({ fs, dir, author, committer: author, message: 'Update Health repository' })
   }
 
-  private async updateBranch(oid: string, base: string | null) {
-    await this.git('update-ref', `refs/heads/${this.repository.branch}`, oid, base ?? '0'.repeat(40))
-  }
-
-  private isAncestor(ancestor: string, descendant: string) {
-    return this.git('merge-base', '--is-ancestor', ancestor, descendant).then(() => true, () => false)
+  private async isAncestor(ancestor: string, descendant: string) {
+    if (ancestor === descendant) return true
+    return isDescendent({ fs, dir: this.repository.localProjectPath, oid: descendant, ancestor }).catch(() => false)
   }
 
   private async send() {
