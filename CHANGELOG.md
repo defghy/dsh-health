@@ -1,5 +1,11 @@
 # 更新日志
 
+## v0.1.5 仓库同步免装 Git，Windows 桌面端优先使用内置 Node.js 和 pnpm（feature/202612_opt）
+
+- 健康仓库同步不再依赖系统安装的 Git 命令行工具。
+- Windows 桌面端安装依赖时优先使用内置的 Node.js 和 pnpm，找不到时回退到系统 pnpm。
+- 打包产物统一命名为 `yuhufe-dsh-health.tgz`。
+
 ## v0.1.4 新增 MIT 许可证（feature/202612_opt）
 
 - 新增 MIT 许可证。
