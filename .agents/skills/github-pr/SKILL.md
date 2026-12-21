@@ -1,6 +1,6 @@
 ---
 name: github-pr
-description: 当用户说“生成pr”“生成 PR”“写 PR 描述”或要求创建、更新 GitHub PR 文案时使用。根据当前分支合入 main 的实际差异生成中文标题和改动描述，并同步到 CHANGELOG.md。
+description: 当用户说 "生成pr"; "生成 PR"; "写 PR 描述" 或要求创建、更新 GitHub PR 文案时使用。根据当前分支合入 main 的实际差异生成中文标题和改动描述，并同步到 CHANGELOG.md。
 ---
 
 # 生成当前分支合入 main 的 PR
