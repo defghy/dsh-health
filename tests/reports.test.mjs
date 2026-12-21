@@ -86,8 +86,11 @@ test('reports follow the selected patient and preserve archive order and duplica
 test('reports reject corrupt archives, mismatched patients and symlinks without partial results', async ({ host, patient }) => {
   const dir = join(host.local, 'users', 'alice')
   const path = join(dir, 'exam.json')
-  const fails = async () => assert.deepEqual(await host.post(medical, { action: 'reports' }),
-    { ok: false, error: 'reportsReadFailed' })
+  const fails = async () => {
+    const { stack, ...result } = await host.post(medical, { action: 'reports' })
+    assert.deepEqual(result, { ok: false, error: 'reportsReadFailed' })
+    assert.match(stack, /readReports/)
+  }
   await writeFile(join(dir, 'lab.json'), '[{"type":"lab","items":[]}]')
   for (const json of ['[', '{}', '[null]', '[{"type":"lab"}]', '[{"type":"exam","patientKey":"bob"}]']) {
     await writeFile(path, json)

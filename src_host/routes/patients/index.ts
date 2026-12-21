@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import { getBinding } from '@host/binding'
 import { withMedicalQueuePaused } from '@host/medical/worker'
 import { onInitCtx, repoQueue } from '@host/global'
@@ -63,7 +64,7 @@ async function handlePatients(request: Request) {
     })
     return Response.json(result)
   } catch (error) {
-    return Response.json({ ok: false, error: error instanceof PatientFailure ? error.code : 'patientWriteFailed' } satisfies PatientResult)
+    return Response.json(hostFailure(error instanceof PatientFailure ? error.code : 'patientWriteFailed', error) satisfies PatientResult)
   }
 }
 

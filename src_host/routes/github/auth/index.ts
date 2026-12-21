@@ -1,8 +1,8 @@
+import { hostFailure } from '@host/utils/failure'
 import { wakeMedicalQueue } from '@host/medical/worker'
 import { getBinding } from '@host/binding'
 import { repoQueue } from '@host/global'
 import { repositorySync } from '@host/utils/repository-sync'
-import type { AuthorizationResult } from '@host/types'
 import { parseActionRequest } from '@host/routes/utils'
 import { authorize } from './authorize'
 import { disconnectAuthorization } from './disconnect'
@@ -15,7 +15,7 @@ export async function handleAuthorization(request: Request) {
   const result = await (payload?.action === 'disconnect'
     ? disconnectAuthorization()
     : repoQueue.add(() => payload?.action === 'authorize' ? authorize(payload.pat) : getAuthorizationStatus())
-  ).catch((): AuthorizationResult => ({ ok: false, error: 'storageUnavailable' }))
+  ).catch(error => hostFailure('storageUnavailable', error))
 
   // Resume persisted jobs after authorization, while letting the repository route
   // independently report local checkout errors.

@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import type { MedicalUploadBatchResult } from '@host/types'
 import { medicalUploadError, parseUploadForm, previewMedicalFiles, submitMedicalFiles } from './utils'
 
@@ -18,6 +19,6 @@ export async function uploadMedicalBatch(request: Request, action: 'preview-batc
     }
     return Response.json(summary)
   } catch (error) {
-    return Response.json({ ok: false, error: medicalUploadError(error) } satisfies MedicalUploadBatchResult)
+    return Response.json(hostFailure(medicalUploadError(error), error) satisfies MedicalUploadBatchResult)
   }
 }

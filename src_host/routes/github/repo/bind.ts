@@ -1,3 +1,4 @@
+import type { ExecFileException } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import { lstat, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
@@ -48,14 +49,25 @@ export async function bindRepository(fullName: string, payload: DownloadPayload 
     isNewRemote: !existingRemote,
     onProgress: action === 'download' ? payload.onProgress : undefined,
   })
-  const templateFiles = await copyRepositoryTemplate(repository)
+  const templateFiles = await copyRepositoryTemplate(repository).catch(error => {
+    throw new RepositoryFailure('repoLocalError', `copyRepositoryTemplate: ${error.message}`, error)
+  })
   const skillFiles = await installSkills(repository.localProjectPath).catch(error => {
-    console.warn('[dsh-health] Skill installation failed', error)
-    throw new RepositoryFailure('repoSkillFailed')
+    throw new RepositoryFailure('repoSkillFailed', error.message, error)
   })
   await installDependencies(repository.localProjectPath).catch(error => {
-    console.warn('[dsh-health] pnpm install failed', error)
-    throw new RepositoryFailure('repoInstallFailed')
+    // pnpm 的错误可能只写入 stdout，execFile 的 message 则已包含 stderr。
+    const { code, signal, cmd, message, stdout, stderr } = error as ExecFileException
+    const detail = [
+      `cwd: ${repository.localProjectPath}`,
+      code != null && `code: ${code}`,
+      signal && `signal: ${signal}`,
+      cmd && stderr ? cmd : message,
+      stderr?.trim(),
+      stdout?.trim().slice(-3000),
+    ].filter(Boolean).join('\n')
+    console.warn('[dsh-health] pnpm install failed', detail)
+    throw new RepositoryFailure('repoInstallFailed', detail, error)
   })
   const worker = await repositorySync(repository)
   await worker.enqueueChangedFiles([...templateFiles, ...skillFiles])

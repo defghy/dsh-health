@@ -149,6 +149,14 @@
   .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }
   .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }
 
+  .health-feedback pre {
+    margin: 0;
+    width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+
   .health-feedback {
     color: var(--adm-color-danger);
     display: flex;

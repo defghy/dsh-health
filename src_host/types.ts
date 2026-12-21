@@ -4,9 +4,11 @@ export type { Patient }
 export type { HealthReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/repo/types/health'
 export { ReportType } from '@host/templates/repo/types/health'
 
+export type HostFailure<T extends string> = { ok: false; error: T; stack?: string }
+
 export type ReportsResult =
   | { ok: true; bindingId: string; patientKey: string; reports: HealthReport[] }
-  | { ok: false; error: 'bindingChanged' | 'patientMissing' | 'reportsReadFailed' }
+  | HostFailure<'bindingChanged' | 'patientMissing' | 'reportsReadFailed'>
 
 export type AuthorizationRequest =
   | { action: 'status' }
@@ -33,7 +35,7 @@ export type CleanupResult =
 
 export type AuthorizationResult =
   | { ok: true; login: string | null; user: GitHubUser | null; cleanup?: CleanupResult }
-  | { ok: false; error: AuthorizationError }
+  | HostFailure<AuthorizationError>
 
 export interface GitHubRepository {
   id: string
@@ -76,7 +78,7 @@ export type RepositoryResult =
   | { ok: true; action: 'find'; fullName: string; available: boolean }
   | { ok: true; action: 'create' | 'download'; repository: GitHubRepository }
   | { ok: true; action: 'disconnect' | 'retryCleanup'; cleanup: CleanupResult }
-  | { ok: false; error: RepositoryError }
+  | (HostFailure<RepositoryError> & { detail?: string })
 
 export type WorkspaceRequest =
   | { action: 'status' | 'create'; bindingId?: string }
@@ -90,7 +92,7 @@ export interface WorkspaceRegistration {
 
 export type WorkspaceResult =
   | { ok: true; workspace: WorkspaceRegistration | null }
-  | { ok: false; error: 'workspaceReadFailed' | 'workspaceCreateFailed' | 'workspaceDeleteFailed' | 'workspaceChanged' | 'bindingChanged' }
+  | HostFailure<'workspaceReadFailed' | 'workspaceCreateFailed' | 'workspaceDeleteFailed' | 'workspaceChanged' | 'bindingChanged'>
 
 export type PatientRequest =
   | { action: 'list' | 'current' }
@@ -114,19 +116,19 @@ export type PatientError =
 
 export type PatientResult =
   | { ok: true; bindingId: string; patients: Patient[]; current: Patient | null }
-  | { ok: false; error: PatientError }
+  | HostFailure<PatientError>
 
 export type SyncStatus =
   | { state: 'idle' | 'pending' | 'running' }
   | { state: 'failed'; error: RepositoryAccessError | 'syncCommitFailed' | 'syncPushFailed' | 'syncConflict' | 'syncStorageFailed' }
 
-type PullFailure = { ok: false; error: 'bindingChanged' | 'repoDownloadFailed' | 'syncConflict' | RepositoryAccessError }
+type PullFailure = HostFailure<'bindingChanged' | 'repoDownloadFailed' | 'syncConflict' | RepositoryAccessError>
 export type PullCheckResult = { ok: true; needsPull: boolean } | PullFailure
 export type PullResult = { ok: true; updated: boolean } | PullFailure
 
 export type SyncResult =
   | { ok: true; status: SyncStatus }
-  | { ok: false; error: 'bindingChanged' | 'syncStorageFailed' }
+  | HostFailure<'bindingChanged' | 'syncStorageFailed'>
 
 export type MedicalFileState = 'queued' | 'parsing' | 'succeeded' | 'failed'
 export type MedicalBatchState = 'starting' | 'running' | 'completed' | 'interrupted'
@@ -148,7 +150,7 @@ export type MedicalError =
   | 'medicalStatusFailed'
   | 'medicalUploadFailed'
 
-type MedicalFailureResult = { ok: false; error: MedicalError }
+type MedicalFailureResult = HostFailure<MedicalError>
 
 export type MedicalStatusResult = MedicalFailureResult | {
   ok: true

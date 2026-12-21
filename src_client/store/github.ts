@@ -28,7 +28,7 @@ interface BindingStore {
 }
 
 export class BindingRequestError extends Error {
-  constructor(readonly messageKey: string) {
+  constructor(readonly messageKey: string, readonly detail?: string) {
     super(messageKey)
   }
 }
@@ -148,7 +148,8 @@ export const bindingStore = createStore<BindingStore>()((set, get) => {
       const fullName = `${binding.user.login}/health`
       const result = await (action === 'create' ? reqCreateRepo(fullName) : reqDownloadRepo(fullName, report))
       if (result.ok === false) {
-        throw new BindingRequestError(action === 'create' && result.error === 'repoAccessDenied' ? 'repoCreateAccessDenied' : result.error)
+        const key = action === 'create' && result.error === 'repoAccessDenied' ? 'repoCreateAccessDenied' : result.error
+        throw new BindingRequestError(key, result.detail)
       }
       if (result.action !== action) throw new Error('Unexpected binding result')
       save({ ...binding, repository: result.repository, needsDisconnect: false, cleanup: null })

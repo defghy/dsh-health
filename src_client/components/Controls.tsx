@@ -13,11 +13,12 @@ export function activateKeyboardAction(event: React.KeyboardEvent<HTMLElement>) 
   if (!event.repeat) item.click()
 }
 
-export function RequestError({ message, retry }: { message: string; retry?: () => void }) {
+export function RequestError({ message, detail, retry }: { message: string; detail?: string; retry?: () => void }) {
   const { t } = useApp()
   return (
     <div className="health-feedback" role="alert">
       <span>{t(errorMessages[message])}</span>
+      {detail && <pre>{detail}</pre>}
       {retry && <AntButton size="small" color="primary" fill="outline" onClick={retry}>{t(`重试`)}</AntButton>}
     </div>
   )

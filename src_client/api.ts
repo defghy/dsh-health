@@ -12,8 +12,14 @@ async function post(path: string, body: Record<string, unknown>) {
   return response
 }
 
+function readResult<T>(result: T & { stack?: string }): T {
+  if (result.stack) console.log(result.stack)
+  return result
+}
+
 async function postJson<TResult>(path: string, body: Record<string, unknown> = {}): Promise<TResult> {
-  return (await post(path, body)).json()
+  const response = await post(path, body)
+  return readResult(await response.json())
 }
 
 /** 查询 GitHub 授权状态。 */
@@ -63,7 +69,7 @@ export async function reqDownloadRepo(fullName: string, report: ReportDownload):
     pending = lines.pop()
     for (const line of lines) {
       const event = JSON.parse(line)
-      if (event.result) return event.result
+      if (event.result) return readResult(event.result)
       report(event.progress)
     }
   }
@@ -154,7 +160,7 @@ async function postMedicalFiles<T>(action: 'preview-batch' | 'upload-batch', fil
   for (const file of files) body.append('file', file)
   const response = await fetch(`api/dsh-health/medical?action=${action}`, { method: 'POST', body })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)
-  return response.json()
+  return readResult(await response.json())
 }
 
 export function reqReports() {

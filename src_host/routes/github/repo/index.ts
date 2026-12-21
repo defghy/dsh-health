@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import { fixedRepositoryName, RepositoryFailure } from '@host/api-github'
 import { getVerifiedUser } from '@host/binding'
 import { repoQueue } from '@host/global'
@@ -14,7 +15,7 @@ export async function handleRepository(request: Request) {
   const payload = await parseActionRequest<RepositoryRequest>(request)
   if (payload?.action === 'disconnect') {
     const result = await disconnectRepository()
-      .catch((): RepositoryResult => ({ ok: false, error: 'repoLocalError' }))
+      .catch(error => hostFailure('repoLocalError', error))
     return Response.json(result)
   }
   if (payload?.action === 'download') return streamDownload(payload)
@@ -60,7 +61,8 @@ function runRepositoryAction(payload: RepositoryRequest | null) {
           return { ok: false, error: 'repoInvalid' }
       }
     } catch (error) {
-      return { ok: false, error: error instanceof RepositoryFailure ? error.error : 'repoLocalError' }
+      if (error instanceof RepositoryFailure) return { ...hostFailure(error.error, error), detail: error.detail }
+      return hostFailure('repoLocalError', error)
     }
   })
 }

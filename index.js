@@ -4404,8 +4404,33 @@ var require_diff3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	}
 	module.exports = diff3Merge;
 }));
-// node_modules/.pnpm/isomorphic-git@1.45.12/node_modules/isomorphic-git/index.cjs
-var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
+/*!
+* The POSIX core below - `assertPath`, `normalizeStringPosix` and the body of
+* `normalize` - comes from path-browserify, which extracted it from Node.js.
+* Reformatted to this project's style (`const`/`let`, no semicolons); the
+* algorithm is unchanged.
+*
+* SPDX-License-Identifier: MIT
+* Copyright (c) 2013 James Halliday
+* Copyright Joyent, Inc. and other Node contributors.
+*
+* @see https://github.com/browserify/path-browserify
+*
+* The Windows handling is this project's own, added in #2302. path-browserify
+* is the POSIX part of `path` only, so `normalize` and `join` are wrapped with:
+*   - Backslashes are normalised to forward slashes before processing.
+*   - Drive-letter prefixes (e.g. "C:") are detected and preserved through
+*     normalisation, so absolute Windows paths are handled correctly.
+*   - A drive-letter argument passed to join() resets the accumulated path,
+*     matching Node behaviour and handling worktree gitdir paths properly.
+*
+* Limitation: UNC paths (e.g. \\server\share) are not supported. The leading
+*   backslashes are normalised to forward slashes and then collapsed by
+*   normalizeStringPosix, losing the UNC root. Git on Windows works with
+*   drive-letter paths, so this is not expected to be a practical issue.
+*/
+// src_host/utils/failure.ts
+var import_isomorphic_git = (/* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	function _interopDefault(ex) {
 		return ex && typeof ex === "object" && "default" in ex ? ex["default"] : ex;
@@ -5262,31 +5287,6 @@ var require_isomorphic_git = /* @__PURE__ */ __commonJSMin(((exports) => {
 		if (typeof name !== "string") throw new TypeError("Reference name must be a string");
 		return !bad.test(name) && (!!onelevel || name.includes("/"));
 	}
-	/*!
-	* The POSIX core below - `assertPath`, `normalizeStringPosix` and the body of
-	* `normalize` - comes from path-browserify, which extracted it from Node.js.
-	* Reformatted to this project's style (`const`/`let`, no semicolons); the
-	* algorithm is unchanged.
-	*
-	* SPDX-License-Identifier: MIT
-	* Copyright (c) 2013 James Halliday
-	* Copyright Joyent, Inc. and other Node contributors.
-	*
-	* @see https://github.com/browserify/path-browserify
-	*
-	* The Windows handling is this project's own, added in #2302. path-browserify
-	* is the POSIX part of `path` only, so `normalize` and `join` are wrapped with:
-	*   - Backslashes are normalised to forward slashes before processing.
-	*   - Drive-letter prefixes (e.g. "C:") are detected and preserved through
-	*     normalisation, so absolute Windows paths are handled correctly.
-	*   - A drive-letter argument passed to join() resets the accumulated path,
-	*     matching Node behaviour and handling worktree gitdir paths properly.
-	*
-	* Limitation: UNC paths (e.g. \\server\share) are not supported. The leading
-	*   backslashes are normalised to forward slashes and then collapsed by
-	*   normalizeStringPosix, losing the UNC root. Git on Windows works with
-	*   drive-letter paths, so this is not expected to be a practical issue.
-	*/
 	function assertPath(path) {
 		if (typeof path !== "string") throw new TypeError("Path must be a string. Received " + JSON.stringify(path));
 	}
@@ -11534,7 +11534,18 @@ ${obj.gpgsig ? obj.gpgsig : ""}`;
 	exports.setConfig = setConfig;
 	exports.statusMatrix = statusMatrix;
 	exports.writeRef = writeRef;
-}));
+})))();
+function hostFailure(error, cause) {
+	if (!(cause instanceof Error)) return {
+		ok: false,
+		error
+	};
+	return {
+		ok: false,
+		error,
+		stack: cause.cause instanceof Error ? `${cause.stack}\nCaused by: ${cause.cause.stack}` : cause.stack
+	};
+}
 // node_modules/.pnpm/simple-concat@1.0.1/node_modules/simple-concat/index.js
 var require_simple_concat = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	/*! simple-concat. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> */
@@ -11714,9 +11725,9 @@ var require_once = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		return f;
 	}
 }));
-// node_modules/.pnpm/simple-get@4.0.1/node_modules/simple-get/index.js
-var require_simple_get = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	/*! simple-get. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> */
+/*! simple-get. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> */
+// node_modules/.pnpm/isomorphic-git@1.45.12/node_modules/isomorphic-git/http/node/index.js
+var import_simple_get = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = simpleGet;
 	var concat = require_simple_concat();
 	var decompressResponse = require_decompress_response();
@@ -11817,10 +11828,7 @@ var require_simple_get = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			return simpleGet(Object.assign({ method: method.toUpperCase() }, opts), cb);
 		};
 	});
-}));
-// node_modules/.pnpm/isomorphic-git@1.45.12/node_modules/isomorphic-git/http/node/index.js
-var import_isomorphic_git = require_isomorphic_git();
-var import_simple_get = /* @__PURE__ */ __toESM(require_simple_get(), 1);
+})))(), 1);
 function fromValue(value) {
 	let queue = [value];
 	return {
@@ -12798,14 +12806,15 @@ async function verifyPat(candidate) {
 				avatarUrl: typeof avatarUrl === "string" ? avatarUrl : null
 			}
 		};
-	} catch {
-		return failure("githubUnavailable");
+	} catch (error) {
+		return hostFailure("githubUnavailable", error);
 	}
 }
 var RepositoryFailure = class extends Error {
-	constructor(error) {
-		super(error);
+	constructor(error, detail, cause) {
+		super(error, { cause });
 		this.error = error;
+		this.detail = detail;
 	}
 };
 var SyncConflict = class extends Error {};
@@ -12837,11 +12846,13 @@ async function requestRepository(path, failure, options) {
 		throw new RepositoryFailure(accessError(response.status) ?? failure);
 	} catch (error) {
 		if (error instanceof RepositoryFailure) throw error;
+		throw new RepositoryFailure(failure, void 0, error);
 	}
-	throw new RepositoryFailure(failure);
 }
 async function parseRepository(response, expectedName, failure) {
-	const data = await response.json().catch(() => null);
+	const data = await response.json().catch((error) => {
+		throw new RepositoryFailure(failure, void 0, error);
+	});
 	if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase()) throw new RepositoryFailure(failure);
 	return {
 		fullName: expectedName,
@@ -12973,7 +12984,7 @@ async function cloneRepository(options) {
 		log("Clone complete. Setting up repository...");
 	} catch (error) {
 		console.warn(prefix, "Failed");
-		throw new RepositoryFailure(gitAccessError(error) ?? "repoDownloadFailed");
+		throw new RepositoryFailure(gitAccessError(error) ?? "repoDownloadFailed", void 0, error);
 	}
 }
 async function pushRepository(fullName, localProjectPath, branch, ref, signal, expectedTip) {
@@ -14143,10 +14154,7 @@ function getAuthorizationStatus() {
 // src_host/routes/github/auth/index.ts
 async function handleAuthorization(request) {
 	const payload = await parseActionRequest(request);
-	const result = await (payload?.action === "disconnect" ? disconnectAuthorization() : repoQueue.add(() => payload?.action === "authorize" ? authorize(payload.pat) : getAuthorizationStatus())).catch(() => ({
-		ok: false,
-		error: "storageUnavailable"
-	}));
+	const result = await (payload?.action === "disconnect" ? disconnectAuthorization() : repoQueue.add(() => payload?.action === "authorize" ? authorize(payload.pat) : getAuthorizationStatus())).catch((error) => hostFailure("storageUnavailable", error));
 	if (result.ok && result.user) repoQueue.add(async () => {
 		const repository = await getBinding();
 		if (repository) {
@@ -14272,14 +14280,24 @@ async function bindRepository(fullName, payload) {
 		isNewRemote: !existingRemote,
 		onProgress: action === "download" ? payload.onProgress : void 0
 	});
-	const templateFiles = await copyRepositoryTemplate(repository);
+	const templateFiles = await copyRepositoryTemplate(repository).catch((error) => {
+		throw new RepositoryFailure("repoLocalError", `copyRepositoryTemplate: ${error.message}`, error);
+	});
 	const skillFiles = await installSkills(repository.localProjectPath).catch((error) => {
-		console.warn("[dsh-health] Skill installation failed", error);
-		throw new RepositoryFailure("repoSkillFailed");
+		throw new RepositoryFailure("repoSkillFailed", error.message, error);
 	});
 	await installDependencies(repository.localProjectPath).catch((error) => {
-		console.warn("[dsh-health] pnpm install failed", error);
-		throw new RepositoryFailure("repoInstallFailed");
+		const { code, signal, cmd, message, stdout, stderr } = error;
+		const detail = [
+			`cwd: ${repository.localProjectPath}`,
+			code != null && `code: ${code}`,
+			signal && `signal: ${signal}`,
+			cmd && stderr ? cmd : message,
+			stderr?.trim(),
+			stdout?.trim().slice(-3e3)
+		].filter(Boolean).join("\n");
+		console.warn("[dsh-health] pnpm install failed", detail);
+		throw new RepositoryFailure("repoInstallFailed", detail, error);
 	});
 	await (await repositorySync(repository)).enqueueChangedFiles([...templateFiles, ...skillFiles]);
 	await saveGitHubSettings({
@@ -14427,10 +14445,7 @@ async function getRepositoryStatus() {
 async function handleRepository(request) {
 	const payload = await parseActionRequest(request);
 	if (payload?.action === "disconnect") {
-		const result = await disconnectRepository().catch(() => ({
-			ok: false,
-			error: "repoLocalError"
-		}));
+		const result = await disconnectRepository().catch((error) => hostFailure("repoLocalError", error));
 		return Response.json(result);
 	}
 	if (payload?.action === "download") return streamDownload(payload);
@@ -14477,10 +14492,11 @@ function runRepositoryAction(payload) {
 				};
 			}
 		} catch (error) {
-			return {
-				ok: false,
-				error: error instanceof RepositoryFailure ? error.error : "repoLocalError"
+			if (error instanceof RepositoryFailure) return {
+				...hostFailure(error.error, error),
+				detail: error.detail
 			};
+			return hostFailure("repoLocalError", error);
 		}
 	});
 }
@@ -14604,11 +14620,8 @@ async function handleWorkspace(request) {
 				case "create": return await createWorkspace(workspace);
 				case "delete": return await deleteWorkspace(workspace, payload.workspaceId);
 			}
-		} catch {
-			return {
-				ok: false,
-				error: action === "delete" ? "workspaceDeleteFailed" : action === "create" ? "workspaceCreateFailed" : "workspaceReadFailed"
-			};
+		} catch (cause) {
+			return hostFailure(action === "delete" ? "workspaceDeleteFailed" : action === "create" ? "workspaceCreateFailed" : "workspaceReadFailed", cause);
 		}
 	});
 	return Response.json(result);
@@ -14720,10 +14733,7 @@ async function handlePatients(request) {
 		});
 		return Response.json(result);
 	} catch (error) {
-		return Response.json({
-			ok: false,
-			error: error instanceof PatientFailure ? error.code : "patientWriteFailed"
-		});
+		return Response.json(hostFailure(error instanceof PatientFailure ? error.code : "patientWriteFailed", error));
 	}
 }
 onInitCtx((ctx) => {
@@ -14780,10 +14790,7 @@ async function pullRepository(action) {
 			};
 		});
 	} catch (error) {
-		return {
-			ok: false,
-			error: error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? "repoDownloadFailed"
-		};
+		return hostFailure(error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? "repoDownloadFailed", error);
 	}
 }
 async function handleSync(request) {
@@ -14797,11 +14804,8 @@ async function handleSync(request) {
 				error: "bindingChanged"
 			};
 			return payload.action === "retry" ? await retrySync(repository) : await getSyncStatus(repository);
-		} catch {
-			return {
-				ok: false,
-				error: "syncStorageFailed"
-			};
+		} catch (error) {
+			return hostFailure("syncStorageFailed", error);
 		}
 	});
 	return Response.json(result);
@@ -14868,11 +14872,8 @@ async function getReports() {
 			patientKey: current.key,
 			reports
 		};
-	} catch {
-		return {
-			ok: false,
-			error: "reportsReadFailed"
-		};
+	} catch (error) {
+		return hostFailure("reportsReadFailed", error);
 	}
 }
 // src_host/routes/medical/status.ts
@@ -14905,10 +14906,7 @@ async function getMedicalStatus() {
 			}))
 		};
 	} catch (error) {
-		return {
-			ok: false,
-			error: error instanceof PatientFailure ? error.code : "medicalStatusFailed"
-		};
+		return hostFailure(error instanceof PatientFailure ? error.code : "medicalStatusFailed", error);
 	}
 }
 // node_modules/.pnpm/@xmldom+xmldom@0.9.12/node_modules/@xmldom/xmldom/lib/conventions.js
@@ -27467,10 +27465,7 @@ async function uploadMedicalFiles(repository, files) {
 			state: record.state
 		});
 	} catch (error) {
-		results.push({
-			ok: false,
-			error: medicalUploadError(error)
-		});
+		results.push(hostFailure(medicalUploadError(error), error));
 	}
 	try {
 		if (pending.length) await saveMedicalQueue(repository, state, pending);
@@ -27501,10 +27496,7 @@ async function uploadMedicalBatch(request, action) {
 		else summary.uploaded++;
 		return Response.json(summary);
 	} catch (error) {
-		return Response.json({
-			ok: false,
-			error: medicalUploadError(error)
-		});
+		return Response.json(hostFailure(medicalUploadError(error), error));
 	}
 }
 // src_host/routes/medical/upload/single.ts
@@ -27519,10 +27511,7 @@ async function uploadMedicalFile(request) {
 		if (!submission.ok) return Response.json(submission);
 		return Response.json(submission.files[0]);
 	} catch (error) {
-		return Response.json({
-			ok: false,
-			error: medicalUploadError(error)
-		});
+		return Response.json(hostFailure(medicalUploadError(error), error));
 	}
 }
 // src_host/routes/medical/index.ts

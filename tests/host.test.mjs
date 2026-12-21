@@ -3,10 +3,24 @@ import fsPromises, { access, mkdir, readFile } from 'node:fs/promises'
 import { syncBuiltinESMExports } from 'node:module'
 import { dirname, join } from 'node:path'
 import { vi } from 'vitest'
-import { reqDownloadRepo } from '../src_client/api.ts'
+import { reqAuthStatus, reqDownloadRepo, reqUploadMedicalFiles } from '../src_client/api.ts'
 import { auth, repo } from './helpers/host.mjs'
 import { git } from './helpers/git.mjs'
 import { test, testEmptyRepo, testTrunkRepo } from './fixtures.mjs'
+
+test('JSON and multipart requests log only returned Host stacks', async () => {
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+  const failed = { ok: false, error: 'storageUnavailable', stack: 'Error: storage unavailable' }
+  const upload = { ok: false, error: 'medicalUploadFailed', stack: 'Error: upload failed' }
+  vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json(failed))
+    .mockResolvedValueOnce(Response.json(upload))
+    .mockResolvedValueOnce(Response.json({ ok: false, error: 'invalidPat' }))
+  assert.deepEqual(await reqAuthStatus(), failed)
+  assert.deepEqual(await reqUploadMedicalFiles([]), upload)
+  await reqAuthStatus()
+  assert.deepEqual(log.mock.calls, [[failed.stack], [upload.stack]])
+})
 
 test('authorization and fixed binding survive failed reads and restart', async ({ host, github, repository }) => {
   host.failRead(true)
@@ -154,7 +168,10 @@ test('download streams clone progress to the client before publishing the checko
 
 testTrunkRepo('streamed download preserves clone errors', async ({ host }) => {
   await host.post(auth, { action: 'authorize', pat: 'test_pat' })
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {})
   const result = await reqDownloadRepo('tester/health', () => {})
+  assert.match(result.stack, /cloneRepository/)
+  assert.ok(log.mock.calls.some(([message]) => message === result.stack))
   assert.equal(result.error, 'repoDownloadFailed')
 })
 

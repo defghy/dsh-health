@@ -1,11 +1,12 @@
+import { hostFailure } from '@host/utils/failure'
 import fs from 'node:fs'
 import { clone as gitClone, Errors, fastForward, listServerRefs, push as gitPush, resolveRef } from 'isomorphic-git'
 import gitHttp from 'isomorphic-git/http/node'
 import { REPO_BRANCH } from './global'
 import { getGitHubSettings } from './store/github'
-import type { AuthorizationError, CheckoutOptions, GitHubUser, RepositoryAccessError, RepositoryError } from './types'
+import type { AuthorizationError, CheckoutOptions, GitHubUser, HostFailure, RepositoryAccessError, RepositoryError } from './types'
 
-type GitHubFailure = { ok: false; error: AuthorizationError }
+type GitHubFailure = HostFailure<AuthorizationError>
 type GitHubRequestOptions = { method: 'GET'; signal?: AbortSignal } | { method: 'POST'; body: object; signal?: AbortSignal }
 
 const patPattern = /^[A-Za-z0-9_]+$/
@@ -61,14 +62,14 @@ export async function verifyPat(candidate?: string): Promise<{ ok: true; login: 
         avatarUrl: typeof avatarUrl === 'string' ? avatarUrl : null,
       },
     }
-  } catch {
-    return failure('githubUnavailable')
+  } catch (error) {
+    return hostFailure('githubUnavailable', error)
   }
 }
 
 export class RepositoryFailure extends Error {
-  constructor(readonly error: RepositoryError) {
-    super(error)
+  constructor(readonly error: RepositoryError, readonly detail?: string, cause?: unknown) {
+    super(error, { cause })
   }
 }
 
@@ -107,12 +108,14 @@ async function requestRepository(path: string, failure: RepositoryError, options
     throw new RepositoryFailure(accessError(response.status) ?? failure)
   } catch (error) {
     if (error instanceof RepositoryFailure) throw error
+    throw new RepositoryFailure(failure, undefined, error)
   }
-  throw new RepositoryFailure(failure)
 }
 
 async function parseRepository(response: Response, expectedName: string, failure: RepositoryError) {
-  const data = await response.json().catch(() => null)
+  const data = await response.json().catch(error => {
+    throw new RepositoryFailure(failure, undefined, error)
+  })
   if (!response.ok || !isFullName(data?.full_name) || data.full_name.toLowerCase() !== expectedName.toLowerCase()) {
     throw new RepositoryFailure(failure)
   }
@@ -231,7 +234,7 @@ export async function cloneRepository(options: CheckoutOptions) {
     log('Clone complete. Setting up repository...')
   } catch (error) {
     console.warn(prefix, 'Failed')
-    throw new RepositoryFailure(gitAccessError(error) ?? 'repoDownloadFailed')
+    throw new RepositoryFailure(gitAccessError(error) ?? 'repoDownloadFailed', undefined, error)
   }
 }
 
