@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import { getBinding } from '@host/binding'
 import { readMedicalSnapshot } from '@host/medical/queue'
 import type { MedicalStatusResult } from '@host/types'
@@ -19,6 +20,6 @@ export async function getMedicalStatus(): Promise<MedicalStatusResult> {
         .map(({ id, sessionId, state, files }) => ({ id, sessionId, state, count: files.length })),
     }
   } catch (error) {
-    return { ok: false, error: error instanceof PatientFailure ? error.code : 'medicalStatusFailed' }
+    return hostFailure(error instanceof PatientFailure ? error.code : 'medicalStatusFailed', error)
   }
 }

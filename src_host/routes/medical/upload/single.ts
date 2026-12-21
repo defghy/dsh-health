@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import type { MedicalUploadResult } from '@host/types'
 import { medicalUploadError, parseUploadForm, submitMedicalFiles } from './utils'
 
@@ -10,6 +11,6 @@ export async function uploadMedicalFile(request: Request) {
     if (!submission.ok) return Response.json(submission)
     return Response.json(submission.files[0])
   } catch (error) {
-    return Response.json({ ok: false, error: medicalUploadError(error) } satisfies MedicalUploadResult)
+    return Response.json(hostFailure(medicalUploadError(error), error) satisfies MedicalUploadResult)
   }
 }

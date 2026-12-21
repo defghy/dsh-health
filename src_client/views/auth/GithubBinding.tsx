@@ -3,7 +3,7 @@ import { useApp } from '@client/global'
 import type { DownloadProgress } from '@host/types'
 import { Progress, RequestError } from '@client/components/Controls'
 import { useModal } from '@client/hooks/useModal'
-import { bindingErrorMessage, useGithub } from '@client/store/github'
+import { BindingRequestError, bindingErrorMessage, useGithub } from '@client/store/github'
 import { loadPatients } from '@client/store/patients'
 import { GithubAuth } from './GithubAuth'
 import { WorkspaceStep } from './WorkspaceStep'
@@ -38,7 +38,7 @@ export function GithubBinding({ initialStep, onDone, onBindingChanged }: {
   const mounted = useRef(false)
   const [busy, setBusy] = useState<string>()
   const [download, setDownload] = useState<DownloadProgress>()
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<{ message: string; detail?: string }>()
   const { confirm } = useModal()
   const [requiresDisconnect, setRequiresDisconnect] = useState(false)
   const [discovery, setDiscovery] = useState<{ available?: boolean; error?: string }>()
@@ -93,7 +93,7 @@ export function GithubBinding({ initialStep, onDone, onBindingChanged }: {
     } catch (failure) {
       const message = bindingErrorMessage(failure)
       if (step === 2 && message === 'bindingRequiresDisconnect') setRequiresDisconnect(true)
-      setError(message)
+      setError({ message, detail: failure instanceof BindingRequestError ? failure.detail : undefined })
     } finally {
       setBusy(undefined)
     }
@@ -210,7 +210,7 @@ export function GithubBinding({ initialStep, onDone, onBindingChanged }: {
             <progress aria-label={t(busy)} max={100} value={download?.percent} />
           </div>
         ) : busy && <Progress label={t(busy)} />}
-        {error && <RequestError message={error} retry={recover(error)} />}
+        {error && <RequestError message={error.message} detail={error.detail} retry={recover(error.message)} />}
       </AntCard>
 
       {cleanup && (

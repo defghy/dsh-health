@@ -17287,7 +17287,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			repoDownloadFailed: "连接github失败，检查网络。",
 			repoAccessDenied: "无法访问仓库。请检查 PAT 是否已授权该仓库及所需的 Contents 权限（下载需读取，推送需读写）。",
 			githubRateLimited: "GitHub 请求过于频繁，请稍后重试。",
-			repoInstallFailed: "安装健康项目依赖失败。请检查 pnpm 是否可用及网络连接后重试。",
+			repoInstallFailed: "安装健康项目依赖失败（pnpm install）。",
 			repoSkillFailed: "未能安装仓库的健康管理技能模板。请检查本地目录后重试。",
 			repoInvalid: "仓库信息无效。只能绑定当前账号下的 health 仓库。",
 			repoLocalError: "无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。",
@@ -17489,7 +17489,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"连接github失败，检查网络。": "Failed to connect to GitHub. Check your network connection.",
 			"无法访问仓库。请检查 PAT 是否已授权该仓库及所需的 Contents 权限（下载需读取，推送需读写）。": "Check that your PAT has access to this repository and Contents permissions (read for downloads, read and write for pushes).",
 			"GitHub 请求过于频繁，请稍后重试。": "GitHub rate limit reached. Try again later.",
-			"安装健康项目依赖失败。请检查 pnpm 是否可用及网络连接后重试。": "Could not install project dependencies. Check that pnpm is available and your network is connected, then try again.",
+			"安装健康项目依赖失败（pnpm install）。": "Could not install project dependencies (pnpm install).",
 			"未能安装仓库的健康管理技能模板。请检查本地目录后重试。": "Could not install the Health skill. Check the local repository folder and try again.",
 			"仓库信息无效。只能绑定当前账号下的 health 仓库。": "The repository is invalid. Only the health repository under the authorized account can be linked.",
 			"无法读取或配置本地仓库。请检查 DSH 数据目录的权限和磁盘空间后重试。": "Could not read or set up the local repository. Check DSH directory permissions and available space.",
@@ -17576,12 +17576,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			event.preventDefault();
 			if (!event.repeat) item.click();
 		}
-		function RequestError({ message, retry }) {
+		function RequestError({ message, detail, retry }) {
 			const { t } = useApp();
 			return /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "health-feedback",
 				role: "alert"
-			}, /* @__PURE__ */ react$1.default.createElement("span", null, t(errorMessages[message])), retry && /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("span", null, t(errorMessages[message])), detail && /* @__PURE__ */ react$1.default.createElement("pre", null, detail), retry && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				color: "primary",
 				fill: "outline",
@@ -17720,8 +17720,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			if (!response.ok) throw new Error(`Health request failed (${response.status})`);
 			return response;
 		}
+		function readResult(result) {
+			if (result.stack) console.log(result.stack);
+			return result;
+		}
 		async function postJson(path, body = {}) {
-			return (await post(path, body)).json();
+			return readResult(await (await post(path, body)).json());
 		}
 		/** 查询 GitHub 授权状态。 */
 		function reqAuthStatus() {
@@ -17761,7 +17765,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				pending = lines.pop();
 				for (const line of lines) {
 					const event = JSON.parse(line);
-					if (event.result) return event.result;
+					if (event.result) return readResult(event.result);
 					report(event.progress);
 				}
 			}
@@ -17848,16 +17852,17 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				body
 			});
 			if (!response.ok) throw new Error(`Health request failed (${response.status})`);
-			return response.json();
+			return readResult(await response.json());
 		}
 		function reqReports() {
 			return postJson("medical?action=reports");
 		}
 		// src_client/store/github.ts
 		var BindingRequestError = class extends Error {
-			constructor(messageKey) {
+			constructor(messageKey, detail) {
 				super(messageKey);
 				this.messageKey = messageKey;
+				this.detail = detail;
 			}
 		};
 		function bindingErrorMessage(error) {
@@ -17978,7 +17983,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					if (!binding?.user) throw new BindingRequestError("invalidPat");
 					const fullName = `${binding.user.login}/health`;
 					const result = await (action === "create" ? reqCreateRepo(fullName) : reqDownloadRepo(fullName, report));
-					if (result.ok === false) throw new BindingRequestError(action === "create" && result.error === "repoAccessDenied" ? "repoCreateAccessDenied" : result.error);
+					if (result.ok === false) throw new BindingRequestError(action === "create" && result.error === "repoAccessDenied" ? "repoCreateAccessDenied" : result.error, result.detail);
 					if (result.action !== action) throw new Error("Unexpected binding result");
 					save({
 						...binding,
@@ -18495,7 +18500,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				} catch (failure) {
 					const message = bindingErrorMessage(failure);
 					if (step === 2 && message === "bindingRequiresDisconnect") setRequiresDisconnect(true);
-					setError(message);
+					setError({
+						message,
+						detail: failure instanceof BindingRequestError ? failure.detail : void 0
+					});
 				} finally {
 					setBusy(void 0);
 				}
@@ -18588,8 +18596,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				max: 100,
 				value: download?.percent
 			})) : busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
-				message: error,
-				retry: recover(error)
+				message: error.message,
+				detail: error.detail,
+				retry: recover(error.message)
 			})), cleanup && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
@@ -20752,7 +20761,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, t(fileLabels[state]))))));
 		}
 		// src_client/HealthPanel.css?inline
-		var HealthPanel_default = ".health-wrap {\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  container-type: inline-size;\n}\n\n.health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  margin-inline: auto;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  @container (min-width: 600px) {\n    max-width: 360px;\n  }\n\n  .health-header,\n  .health-main,\n  .health-nav {\n    padding-inline: 8px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-current-patient {\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    min-height: 44px;\n    max-width: 50%;\n    min-width: 0;\n    margin-inline-start: auto;\n    text-align: end;\n    text-decoration: none;\n  }\n\n  .health-current-patient span {\n    color: var(--adm-color-text-secondary);\n    font-size: var(--adm-font-size-4);\n  }\n\n  .health-current-patient span, .health-current-patient strong {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  h1, h2 { color: var(--adm-color-text); }\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    scrollbar-gutter: stable;\n    padding-block: 12px 18px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-queue-toast .adm-toast-main {\n    max-width: min(90vw, 360px);\n    text-align: center;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-modal-title, .adm-modal-content { overflow-wrap: anywhere; }\n  .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-modal-button:focus-visible { outline-offset: -4px; }\n}\n";
+		var HealthPanel_default = ".health-wrap {\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  container-type: inline-size;\n}\n\n.health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  margin-inline: auto;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  @container (min-width: 600px) {\n    max-width: 360px;\n  }\n\n  .health-header,\n  .health-main,\n  .health-nav {\n    padding-inline: 8px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-current-patient {\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    min-height: 44px;\n    max-width: 50%;\n    min-width: 0;\n    margin-inline-start: auto;\n    text-align: end;\n    text-decoration: none;\n  }\n\n  .health-current-patient span {\n    color: var(--adm-color-text-secondary);\n    font-size: var(--adm-font-size-4);\n  }\n\n  .health-current-patient span, .health-current-patient strong {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  h1, h2 { color: var(--adm-color-text); }\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    scrollbar-gutter: stable;\n    padding-block: 12px 18px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback pre {\n    margin: 0;\n    width: 100%;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    user-select: text;\n  }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-queue-toast .adm-toast-main {\n    max-width: min(90vw, 360px);\n    text-align: center;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-modal-title, .adm-modal-content { overflow-wrap: anywhere; }\n  .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-modal-button:focus-visible { outline-offset: -4px; }\n}\n";
 		// src_client/HealthPanel.tsx
 		var initialEntries = [{
 			pathname: "/",

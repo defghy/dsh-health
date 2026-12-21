@@ -8,6 +8,25 @@ import { auth, repo } from './helpers/host.mjs'
 import { git } from './helpers/git.mjs'
 import { test, testEmptyRepo, testMissingRepo, eventually, syncState, initialTime } from './fixtures.mjs'
 
+testMissingRepo('installation diagnostics survive creation and retry of an empty repository', async ({ root, host, github }) => {
+  await writeFile(join(root, 'pnpm'), `#!/bin/sh
+echo ERR_PNPM_FETCH
+echo "registry unreachable" >&2
+exit 7
+`)
+  await host.post(auth, { action: 'authorize', pat: 'test_pat' })
+  for (const action of ['create', 'download']) {
+    const result = await host.post(repo, { action, fullName: 'tester/health' })
+    assert.equal(result.error, 'repoInstallFailed')
+    assert.match(result.stack, /Caused by: Error: Command failed: pnpm install/)
+    assert.match(result.detail, /code: 7/)
+    assert.match(result.detail, /pnpm install/)
+    assert.match(result.detail, /ERR_PNPM_FETCH/)
+    assert.match(result.detail, /registry unreachable/)
+    assert.equal(github.pushCount(), 0)
+  }
+})
+
 testMissingRepo('private initialization, leading and trailing sync, no-op and persisted retries', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date(2026, 11, 1, 11, 5).getTime() })
   assert.equal((await host.post(auth, { action: 'status' })).login, null)
@@ -343,6 +362,8 @@ test('pull only fast-forwards a clean checkout of the current binding', async ({
   assert.deepEqual(await check(), { ok: true, needsPull: false })
   await updateRemote('diverged')
   assert.deepEqual(await check(), { ok: true, needsPull: true })
-  assert.deepEqual(await pull(), { ok: false, error: 'syncConflict' })
+  const conflict = await pull()
+  assert.equal(conflict.error, 'syncConflict')
+  assert.match(conflict.stack, /at /)
   assert.equal(git(host.local, 'rev-parse', 'HEAD'), local)
 })

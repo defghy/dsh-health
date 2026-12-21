@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import { onInitCtx, repoQueue } from '@host/global'
 import type { WorkspaceRequest, WorkspaceResult } from '@host/types'
 import { parseActionRequest } from '@host/routes/utils'
@@ -26,10 +27,10 @@ async function handleWorkspace(request: Request) {
         case 'delete':
           return await deleteWorkspace(workspace, payload.workspaceId)
       }
-    } catch {
+    } catch (cause) {
       const error = action === 'delete' ? 'workspaceDeleteFailed'
         : action === 'create' ? 'workspaceCreateFailed' : 'workspaceReadFailed'
-      return { ok: false, error }
+      return hostFailure(error, cause)
     }
   })
   return Response.json(result)

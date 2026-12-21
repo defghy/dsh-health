@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import { getRemoteBranchHead, gitAccessError, SyncConflict } from '@host/api-github'
 import { repositorySync } from '@host/utils/repository-sync'
 import { getBinding } from '@host/binding'
@@ -25,7 +26,7 @@ async function pullRepository(action: 'checkPull' | 'pull'): Promise<PullCheckRe
       return { ok: true, updated: await worker.pull() }
     })
   } catch (error) {
-    return { ok: false, error: error instanceof SyncConflict ? 'syncConflict' : gitAccessError(error) ?? 'repoDownloadFailed' }
+    return hostFailure(error instanceof SyncConflict ? 'syncConflict' : gitAccessError(error) ?? 'repoDownloadFailed', error)
   }
 }
 
@@ -41,8 +42,8 @@ async function handleSync(request: Request) {
         return { ok: false, error: 'bindingChanged' }
       }
       return payload.action === 'retry' ? await retrySync(repository) : await getSyncStatus(repository)
-    } catch {
-      return { ok: false, error: 'syncStorageFailed' }
+    } catch (error) {
+      return hostFailure('syncStorageFailed', error)
     }
   })
   return Response.json(result)

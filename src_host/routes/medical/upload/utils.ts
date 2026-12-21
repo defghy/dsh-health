@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import ExifReader from 'exifreader'
 import { getBinding } from '@host/binding'
 import { repoQueue } from '@host/global'
@@ -135,7 +136,7 @@ async function uploadMedicalFiles(repository: GitHubRepository, files: FormDataE
       rawFiles[savedName] = { state: record.state, exifCreateDate: record.exifCreateDate }
       results.push({ ok: true, duplicate: false, state: record.state })
     } catch (error) {
-      results.push({ ok: false, error: medicalUploadError(error) })
+      results.push(hostFailure(medicalUploadError(error), error))
     }
   }
   try {

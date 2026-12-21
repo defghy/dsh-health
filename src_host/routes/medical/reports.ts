@@ -1,3 +1,4 @@
+import { hostFailure } from '@host/utils/failure'
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getBinding } from '@host/binding'
@@ -47,7 +48,7 @@ export async function getReports(): Promise<ReportsResult> {
     if (!current) return { ok: false, error: 'patientMissing' }
     const reports = await readReports(repository.localProjectPath, current.key)
     return { ok: true, bindingId: repository.id, patientKey: current.key, reports }
-  } catch {
-    return { ok: false, error: 'reportsReadFailed' }
+  } catch (error) {
+    return hostFailure('reportsReadFailed', error)
   }
 }
