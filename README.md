@@ -4,8 +4,8 @@
 
 ## 使用
 
-1. dsh安装插件: `dsh-health`
-2. 按照指引将本人github权限(pat)授权给`dsh-health`，创建私人项目
+1. dsh安装插件: `@yuhufe/dsh-health`
+2. 按照指引将本人github权限(pat)写入本地，创建私人项目
 3. 新建患者
 4. 上传医疗报告（多文件，文件夹），需要agent解析
 5. 在agent工作区中提问，比如：
