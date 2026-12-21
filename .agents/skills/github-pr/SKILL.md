@@ -1,11 +1,11 @@
 ---
 name: github-pr
-description: 当用户说“生成pr”“生成 PR”“写 PR 描述”或要求创建、更新 GitHub PR 文案时使用。根据当前分支合入 main 的实际差异生成中文标题和改动描述，并同步到 CHANGELOG.md。
+description: 当用户说 "生成pr"; "生成 PR"; "写 PR 描述" 或要求创建、更新 GitHub PR 文案时使用。根据当前分支合入 main 的实际差异生成中文标题和改动描述，并同步到 CHANGELOG.md。
 ---
 
 # 生成当前分支合入 main 的 PR
 
-“生成pr”默认在对话中给出可复制的标题和 Markdown 正文。仅在用户明确要求发布、创建或更新时写入 GitHub。GitHub 操作统一使用 `gh`，不擅自提交、推送或合并。
+“生成pr”默认在对话中给出可复制的标题和 Markdown 正文。仅在用户明确要求发布、创建或更新时写入 GitHub。GitHub 操作统一使用 `gh`。用户明确要求更新 PR 时，按下方发布步骤提交并推送 `CHANGELOG.md`。其他情况下不擅自提交或推送，不擅自合并。
 
 ## 确定改动范围
 
@@ -34,9 +34,12 @@ description: 当用户说“生成pr”“生成 PR”“写 PR 描述”或要�
 
 ## 发布
 
-用 `gh pr list --state open --base main --head "<当前分支>"` 查找同方向的 PR。核实远端源分支与分析的提交一致。
+用 `gh pr list --state open --base main --head "<当前分支>"` 查找同方向的 PR。创建前核实远端源分支与分析的提交一致，更新时在推送后核实。
 
 - 用户明确要求创建且没有同方向的开放 PR 时，用 `gh pr create --base main --head "<当前分支>" --title "<标题>" --body-file <临时文件>` 创建。
-- 用户明确要求更新时，用 `gh pr view <编号> --json title,body,baseRefName,headRefName,headRefOid` 核对分支、提交和最新正文。保留人工说明、截图、链接和勾选状态，用 `gh pr edit <编号> --title "<标题>" --body-file <临时文件>` 更新标题和正文。
+- 用户明确要求更新已有 PR 时，按以下顺序操作。
+  1. 先用 `git diff HEAD -- CHANGELOG.md` 检查已暂存和未暂存的日志改动。有改动时执行 `git add -- CHANGELOG.md` 和 `git commit -m "更新 CHANGELOG.md" --only -- CHANGELOG.md`，只提交日志文件。没有改动时跳过提交。
+  2. 用 `git push origin HEAD:refs/heads/<当前分支>` 将提交推送到 PR 源分支。提交或推送失败时停止，说明原因。
+  3. 用 `gh pr view <编号> --json title,body,baseRefName,headRefName,headRefOid` 核对分支和最新正文，确认 `headRefOid` 与推送后的本地 HEAD 一致。保留人工说明、截图、链接和勾选状态，用 `gh pr edit <编号> --title "<标题>" --body-file <临时文件>` 更新标题和正文。
 
 完成后核对并返回 PR 链接。
