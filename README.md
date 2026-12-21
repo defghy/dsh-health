@@ -24,7 +24,7 @@ dsh plugin --profile web add -w @yuhufe/dsh-health
 医疗报告以及结构化数据存放在用户私人github项目中
 
 - 项目地址：`https://github.com/${user}/health`
-- 目录结果说明：[health_repo_catalog.md](https://github.com/defghy/dsh-health/blob/main/src_host/templates/repo/docs/health_repo_catalog.md)
+- 目录结构：[health_repo_catalog.md](https://github.com/defghy/dsh-health/blob/main/src_host/templates/repo/docs/health_repo_catalog.md)
 
 ## 开发
 
