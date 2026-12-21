@@ -4,6 +4,8 @@
 
 ## 使用
 
+
+
 1. dsh安装插件: `@yuhufe/dsh-health`
 2. 按照指引将本人github权限(pat)写入本地，创建私人项目
 3. 新建患者
