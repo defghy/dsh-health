@@ -1,6 +1,4 @@
-import { execFile } from 'node:child_process'
 import fs from 'node:fs'
-import { promisify } from 'node:util'
 import { add, commit, currentBranch, isDescendent, remove, statusMatrix } from 'isomorphic-git'
 import PQueue from 'p-queue'
 import { getRemoteBranchHead, gitAccessError, pullRepository, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
@@ -8,7 +6,6 @@ import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/re
 import type { GitHubRepository, SyncStatus } from '@host/types'
 import { waitTime } from './wait-time'
 
-const exec = promisify(execFile)
 const interval = 20_000
 type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
 type Batch = { due: number }
@@ -171,18 +168,10 @@ class RepositorySync {
     const deleted = changes.filter(([, , workdir, stage]) => !workdir && stage).map(([path]) => path)
     if (deleted.length) await remove({ fs, dir, filepath: deleted })
     await add({ fs, dir, filepath: '.' })
-    const base = await readBranch(dir, branch)
     const due = this.state.active?.due ?? Date.now()
     const timestamp = Math.floor(Math.min(due, Date.now()) / 1000)
     const author = { name: 'DSH Health', email: 'dsh-health@localhost', timestamp, timezoneOffset: 0 }
-    const oid = await commit({
-      fs, dir, parent: base ? [base] : [], author, committer: author,
-      message: 'Update Health repository', noUpdateBranch: true,
-    })
-    // 由 Git 原子校验旧提交，避免覆盖其他进程刚更新的分支。
-    await exec('git', [
-      '--git-dir=.git', '--work-tree=.', 'update-ref', `refs/heads/${branch}`, oid, base ?? '0'.repeat(40),
-    ], { cwd: dir })
+    await commit({ fs, dir, author, committer: author, message: 'Update Health repository' })
   }
 
   private async isAncestor(ancestor: string, descendant: string) {

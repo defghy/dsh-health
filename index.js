@@ -7,9 +7,9 @@ import { PassThrough } from "stream";
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as setTimeout$1 } from "node:timers/promises";
 import { homedir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { fileURLToPath } from "node:url";
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -13116,7 +13116,6 @@ function waitTime(time = 100) {
 	return new Promise((r) => setTimeout(r, time));
 }
 // src_host/utils/repository-sync.ts
-var exec$1 = promisify(execFile);
 var interval = 2e4;
 var worker$1;
 async function sync(repository, medicalBatchId) {
@@ -13264,7 +13263,6 @@ var RepositorySync = class {
 			dir,
 			filepath: "."
 		});
-		const base = await readBranch(dir, branch);
 		const due = this.state.active?.due ?? Date.now();
 		const author = {
 			name: "DSH Health",
@@ -13272,23 +13270,13 @@ var RepositorySync = class {
 			timestamp: Math.floor(Math.min(due, Date.now()) / 1e3),
 			timezoneOffset: 0
 		};
-		const oid = await (0, import_isomorphic_git.commit)({
+		await (0, import_isomorphic_git.commit)({
 			fs,
 			dir,
-			parent: base ? [base] : [],
 			author,
 			committer: author,
-			message: "Update Health repository",
-			noUpdateBranch: true
+			message: "Update Health repository"
 		});
-		await exec$1("git", [
-			"--git-dir=.git",
-			"--work-tree=.",
-			"update-ref",
-			`refs/heads/${branch}`,
-			oid,
-			base ?? "0".repeat(40)
-		], { cwd: dir });
 	}
 	async isAncestor(ancestor, descendant) {
 		if (ancestor === descendant) return true;
