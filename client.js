@@ -17549,9 +17549,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？": "The agent will parse the pending files into JSON. This uses tokens. Continue?",
 			"正在检查文件…": "Checking files…",
 			"医疗报告解析-会话": "AI sessions",
-			"在 DSH 中打开此会话？": "Open this session in DSH?",
-			"进行中的解析会在后台继续。": "Any ongoing parsing will continue in the background.",
-			"打开会话": "Open session",
+			"医疗报告解析": "Medical report parsing",
 			"无法打开此会话。请确认会话仍可用。": "Could not open this session. Check whether it is still available.",
 			"正在启动": "Starting",
 			"运行中": "Running",
@@ -20210,18 +20208,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		var css$2 = `
   .health-wrap > .health-panel {
-    /* 将详情弹层限制在健康面板内。 */
-    .adm-popup:has(.report-detail) {
-      position: absolute;
-      inset: 0;
-      contain: layout;
-      overflow: clip;
-      touch-action: auto !important;
-
-      .adm-popup-body { width: 100%; height: 100%; }
-    }
-    &:has(.report-detail) .health-main { overflow: hidden; }
-
     .report-detail {
       box-sizing: border-box;
       height: 100%;
@@ -20242,12 +20228,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
       }
 
       .report-title {
-        display: flex;
-        align-items: center;
+        display: block;
         max-height: 4em;
         overflow-y: auto;
 
-        .adm-tag { float: left; margin: 2px 8px 0 0; }
+        .adm-tag { float: left; margin: 4px 8px 0 0; }
       }
       h2 { max-height: none; overflow: visible; }
 
@@ -20469,6 +20454,37 @@ import(${JSON.stringify(manifest.entry.module)});`;
     &:has(.adm-picker-popup) .health-main { overflow: hidden; }
   }
 `;
+		// src_client/views/upload-med/ParseConversation.tsx
+		function ChatView({ renderSlot }) {
+			return renderSlot("conversation.session", { view: "chat" });
+		}
+		function ParseConversation({ renderFactorySlot }) {
+			return renderFactorySlot("conversation.content", {
+				variant: "embedded",
+				phase: "active",
+				hero: false,
+				onWorkspaceSelected: async () => {}
+			}, { slots: { views: ChatView } });
+		}
+		function SessionBody({ sessionId }) {
+			const { ctx, t, SessionProvider, renderSlot } = useApp();
+			const [session, setSession] = (0, react$1.useState)();
+			(0, react$1.useEffect)(() => {
+				try {
+					const reference = ctx.sessions.retain(sessionId, {
+						source: "health",
+						facets: { conversation: true }
+					});
+					setSession(reference);
+					return () => reference.release();
+				} catch {
+					setSession(null);
+				}
+			}, [ctx, sessionId]);
+			if (session === null) return /* @__PURE__ */ react$1.default.createElement("p", { role: "alert" }, t("无法打开此会话。请确认会话仍可用。"));
+			if (!session) return /* @__PURE__ */ react$1.default.createElement(dot_loading_default, null);
+			return /* @__PURE__ */ react$1.default.createElement(SessionProvider, { session }, renderSlot("health.conversation", {}));
+		}
 		// src_client/views/upload-med/AiSessions.tsx
 		var batchLabels = {
 			starting: "正在启动",
@@ -20476,28 +20492,39 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			completed: "已结束",
 			interrupted: "异常结束"
 		};
+		function PopupContainer({ close, mount }) {
+			return /* @__PURE__ */ react$1.default.createElement("div", {
+				className: "health-session-popup",
+				role: "dialog",
+				"aria-labelledby": "health-session-title",
+				ref: (el) => {
+					if (el) mount(el, close);
+				}
+			});
+		}
 		function AiSessions({ batches = [] }) {
-			const { t, sessionNavigation } = useApp();
-			const { has, open } = sessionNavigation;
-			const { confirm } = useModal();
+			const { t } = useApp();
+			const { popup } = useModal();
+			const [dialog, setDialog] = (0, react$1.useState)();
+			const selected = dialog && batches.find((batch) => batch.id === dialog.id);
 			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
 			const active = recent.find((batch) => batch.state === "starting" || batch.state === "running");
 			const title = t(`医疗报告解析-会话`);
-			async function confirmOpen(sessionId) {
-				let content = t(`进行中的解析会在后台继续。`);
-				while (true) {
-					if (await confirm({
-						title: t(`在 DSH 中打开此会话？`),
-						content,
-						confirmText: t(`打开会话`)
-					}) === "cancel") return;
-					if (has(sessionId)) try {
-						open(sessionId);
-						return;
-					} catch {}
-					content = t(`无法打开此会话。请确认会话仍可用。`);
-				}
+			function openSession(id, trigger) {
+				popup({
+					mask: false,
+					content: PopupContainer,
+					props: { mount: (container, close) => setDialog({
+						id,
+						container,
+						close
+					}) },
+					afterClose: () => {
+						setDialog(void 0);
+						trigger.focus({ preventScroll: true });
+					}
+				});
 			}
 			function fileCount(batch) {
 				return `${batch.count} ${t(batch.count === 1 ? "medicalSingleFile" : "medicalMultipleFiles")}`;
@@ -20520,11 +20547,34 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				tabIndex: 0,
 				"aria-haspopup": "dialog",
 				extra: t(batchLabels[batch.state]),
-				onClick: () => confirmOpen(batch.sessionId)
-			}, fileCount(batch)))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
+				onClick: (event) => openSession(batch.id, event.currentTarget)
+			}, fileCount(batch)))))), selected && (0, react_dom.createPortal)(/* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				className: "health-back",
+				fill: "none",
+				"aria-label": t("返回"),
+				onClick: dialog.close
+			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", { id: "health-session-title" }, t("医疗报告解析")), /* @__PURE__ */ react$1.default.createElement("span", { role: "status" }, t(batchLabels[selected.state]))), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-session-body" }, selected.state === "starting" ? /* @__PURE__ */ react$1.default.createElement(dot_loading_default, null) : /* @__PURE__ */ react$1.default.createElement(SessionBody, {
+				key: selected.sessionId,
+				sessionId: selected.sessionId
+			}))), dialog.container), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
 		}
 		var styles = `
 .health-panel {
+  .health-session-popup {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding-top: var(--dsh-frame-top-clearance, 0px);
+
+    .health-header [role=status] { margin-left: auto; }
+  }
+  .health-session-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
   .health-sessions-title {
     display: flex;
     align-items: center;
@@ -20761,7 +20811,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, t(fileLabels[state]))))));
 		}
 		// src_client/HealthPanel.css?inline
-		var HealthPanel_default = ".health-wrap {\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  container-type: inline-size;\n}\n\n.health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  margin-inline: auto;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  @container (min-width: 600px) {\n    max-width: 360px;\n  }\n\n  .health-header,\n  .health-main,\n  .health-nav {\n    padding-inline: 8px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-current-patient {\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    min-height: 44px;\n    max-width: 50%;\n    min-width: 0;\n    margin-inline-start: auto;\n    text-align: end;\n    text-decoration: none;\n  }\n\n  .health-current-patient span {\n    color: var(--adm-color-text-secondary);\n    font-size: var(--adm-font-size-4);\n  }\n\n  .health-current-patient span, .health-current-patient strong {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  h1, h2 { color: var(--adm-color-text); }\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    scrollbar-gutter: stable;\n    padding-block: 12px 18px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback pre {\n    margin: 0;\n    width: 100%;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    user-select: text;\n  }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-queue-toast .adm-toast-main {\n    max-width: min(90vw, 360px);\n    text-align: center;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-modal-title, .adm-modal-content { overflow-wrap: anywhere; }\n  .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-modal-button:focus-visible { outline-offset: -4px; }\n}\n";
+		var HealthPanel_default = ".health-wrap {\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  container-type: inline-size;\n}\n\n.health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  margin-inline: auto;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  @container (min-width: 600px) {\n    max-width: 360px;\n  }\n\n  .health-header,\n  .health-main,\n  .health-nav {\n    padding-inline: 8px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-current-patient {\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    min-height: 44px;\n    max-width: 50%;\n    min-width: 0;\n    margin-inline-start: auto;\n    text-align: end;\n    text-decoration: none;\n  }\n\n  .health-current-patient span {\n    color: var(--adm-color-text-secondary);\n    font-size: var(--adm-font-size-4);\n  }\n\n  .health-current-patient span, .health-current-patient strong {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  h1, h2 { color: var(--adm-color-text); }\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    scrollbar-gutter: stable;\n    padding-block: 12px 18px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback pre {\n    margin: 0;\n    width: 100%;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    user-select: text;\n  }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-queue-toast .adm-toast-main {\n    max-width: min(90vw, 360px);\n    text-align: center;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-modal-title, .adm-modal-content { overflow-wrap: anywhere; }\n  .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-modal-button:focus-visible { outline-offset: -4px; }\n}\n\n.health-wrap > .health-panel {\n  /* 将详情弹层限制在健康面板内。 */\n  .adm-popup:has(.report-detail, .health-session-popup) {\n    position: absolute;\n    inset: 0;\n    contain: layout;\n    overflow: clip;\n    touch-action: auto !important;\n    .adm-popup-body { width: 100%; height: 100%; }\n  }\n  &:has(.report-detail, .health-session-popup) .health-main { overflow: hidden; }\n}\n";
 		// src_client/HealthPanel.tsx
 		var initialEntries = [{
 			pathname: "/",
@@ -20887,71 +20937,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				tabIndex: 0,
 				"aria-current": pathname === tab.path ? "page" : void 0
 			})))));
-		}
-		// src_client/sessions.ts
-		/**
-		* 隐藏健康仓库里尚未打开过的解析会话。
-		*
-		* 解析会话以仓库目录为 cwd 创建，但从不加入工作区，因此会落进“未分组”。
-		* DSH 默认折叠“未分组”，可一旦用户从面板打开过一个解析会话，该分组会被
-		* 自动展开并持久化，之后每个新解析会话都会出现在侧栏。这里在客户端列表
-		* 快照里保留行数据、只把它们从 `ids` 中移除，直到用户点击“打开会话”；
-		* `byId` 仍保留，因而 `publishRetention` 与打开会话都不受影响。
-		*/
-		function installParseSessionFilter(sessions, workspaces) {
-			const store = sessions.list;
-			const originalSet = store.set;
-			const revealed = /* @__PURE__ */ new Set();
-			let lastState;
-			const repositoryPath = () => bindingStore.getState().binding?.repository?.localProjectPath;
-			function attachedToWorkspace(sessionId) {
-				return workspaces.list.getSnapshot().items.some((workspace) => workspace.sessionIds.includes(sessionId));
-			}
-			function hidden(row) {
-				const path = repositoryPath();
-				if (!path || row.cwd !== path) return false;
-				if ((row.retainedBy?.mainView ?? 0) > 0) return false;
-				if (revealed.has(row.id)) return false;
-				return !attachedToWorkspace(row.id);
-			}
-			function apply(state) {
-				lastState = state;
-				const ids = state.ids.filter((id) => {
-					const row = state.byId[id];
-					return row === void 0 || !hidden(row);
-				});
-				for (const id of revealed) {
-					const row = state.byId[id];
-					if (row !== void 0 && !ids.includes(id) && !hidden(row)) ids.push(id);
-				}
-				originalSet({
-					...state,
-					ids
-				});
-			}
-			store.set = apply;
-			apply(store.getSnapshot());
-			let path = repositoryPath();
-			const unsubscribe = bindingStore.subscribe((state) => {
-				const next = state.binding?.repository?.localProjectPath;
-				if (next === path) return;
-				path = next;
-				sessions.refresh?.().catch(() => {});
-			});
-			if (path === void 0) bindingStore.getState().readBinding().catch(() => {});
-			return {
-				reveal(sessionId) {
-					revealed.add(sessionId);
-					apply(store.getSnapshot());
-				},
-				has(sessionId) {
-					return lastState?.byId[sessionId] !== void 0;
-				},
-				dispose() {
-					store.set = originalSet;
-					unsubscribe();
-				}
-			};
 		}
 		// node_modules/.pnpm/eruda@3.4.3/node_modules/eruda/eruda.js
 		var require_eruda = /* @__PURE__ */ __commonJSMin(((exports, module) => {
@@ -36449,30 +36434,25 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		var inject = [
 			"slots",
 			"locale",
-			"sessions",
-			"workspaces",
-			"uiWorkspace"
+			"sessions"
 		];
 		function apply(ctx) {
 			ctx.effect(() => ctx.locale.register(locale, dictionaries), "health: dictionaries");
 			const t = ctx.locale.bind(locale);
-			const parseSessions = installParseSessionFilter(ctx.sessions, ctx.workspaces);
-			ctx.effect(() => () => parseSessions.dispose(), "health: parse session filter");
-			const sessionNavigation = {
-				has: (sessionId) => parseSessions.has(sessionId),
-				open: (sessionId) => {
-					parseSessions.reveal(sessionId);
-					ctx.uiWorkspace.openSession(sessionId);
-				}
-			};
+			ctx.slots.inject("health.conversation", () => ctx.slots.register({ name: "health.conversation" }, ParseConversation));
 			ctx.slots.inject("main", () => ctx.slots.register({
 				name: "main",
 				key: panelId,
+				children: { "health.conversation": {
+					kind: "single",
+					scope: "session"
+				} },
 				locale
-			}, ({ t }) => /* @__PURE__ */ react$1.default.createElement(AppContext, { value: {
+			}, ({ t, SessionProvider, renderSlot }) => /* @__PURE__ */ react$1.default.createElement(AppContext, { value: {
 				ctx,
 				t,
-				sessionNavigation
+				SessionProvider,
+				renderSlot
 			} }, /* @__PURE__ */ react$1.default.createElement(HealthPanel, null))));
 			ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
 				name: "sidebar.panellist",

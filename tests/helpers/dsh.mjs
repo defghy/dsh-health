@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 export function mockMedicalDsh() {
-  const dsh = { prompts: [], creates: [], cancellations: [], observeErrors: 0, sessions: new Map() }
+  const dsh = { prompts: [], archived: [], creates: [], cancellations: [], observeErrors: 0, sessions: new Map() }
   dsh.session = id => {
     if (!dsh.sessions.has(id)) {
       const record = { events: [] }

@@ -211,3 +211,16 @@
   .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }
   .adm-modal-button:focus-visible { outline-offset: -4px; }
 }
+
+.health-wrap > .health-panel {
+  /* 将详情弹层限制在健康面板内。 */
+  .adm-popup:has(.report-detail, .health-session-popup) {
+    position: absolute;
+    inset: 0;
+    contain: layout;
+    overflow: clip;
+    touch-action: auto !important;
+    .adm-popup-body { width: 100%; height: 100%; }
+  }
+  &:has(.report-detail, .health-session-popup) .health-main { overflow: hidden; }
+}

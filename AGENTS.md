@@ -19,7 +19,7 @@
 
 ## 单仓库绑定原则
 
-- Health 同一时间只绑定一个 Git 仓库。业务接口默认操作当前绑定的仓库。
+- Health 同一时间只绑定一个 Git 仓库。只操作一个分支：main。业务接口默认操作当前绑定的仓库和分支。
 - Host 通过 `@host/binding` 的 `getBinding()` 获取当前仓库。客户端无需在组件间传递 `bindingId` 或在请求中携带它来指定仓库。
 
 # src_host 

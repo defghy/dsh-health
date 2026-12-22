@@ -10,7 +10,7 @@ GitHub 操作统一使用 `gh`。先撰写描述并等待用户确认，再按�
 ## 确定改动范围
 
 - 用 `git branch --show-current` 获取源分支，用 `git status --short --branch` 检查工作区。目标分支固定为 `main`，不从已有 PR 或仓库默认分支推断。若当前就在 `main` 或 HEAD 处于分离状态，提示用户指定源分支。
-- 用 `gh api repos/{owner}/{repo}/commits/main --jq .sha` 获取远端 main 的提交。用 `git cat-file -e <sha>` 确认本地可用，以下用该 SHA 作为 `<base>`。若缺少目标提交且 HEAD 已推送，可用 `gh api "repos/{owner}/{repo}/compare/<main的SHA>...<HEAD的SHA>" -H 'Accept: application/vnd.github.diff'` 查看差异。若只能使用本地的 `origin/main`，注明基准可能过期。无法确定基准时说明原因。
+- 用 `gh api repos/defghy/dsh-health/commits/main --jq .sha` 获取远端 main 的提交。用 `git cat-file -e <sha>` 确认本地可用，以下用该 SHA 作为 `<base>`。若缺少目标提交且 HEAD 已推送，可用 `gh api "repos/defghy/dsh-health/compare/<main的SHA>...<HEAD的SHA>" -H 'Accept: application/vnd.github.diff'` 查看差异。若只能使用本地的 `origin/main`，注明基准可能过期。无法确定基准时说明原因。
 - 本地比较用 `git diff --stat <base>...HEAD`、`git diff <base>...HEAD` 和 `git log --oneline <base>..HEAD`。撰写描述前还要检查 `git diff HEAD` 和未跟踪的新文件，将所有待提交的改动纳入比较。没有差异时说明比较范围，避免生成空泛文案。
 
 ## 撰写描述
@@ -46,7 +46,7 @@ GitHub 操作统一使用 `gh`。先撰写描述并等待用户确认，再按�
 
 - 在仓库根目录执行 `git add -A`，用 `git diff --cached` 核对全部改动，包括版本号、更新日志、新增和删除的文件。有暂存改动时执行 `git commit -m "<改动概述>"`，否则跳过提交。
 - 用 `git push origin HEAD:refs/heads/<当前分支>` 推送源分支。提交或推送失败时停止并说明原因。
-- 用 `gh api repos/{owner}/{repo}/commits/<当前分支> --jq .sha` 确认远端提交与本地 HEAD 一致。
+- 用 `gh api repos/defghy/dsh-health/commits/<当前分支> --jq .sha` 确认远端提交与本地 HEAD 一致。
 
 ### 3. 创建或更新 PR
 

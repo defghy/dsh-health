@@ -93,18 +93,6 @@ export function ReportDetail({ report, close }: { report: HealthReport; close: (
 
 const css = `
   .health-wrap > .health-panel {
-    /* 将详情弹层限制在健康面板内。 */
-    .adm-popup:has(.report-detail) {
-      position: absolute;
-      inset: 0;
-      contain: layout;
-      overflow: clip;
-      touch-action: auto !important;
-
-      .adm-popup-body { width: 100%; height: 100%; }
-    }
-    &:has(.report-detail) .health-main { overflow: hidden; }
-
     .report-detail {
       box-sizing: border-box;
       height: 100%;
@@ -125,12 +113,11 @@ const css = `
       }
 
       .report-title {
-        display: flex;
-        align-items: center;
+        display: block;
         max-height: 4em;
         overflow-y: auto;
 
-        .adm-tag { float: left; margin: 2px 8px 0 0; }
+        .adm-tag { float: left; margin: 4px 8px 0 0; }
       }
       h2 { max-height: none; overflow: visible; }
 

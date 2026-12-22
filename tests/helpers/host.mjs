@@ -36,6 +36,7 @@ export function createHost(stateHome, dsh) {
     },
   }
   const registry = {
+    async archiveSession(id) { dsh.archived.push(id) },
     get: id => workspaces.get(id),
     async resolveByPath(path) { return [...workspaces.values()].find(workspace => workspace.path === path) },
     async create(path, title) {

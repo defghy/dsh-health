@@ -1,4 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { SessionBody } from './ParseConversation'
 import { useApp } from '@client/global'
 import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
 import { activateKeyboardAction } from '@client/components/Controls'
@@ -13,35 +15,35 @@ const batchLabels: Record<MedicalBatchState, string> = {
   interrupted: '异常结束',
 }
 
+type SessionPopup = { id: string; container: HTMLDivElement; close: () => void }
+
+// 将内容从主 React 树投送到 popup，保留 DSH 的渲染上下文和批次状态更新。
+function PopupContainer({ close, mount }: { close: () => void; mount: (el: HTMLDivElement, close: () => void) => void }) {
+  return <div className="health-session-popup" role="dialog" aria-labelledby="health-session-title" ref={el => { if (el) mount(el, close) }} />
+}
+
+// 展示最近三次解析，弹窗按批次 ID 跟随后台状态刷新。
 export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
-  const { t, sessionNavigation } = useApp()
-  const { has, open } = sessionNavigation
-  const { confirm } = useModal()
+  const { t } = useApp()
+  const { popup } = useModal()
+  const [dialog, setDialog] = useState<SessionPopup>()
+  const selected = dialog && batches.find(batch => batch.id === dialog.id)
   const recent = batches.slice(-3).reverse()
 
   const latest = recent[0]
   const active = recent.find(batch => batch.state === 'starting' || batch.state === 'running')
   const title = t(`医疗报告解析-会话`)
 
-  async function confirmOpen(sessionId: string) {
-    let content = t(`进行中的解析会在后台继续。`)
-    while (true) {
-      const result = await confirm({
-        title: t(`在 DSH 中打开此会话？`),
-        content,
-        confirmText: t(`打开会话`),
-      })
-      if (result === 'cancel') return
-      if (has(sessionId)) {
-        try {
-          open(sessionId)
-          return
-        } catch {
-          // 会话打开失败时允许重试。
-        }
-      }
-      content = t(`无法打开此会话。请确认会话仍可用。`)
-    }
+  function openSession(id: string, trigger: HTMLElement) {
+    popup({
+      mask: false,
+      content: PopupContainer,
+      props: { mount: (container, close) => setDialog({ id, container, close }) },
+      afterClose: () => {
+        setDialog(undefined)
+        trigger.focus({ preventScroll: true })
+      },
+    })
   }
 
   function fileCount(batch: Batch) {
@@ -67,7 +69,7 @@ export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
             <AntList className="health-inset-list">
               {recent.map(batch => (
                 <AntList.Item key={batch.id} className="health-keyboard-action" tabIndex={0} aria-haspopup="dialog"
-                  extra={t(batchLabels[batch.state])} onClick={() => confirmOpen(batch.sessionId)}>
+                  extra={t(batchLabels[batch.state])} onClick={event => openSession(batch.id, event.currentTarget)}>
                   {fileCount(batch)}
                 </AntList.Item>
               ))}
@@ -75,6 +77,18 @@ export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
           </AntCard>
         </div>
       )}
+      {selected && createPortal(<>
+        <header className="health-header">
+          <AntButton className="health-back" fill="none" aria-label={t('返回')} onClick={dialog.close}>
+            <span aria-hidden="true">‹</span>
+          </AntButton>
+          <h1 id="health-session-title">{t('医疗报告解析')}</h1>
+          <span role="status">{t(batchLabels[selected.state])}</span>
+        </header>
+        <div className="health-session-body">
+          {selected.state === 'starting' ? <AntDotLoading /> : <SessionBody key={selected.sessionId} sessionId={selected.sessionId} />}
+        </div>
+      </>, dialog.container)}
       <style>{styles}</style>
     </>
   )
@@ -82,6 +96,21 @@ export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
 
 const styles = `
 .health-panel {
+  .health-session-popup {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding-top: var(--dsh-frame-top-clearance, 0px);
+
+    .health-header [role=status] { margin-left: auto; }
+  }
+  .health-session-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
   .health-sessions-title {
     display: flex;
     align-items: center;
