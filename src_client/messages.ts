@@ -247,7 +247,7 @@ const translations = {
   '正在删除工作区登记…': 'Removing the workspace registration…',
   '无法删除工作区登记，请重试。': 'Could not remove the workspace registration. Try again.',
   '工作区登记已变更，请重新读取。': 'The workspace registration changed. Check it again.',
-  '登记后可在 DSH 工作区内使用健康管理技能。': 'Register a workspace to use the Health skill in DSH.',
+  '创建"健康管理"工作区，问答会参考医疗报告': 'Create the "Health Management" workspace so the assistant can refer to your medical reports when answering questions.',
   '已登记工作区': 'Registered workspace',
   '新建工作区': 'Create workspace',
   '删除工作区': 'Delete workspace',

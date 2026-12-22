@@ -17500,7 +17500,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"正在删除工作区登记…": "Removing the workspace registration…",
 			"无法删除工作区登记，请重试。": "Could not remove the workspace registration. Try again.",
 			"工作区登记已变更，请重新读取。": "The workspace registration changed. Check it again.",
-			"登记后可在 DSH 工作区内使用健康管理技能。": "Register a workspace to use the Health skill in DSH.",
+			"创建\"健康管理\"工作区，问答会参考医疗报告": "Create the \"Health Management\" workspace so the assistant can refer to your medical reports when answering questions.",
 			"已登记工作区": "Registered workspace",
 			"新建工作区": "Create workspace",
 			"删除工作区": "Delete workspace",
@@ -18417,7 +18417,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}
 			const retry = error === "bindingChanged" ? onBindingChanged : error === "workspaceChanged" || error && workspace === void 0 ? reload : void 0;
 			const deleteTitle = t(`删除工作区`);
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, workspace && /* @__PURE__ */ react$1.default.createElement("p", null, t(`已登记工作区`), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, workspace.title)), workspace === null && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`登记后可在 DSH 工作区内使用健康管理技能。`)), busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), workspace === void 0 && !error && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取工作区登记…`) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, workspace && /* @__PURE__ */ react$1.default.createElement("p", null, t(`已登记工作区`), " · ", /* @__PURE__ */ react$1.default.createElement("strong", null, workspace.title)), workspace === null && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`创建"健康管理"工作区，问答会参考医疗报告`)), busy && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(busy) }), workspace === void 0 && !error && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取工作区登记…`) }), error && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: error,
 				retry
 			}), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, workspace === null && /* @__PURE__ */ react$1.default.createElement(button_default, {
