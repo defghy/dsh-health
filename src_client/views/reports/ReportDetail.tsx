@@ -93,18 +93,6 @@ export function ReportDetail({ report, close }: { report: HealthReport; close: (
 
 const css = `
   .health-wrap > .health-panel {
-    /* 将详情弹层限制在健康面板内。 */
-    .adm-popup:has(.report-detail) {
-      position: absolute;
-      inset: 0;
-      contain: layout;
-      overflow: clip;
-      touch-action: auto !important;
-
-      .adm-popup-body { width: 100%; height: 100%; }
-    }
-    &:has(.report-detail) .health-main { overflow: hidden; }
-
     .report-detail {
       box-sizing: border-box;
       height: 100%;

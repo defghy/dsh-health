@@ -1,17 +1,8 @@
 import { createContext, useContext } from 'react'
-import type { ClientContext } from './types'
-import type { Translate } from './components/Controls'
+import type { ClientContext, PanelProps } from './types'
 
-export type SessionNavigation = {
-  /** Whether the Session is still part of the Client catalog. */
-  has: (sessionId: string) => boolean
-  open: (sessionId: string) => void
-}
-
-export interface AppContextValue {
+export interface AppContextValue extends PanelProps {
   ctx: ClientContext
-  t: Translate
-  sessionNavigation: SessionNavigation
 }
 
 export const AppContext = createContext<AppContextValue | null>(null)

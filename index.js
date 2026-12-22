@@ -13618,6 +13618,9 @@ function submitMedicalPrompt(ctx, batch, signal) {
 		}]
 	}, signal);
 }
+function archiveMedicalSession(ctx, batch) {
+	return ctx.workspaceRegistry.archiveSession(batch.sessionId).catch((error) => console.warn("[dsh-health] Failed to archive parse session", error));
+}
 function medicalAgent(ctx, batch) {
 	return ctx.agents.get(batch.sessionId);
 }
@@ -13760,7 +13763,10 @@ var MedicalWorker = class {
 		});
 		if (!batch || !this.validBinding()) return false;
 		const outcome = await this.runSession(batch);
-		if (outcome) await this.settle(batch, outcome);
+		if (outcome) {
+			await this.settle(batch, outcome);
+			await archiveMedicalSession(this.ctx, batch);
+		}
 		return true;
 	}
 	async updateBatch(batch, update) {

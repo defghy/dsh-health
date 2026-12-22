@@ -188,6 +188,32 @@ testParsing('only DeepSeek parsing sessions use low reasoning effort', async ({ 
   assert.equal(dsh.session(dsh.prompts[1].sessionId).selection, undefined)
 })
 
+testParsing('completed sessions are archived once and stay in recent batches across restart', async ({ dsh, host, patient }) => {
+  await patient.upload('first.pdf', 'one')
+  await promptCount(dsh, 1)
+  const { sessionId } = dsh.prompts[0]
+  dsh.end(sessionId, 'completed')
+  await eventually(() => dsh.archived.length, count => count === 1, 'session archived')
+  host.restart()
+  await patient.upload('second.pdf', 'two')
+  await promptCount(dsh, 2)
+  assert.deepEqual(dsh.archived, [sessionId])
+  assert.equal((await medicalStatus(host)).batches[0].sessionId, sessionId)
+})
+
+testParsing('an archive failure does not block the next batch', async ({ dsh, host, patient }) => {
+  const error = new Error('Session still active')
+  vi.spyOn(host.registry, 'archiveSession').mockRejectedValueOnce(error)
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  await patient.upload('first.pdf', 'one')
+  await promptCount(dsh, 1)
+  await patient.upload('second.pdf', 'two')
+  dsh.end(dsh.prompts[0].sessionId, 'completed')
+  await promptCount(dsh, 2)
+  assert.equal((await medicalStatus(host)).batches[0].state, 'completed')
+  assert.ok(warning.mock.calls.some(args => args.includes(error)))
+})
+
 testParsing('medical queue uses FIFO batches of 50 and the patient selected at each start', async ({ dsh, host, repository }) => {
   await host.post('patients', { action: 'add', key: 'bob', name: 'Bob', operationId: 'add-bob' })
   await host.post('patients', { action: 'select', key: 'alice' })
@@ -240,6 +266,7 @@ testParsing('medical queue waits for child work and the parent follow-up turn', 
   }
   dsh.end(sessionId, 'completed')
   await waiting.promise
+  assert.deepEqual(dsh.archived, [])
   assert.equal((await medicalStatus(host)).batches[0].state, 'running')
   assert.equal(dsh.prompts.length, 1)
 
@@ -258,6 +285,7 @@ testParsing('medical queue waits for child work and the parent follow-up turn', 
   assert.equal(dsh.prompts.length, 1)
   dsh.end(sessionId, 'aborted', 2)
   await promptCount(dsh, 2)
+  assert.deepEqual(dsh.archived, [sessionId])
   assert.equal((await medicalStatus(host)).batches[0].state, 'interrupted')
 })
 

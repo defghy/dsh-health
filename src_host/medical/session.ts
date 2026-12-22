@@ -82,6 +82,11 @@ export function submitMedicalPrompt(ctx: Context, batch: MedicalBatch, signal: A
   }, signal)
 }
 
+export function archiveMedicalSession(ctx: Context, batch: MedicalBatch) {
+  return ctx.workspaceRegistry.archiveSession(batch.sessionId as SessionId)
+    .catch(error => console.warn('[dsh-health] Failed to archive parse session', error))
+}
+
 export function medicalAgent(ctx: Context, batch: MedicalBatch) {
   return ctx.agents.get(batch.sessionId as SessionId)
 }

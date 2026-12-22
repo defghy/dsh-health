@@ -12,7 +12,7 @@ import type { GitHubRepository } from '@host/types'
 import { isMissing } from '@host/utils/paths'
 import { activeMedicalBatch, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
-import { createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
+import { archiveMedicalSession, createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
 
 let worker: MedicalWorker | undefined
 let retiring: Promise<void> | undefined
@@ -163,7 +163,10 @@ class MedicalWorker {
     if (!batch || !this.validBinding()) return false
 
     const outcome = await this.runSession(batch)
-    if (outcome) await this.settle(batch, outcome)
+    if (outcome) {
+      await this.settle(batch, outcome)
+      await archiveMedicalSession(this.ctx, batch)
+    }
     return true
   }
 

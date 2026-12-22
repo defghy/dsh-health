@@ -2,10 +2,10 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { unstableSetRender } from 'antd-mobile'
 import type { ClientContext } from './types'
-import { AppContext, type SessionNavigation } from './global'
+import { AppContext } from './global'
 import { HealthPanel } from './HealthPanel'
 import { dictionaries } from './messages'
-import { installParseSessionFilter } from './sessions'
+import { ParseConversation } from './views/upload-med/ParseConversation'
 import eruda from 'eruda'
 
 eruda.init()
@@ -32,30 +32,25 @@ function HealthIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-export const inject = ['slots', 'locale', 'sessions', 'workspaces', 'uiWorkspace']
+export const inject = ['slots', 'locale', 'sessions']
 
 export function apply(ctx: ClientContext) {
   ctx.effect(() => ctx.locale.register(locale, dictionaries), 'health: dictionaries')
   const t = ctx.locale.bind(locale)
-  const parseSessions = installParseSessionFilter(ctx.sessions, ctx.workspaces)
-  ctx.effect(() => () => parseSessions.dispose(), 'health: parse session filter')
-  const sessionNavigation: SessionNavigation = {
-    has: sessionId => parseSessions.has(sessionId),
-    open: (sessionId) => {
-      parseSessions.reveal(sessionId)
-      ctx.uiWorkspace.openSession(sessionId)
-    },
-  }
+  ctx.slots.inject('health.conversation', () =>
+    ctx.slots.register({ name: 'health.conversation' }, ParseConversation)
+  )
 
   ctx.slots.inject('main', () =>
     ctx.slots.register(
       {
         name: 'main',
         key: panelId,
+        children: { 'health.conversation': { kind: 'single', scope: 'session' } },
         locale,
       },
-      ({ t }) => (
-        <AppContext value={{ ctx, t, sessionNavigation }}>
+      ({ t, SessionProvider, renderSlot }) => (
+        <AppContext value={{ ctx, t, SessionProvider, renderSlot }}>
           <HealthPanel />
         </AppContext>
       )
