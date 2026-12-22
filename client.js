@@ -17464,8 +17464,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"继续": "Continue",
 			"正在验证 PAT…": "Verifying PAT…",
 			"已授权": "Authorized",
-			"没有 PAT？去 GitHub 创建": "Don’t have a PAT? Create one on GitHub",
-			"请使用 GitHub 私有仓库保存医疗资料。PAT 保存在本机。": "Use a private GitHub repository to store your medical records. Your PAT is stored locally.",
+			"没有PAT？去 Github 创建": "Don’t have a PAT? Create one on GitHub",
+			"医疗资料保存在你自己私有 Github 项目。PAT 保存在本机。": "Your medical records are stored in your own private GitHub repository. Your PAT is stored locally.",
 			"请输入个人访问令牌。": "Enter a personal access token.",
 			"PAT 无效或已过期，请检查后重新输入。": "The PAT is invalid or expired. Check it and try again.",
 			"GitHub 拒绝了请求或触发限流。请检查令牌设置或稍后重试。": "GitHub denied or rate-limited the request. Check the token or try again later.",
@@ -18351,7 +18351,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					href: "https://github.com/settings/personal-access-tokens/new",
 					target: "_blank",
 					rel: "noreferrer"
-				}, t(`没有 PAT？去 GitHub 创建`)))
+				}, t(`没有PAT？去 Github 创建`)))
 			}, /* @__PURE__ */ react$1.default.createElement(form_default.Item, {
 				name: "pat",
 				label: t(`GitHub 个人访问令牌（PAT）`),
@@ -18360,7 +18360,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					whitespace: true,
 					message: t(`请输入个人访问令牌。`)
 				}],
-				description: /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`请使用 GitHub 私有仓库保存医疗资料。PAT 保存在本机。`))
+				description: /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`医疗资料保存在你自己私有 Github 项目。PAT 保存在本机。`))
 			}, /* @__PURE__ */ react$1.default.createElement(input_default, {
 				className: "health-input",
 				name: "pat",
