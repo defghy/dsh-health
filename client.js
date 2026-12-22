@@ -20228,12 +20228,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
       }
 
       .report-title {
-        display: flex;
-        align-items: center;
+        display: block;
         max-height: 4em;
         overflow-y: auto;
 
-        .adm-tag { float: left; margin: 2px 8px 0 0; }
+        .adm-tag { float: left; margin: 4px 8px 0 0; }
       }
       h2 { max-height: none; overflow: visible; }
 
