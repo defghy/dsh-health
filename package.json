@@ -1,6 +1,6 @@
 {
   "name": "@yuhufe/dsh-health",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Collect and manage medical reports in DeepSeek Harness to support diagnosis.",
   "author": "defghy",
   "license": "MIT",

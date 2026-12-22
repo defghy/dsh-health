@@ -63,7 +63,7 @@ export function WorkspaceStep({ onDone, onBindingChanged }: {
   return (
     <>
       {workspace && <p>{t(`已登记工作区`)} · <strong>{workspace.title}</strong></p>}
-      {workspace === null && <p className="health-muted">{t(`登记后可在 DSH 工作区内使用健康管理技能。`)}</p>}
+      {workspace === null && <p className="health-muted">{t(`创建"健康管理"工作区，问答会参考医疗报告`)}</p>}
       {busy && <Progress label={t(busy)} />}
       {workspace === undefined && !error && <Progress label={t(`正在读取工作区登记…`)} />}
       {error && <RequestError message={error} retry={retry} />}
