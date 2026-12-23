@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { inject, test as base, vi } from 'vitest'
+import { git } from './helpers/git.mjs'
 import { createGithub } from './helpers/github.mjs'
 import { createHost, uploadReport } from './helpers/host.mjs'
 import { mockMedicalDsh } from './helpers/dsh.mjs'
@@ -35,6 +36,7 @@ ln -s "$HEALTH_TEST_SHARP" node_modules/sharp
     vi.stubEnv('HEALTH_TEST_SHARP', join(process.cwd(), 'node_modules/sharp'))
     vi.stubEnv('PATH', root + ':' + process.env.PATH)
     const host = createHost(join(root, 'profile'), dsh)
+    host.remotePath = github.remotePath
     try {
       await use(host)
     } finally {
@@ -71,21 +73,19 @@ export async function readSyncEvent(reader) {
   return JSON.parse(frame.split('\n')[1].slice(6))
 }
 
-// 推送将等待和空闲都显示为 idle，队列测试还要核对持久化批次。
-export async function syncState(host, bindingId, state) {
-  // 等待启动和绑定任务退出仓库队列，再检查磁盘中的批次。
+// 空闲快照可能早于后台任务，完成时还要确认工作区干净且两端一致。
+export async function syncState(host, state, error) {
   await host.post('github/repo', { action: 'status' })
   return eventually(async () => {
     const response = await fetch('api/dsh-health/client/push')
     const reader = response.body.getReader()
     const status = await readSyncEvent(reader)
     await reader.cancel()
-    if (status.status !== 'idle') return status
-    const file = join(host.local, '.git', 'dsh-health', 'sync.json')
-    const saved = await readFile(file, 'utf8').then(JSON.parse).catch(error => {
-      if (error.code !== 'ENOENT') throw error
-    })
-    if (saved?.bindingId === bindingId && (saved.pending || saved.active)) return { status: 'pending' }
+    if (state === 'idle' && status.status === 'idle') {
+      if (git(host.local, 'status', '--porcelain') || git(host.local, 'rev-parse', 'HEAD') !== git(host.remotePath, 'rev-parse', 'main')) {
+        return { status: 'pending' }
+      }
+    }
     return status
-  }, value => value.status === state, state)
+  }, value => value.status === state && (!error || value.error === error), state)
 }

@@ -15,7 +15,7 @@ export function useConnectPush() {
     source.addEventListener(SYNC_STATUS_EVENT, event => publish(SYNC_STATUS_EVENT, JSON.parse(event.data)))
     source.onerror = () => {
       const status = latest[SYNC_STATUS_EVENT]?.status
-      if (status === 'commit' || status === 'push') publish(SYNC_STATUS_EVENT, { status: 'idle' })
+      if (status === 'commit' || status === 'pull' || status === 'push') publish(SYNC_STATUS_EVENT, { status: 'idle' })
     }
     return () => {
       source.close()

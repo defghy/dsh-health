@@ -17296,8 +17296,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			workspaceDeleteFailed: "无法删除工作区登记，请重试。",
 			workspaceChanged: "工作区登记已变更，请重新读取。",
 			cleanupRequired: "请先清理上次解绑留下的本地目录。",
-			syncRetryFailed: "无法重试同步。",
-			syncStorageFailed: "无法读取或保存同步状态。请检查本地目录后重试。",
+			syncStorageFailed: "无法启动同步，请检查本地仓库后重试。",
 			syncCommitFailed: "本地变更已保留，Git 提交失败。",
 			syncPushFailed: "本地变更已保留，GitHub 推送失败。请检查网络后重试。",
 			syncConflict: "同步遇到 Git 分支或暂存区冲突，本地变更已保留。"
@@ -17519,8 +17518,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"正在提交本地变更…": "Committing local changes…",
 			"正在拉取远程数据": "Pulling remote data",
 			"正在推送到 GitHub…": "Pushing to GitHub…",
-			"无法重试同步。": "Could not retry sync.",
-			"无法读取或保存同步状态。请检查本地目录后重试。": "Could not read or save sync state. Check the local folder and try again.",
+			"无法启动同步，请检查本地仓库后重试。": "Could not start sync. Check the local repository and try again.",
 			"本地变更已保留，Git 提交失败。": "The Git commit failed. Local changes are still available.",
 			"本地变更已保留，GitHub 推送失败。请检查网络后重试。": "The GitHub push failed. Local changes are still available. Check your connection and try again.",
 			"同步遇到 Git 分支或暂存区冲突，本地变更已保留。": "A Git branch or index conflict prevented syncing. Local changes are still available.",
@@ -17617,7 +17615,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				source.addEventListener(SYNC_STATUS_EVENT, (event) => publish(SYNC_STATUS_EVENT, JSON.parse(event.data)));
 				source.onerror = () => {
 					const status = latest[SYNC_STATUS_EVENT]?.status;
-					if (status === "commit" || status === "push") publish(SYNC_STATUS_EVENT, { status: "idle" });
+					if (status === "commit" || status === "pull" || status === "push") publish(SYNC_STATUS_EVENT, { status: "idle" });
 				};
 				return () => {
 					source.close();
@@ -17633,84 +17631,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				if (latest[event]) callback(latest[event]);
 				return () => events.removeEventListener(event, handle);
 			}, [event]);
-		}
-		// node_modules/.pnpm/es-toolkit@1.54.0/node_modules/es-toolkit/dist/function/throttle.mjs
-		/**
-		* Creates a throttled function that only invokes the provided function at most once
-		* per every `throttleMs` milliseconds.
-		*
-		* If you keep calling it, the first call runs right away, and after that the function runs at a steady
-		* pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop
-		* calling, the last call isn't dropped. It runs within `throttleMs` milliseconds.
-		*
-		* @template F - The type of function.
-		* @param func - The function to throttle.
-		* @param throttleMs - The number of milliseconds to throttle executions to.
-		* @returns A new throttled function that accepts the same parameters as the original function.
-		*
-		* @example
-		* const throttledFunction = throttle(() => {
-		*   console.log('Function executed');
-		* }, 1000);
-		*
-		* // Will log 'Function executed' immediately
-		* throttledFunction();
-		*
-		* // Will log 'Function executed' after 1 second
-		* throttledFunction();
-		*/
-		function throttle(func, throttleMs, { signal, edges = ["leading", "trailing"] } = {}) {
-			const leading = edges.includes("leading");
-			const trailing = edges.includes("trailing");
-			let pendingThis = void 0;
-			let pendingArgs = null;
-			let timeoutId = null;
-			const openWindow = () => {
-				if (timeoutId !== null) clearTimeout(timeoutId);
-				timeoutId = setTimeout(onWindowEnd, throttleMs);
-			};
-			const invoke = (thisArg, args) => {
-				openWindow();
-				func.apply(thisArg, args);
-			};
-			const flush = () => {
-				if (pendingArgs === null) return;
-				const thisArg = pendingThis;
-				const args = pendingArgs;
-				pendingThis = void 0;
-				pendingArgs = null;
-				invoke(thisArg, args);
-			};
-			const onWindowEnd = () => {
-				timeoutId = null;
-				flush();
-			};
-			const cancel = () => {
-				if (timeoutId !== null) {
-					clearTimeout(timeoutId);
-					timeoutId = null;
-				}
-				pendingThis = void 0;
-				pendingArgs = null;
-			};
-			const throttled = function(...args) {
-				if (signal?.aborted) return;
-				if (timeoutId === null) {
-					if (leading) {
-						invoke(this, args);
-						return;
-					}
-					openWindow();
-				}
-				if (trailing) {
-					pendingThis = this;
-					pendingArgs = args;
-				}
-			};
-			throttled.cancel = cancel;
-			throttled.flush = flush;
-			signal?.addEventListener("abort", cancel, { once: true });
-			return throttled;
 		}
 		// node_modules/.pnpm/zustand@5.1.0_@types+react@19.3.4_react@19.3.1_use-sync-external-store@1.7.0_react@19.3.1_/node_modules/zustand/esm/vanilla.mjs
 		var createStoreImpl = (createState) => {
@@ -17858,15 +17778,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				operationId
 			});
 		}
-		function reqCheckPull() {
-			return postJson("sync?action=checkPull");
-		}
-		function reqPull() {
-			return postJson("sync?action=pull");
-		}
-		/** 重试 Git 同步。 */
-		function reqRetrySync() {
-			return postJson("sync?action=retry");
+		function reqSync() {
+			return postJson("sync");
 		}
 		function reqMedicalStatus() {
 			return postJson("medical?action=status");
@@ -18131,64 +18044,32 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const { t } = useApp();
 			const [sync, setSync] = (0, react$1.useState)({ status: "idle" });
 			const [error, setError] = (0, react$1.useState)();
-			const [pulling, setPulling] = (0, react$1.useState)(false);
-			const [pullError, setPullError] = (0, react$1.useState)();
-			const pullNow = (0, react$1.useRef)(() => {});
 			const [retrying, setRetrying] = (0, react$1.useState)(false);
 			usePush(SYNC_STATUS_EVENT, (next) => {
 				setError(void 0);
 				setSync(next);
+				if (next.status === "idle" && next.updated) loadPatients();
 			});
 			(0, react$1.useEffect)(() => {
-				let active = true;
-				const pull = throttle(async () => {
-					try {
-						const check = await reqCheckPull();
-						if (!active) return;
-						if (check.ok === false) {
-							setPullError(check.error === "bindingChanged" ? void 0 : check.error);
-							return;
-						}
-						setPullError(void 0);
-						if (!check.needsPull) return;
-						setPulling(true);
-						const result = await reqPull();
-						if (!active) return;
-						if (result.ok === false) setPullError(result.error === "bindingChanged" ? void 0 : result.error);
-						else if (result.updated) loadPatients();
-					} catch {
-						if (active) setPullError("repoDownloadFailed");
-					} finally {
-						if (active) {
-							setPulling(false);
-							pull();
-						}
-					}
-				}, 6e4);
-				pullNow.current = pull.flush;
-				pull();
-				return () => {
-					active = false;
-					pull.cancel();
-				};
+				triggerSync();
 			}, []);
-			async function retry() {
+			async function triggerSync() {
 				setRetrying(true);
 				setError(void 0);
 				try {
-					const result = await reqRetrySync();
-					if (result.ok === false) setError(result.error);
+					const result = await reqSync();
+					if (result.ok === false && result.error !== "bindingChanged") setError(result.error);
 				} catch {
-					setError("syncRetryFailed");
+					setError("syncStorageFailed");
 				} finally {
 					setRetrying(false);
 				}
 			}
-			if (!pulling && !error && !pullError && sync.status === "idle") return null;
-			const syncing = sync.status === "commit" || sync.status === "push";
-			const failure = pulling ? void 0 : error ?? (sync.status === "error" ? sync.error : pullError);
-			const label = t(pulling ? "正在拉取远程数据" : failure ? errorMessages[failure] : sync.status === "commit" ? "正在提交本地变更…" : "正在推送到 GitHub…");
-			const retryAction = error || sync.status === "error" ? retrying ? void 0 : retry : pullNow.current;
+			if (!error && sync.status === "idle") return null;
+			const syncing = sync.status === "commit" || sync.status === "pull" || sync.status === "push";
+			const failure = error ?? (sync.status === "error" ? sync.error : void 0);
+			const label = t(failure ? errorMessages[failure] : sync.status === "pull" ? "正在拉取远程数据" : sync.status === "commit" ? "正在提交本地变更…" : "正在推送到 GitHub…");
+			const retryAction = retrying ? void 0 : triggerSync;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
 				trigger: "click",
 				placement: "top-end",
@@ -18202,7 +18083,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				block: true,
 				className: "health-sync-trigger",
 				"aria-label": label,
-				"aria-busy": pulling || syncing
+				"aria-busy": syncing
 			}, /* @__PURE__ */ react$1.default.createElement("svg", {
 				width: "24",
 				height: "24",

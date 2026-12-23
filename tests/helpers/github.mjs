@@ -8,7 +8,6 @@ import { basename, join } from 'node:path'
 import { http } from 'msw'
 import { setupServer } from 'msw/node'
 import { vi } from 'vitest'
-import { git } from './git.mjs'
 
 // 在 MSW 启动前保存原始请求函数，仅用于访问本地 Git 服务。
 const localRequest = request
@@ -46,15 +45,6 @@ export async function createGithub(root, { root: templates, port }, template) {
       creates++
       await copy('empty')
       return info()
-    }),
-    http.get(repository + '/compare/:refs', ({ params }) => {
-      const [candidate, tip] = params.refs.split('...')
-      try {
-        git(remotePath, 'merge-base', '--is-ancestor', candidate, tip)
-        return Response.json({ status: 'ahead' })
-      } catch {
-        return error(404)
-      }
     }),
   )
   return {

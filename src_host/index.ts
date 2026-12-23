@@ -30,9 +30,8 @@ async function resumeBinding() {
     if (!result.ok || !result.user) return
     const binding = await getBinding()
     if (binding) {
-      const worker = await repositorySync(binding)
+      await repositorySync(binding)
       await installSkills(binding.localProjectPath)
-        .then(paths => worker.enqueueChangedFiles(paths))
         .catch(error => console.warn('[dsh-health] Skill update failed', error))
       await resumePatientWrite(binding)
       wakeMedicalQueue(binding)
