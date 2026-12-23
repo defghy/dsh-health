@@ -3,6 +3,7 @@ import { Link, MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNa
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '@host/types'
 import { activateKeyboardAction } from './components/Controls'
+import { useConnectPush } from './api-push'
 import { setAppEl, useApp } from './global'
 import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'
@@ -25,6 +26,7 @@ const tabs = [
 
 /** 健康管理面板入口，挂载页面路由和共享布局。 */
 export function HealthPanel() {
+  useConnectPush()
   return (
     <MemoryRouter initialEntries={initialEntries}>
       <div className="health-wrap">

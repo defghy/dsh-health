@@ -11948,7 +11948,7 @@ async function request({ onProgress, url, method = "GET", headers = {}, agent, f
 		body
 	};
 	for (let redirects = 0;; redirects++) {
-		const res = await send({
+		const res = await send$1({
 			...options,
 			...next,
 			agent,
@@ -11983,7 +11983,7 @@ function redirectRequest(previous, statusCode, location) {
 		body
 	};
 }
-function send(options) {
+function send$1(options) {
 	return new Promise((resolve, reject) => {
 		(0, import_simple_get.default)({
 			...options,
@@ -13122,12 +13122,81 @@ async function repositoryStatePath(dir, file) {
 	if (!(await lstat(state)).isDirectory()) throw new Error("Invalid Health state directory");
 	return join(state, file);
 }
+// src_host/templates/repo/types/health.ts
+var ReportType = {
+	lab: "lab",
+	exam: "exam",
+	record: "record",
+	prescription: "prescription"
+};
+// src_host/types.ts
+var SYNC_STATUS_EVENT = "/push/github/syncStatus";
+// src_host/api-push.ts
+var clients = /* @__PURE__ */ new Set();
+var encoder = new TextEncoder();
+var latest = { [SYNC_STATUS_EVENT]: { status: "idle" } };
+function send(client, frame) {
+	try {
+		client.enqueue(frame);
+	} catch {
+		clients.delete(client);
+	}
+}
+function encode(event, data) {
+	return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+}
+function pushClient(event, data) {
+	latest[event] = data;
+	if (!clients.size) return;
+	const frame = encode(event, data);
+	for (const client of clients) send(client, frame);
+}
+async function connect(request) {
+	let client;
+	const stream = new ReadableStream({
+		start(controller) {
+			client = controller;
+			clients.add(client);
+			request.signal.addEventListener("abort", () => {
+				if (clients.delete(client)) client.close();
+			}, { once: true });
+			for (const event of Object.keys(latest)) send(client, encode(event, latest[event]));
+		},
+		cancel() {
+			clients.delete(client);
+		}
+	});
+	return new Response(stream, { headers: {
+		"Content-Type": "text/event-stream",
+		"Cache-Control": "no-cache",
+		"X-Accel-Buffering": "no"
+	} });
+}
+onInitCtx((ctx) => {
+	ctx.effect(() => {
+		const unregister = ctx.connection.fetch.register({
+			path: "/api/dsh-health/client/push",
+			methods: ["GET"],
+			requestBody: "buffered",
+			fetch: connect
+		});
+		return () => {
+			unregister();
+			for (const client of clients) client.close();
+			clients.clear();
+			latest[SYNC_STATUS_EVENT] = { status: "idle" };
+		};
+	}, "health: client push");
+});
 // src_host/utils/wait-time.ts
 function waitTime(time = 100) {
 	return new Promise((r) => setTimeout(r, time));
 }
 // src_host/utils/repository-sync.ts
 var interval = 2e4;
+function pushStatus(data) {
+	pushClient(SYNC_STATUS_EVENT, data);
+}
 var worker$1;
 async function sync(repository, medicalBatchId) {
 	await (await repositorySync(repository)).enqueue(medicalBatchId);
@@ -13143,6 +13212,7 @@ async function repositorySync(repository) {
 async function stopRepositorySync() {
 	const current = worker$1;
 	worker$1 = void 0;
+	if (current) pushStatus({ status: "idle" });
 	await current?.stop();
 }
 var RepositorySync = class {
@@ -13153,6 +13223,10 @@ var RepositorySync = class {
 		this.sendQueue = new PQueue({ concurrency: 1 });
 		this.writes = new PQueue({ concurrency: 1 });
 		this.controller = new AbortController();
+		pushStatus(state.error ? {
+			status: "error",
+			error: state.error
+		} : { status: "idle" });
 		this.sendQueue.add(() => waitTime(0));
 		this.queueSend();
 	}
@@ -13197,7 +13271,6 @@ var RepositorySync = class {
 			await this.save(() => ({ error: void 0 }));
 			this.queueSend();
 		}
-		return this.status();
 	}
 	async stop() {
 		this.controller.abort();
@@ -13219,6 +13292,7 @@ var RepositorySync = class {
 				...patch(this.state)
 			};
 			await writeAtomic(this.path, JSON.stringify(next));
+			if (this.state.error && !next.error) pushStatus({ status: "idle" });
 			this.state = next;
 		});
 	}
@@ -13237,9 +13311,11 @@ var RepositorySync = class {
 				pending: state.active ? state.pending : void 0
 			}));
 			phase = "syncCommitFailed";
+			pushStatus({ status: "commit" });
 			await this.prepare();
 			if (this.controller.signal.aborted) return;
 			phase = "syncPushFailed";
+			pushStatus({ status: "push" });
 			await this.send();
 			if (this.controller.signal.aborted) return;
 			phase = "syncStorageFailed";
@@ -13253,6 +13329,10 @@ var RepositorySync = class {
 			});
 		} finally {
 			this.running = void 0;
+			if (!this.controller.signal.aborted) pushStatus(this.state.error ? {
+				status: "error",
+				error: this.state.error
+			} : { status: "idle" });
 		}
 	}
 	async prepare() {
@@ -14752,17 +14832,8 @@ onInitCtx((ctx) => {
 });
 // src_host/routes/sync/retry.ts
 async function retrySync(repository) {
-	return {
-		ok: true,
-		status: await (await repositorySync(repository)).retry()
-	};
-}
-// src_host/routes/sync/status.ts
-async function getSyncStatus(repository) {
-	return {
-		ok: true,
-		status: (await repositorySync(repository)).status()
-	};
+	await (await repositorySync(repository)).retry();
+	return { ok: true };
 }
 // src_host/routes/sync/index.ts
 async function pullRepository(action) {
@@ -14805,11 +14876,11 @@ async function handleSync(request) {
 	const result = await repoQueue.add(async () => {
 		try {
 			const repository = await getBinding();
-			if (!repository || !payload || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
+			if (!repository || payload?.action !== "retry" || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
 				ok: false,
 				error: "bindingChanged"
 			};
-			return payload.action === "retry" ? await retrySync(repository) : await getSyncStatus(repository);
+			return await retrySync(repository);
 		} catch (error) {
 			return hostFailure("syncStorageFailed", error);
 		}
@@ -14824,13 +14895,6 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
-// src_host/templates/repo/types/health.ts
-var ReportType = {
-	lab: "lab",
-	exam: "exam",
-	record: "record",
-	prescription: "prescription"
-};
 // src_host/routes/medical/reports.ts
 async function readReports(root, patientKey) {
 	const users = join(root, "users");

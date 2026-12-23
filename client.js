@@ -17296,7 +17296,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			workspaceDeleteFailed: "无法删除工作区登记，请重试。",
 			workspaceChanged: "工作区登记已变更，请重新读取。",
 			cleanupRequired: "请先清理上次解绑留下的本地目录。",
-			syncReadFailed: "无法获取同步状态。",
+			syncRetryFailed: "无法重试同步。",
 			syncStorageFailed: "无法读取或保存同步状态。请检查本地目录后重试。",
 			syncCommitFailed: "本地变更已保留，Git 提交失败。",
 			syncPushFailed: "本地变更已保留，GitHub 推送失败。请检查网络后重试。",
@@ -17516,10 +17516,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"请先清理上次解绑留下的本地目录。": "Finish cleaning up the local folder from the previous binding.",
 			"重试本地清理": "Retry local cleanup",
 			"正在清理本地仓库…": "Cleaning up the local repository…",
-			"本地变更等待同步到 GitHub": "Local changes are waiting to sync to GitHub",
+			"正在提交本地变更…": "Committing local changes…",
 			"正在拉取远程数据": "Pulling remote data",
-			"正在同步到 GitHub…": "Syncing to GitHub…",
-			"无法获取同步状态。": "Could not read sync status.",
+			"正在推送到 GitHub…": "Pushing to GitHub…",
+			"无法重试同步。": "Could not retry sync.",
 			"无法读取或保存同步状态。请检查本地目录后重试。": "Could not read or save sync state. Check the local folder and try again.",
 			"本地变更已保留，Git 提交失败。": "The Git commit failed. Local changes are still available.",
 			"本地变更已保留，GitHub 推送失败。请检查网络后重试。": "The GitHub push failed. Local changes are still available. Check your connection and try again.",
@@ -17594,6 +17594,45 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				className: "health-loading-indicator",
 				"aria-hidden": "true"
 			}));
+		}
+		// src_host/templates/repo/types/health.ts
+		var ReportType = {
+			lab: "lab",
+			exam: "exam",
+			record: "record",
+			prescription: "prescription"
+		};
+		// src_host/types.ts
+		var SYNC_STATUS_EVENT = "/push/github/syncStatus";
+		// src_client/api-push.ts
+		var events = new EventTarget();
+		var latest = {};
+		function publish(event, data) {
+			latest[event] = data;
+			events.dispatchEvent(new CustomEvent(event, { detail: data }));
+		}
+		function useConnectPush() {
+			(0, react$1.useEffect)(() => {
+				const source = new EventSource("api/dsh-health/client/push");
+				source.addEventListener(SYNC_STATUS_EVENT, (event) => publish(SYNC_STATUS_EVENT, JSON.parse(event.data)));
+				source.onerror = () => {
+					const status = latest[SYNC_STATUS_EVENT]?.status;
+					if (status === "commit" || status === "push") publish(SYNC_STATUS_EVENT, { status: "idle" });
+				};
+				return () => {
+					source.close();
+					delete latest[SYNC_STATUS_EVENT];
+				};
+			}, []);
+		}
+		function usePush(event, listener) {
+			const callback = (0, react$1.useEffectEvent)(listener);
+			(0, react$1.useEffect)(() => {
+				const handle = (message) => callback(message.detail);
+				events.addEventListener(event, handle);
+				if (latest[event]) callback(latest[event]);
+				return () => events.removeEventListener(event, handle);
+			}, [event]);
 		}
 		// node_modules/.pnpm/es-toolkit@1.54.0/node_modules/es-toolkit/dist/function/throttle.mjs
 		/**
@@ -17818,10 +17857,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				key,
 				operationId
 			});
-		}
-		/** 查询 Git 同步状态。 */
-		function reqSyncStatus() {
-			return postJson("sync?action=status");
 		}
 		function reqCheckPull() {
 			return postJson("sync?action=checkPull");
@@ -18094,32 +18129,18 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		// src_client/components/SyncFeedback.tsx
 		function SyncFeedback() {
 			const { t } = useApp();
-			const [status, setStatus] = (0, react$1.useState)();
+			const [sync, setSync] = (0, react$1.useState)({ status: "idle" });
 			const [error, setError] = (0, react$1.useState)();
 			const [pulling, setPulling] = (0, react$1.useState)(false);
 			const [pullError, setPullError] = (0, react$1.useState)();
 			const pullNow = (0, react$1.useRef)(() => {});
 			const [retrying, setRetrying] = (0, react$1.useState)(false);
-			const freshness = (0, react$1.useRef)(0);
-			const pollNow = (0, react$1.useRef)(() => {});
+			usePush(SYNC_STATUS_EVENT, (next) => {
+				setError(void 0);
+				setSync(next);
+			});
 			(0, react$1.useEffect)(() => {
 				let active = true;
-				const refresh = throttle(async () => {
-					const stamp = freshness.current;
-					try {
-						const result = await reqSyncStatus();
-						if (!active || stamp !== freshness.current) return;
-						if (result.ok === false) setError(result.error === "bindingChanged" ? void 0 : result.error);
-						else {
-							setError(void 0);
-							setStatus(result.status);
-						}
-					} catch {
-						if (active && stamp === freshness.current) setError("syncReadFailed");
-					} finally {
-						if (active) refresh();
-					}
-				}, 2e3);
 				const pull = throttle(async () => {
 					try {
 						const check = await reqCheckPull();
@@ -18144,36 +18165,30 @@ import(${JSON.stringify(manifest.entry.module)});`;
 						}
 					}
 				}, 6e4);
-				pollNow.current = refresh.flush;
 				pullNow.current = pull.flush;
-				refresh();
 				pull();
 				return () => {
 					active = false;
-					refresh.cancel();
 					pull.cancel();
 				};
 			}, []);
 			async function retry() {
 				setRetrying(true);
+				setError(void 0);
 				try {
 					const result = await reqRetrySync();
-					freshness.current += 1;
 					if (result.ok === false) setError(result.error);
-					else {
-						setError(void 0);
-						setStatus(result.status);
-					}
 				} catch {
-					setError("syncReadFailed");
+					setError("syncRetryFailed");
 				} finally {
 					setRetrying(false);
 				}
 			}
-			if (!pulling && !error && !pullError && (!status || status.state === "idle")) return null;
-			const failure = pulling ? void 0 : error ?? (status?.state === "failed" ? status.error : pullError);
-			const label = t(pulling ? "正在拉取远程数据" : failure ? errorMessages[failure] : status?.state === "running" ? "正在同步到 GitHub…" : "本地变更等待同步到 GitHub");
-			const retryAction = error ? pollNow.current : status?.state === "failed" ? retrying ? void 0 : retry : pullNow.current;
+			if (!pulling && !error && !pullError && sync.status === "idle") return null;
+			const syncing = sync.status === "commit" || sync.status === "push";
+			const failure = pulling ? void 0 : error ?? (sync.status === "error" ? sync.error : pullError);
+			const label = t(pulling ? "正在拉取远程数据" : failure ? errorMessages[failure] : sync.status === "commit" ? "正在提交本地变更…" : "正在推送到 GitHub…");
+			const retryAction = error || sync.status === "error" ? retrying ? void 0 : retry : pullNow.current;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
 				trigger: "click",
 				placement: "top-end",
@@ -18187,7 +18202,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				block: true,
 				className: "health-sync-trigger",
 				"aria-label": label,
-				"aria-busy": pulling || status?.state === "running"
+				"aria-busy": pulling || syncing
 			}, /* @__PURE__ */ react$1.default.createElement("svg", {
 				width: "24",
 				height: "24",
@@ -19742,13 +19757,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				onClick: () => select(range())
 			}, title))));
 		}
-		// src_host/templates/repo/types/health.ts
-		var ReportType = {
-			lab: "lab",
-			exam: "exam",
-			record: "record",
-			prescription: "prescription"
-		};
 		// src_client/views/reports/reportModel.ts
 		var reportMeta = {
 			[ReportType.lab]: {
@@ -20833,6 +20841,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		];
 		/** 健康管理面板入口，挂载页面路由和共享布局。 */
 		function HealthPanel() {
+			useConnectPush();
 			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-wrap" }, /* @__PURE__ */ react$1.default.createElement(HealthApp, null)));
 		}
 		function HealthApp() {

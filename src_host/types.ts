@@ -122,12 +122,25 @@ export type SyncStatus =
   | { state: 'idle' | 'pending' | 'running' }
   | { state: 'failed'; error: RepositoryAccessError | 'syncCommitFailed' | 'syncPushFailed' | 'syncConflict' | 'syncStorageFailed' }
 
+export type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
+export type PushSyncStatus =
+  | { status: 'idle' }
+  | { status: 'commit' }
+  | { status: 'push' }
+  | { status: 'error'; error: SyncError }
+
+export const SYNC_STATUS_EVENT = '/push/github/syncStatus'
+
+export interface PushEvents {
+  [SYNC_STATUS_EVENT]: PushSyncStatus
+}
+
 type PullFailure = HostFailure<'bindingChanged' | 'repoDownloadFailed' | 'syncConflict' | RepositoryAccessError>
 export type PullCheckResult = { ok: true; needsPull: boolean } | PullFailure
 export type PullResult = { ok: true; updated: boolean } | PullFailure
 
 export type SyncResult =
-  | { ok: true; status: SyncStatus }
+  | { ok: true }
   | HostFailure<'bindingChanged' | 'syncStorageFailed'>
 
 export type MedicalFileState = 'queued' | 'parsing' | 'succeeded' | 'failed'

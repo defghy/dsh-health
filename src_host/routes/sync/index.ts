@@ -7,7 +7,6 @@ import { activeMedicalBatch, readMedicalQueue } from '@host/medical/queue'
 import type { PullCheckResult, PullResult, SyncResult } from '@host/types'
 import { parseActionRequest } from '@host/routes/utils'
 import { retrySync } from './retry'
-import { getSyncStatus } from './status'
 
 // 远端查询不占用业务队列，有更新时才串行操作本地仓库。
 async function pullRepository(action: 'checkPull' | 'pull'): Promise<PullCheckResult | PullResult> {
@@ -31,17 +30,17 @@ async function pullRepository(action: 'checkPull' | 'pull'): Promise<PullCheckRe
 }
 
 async function handleSync(request: Request) {
-  const payload = await parseActionRequest<{ action: 'status' | 'retry' | 'checkPull' | 'pull'; bindingId?: string }>(request)
+  const payload = await parseActionRequest<{ action: 'retry' | 'checkPull' | 'pull'; bindingId?: string }>(request)
   if (payload?.action === 'checkPull' || payload?.action === 'pull') {
     return Response.json(await pullRepository(payload.action))
   }
   const result = await repoQueue.add(async (): Promise<SyncResult> => {
     try {
       const repository = await getBinding()
-      if (!repository || !payload || (payload.bindingId !== undefined && repository.id !== payload.bindingId)) {
+      if (!repository || payload?.action !== 'retry' || (payload.bindingId !== undefined && repository.id !== payload.bindingId)) {
         return { ok: false, error: 'bindingChanged' }
       }
-      return payload.action === 'retry' ? await retrySync(repository) : await getSyncStatus(repository)
+      return await retrySync(repository)
     } catch (error) {
       return hostFailure('syncStorageFailed', error)
     }

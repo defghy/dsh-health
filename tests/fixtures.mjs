@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { inject, test as base, vi } from 'vitest'
@@ -64,10 +64,28 @@ export async function eventually(fn, matches, label) {
   assert.fail(`${label}: ${JSON.stringify(await fn())}`)
 }
 
+export async function readSyncEvent(reader) {
+  const { value } = await reader.read()
+  const frame = new TextDecoder().decode(value)
+  assert.match(frame, /^event: \/push\/github\/syncStatus\ndata: .*\n\n$/)
+  return JSON.parse(frame.split('\n')[1].slice(6))
+}
+
+// 推送将等待和空闲都显示为 idle，队列测试还要核对持久化批次。
 export async function syncState(host, bindingId, state) {
-  return eventually(
-    () => host.post('sync', { action: 'status', bindingId }),
-    value => value.status?.state === state,
-    state,
-  )
+  // 等待启动和绑定任务退出仓库队列，再检查磁盘中的批次。
+  await host.post('github/repo', { action: 'status' })
+  return eventually(async () => {
+    const response = await fetch('api/dsh-health/client/push')
+    const reader = response.body.getReader()
+    const status = await readSyncEvent(reader)
+    await reader.cancel()
+    if (status.status !== 'idle') return status
+    const file = join(host.local, '.git', 'dsh-health', 'sync.json')
+    const saved = await readFile(file, 'utf8').then(JSON.parse).catch(error => {
+      if (error.code !== 'ENOENT') throw error
+    })
+    if (saved?.bindingId === bindingId && (saved.pending || saved.active)) return { status: 'pending' }
+    return status
+  }, value => value.status === state, state)
 }

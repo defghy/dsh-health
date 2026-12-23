@@ -2,43 +2,28 @@ import React, { useEffect, useRef, useState } from 'react'
 import { throttle } from 'es-toolkit'
 import { loadPatients } from '@client/store/patients'
 import { errorMessages } from '@client/messages'
-import type { SyncStatus } from '@host/types'
+import { usePush } from '@client/api-push'
+import { SYNC_STATUS_EVENT, type PushSyncStatus } from '@host/types'
 import { appEl, useApp } from '@client/global'
-import { reqCheckPull, reqPull, reqRetrySync, reqSyncStatus } from '@client/api'
+import { reqCheckPull, reqPull, reqRetrySync } from '@client/api'
 import { RequestError } from './Controls'
 
 export function SyncFeedback() {
   const { t } = useApp()
-  const [status, setStatus] = useState<SyncStatus>()
+  const [sync, setSync] = useState<PushSyncStatus>({ status: 'idle' })
   const [error, setError] = useState<string>()
   const [pulling, setPulling] = useState(false)
   const [pullError, setPullError] = useState<string>()
   const pullNow = useRef<() => void>(() => {})
   const [retrying, setRetrying] = useState(false)
-  // Bumped when a fresh answer must win over a poll that is already in flight.
-  const freshness = useRef(0)
-  const pollNow = useRef<() => void>(() => {})
+
+  usePush(SYNC_STATUS_EVENT, next => {
+    setError(undefined)
+    setSync(next)
+  })
 
   useEffect(() => {
     let active = true
-    // 请求结束后再预约下一次执行，避免慢请求重叠。
-    const refresh = throttle(async () => {
-      const stamp = freshness.current
-      try {
-        const result = await reqSyncStatus()
-        if (!active || stamp !== freshness.current) return
-        if (result.ok === false) setError(result.error === 'bindingChanged' ? undefined : result.error)
-        else {
-          setError(undefined)
-          setStatus(result.status)
-        }
-      } catch {
-        if (active && stamp === freshness.current) setError('syncReadFailed')
-      } finally {
-        if (active) refresh()
-      }
-    }, 2000)
-
     const pull = throttle(async () => {
       try {
         const check = await reqCheckPull()
@@ -65,43 +50,35 @@ export function SyncFeedback() {
       }
     }, 60_000)
 
-    pollNow.current = refresh.flush
     pullNow.current = pull.flush
-    refresh()
     pull()
     return () => {
       active = false
-      refresh.cancel()
       pull.cancel()
     }
   }, [])
 
   async function retry() {
     setRetrying(true)
+    setError(undefined)
     try {
       const result = await reqRetrySync()
-      freshness.current += 1
       if (result.ok === false) setError(result.error)
-      else {
-        setError(undefined)
-        setStatus(result.status)
-      }
     } catch {
-      setError('syncReadFailed')
+      setError('syncRetryFailed')
     } finally {
       setRetrying(false)
     }
   }
 
-  if (!pulling && !error && !pullError && (!status || status.state === 'idle')) return null
+  if (!pulling && !error && !pullError && sync.status === 'idle') return null
 
-  const failure = pulling ? undefined : error ?? (status?.state === 'failed' ? status.error : pullError)
+  const syncing = sync.status === 'commit' || sync.status === 'push'
+  const failure = pulling ? undefined : error ?? (sync.status === 'error' ? sync.error : pullError)
   const label = t(pulling ? '正在拉取远程数据'
     : failure ? errorMessages[failure]
-    : status?.state === 'running' ? '正在同步到 GitHub…' : '本地变更等待同步到 GitHub')
-  const retryAction = error ? pollNow.current
-    : status?.state === 'failed' ? (retrying ? undefined : retry)
-    : pullNow.current
+    : sync.status === 'commit' ? '正在提交本地变更…' : '正在推送到 GitHub…')
+  const retryAction = error || sync.status === 'error' ? (retrying ? undefined : retry) : pullNow.current
 
   return (
     <>
@@ -112,7 +89,7 @@ export function SyncFeedback() {
           getContainer={() => appEl}
           content={failure ? <RequestError message={failure} retry={retryAction} /> : <span role="status">{label}</span>}
         >
-          <AntButton fill="none" block className="health-sync-trigger" aria-label={label} aria-busy={pulling || status?.state === 'running'}>
+          <AntButton fill="none" block className="health-sync-trigger" aria-label={label} aria-busy={pulling || syncing}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 7v5h-5M4 17v-5h5" />

@@ -3,11 +3,16 @@ import { add, commit, currentBranch, isDescendent, remove, statusMatrix } from '
 import PQueue from 'p-queue'
 import { getRemoteBranchHead, gitAccessError, pullRepository, pushRepository, readBranch, remoteContains, SyncConflict } from '@host/api-github'
 import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
-import type { GitHubRepository, SyncStatus } from '@host/types'
+import { pushClient } from '@host/api-push'
+import { SYNC_STATUS_EVENT, type GitHubRepository, type SyncStatus, type SyncError, type PushSyncStatus } from '@host/types'
 import { waitTime } from './wait-time'
 
 const interval = 20_000
-type SyncError = Extract<SyncStatus, { state: 'failed' }>['error']
+
+function pushStatus(data: PushSyncStatus) {
+  pushClient(SYNC_STATUS_EVENT, data)
+}
+
 type Batch = { due: number }
 interface State {
   bindingId: string
@@ -38,6 +43,7 @@ export async function repositorySync(repository: GitHubRepository) {
 export async function stopRepositorySync() {
   const current = worker
   worker = undefined
+  if (current) pushStatus({ status: 'idle' })
   await current?.stop()
 }
 
@@ -48,6 +54,7 @@ class RepositorySync {
   private controller = new AbortController()
 
   constructor(readonly repository: GitHubRepository, private path: string, private state: State) {
+    pushStatus(state.error ? { status: 'error', error: state.error } : { status: 'idle' })
     // 首批在下一轮事件循环执行，合并启动期间登记的变更。
     void this.sendQueue.add(() => waitTime(0))
     this.queueSend()
@@ -98,7 +105,6 @@ class RepositorySync {
       await this.save(() => ({ error: undefined }))
       this.queueSend()
     }
-    return this.status()
   }
 
   async stop() {
@@ -123,6 +129,7 @@ class RepositorySync {
     return this.writes.add(async () => {
       const next = { ...this.state, ...patch(this.state) }
       await writeAtomic(this.path, JSON.stringify(next))
+      if (this.state.error && !next.error) pushStatus({ status: 'idle' })
       this.state = next
     })
   }
@@ -141,9 +148,11 @@ class RepositorySync {
         pending: state.active ? state.pending : undefined,
       }))
       phase = 'syncCommitFailed'
+      pushStatus({ status: 'commit' })
       await this.prepare()
       if (this.controller.signal.aborted) return
       phase = 'syncPushFailed'
+      pushStatus({ status: 'push' })
       await this.send()
       if (this.controller.signal.aborted) return
       phase = 'syncStorageFailed'
@@ -155,6 +164,9 @@ class RepositorySync {
       await this.save(() => ({ error: reason })).catch(() => { this.state.error = reason })
     } finally {
       this.running = undefined
+      if (!this.controller.signal.aborted) {
+        pushStatus(this.state.error ? { status: 'error', error: this.state.error } : { status: 'idle' })
+      }
     }
   }
 

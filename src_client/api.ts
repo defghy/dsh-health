@@ -125,11 +125,6 @@ export function reqDeletePatient(key: string, operationId: string) {
   return postJson<PatientResult>('patients?action=delete', { key, operationId })
 }
 
-/** 查询 Git 同步状态。 */
-export function reqSyncStatus() {
-  return postJson<SyncResult>('sync?action=status')
-}
-
 export function reqCheckPull() {
   return postJson<PullCheckResult>('sync?action=checkPull')
 }

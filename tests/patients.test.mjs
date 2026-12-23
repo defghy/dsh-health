@@ -127,7 +127,7 @@ testEmptyRepo('pending local writes and commit failures can be retried without r
   const branchPath = join(host.local, '.git', 'refs', 'heads', branch)
   await mkdir(branchPath) // 用目录占用分支文件路径，模拟提交写入失败。
   vi.advanceTimersByTime(20000)
-  assert.equal((await syncState(host, id, 'failed')).status.error, 'syncCommitFailed')
+  assert.equal((await syncState(host, id, 'error')).error, 'syncCommitFailed')
   assert.equal(github.pushCount(), 0)
   assert.equal((await host.post('patients', { action: 'list' })).patients.length, 1)
   await rm(branchPath, { recursive: true })
