@@ -13,7 +13,7 @@ type Props = {
 const titleGetters = {
   [ReportType.lab]: (report) => report.name,
   [ReportType.exam]: (report) => report.name,
-  [ReportType.record]: (report) => report.diagnoses?.join('、') || report.name,
+  [ReportType.record]: (report) => report.diags?.join('、') || report.name,
   [ReportType.prescription]: (report) => report.items.map(item => item.name).join('、') || report.name,
 } satisfies { [T in ReportType]: (report: Extract<HealthReport, { type: T }>) => string }
 

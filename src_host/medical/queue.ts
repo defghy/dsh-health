@@ -16,7 +16,6 @@ export interface MedicalBatch {
   requestId: string
   state: MedicalBatchState
   terminal?: 'completed' | 'interrupted'
-  syncPending?: boolean
 }
 
 export interface MedicalQueue {
@@ -139,7 +138,7 @@ export async function readMedicalSnapshot(repository: GitHubRepository) {
   return { queue, rawFiles }
 }
 
-/** 在仓库锁内补齐索引并恢复中断的同步交接。 */
+/** 在仓库锁内补齐索引并恢复中断的索引写入。 */
 export async function readMedicalState(repository: GitHubRepository): Promise<MedicalState> {
   const path = await medicalQueuePath(repository.id, true)
   const [queue, index] = await Promise.all([readQueue(path), readRawFiles(repository)])
@@ -164,23 +163,17 @@ export async function saveMedicalQueue(repository: GitHubRepository, state: Medi
   await publishRawFiles(repository, state)
 }
 
-/** 先落盘索引，再登记 Git 同步，交接完成后清除待同步状态。 */
+/** 先落盘索引，再触发 Git 同步。 */
 async function publishRawFiles(repository: GitHubRepository, { path, queue, rawFiles }: MedicalState) {
-  const pending = queue.pendingRawFiles
-  const handoff = queue.batches.find(batch => batch.bindingId === repository.id && batch.syncPending)
-  if (!pending && !handoff) return
-
-  if (pending) {
-    const root = repository.localProjectPath
-    const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName))
-    // 保留已成功的结果，重新入队时清除旧的失败原因。
-    const latest = await readRawFiles(repository) ?? Object.create(null)
-    applyPending(latest, queue)
-    await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + '\n', { temporaryDirectory })
-    Object.assign(rawFiles, latest)
-  }
-  await sync(repository, handoff?.id)
-  if (handoff) delete handoff.syncPending
+  if (!queue.pendingRawFiles) return
+  const root = repository.localProjectPath
+  const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName))
+  // 保留已成功的结果，重新入队时清除旧的失败原因。
+  const latest = await readRawFiles(repository) ?? Object.create(null)
+  applyPending(latest, queue)
+  await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + '\n', { temporaryDirectory })
+  Object.assign(rawFiles, latest)
+  await sync(repository)
   delete queue.pendingRawFiles
   await writeAtomic(path, JSON.stringify(queue, null, 2))
 }

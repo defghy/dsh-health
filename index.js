@@ -11948,7 +11948,7 @@ async function request({ onProgress, url, method = "GET", headers = {}, agent, f
 		body
 	};
 	for (let redirects = 0;; redirects++) {
-		const res = await send({
+		const res = await send$1({
 			...options,
 			...next,
 			agent,
@@ -11983,7 +11983,7 @@ function redirectRequest(previous, statusCode, location) {
 		body
 	};
 }
-function send(options) {
+function send$1(options) {
 	return new Promise((resolve, reject) => {
 		(0, import_simple_get.default)({
 			...options,
@@ -12869,7 +12869,6 @@ async function createRepository$1(fullName) {
 	}), fullName, "repoCreateFailed");
 }
 async function getRepository(fullName) {
-	if (!isFullName(fullName)) throw new RepositoryFailure("repoInvalid");
 	const response = await requestRepository(`/repos/${fullName}`, "repoDownloadFailed");
 	if (response.status === 404) {
 		await response.body?.cancel();
@@ -12916,7 +12915,7 @@ async function getRemoteBranchHead(fullName, branch, signal) {
 		protocolVersion: 1
 	})).find((ref) => ref.ref === `refs/heads/${branch}`)?.oid ?? null;
 }
-async function pullRepository$1(fullName, dir, branch, signal) {
+async function pullRepository(fullName, dir, branch, signal) {
 	try {
 		await (0, import_isomorphic_git.fastForward)({
 			fs,
@@ -12931,19 +12930,6 @@ async function pullRepository$1(fullName, dir, branch, signal) {
 		if (error instanceof import_isomorphic_git.Errors.FastForwardError || error instanceof import_isomorphic_git.Errors.MergeNotSupportedError) throw new SyncConflict("Remote branch diverged");
 		throw error;
 	}
-}
-async function remoteContains(fullName, candidate, tip, signal) {
-	if (candidate === tip) return true;
-	const response = await requestRepository(`/repos/${fullName}/compare/${candidate}...${tip}`, "repoDownloadFailed", {
-		method: "GET",
-		signal
-	});
-	if (response.status === 404) {
-		await response.body?.cancel();
-		return false;
-	}
-	const { status } = await response.json();
-	return status === "ahead" || status === "identical";
 }
 async function cloneRepository(options) {
 	const { fullName, localProjectPath, branch, onProgress } = options;
@@ -13088,6 +13074,75 @@ function parsePatients(raw) {
 		throw new PatientFailure("patientFileInvalid");
 	}
 }
+// src_host/templates/repo/types/health.ts
+var ReportType = {
+	lab: "lab",
+	exam: "exam",
+	record: "record",
+	prescription: "prescription"
+};
+// src_host/types.ts
+var SYNC_STATUS_EVENT = "/push/github/syncStatus";
+// src_host/api-push.ts
+var clients = /* @__PURE__ */ new Set();
+var encoder = new TextEncoder();
+var latest = { [SYNC_STATUS_EVENT]: { status: "idle" } };
+function send(client, frame) {
+	try {
+		client.enqueue(frame);
+	} catch {
+		clients.delete(client);
+	}
+}
+function encode(event, data) {
+	return encoder.encode(`data: ${JSON.stringify({
+		event,
+		data
+	})}\n\n`);
+}
+function pushClient(event, data) {
+	latest[event] = data;
+	if (!clients.size) return;
+	const frame = encode(event, data);
+	for (const client of clients) send(client, frame);
+}
+async function connect(request) {
+	let client;
+	const stream = new ReadableStream({
+		start(controller) {
+			client = controller;
+			clients.add(client);
+			request.signal.addEventListener("abort", () => {
+				if (clients.delete(client)) client.close();
+			}, { once: true });
+			for (const event of Object.keys(latest)) send(client, encode(event, latest[event]));
+		},
+		cancel() {
+			clients.delete(client);
+		}
+	});
+	return new Response(stream, { headers: {
+		"Content-Type": "text/event-stream",
+		"Cache-Control": "no-cache",
+		"X-Accel-Buffering": "no"
+	} });
+}
+onInitCtx((ctx) => {
+	ctx.effect(() => {
+		const unregister = ctx.connection.fetch.register({
+			path: "/api/dsh-health/client/push",
+			methods: ["GET"],
+			requestBody: "buffered",
+			fetch: connect
+		});
+		return () => {
+			unregister();
+			for (const client of clients) client.close();
+			clients.clear();
+			latest[SYNC_STATUS_EVENT] = { status: "idle" };
+		};
+	}, "health: client push");
+});
 // src_host/store/repository.ts
 async function readLocalState(path) {
 	try {
@@ -13122,196 +13177,6 @@ async function repositoryStatePath(dir, file) {
 	if (!(await lstat(state)).isDirectory()) throw new Error("Invalid Health state directory");
 	return join(state, file);
 }
-// src_host/utils/wait-time.ts
-function waitTime(time = 100) {
-	return new Promise((r) => setTimeout(r, time));
-}
-// src_host/utils/repository-sync.ts
-var interval = 2e4;
-var worker$1;
-async function sync(repository, medicalBatchId) {
-	await (await repositorySync(repository)).enqueue(medicalBatchId);
-}
-async function repositorySync(repository) {
-	if (worker$1?.repository.id === repository.id && worker$1.repository.localProjectPath === repository.localProjectPath) return worker$1;
-	if (worker$1) await stopRepositorySync();
-	const path = await repositoryStatePath(repository.localProjectPath, "sync.json");
-	const saved = await readLocalState(path);
-	worker$1 = new RepositorySync(repository, path, saved?.bindingId === repository.id ? saved : { bindingId: repository.id });
-	return worker$1;
-}
-async function stopRepositorySync() {
-	const current = worker$1;
-	worker$1 = void 0;
-	await current?.stop();
-}
-var RepositorySync = class {
-	constructor(repository, path, state) {
-		this.repository = repository;
-		this.path = path;
-		this.state = state;
-		this.sendQueue = new PQueue({ concurrency: 1 });
-		this.writes = new PQueue({ concurrency: 1 });
-		this.controller = new AbortController();
-		this.sendQueue.add(() => waitTime(0));
-		this.queueSend();
-	}
-	status() {
-		if (this.state.error) return {
-			state: "failed",
-			error: this.state.error
-		};
-		if (this.running) return { state: "running" };
-		return { state: this.state.active || this.state.pending ? "pending" : "idle" };
-	}
-	async enqueue(medicalBatchId) {
-		if (medicalBatchId && medicalBatchId === this.state.medicalBatchId) return;
-		await this.save((state) => ({
-			error: void 0,
-			medicalBatchId: medicalBatchId ?? state.medicalBatchId,
-			pending: state.pending ?? { due: Date.now() }
-		}));
-		this.queueSend();
-	}
-	async enqueueChangedFiles(paths) {
-		if (!paths.length) return;
-		if ((await this.changes(paths)).length) await this.enqueue();
-	}
-	async needsPull(tip) {
-		if (this.status().state !== "idle") return false;
-		const { localProjectPath, branch } = this.repository;
-		const local = await readBranch(localProjectPath, branch);
-		if (!local || local === tip || await this.isAncestor(tip, local)) return false;
-		return !(await this.changes()).length;
-	}
-	async pull() {
-		if (this.status().state !== "idle") return false;
-		const { fullName, localProjectPath: dir, branch } = this.repository;
-		const local = await readBranch(dir, branch);
-		if (!local || (await this.changes()).length) return false;
-		await pullRepository$1(fullName, dir, branch, this.controller.signal);
-		return await readBranch(dir, branch) !== local;
-	}
-	async retry() {
-		if (this.state.error) {
-			await this.save(() => ({ error: void 0 }));
-			this.queueSend();
-		}
-		return this.status();
-	}
-	async stop() {
-		this.controller.abort();
-		await this.running;
-		await this.writes.onIdle();
-	}
-	queueSend() {
-		if (this.sendQueue.size || this.state.error || !this.state.active && !this.state.pending) return;
-		this.sendQueue.add(async () => {
-			if (this.controller.signal.aborted || this.state.error) return;
-			this.running = this.commitAndPush();
-			await Promise.all([waitTime(interval), this.running]);
-		});
-	}
-	save(patch) {
-		return this.writes.add(async () => {
-			const next = {
-				...this.state,
-				...patch(this.state)
-			};
-			await writeAtomic(this.path, JSON.stringify(next));
-			this.state = next;
-		});
-	}
-	async changes(filepaths) {
-		return (await (0, import_isomorphic_git.statusMatrix)({
-			fs,
-			dir: this.repository.localProjectPath,
-			filepaths
-		})).filter(([, head, workdir, stage]) => head !== workdir || head !== stage);
-	}
-	async commitAndPush() {
-		let phase = "syncStorageFailed";
-		try {
-			await this.save((state) => ({
-				active: state.active ?? state.pending,
-				pending: state.active ? state.pending : void 0
-			}));
-			phase = "syncCommitFailed";
-			await this.prepare();
-			if (this.controller.signal.aborted) return;
-			phase = "syncPushFailed";
-			await this.send();
-			if (this.controller.signal.aborted) return;
-			phase = "syncStorageFailed";
-			await this.save(() => ({ active: void 0 }));
-			this.queueSend();
-		} catch (error) {
-			if (this.controller.signal.aborted) return;
-			const reason = error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? phase;
-			await this.save(() => ({ error: reason })).catch(() => {
-				this.state.error = reason;
-			});
-		} finally {
-			this.running = void 0;
-		}
-	}
-	async prepare() {
-		const { localProjectPath: dir, branch } = this.repository;
-		if (await (0, import_isomorphic_git.currentBranch)({
-			fs,
-			dir
-		}) !== branch) throw new SyncConflict("Local branch changed");
-		const changes = await this.changes();
-		if (!changes.length) return;
-		const deleted = changes.filter(([, , workdir, stage]) => !workdir && stage).map(([path]) => path);
-		if (deleted.length) await (0, import_isomorphic_git.remove)({
-			fs,
-			dir,
-			filepath: deleted
-		});
-		await (0, import_isomorphic_git.add)({
-			fs,
-			dir,
-			filepath: "."
-		});
-		const due = this.state.active?.due ?? Date.now();
-		const author = {
-			name: "DSH Health",
-			email: "dsh-health@localhost",
-			timestamp: Math.floor(Math.min(due, Date.now()) / 1e3),
-			timezoneOffset: 0
-		};
-		await (0, import_isomorphic_git.commit)({
-			fs,
-			dir,
-			author,
-			committer: author,
-			message: "Update Health repository"
-		});
-	}
-	async isAncestor(ancestor, descendant) {
-		if (ancestor === descendant) return true;
-		return (0, import_isomorphic_git.isDescendent)({
-			fs,
-			dir: this.repository.localProjectPath,
-			oid: descendant,
-			ancestor
-		}).catch(() => false);
-	}
-	async send() {
-		const { fullName, localProjectPath, branch } = this.repository;
-		const { signal } = this.controller;
-		const local = await readBranch(localProjectPath, branch);
-		const tip = await getRemoteBranchHead(fullName, branch, signal);
-		if (!local || local === tip) return;
-		if (tip && !await this.isAncestor(tip, local)) {
-			if (await remoteContains(fullName, local, tip, signal)) return;
-			throw new SyncConflict("Remote branch moved");
-		}
-		signal.throwIfAborted();
-		await pushRepository(fullName, localProjectPath, branch, `refs/heads/${branch}`, signal, tip);
-	}
-};
 // src_host/medical/queue.ts
 function activeMedicalBatch(queue, bindingId) {
 	return queue.batches.find((batch) => batch.bindingId === bindingId && (batch.state === "starting" || batch.state === "running"));
@@ -13434,19 +13299,14 @@ async function saveMedicalQueue(repository, state, changed) {
 	await publishRawFiles(repository, state);
 }
 async function publishRawFiles(repository, { path, queue, rawFiles }) {
-	const pending = queue.pendingRawFiles;
-	const handoff = queue.batches.find((batch) => batch.bindingId === repository.id && batch.syncPending);
-	if (!pending && !handoff) return;
-	if (pending) {
-		const root = repository.localProjectPath;
-		const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName));
-		const latest = await readRawFiles(repository) ?? Object.create(null);
-		applyPending(latest, queue);
-		await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + "\n", { temporaryDirectory });
-		Object.assign(rawFiles, latest);
-	}
-	await sync(repository, handoff?.id);
-	if (handoff) delete handoff.syncPending;
+	if (!queue.pendingRawFiles) return;
+	const root = repository.localProjectPath;
+	const temporaryDirectory = dirname(await repositoryStatePath(root, rawFilesName));
+	const latest = await readRawFiles(repository) ?? Object.create(null);
+	applyPending(latest, queue);
+	await writeAtomic(join(root, rawFilesName), JSON.stringify(latest, null, 2) + "\n", { temporaryDirectory });
+	Object.assign(rawFiles, latest);
+	await sync(repository);
 	delete queue.pendingRawFiles;
 	await writeAtomic(path, JSON.stringify(queue, null, 2));
 }
@@ -13480,6 +13340,142 @@ async function saveMedicalFile(repository, savedName, contents) {
 		await rm(temporary, { force: true });
 	}
 }
+// src_host/utils/wait-time.ts
+function waitTime(time = 100) {
+	return new Promise((r) => setTimeout(r, time));
+}
+// src_host/utils/repository-sync.ts
+function pushStatus(data) {
+	pushClient(SYNC_STATUS_EVENT, data);
+}
+var worker$1;
+async function sync(repository) {
+	(await repositorySync(repository)).enqueue();
+}
+async function repositorySync(repository) {
+	if (worker$1?.repository.id === repository.id && worker$1.repository.localProjectPath === repository.localProjectPath) return worker$1;
+	if (worker$1) await stopRepositorySync();
+	worker$1 = new RepositorySync(repository);
+	return worker$1;
+}
+async function stopRepositorySync() {
+	const current = worker$1;
+	worker$1 = void 0;
+	if (current) pushStatus({ status: "idle" });
+	await current?.stop();
+}
+var RepositorySync = class {
+	constructor(repository) {
+		this.repository = repository;
+		this.queue = new PQueue({ concurrency: 1 });
+		this.controller = new AbortController();
+		this.timer = setInterval(() => this.enqueue(), 6e4);
+		this.queue.add(() => waitTime(0));
+		this.enqueue();
+	}
+	stop() {
+		clearInterval(this.timer);
+		this.controller.abort();
+		this.queue.clear();
+		return this.pushing?.catch(() => void 0);
+	}
+	enqueue() {
+		if (this.queue.size) return;
+		this.queue.add(async () => {
+			await Promise.all([this.commitPullPush(), waitTime(2e4)]);
+		});
+	}
+	async archiving() {
+		const { id } = this.repository;
+		return !!activeMedicalBatch(await readMedicalQueue(id), id);
+	}
+	async commitPullPush() {
+		const { fullName, localProjectPath: dir, branch } = this.repository;
+		const { signal } = this.controller;
+		let phase = "syncStorageFailed";
+		let result = { status: "idle" };
+		try {
+			const local = await repoQueue.add(async () => {
+				if (signal.aborted || await this.archiving()) return;
+				phase = "syncCommitFailed";
+				await this.prepare();
+				return readBranch(dir, branch);
+			});
+			if (!local || signal.aborted) return;
+			phase = "repoDownloadFailed";
+			const tip = await getRemoteBranchHead(fullName, branch, signal);
+			if (local === tip || signal.aborted) return;
+			if (tip && !await (0, import_isomorphic_git.isDescendent)({
+				fs,
+				dir,
+				oid: local,
+				ancestor: tip
+			}).catch(() => false)) {
+				if (await repoQueue.add(async () => {
+					if (signal.aborted || await this.archiving() || (await this.changes()).length) return false;
+					pushStatus({ status: "pull" });
+					await pullRepository(fullName, dir, branch, signal);
+					return await readBranch(dir, branch) !== local;
+				})) result = {
+					status: "idle",
+					updated: true
+				};
+				return;
+			}
+			phase = "syncPushFailed";
+			if (await this.archiving() || signal.aborted) return;
+			pushStatus({ status: "push" });
+			this.pushing = pushRepository(fullName, dir, branch, `refs/heads/${branch}`, signal, tip);
+			await this.pushing;
+		} catch (error) {
+			result = {
+				status: "error",
+				error: error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? phase
+			};
+		} finally {
+			this.pushing = void 0;
+			if (!signal.aborted) pushStatus(result);
+		}
+	}
+	async changes() {
+		return (await (0, import_isomorphic_git.statusMatrix)({
+			fs,
+			dir: this.repository.localProjectPath
+		})).filter(([, head, workdir, stage]) => head !== workdir || head !== stage);
+	}
+	async prepare() {
+		const { localProjectPath: dir, branch } = this.repository;
+		if (await (0, import_isomorphic_git.currentBranch)({
+			fs,
+			dir
+		}) !== branch) throw new SyncConflict("Local branch changed");
+		const changes = await this.changes();
+		if (!changes.length) return;
+		pushStatus({ status: "commit" });
+		const deleted = changes.filter(([, , workdir, stage]) => !workdir && stage).map(([path]) => path);
+		if (deleted.length) await (0, import_isomorphic_git.remove)({
+			fs,
+			dir,
+			filepath: deleted
+		});
+		await (0, import_isomorphic_git.add)({
+			fs,
+			dir,
+			filepath: "."
+		});
+		const author = {
+			name: "DSH Health",
+			email: "dsh-health@localhost"
+		};
+		await (0, import_isomorphic_git.commit)({
+			fs,
+			dir,
+			author,
+			committer: author,
+			message: "Update Health repository"
+		});
+	}
+};
 // \0@oxc-project+runtime@0.160.0/helpers/esm/usingCtx.js
 function _usingCtx() {
 	var r = "function" == typeof SuppressedError ? SuppressedError : function(r, e) {
@@ -13833,9 +13829,9 @@ var MedicalWorker = class {
 			const current = queue.batches.find((record) => record.id === batch.id);
 			if (!current) throw new Error("Missing Health parse batch");
 			current.state = outcome;
-			current.syncPending = true;
 			delete current.terminal;
 			await saveMedicalQueue(this.repository, state);
+			await sync(this.repository);
 		});
 	}
 };
@@ -14286,10 +14282,10 @@ async function bindRepository(fullName, payload) {
 		isNewRemote: !existingRemote,
 		onProgress: action === "download" ? payload.onProgress : void 0
 	});
-	const templateFiles = await copyRepositoryTemplate(repository).catch((error) => {
+	await copyRepositoryTemplate(repository).catch((error) => {
 		throw new RepositoryFailure("repoLocalError", `copyRepositoryTemplate: ${error.message}`, error);
 	});
-	const skillFiles = await installSkills(repository.localProjectPath).catch((error) => {
+	await installSkills(repository.localProjectPath).catch((error) => {
 		throw new RepositoryFailure("repoSkillFailed", error.message, error);
 	});
 	await installDependencies(repository.localProjectPath).catch((error) => {
@@ -14305,7 +14301,7 @@ async function bindRepository(fullName, payload) {
 		console.warn("[dsh-health] pnpm install failed", detail);
 		throw new RepositoryFailure("repoInstallFailed", detail, error);
 	});
-	await (await repositorySync(repository)).enqueueChangedFiles([...templateFiles, ...skillFiles]);
+	await repositorySync(repository);
 	await saveGitHubSettings({
 		binding: repository,
 		initializing: null,
@@ -14750,66 +14746,17 @@ onInitCtx((ctx) => {
 		fetch: handlePatients
 	}), "health: patient route");
 });
-// src_host/routes/sync/retry.ts
-async function retrySync(repository) {
-	return {
-		ok: true,
-		status: await (await repositorySync(repository)).retry()
-	};
-}
-// src_host/routes/sync/status.ts
-async function getSyncStatus(repository) {
-	return {
-		ok: true,
-		status: (await repositorySync(repository)).status()
-	};
-}
 // src_host/routes/sync/index.ts
-async function pullRepository(action) {
-	try {
-		const repository = await getBinding();
-		if (!repository) return {
-			ok: false,
-			error: "bindingChanged"
-		};
-		const tip = action === "checkPull" ? await getRemoteBranchHead(repository.fullName, repository.branch) : null;
-		return await repoQueue.add(async () => {
-			if ((await getBinding())?.id !== repository.id) return {
-				ok: false,
-				error: "bindingChanged"
-			};
-			if (activeMedicalBatch(await readMedicalQueue(repository.id), repository.id)) return action === "checkPull" ? {
-				ok: true,
-				needsPull: false
-			} : {
-				ok: true,
-				updated: false
-			};
-			const worker = await repositorySync(repository);
-			if (action === "checkPull") return {
-				ok: true,
-				needsPull: !!tip && await worker.needsPull(tip)
-			};
-			return {
-				ok: true,
-				updated: await worker.pull()
-			};
-		});
-	} catch (error) {
-		return hostFailure(error instanceof SyncConflict ? "syncConflict" : gitAccessError(error) ?? "repoDownloadFailed", error);
-	}
-}
-async function handleSync(request) {
-	const payload = await parseActionRequest(request);
-	if (payload?.action === "checkPull" || payload?.action === "pull") return Response.json(await pullRepository(payload.action));
+async function handleSync() {
 	const result = await repoQueue.add(async () => {
 		try {
 			const repository = await getBinding();
-			if (!repository || !payload || payload.bindingId !== void 0 && repository.id !== payload.bindingId) return {
+			if (!repository) return {
 				ok: false,
 				error: "bindingChanged"
 			};
-			return payload.action === "retry" ? await retrySync(repository) : await getSyncStatus(repository);
+			await sync(repository);
+			return { ok: true };
 		} catch (error) {
 			return hostFailure("syncStorageFailed", error);
 		}
@@ -14824,13 +14771,6 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
-// src_host/templates/repo/types/health.ts
-var ReportType = {
-	lab: "lab",
-	exam: "exam",
-	record: "record",
-	prescription: "prescription"
-};
 // src_host/routes/medical/reports.ts
 async function readReports(root, patientKey) {
 	const users = join(root, "users");
@@ -27572,8 +27512,8 @@ async function resumeBinding() {
 		if (!result.ok || !result.user) return;
 		const binding = await getBinding();
 		if (binding) {
-			const worker = await repositorySync(binding);
-			await installSkills(binding.localProjectPath).then((paths) => worker.enqueueChangedFiles(paths)).catch((error) => console.warn("[dsh-health] Skill update failed", error));
+			await repositorySync(binding);
+			await installSkills(binding.localProjectPath).catch((error) => console.warn("[dsh-health] Skill update failed", error));
 			await resumePatientWrite(binding);
 			wakeMedicalQueue(binding);
 		}

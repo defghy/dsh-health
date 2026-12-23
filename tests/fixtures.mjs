@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { inject, test as base, vi } from 'vitest'
+import { git } from './helpers/git.mjs'
 import { createGithub } from './helpers/github.mjs'
 import { createHost, uploadReport } from './helpers/host.mjs'
 import { mockMedicalDsh } from './helpers/dsh.mjs'
@@ -35,6 +36,7 @@ ln -s "$HEALTH_TEST_SHARP" node_modules/sharp
     vi.stubEnv('HEALTH_TEST_SHARP', join(process.cwd(), 'node_modules/sharp'))
     vi.stubEnv('PATH', root + ':' + process.env.PATH)
     const host = createHost(join(root, 'profile'), dsh)
+    host.remotePath = github.remotePath
     try {
       await use(host)
     } finally {
@@ -64,10 +66,28 @@ export async function eventually(fn, matches, label) {
   assert.fail(`${label}: ${JSON.stringify(await fn())}`)
 }
 
-export async function syncState(host, bindingId, state) {
-  return eventually(
-    () => host.post('sync', { action: 'status', bindingId }),
-    value => value.status?.state === state,
-    state,
-  )
+export async function readSyncEvent(reader) {
+  const { value } = await reader.read()
+  const frame = new TextDecoder().decode(value)
+  assert.match(frame, /^data: .*\n\n$/)
+  const { event, data } = JSON.parse(frame.slice(6))
+  assert.equal(event, '/push/github/syncStatus')
+  return data
+}
+
+// 空闲快照可能早于后台任务，完成时还要确认工作区干净且两端一致。
+export async function syncState(host, state, error) {
+  await host.post('github/repo', { action: 'status' })
+  return eventually(async () => {
+    const response = await fetch('api/dsh-health/client/push')
+    const reader = response.body.getReader()
+    const status = await readSyncEvent(reader)
+    await reader.cancel()
+    if (state === 'idle' && status.status === 'idle') {
+      if (git(host.local, 'status', '--porcelain') || git(host.local, 'rev-parse', 'HEAD') !== git(host.remotePath, 'rev-parse', 'main')) {
+        return { status: 'pending' }
+      }
+    }
+    return status
+  }, value => value.status === state && (!error || value.error === error), state)
 }

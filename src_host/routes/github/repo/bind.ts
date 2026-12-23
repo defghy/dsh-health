@@ -49,10 +49,10 @@ export async function bindRepository(fullName: string, payload: DownloadPayload 
     isNewRemote: !existingRemote,
     onProgress: action === 'download' ? payload.onProgress : undefined,
   })
-  const templateFiles = await copyRepositoryTemplate(repository).catch(error => {
+  await copyRepositoryTemplate(repository).catch(error => {
     throw new RepositoryFailure('repoLocalError', `copyRepositoryTemplate: ${error.message}`, error)
   })
-  const skillFiles = await installSkills(repository.localProjectPath).catch(error => {
+  await installSkills(repository.localProjectPath).catch(error => {
     throw new RepositoryFailure('repoSkillFailed', error.message, error)
   })
   await installDependencies(repository.localProjectPath).catch(error => {
@@ -69,8 +69,7 @@ export async function bindRepository(fullName: string, payload: DownloadPayload 
     console.warn('[dsh-health] pnpm install failed', detail)
     throw new RepositoryFailure('repoInstallFailed', detail, error)
   })
-  const worker = await repositorySync(repository)
-  await worker.enqueueChangedFiles([...templateFiles, ...skillFiles])
+  await repositorySync(repository)
   await saveGitHubSettings({
     binding: repository,
     initializing: null,

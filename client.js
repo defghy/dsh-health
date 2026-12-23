@@ -17296,8 +17296,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			workspaceDeleteFailed: "无法删除工作区登记，请重试。",
 			workspaceChanged: "工作区登记已变更，请重新读取。",
 			cleanupRequired: "请先清理上次解绑留下的本地目录。",
-			syncReadFailed: "无法获取同步状态。",
-			syncStorageFailed: "无法读取或保存同步状态。请检查本地目录后重试。",
+			syncStorageFailed: "无法启动同步，请检查本地仓库后重试。",
 			syncCommitFailed: "本地变更已保留，Git 提交失败。",
 			syncPushFailed: "本地变更已保留，GitHub 推送失败。请检查网络后重试。",
 			syncConflict: "同步遇到 Git 分支或暂存区冲突，本地变更已保留。"
@@ -17516,11 +17515,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"请先清理上次解绑留下的本地目录。": "Finish cleaning up the local folder from the previous binding.",
 			"重试本地清理": "Retry local cleanup",
 			"正在清理本地仓库…": "Cleaning up the local repository…",
-			"本地变更等待同步到 GitHub": "Local changes are waiting to sync to GitHub",
+			"正在提交本地变更…": "Committing local changes…",
 			"正在拉取远程数据": "Pulling remote data",
-			"正在同步到 GitHub…": "Syncing to GitHub…",
-			"无法获取同步状态。": "Could not read sync status.",
-			"无法读取或保存同步状态。请检查本地目录后重试。": "Could not read or save sync state. Check the local folder and try again.",
+			"正在推送到 GitHub…": "Pushing to GitHub…",
+			"无法启动同步，请检查本地仓库后重试。": "Could not start sync. Check the local repository and try again.",
 			"本地变更已保留，Git 提交失败。": "The Git commit failed. Local changes are still available.",
 			"本地变更已保留，GitHub 推送失败。请检查网络后重试。": "The GitHub push failed. Local changes are still available. Check your connection and try again.",
 			"同步遇到 Git 分支或暂存区冲突，本地变更已保留。": "A Git branch or index conflict prevented syncing. Local changes are still available.",
@@ -17595,83 +17593,31 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"aria-hidden": "true"
 			}));
 		}
-		// node_modules/.pnpm/es-toolkit@1.54.0/node_modules/es-toolkit/dist/function/throttle.mjs
-		/**
-		* Creates a throttled function that only invokes the provided function at most once
-		* per every `throttleMs` milliseconds.
-		*
-		* If you keep calling it, the first call runs right away, and after that the function runs at a steady
-		* pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop
-		* calling, the last call isn't dropped. It runs within `throttleMs` milliseconds.
-		*
-		* @template F - The type of function.
-		* @param func - The function to throttle.
-		* @param throttleMs - The number of milliseconds to throttle executions to.
-		* @returns A new throttled function that accepts the same parameters as the original function.
-		*
-		* @example
-		* const throttledFunction = throttle(() => {
-		*   console.log('Function executed');
-		* }, 1000);
-		*
-		* // Will log 'Function executed' immediately
-		* throttledFunction();
-		*
-		* // Will log 'Function executed' after 1 second
-		* throttledFunction();
-		*/
-		function throttle(func, throttleMs, { signal, edges = ["leading", "trailing"] } = {}) {
-			const leading = edges.includes("leading");
-			const trailing = edges.includes("trailing");
-			let pendingThis = void 0;
-			let pendingArgs = null;
-			let timeoutId = null;
-			const openWindow = () => {
-				if (timeoutId !== null) clearTimeout(timeoutId);
-				timeoutId = setTimeout(onWindowEnd, throttleMs);
-			};
-			const invoke = (thisArg, args) => {
-				openWindow();
-				func.apply(thisArg, args);
-			};
-			const flush = () => {
-				if (pendingArgs === null) return;
-				const thisArg = pendingThis;
-				const args = pendingArgs;
-				pendingThis = void 0;
-				pendingArgs = null;
-				invoke(thisArg, args);
-			};
-			const onWindowEnd = () => {
-				timeoutId = null;
-				flush();
-			};
-			const cancel = () => {
-				if (timeoutId !== null) {
-					clearTimeout(timeoutId);
-					timeoutId = null;
-				}
-				pendingThis = void 0;
-				pendingArgs = null;
-			};
-			const throttled = function(...args) {
-				if (signal?.aborted) return;
-				if (timeoutId === null) {
-					if (leading) {
-						invoke(this, args);
-						return;
-					}
-					openWindow();
-				}
-				if (trailing) {
-					pendingThis = this;
-					pendingArgs = args;
-				}
-			};
-			throttled.cancel = cancel;
-			throttled.flush = flush;
-			signal?.addEventListener("abort", cancel, { once: true });
-			return throttled;
+		// src_client/api-push.ts
+		var events = new EventTarget();
+		var latest = /* @__PURE__ */ new Map();
+		function useConnectPush() {
+			(0, react$1.useEffect)(() => {
+				const source = new EventSource("api/dsh-health/client/push");
+				source.addEventListener("message", (message) => {
+					const { event, data } = JSON.parse(message.data);
+					latest.set(event, data);
+					events.dispatchEvent(new CustomEvent(event, { detail: data }));
+				});
+				return () => {
+					source.close();
+					latest.clear();
+				};
+			}, []);
+		}
+		function usePush(event, listener) {
+			const callback = (0, react$1.useEffectEvent)(listener);
+			(0, react$1.useEffect)(() => {
+				const handle = (message) => callback(message.detail);
+				events.addEventListener(event, handle);
+				if (latest.has(event)) callback(latest.get(event));
+				return () => events.removeEventListener(event, handle);
+			}, [event]);
 		}
 		// node_modules/.pnpm/zustand@5.1.0_@types+react@19.3.4_react@19.3.1_use-sync-external-store@1.7.0_react@19.3.1_/node_modules/zustand/esm/vanilla.mjs
 		var createStoreImpl = (createState) => {
@@ -17819,19 +17765,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				operationId
 			});
 		}
-		/** 查询 Git 同步状态。 */
-		function reqSyncStatus() {
-			return postJson("sync?action=status");
-		}
-		function reqCheckPull() {
-			return postJson("sync?action=checkPull");
-		}
-		function reqPull() {
-			return postJson("sync?action=pull");
-		}
-		/** 重试 Git 同步。 */
-		function reqRetrySync() {
-			return postJson("sync?action=retry");
+		function reqSync() {
+			return postJson("sync");
 		}
 		function reqMedicalStatus() {
 			return postJson("medical?action=status");
@@ -18091,89 +18026,46 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function usePatients() {
 			return useStore(patientStore);
 		}
+		// src_host/templates/repo/types/health.ts
+		var ReportType = {
+			lab: "lab",
+			exam: "exam",
+			record: "record",
+			prescription: "prescription"
+		};
+		// src_host/types.ts
+		var SYNC_STATUS_EVENT = "/push/github/syncStatus";
 		// src_client/components/SyncFeedback.tsx
 		function SyncFeedback() {
 			const { t } = useApp();
-			const [status, setStatus] = (0, react$1.useState)();
+			const [sync, setSync] = (0, react$1.useState)({ status: "idle" });
 			const [error, setError] = (0, react$1.useState)();
-			const [pulling, setPulling] = (0, react$1.useState)(false);
-			const [pullError, setPullError] = (0, react$1.useState)();
-			const pullNow = (0, react$1.useRef)(() => {});
 			const [retrying, setRetrying] = (0, react$1.useState)(false);
-			const freshness = (0, react$1.useRef)(0);
-			const pollNow = (0, react$1.useRef)(() => {});
+			usePush(SYNC_STATUS_EVENT, (next) => {
+				setError(void 0);
+				setSync(next);
+				if (next.status === "idle" && next.updated) loadPatients();
+			});
 			(0, react$1.useEffect)(() => {
-				let active = true;
-				const refresh = throttle(async () => {
-					const stamp = freshness.current;
-					try {
-						const result = await reqSyncStatus();
-						if (!active || stamp !== freshness.current) return;
-						if (result.ok === false) setError(result.error === "bindingChanged" ? void 0 : result.error);
-						else {
-							setError(void 0);
-							setStatus(result.status);
-						}
-					} catch {
-						if (active && stamp === freshness.current) setError("syncReadFailed");
-					} finally {
-						if (active) refresh();
-					}
-				}, 2e3);
-				const pull = throttle(async () => {
-					try {
-						const check = await reqCheckPull();
-						if (!active) return;
-						if (check.ok === false) {
-							setPullError(check.error === "bindingChanged" ? void 0 : check.error);
-							return;
-						}
-						setPullError(void 0);
-						if (!check.needsPull) return;
-						setPulling(true);
-						const result = await reqPull();
-						if (!active) return;
-						if (result.ok === false) setPullError(result.error === "bindingChanged" ? void 0 : result.error);
-						else if (result.updated) loadPatients();
-					} catch {
-						if (active) setPullError("repoDownloadFailed");
-					} finally {
-						if (active) {
-							setPulling(false);
-							pull();
-						}
-					}
-				}, 6e4);
-				pollNow.current = refresh.flush;
-				pullNow.current = pull.flush;
-				refresh();
-				pull();
-				return () => {
-					active = false;
-					refresh.cancel();
-					pull.cancel();
-				};
+				triggerSync();
 			}, []);
-			async function retry() {
+			async function triggerSync() {
 				setRetrying(true);
+				setError(void 0);
 				try {
-					const result = await reqRetrySync();
-					freshness.current += 1;
-					if (result.ok === false) setError(result.error);
-					else {
-						setError(void 0);
-						setStatus(result.status);
-					}
+					const result = await reqSync();
+					if (result.ok === false && result.error !== "bindingChanged") setError(result.error);
 				} catch {
-					setError("syncReadFailed");
+					setError("syncStorageFailed");
 				} finally {
 					setRetrying(false);
 				}
 			}
-			if (!pulling && !error && !pullError && (!status || status.state === "idle")) return null;
-			const failure = pulling ? void 0 : error ?? (status?.state === "failed" ? status.error : pullError);
-			const label = t(pulling ? "正在拉取远程数据" : failure ? errorMessages[failure] : status?.state === "running" ? "正在同步到 GitHub…" : "本地变更等待同步到 GitHub");
-			const retryAction = error ? pollNow.current : status?.state === "failed" ? retrying ? void 0 : retry : pullNow.current;
+			if (!error && sync.status === "idle") return null;
+			const syncing = sync.status === "commit" || sync.status === "pull" || sync.status === "push";
+			const failure = error ?? (sync.status === "error" ? sync.error : void 0);
+			const label = t(failure ? errorMessages[failure] : sync.status === "pull" ? "正在拉取远程数据" : sync.status === "commit" ? "正在提交本地变更…" : "正在推送到 GitHub…");
+			const retryAction = retrying ? void 0 : triggerSync;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(floating_bubble_default, { className: "health-sync-bubble" }, /* @__PURE__ */ react$1.default.createElement(popover_default, {
 				trigger: "click",
 				placement: "top-end",
@@ -18187,7 +18079,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				block: true,
 				className: "health-sync-trigger",
 				"aria-label": label,
-				"aria-busy": pulling || status?.state === "running"
+				"aria-busy": syncing
 			}, /* @__PURE__ */ react$1.default.createElement("svg", {
 				width: "24",
 				height: "24",
@@ -19742,13 +19634,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				onClick: () => select(range())
 			}, title))));
 		}
-		// src_host/templates/repo/types/health.ts
-		var ReportType = {
-			lab: "lab",
-			exam: "exam",
-			record: "record",
-			prescription: "prescription"
-		};
 		// src_client/views/reports/reportModel.ts
 		var reportMeta = {
 			[ReportType.lab]: {
@@ -19898,16 +19783,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			examAt: "检查时间",
 			examiner: "检查执行人",
 			visitedAt: "就诊时间",
-			physician: "签名医师",
+			signDr: "签名医师",
 			category: "处方类别",
 			copyType: "联别",
-			institutionCode: "定点医疗机构编码",
+			orgCode: "定点医疗机构编码",
 			pickupCode: "取药码",
-			paymentType: "费别",
+			payType: "费别",
 			allergyTest: "过敏试验",
 			pharmacy: "药房",
 			dispenser: "发药人",
-			referenceAmount: "参考金额",
+			refAmount: "参考金额",
 			name: "名称",
 			abbr: "缩写",
 			result: "结果",
@@ -19920,19 +19805,19 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			resView: "检查所见",
 			resDiag: "诊断意见",
 			resAdvice: "后续建议",
-			chiefComplaint: "主诉",
-			presentIllness: "现病史",
-			pastMedicalHistory: "既往史",
-			drugAllergyHistory: "药物过敏史",
-			physicalExamination: "体格检查",
-			auxiliaryExaminations: "辅助检查",
-			examinations: "检查项目",
-			labTests: "检验项目",
+			complaint: "主诉",
+			presentHx: "现病史",
+			pastHx: "既往史",
+			drugAllergy: "药物过敏史",
+			physicalExam: "体格检查",
+			auxExam: "辅助检查",
+			exams: "检查项目",
+			labs: "检验项目",
 			treatment: "治疗",
-			instructions: "嘱托",
-			specification: "规格",
-			quantity: "数量",
-			pharmacistAdvice: "药师提示"
+			advice: "嘱托",
+			spec: "规格",
+			qty: "数量",
+			rxAdvice: "药师提示"
 		};
 		// src_client/views/reports/ReportTag.tsx
 		function ReportTag(props) {
@@ -20033,15 +19918,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, items?.map((item, index) => {
 				const usage = hasText(item.usage) ? item.usage : [
 					item.dose,
-					item.frequency,
+					item.freq,
 					item.route,
 					item.duration
 				].filter(hasText).join(" ");
 				return /* @__PURE__ */ react$1.default.createElement("article", { key: index }, /* @__PURE__ */ react$1.default.createElement("strong", null, item.name), usage && /* @__PURE__ */ react$1.default.createElement("p", null, usage), /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement(Fields, {
 					data: item,
 					keys: [
-						"specification",
-						"quantity",
+						"spec",
+						"qty",
 						"notes"
 					]
 				})));
@@ -20050,26 +19935,26 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		// src_client/views/reports/details/DetailRecord.tsx
 		function DetailRecord({ report }) {
 			const { t } = useApp();
-			const diagnoses = report.diagnoses?.filter(hasText);
+			const diags = report.diags?.filter(hasText);
 			const plan = report.plan;
-			const beforeKeys = ["examinations", "labTests"];
-			const afterKeys = ["treatment", "instructions"];
-			const prescriptions = plan?.prescriptions;
-			const hasPlan = !!plan && (hasAnyText(plan, beforeKeys) || !!prescriptions?.length || hasAnyText(plan, afterKeys));
+			const beforeKeys = ["exams", "labs"];
+			const afterKeys = ["treatment", "advice"];
+			const meds = plan?.meds;
+			const hasPlan = !!plan && (hasAnyText(plan, beforeKeys) || !!meds?.length || hasAnyText(plan, afterKeys));
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Sections, {
 				data: report,
 				keys: [
-					"chiefComplaint",
-					"presentIllness",
-					"pastMedicalHistory",
-					"drugAllergyHistory",
-					"physicalExamination",
-					"auxiliaryExaminations"
+					"complaint",
+					"presentHx",
+					"pastHx",
+					"drugAllergy",
+					"physicalExam",
+					"auxExam"
 				]
-			}), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), hasPlan && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), /* @__PURE__ */ react$1.default.createElement(Sections, {
+			}), !!diags?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diags.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), hasPlan && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), /* @__PURE__ */ react$1.default.createElement(Sections, {
 				data: plan,
 				keys: beforeKeys
-			}), !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: prescriptions })), /* @__PURE__ */ react$1.default.createElement(Sections, {
+			}), !!meds?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: meds })), /* @__PURE__ */ react$1.default.createElement(Sections, {
 				data: plan,
 				keys: afterKeys
 			})));
@@ -20078,7 +19963,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function DetailPrescription({ report }) {
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, { items: report.items }), /* @__PURE__ */ react$1.default.createElement(Sections, {
 				data: report,
-				keys: ["pharmacistAdvice"]
+				keys: ["rxAdvice"]
 			}));
 		}
 		// src_client/views/reports/ReportDetail.tsx
@@ -20122,17 +20007,17 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"tester"
 			],
 			exam: ["examAt", "examiner"],
-			record: ["visitedAt", "physician"],
+			record: ["visitedAt", "signDr"],
 			prescription: [
 				"category",
 				"copyType",
-				"institutionCode",
+				"orgCode",
 				"pickupCode",
-				"paymentType",
+				"payType",
 				"allergyTest",
 				"pharmacy",
 				"dispenser",
-				"referenceAmount"
+				"refAmount"
 			]
 		};
 		var itemFields = [
@@ -20143,7 +20028,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"notes"
 		];
 		function doctorName(report) {
-			if (report.type === ReportType.record) return report.physician || report.orderDr;
+			if (report.type === ReportType.record) return report.signDr || report.orderDr;
 			if (report.type === ReportType.exam) return report.examiner || report.orderDr;
 			return report.orderDr;
 		}
@@ -20269,7 +20154,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		var titleGetters = {
 			[ReportType.lab]: (report) => report.name,
 			[ReportType.exam]: (report) => report.name,
-			[ReportType.record]: (report) => report.diagnoses?.join("、") || report.name,
+			[ReportType.record]: (report) => report.diags?.join("、") || report.name,
 			[ReportType.prescription]: (report) => report.items.map((item) => item.name).join("、") || report.name
 		};
 		function ReportListItem({ report, time }) {
@@ -20833,6 +20718,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		];
 		/** 健康管理面板入口，挂载页面路由和共享布局。 */
 		function HealthPanel() {
+			useConnectPush();
 			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-wrap" }, /* @__PURE__ */ react$1.default.createElement(HealthApp, null)));
 		}
 		function HealthApp() {

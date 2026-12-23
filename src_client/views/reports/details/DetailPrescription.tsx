@@ -6,6 +6,6 @@ import { type Props, Sections } from './shared'
 export function DetailPrescription({ report }: Props<PrescriptionReport>) {
   return <>
     <Medicines items={report.items} />
-    <Sections data={report} keys={['pharmacistAdvice']} />
+    <Sections data={report} keys={['rxAdvice']} />
   </>
 }

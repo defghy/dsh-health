@@ -1,12 +1,33 @@
 import assert from 'node:assert/strict'
-import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { http } from 'msw'
 import { server } from './helpers/github.mjs'
+import { reqSync } from '../src_client/api.ts'
 import { vi } from 'vitest'
 import { auth, repo } from './helpers/host.mjs'
 import { git } from './helpers/git.mjs'
-import { test, testEmptyRepo, testMissingRepo, eventually, syncState, initialTime } from './fixtures.mjs'
+import { test, testEmptyRepo, testMissingRepo, eventually, syncState, readSyncEvent, initialTime } from './fixtures.mjs'
+
+testEmptyRepo('SSE streams sync phases, restores snapshots and releases aborted connections', async ({ host, github }) => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
+  github.mode('hold')
+  await host.start()
+  const controller = new AbortController()
+  const response = await fetch('api/dsh-health/client/push', { signal: controller.signal })
+  assert.equal(response.headers.get('content-type'), 'text/event-stream')
+  const reader = response.body.getReader()
+  assert.deepEqual(await readSyncEvent(reader), { status: 'idle' })
+  vi.advanceTimersByTime(0)
+  assert.deepEqual(await readSyncEvent(reader), { status: 'commit' })
+  assert.deepEqual(await readSyncEvent(reader), { status: 'push' })
+  await eventually(github.pendingResponse, Boolean, 'first push held')
+  await syncState(host, 'push')
+  github.pendingResponse()()
+  assert.deepEqual(await readSyncEvent(reader), { status: 'idle' })
+  controller.abort()
+  assert.equal((await reader.read()).done, true)
+})
 
 testMissingRepo('installation diagnostics survive creation and retry of an empty repository', async ({ root, host, github }) => {
   await writeFile(join(root, 'pnpm'), `#!/bin/sh
@@ -27,7 +48,7 @@ exit 7
   }
 })
 
-testMissingRepo('private initialization, leading and trailing sync, no-op and persisted retries', async ({ host, github }) => {
+testMissingRepo('private initialization, leading and trailing sync, no-op and restart recovery', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date(2026, 11, 1, 11, 5).getTime() })
   assert.equal((await host.post(auth, { action: 'status' })).login, null)
   assert.equal((await host.post(auth, { action: 'authorize', pat: 'bad_pat' })).error, 'invalidPat')
@@ -68,7 +89,7 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   github.mode('hold')
   vi.advanceTimersByTime(0)
   await eventually(github.pendingResponse, Boolean, 'first push reached remote')
-  await syncState(host, id, 'running')
+  await syncState(host, 'push')
   assert.equal(github.pushCount(), 1)
   assert.equal(git(github.remotePath, 'rev-list', '--count', 'main'), '1')
   assert.equal(git(github.remotePath, 'show', 'main:.gitignore'),
@@ -88,10 +109,10 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   assert.doesNotMatch(git(github.remotePath, 'show', 'main:user.json'), /dina/)
   github.mode('normal')
   github.pendingResponse()()
-  await syncState(host, id, 'pending')
+  await host.post(repo, { action: 'status' })
   assert.equal(github.pushCount(), 1)
   vi.advanceTimersByTime(1000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   assert.equal(github.pushCount(), 2)
   assert.deepEqual(JSON.parse(git(github.remotePath, 'show', 'main:user.json')).map(item => item.key), ['alice', 'bob', 'cara', 'dina'])
   assert.equal(git(host.local, 'status', '--porcelain'), '')
@@ -100,38 +121,35 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   await host.post('patients', { action: 'rename', key: 'dina', name: 'temporary', operationId: 'rename-a' })
   await host.post('patients', { action: 'rename', key: 'dina', name: 'dina', operationId: 'rename-b' })
   vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   assert.equal(github.pushCount(), 2)
 
   vi.advanceTimersByTime(20000)
   github.mode({ path: '/git-receive-pack', status: 503 })
   await add('erin')
   vi.advanceTimersByTime(0)
-  assert.equal((await syncState(host, id, 'failed')).status.error, 'syncPushFailed')
+  assert.equal((await syncState(host, 'error')).error, 'syncPushFailed')
   host.restart()
   await host.post(auth, { action: 'status' })
-  assert.equal((await syncState(host, id, 'failed')).status.error, 'syncPushFailed')
   assert.equal((await host.post('patients', { action: 'list' })).patients.length, 5)
-  assert.equal((await host.post('sync', { action: 'status' })).status.state, 'failed')
-  assert.equal((await host.post('sync', { action: 'retry' })).status.state, 'pending')
   github.mode('lost')
   vi.advanceTimersByTime(0)
-  assert.equal((await syncState(host, id, 'failed')).status.error, 'syncPushFailed')
+  assert.equal((await syncState(host, 'error')).error, 'syncPushFailed')
   assert.equal(git(github.remotePath, 'rev-list', '--count', 'main'), '3')
   assert.equal(github.pushCount(), 4)
-  await host.post('sync', { action: 'retry', bindingId: id })
+  await reqSync()
   github.mode('normal')
   vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   assert.equal(github.pushCount(), 4)
   assert.equal(git(host.local, 'status', '--porcelain'), '')
 
   await add('faye')
   host.restart()
   await host.post(auth, { action: 'status' })
-  await syncState(host, id, 'pending')
+  await host.post(repo, { action: 'status' })
   vi.advanceTimersByTime(0)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   assert.match(git(github.remotePath, 'show', 'main:user.json'), /faye/)
 
   await add('gail')
@@ -139,7 +157,7 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
   const remoteUpdate = git(github.remotePath, 'commit-tree', 'main^{tree}', '-p', parent, '-m', 'Independent remote commit')
   git(github.remotePath, 'update-ref', 'refs/heads/main', remoteUpdate)
   vi.advanceTimersByTime(20000)
-  assert.equal((await syncState(host, id, 'failed')).status.error, 'syncConflict')
+  assert.equal((await syncState(host, 'error')).error, 'syncConflict')
   assert.equal(git(github.remotePath, 'rev-parse', 'main'), remoteUpdate)
   assert.equal((await host.post('patients', { action: 'list' })).patients.at(-1).key, 'gail')
 })
@@ -147,7 +165,7 @@ testMissingRepo('private initialization, leading and trailing sync, no-op and pe
 testEmptyRepo('slow push keeps later edits in one batch and starts it without another delay', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
   github.mode('hold')
-  const { id } = await host.start()
+  await host.start()
   vi.advanceTimersByTime(0)
   await eventually(github.pendingResponse, Boolean, 'first push held')
   const first = git(host.local, 'rev-parse', 'HEAD')
@@ -157,11 +175,11 @@ testEmptyRepo('slow push keeps later edits in one batch and starts it without an
   assert.equal((await add('bob')).ok, true)
   assert.equal(git(host.local, 'rev-parse', 'HEAD'), first)
   assert.equal(github.pushCount(), 1)
-  await syncState(host, id, 'running')
+  await syncState(host, 'push')
 
   github.mode('normal')
   github.pendingResponse()()
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   assert.equal(github.pushCount(), 2)
   assert.equal(git(github.remotePath, 'rev-list', '--count', 'main'), '2')
   assert.deepEqual(JSON.parse(git(github.remotePath, 'show', 'main:user.json')).map(item => item.key), ['alice', 'bob'])
@@ -169,21 +187,21 @@ testEmptyRepo('slow push keeps later edits in one batch and starts it without an
 
 testEmptyRepo('retry recognizes a manual push containing the failed batch', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
-  const { id } = await host.start()
+  await host.start()
   vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
 
   github.mode({ path: '/git-receive-pack', status: 503 })
   await host.post('patients', { action: 'add', key: 'alice', name: 'Alice', operationId: 'alice' })
   vi.advanceTimersByTime(20000)
-  assert.equal((await syncState(host, id, 'failed')).status.error, 'syncPushFailed')
+  assert.equal((await syncState(host, 'error')).error, 'syncPushFailed')
   git(host.local, 'commit', '--allow-empty', '-m', 'manual push')
   git(host.local, 'push', github.remotePath, 'main')
   const pushes = github.pushCount()
   github.mode('normal')
-  await host.post('sync', { action: 'retry', bindingId: id })
+  await reqSync()
   vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   assert.equal(github.pushCount(), pushes)
   assert.equal(git(host.local, 'rev-parse', 'HEAD'), git(github.remotePath, 'rev-parse', 'main'))
 })
@@ -215,9 +233,9 @@ testMissingRepo('create rechecks a pending repository that disappeared from GitH
 
 testEmptyRepo('Host startup installs current skill templates and syncs the latest working tree', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
-  const { id } = await host.start()
+  await host.start()
   vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
 
   const skill = '.agents/skills/health-parse-files/'
   const instructions = `${skill}SKILL.md`
@@ -246,14 +264,14 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
   git(host.local, 'add', 'unrelated.txt')
 
   host.restart()
-  await syncState(host, id, 'pending')
+  await host.post(repo, { action: 'status' })
   assert.equal(await readFile(join(host.local, instructions), 'utf8'), currentInstructions)
   assert.equal(await readFile(join(host.local, schema), 'utf8'), currentSchema)
   host.restart()
-  await syncState(host, id, 'pending')
+  await host.post(repo, { action: 'status' })
   await writeFile(join(host.local, 'unrelated.txt'), 'latest version at sync time')
   vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   assert.equal(git(github.remotePath, 'show', `main:${instructions}`), currentInstructions.trim())
   assert.equal(git(github.remotePath, 'show', `main:${script}`), currentScript.trim())
   assert.equal(git(github.remotePath, 'show', `main:${reference}`), currentReference.trim())
@@ -264,37 +282,28 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
   assert.equal(github.pushCount(), 2)
 
   host.restart()
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   vi.advanceTimersByTime(20000)
   assert.equal(github.pushCount(), 2)
 })
 
-test('restart ignores the old throttle window and resumes the persisted batch immediately', async ({ host, github }) => {
+test('restart scans local edits immediately without a persisted batch', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
-  const { id } = await host.start()
+  await host.start()
   vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
 
   const file = join(host.local, 'notes.txt')
   await writeFile(file, 'latest version')
   host.stop()
-  const syncPath = join(host.local, '.git', 'dsh-health', 'sync.json')
-  await writeFile(syncPath, JSON.stringify({
-    bindingId: id, lastStart: Date.now(),
-    active: { due: Date.now() },
-    pending: { due: Date.now() + 20000 },
-  }))
   host.restart()
-  await syncState(host, id, 'pending')
+  await host.post(repo, { action: 'status' })
   vi.advanceTimersByTime(0)
   await eventually(() => git(github.remotePath, 'ls-tree', '-r', '--name-only', 'main', '--', 'notes.txt'),
     value => value === 'notes.txt', 'latest files pushed')
   assert.equal(git(github.remotePath, 'show', 'main:notes.txt'), 'latest version')
-  await syncState(host, id, 'pending')
-  assert.equal(git(host.local, 'status', '--porcelain'), '')
-  assert.deepEqual(Object.keys(JSON.parse(await readFile(syncPath, 'utf8')).pending), ['due'])
-  vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await assert.rejects(access(join(host.local, '.git', 'dsh-health', 'sync.json')), { code: 'ENOENT' })
+  await syncState(host, 'idle')
 })
 
 testEmptyRepo('sync reports Git access errors during branch lookup and push and can recover', async ({ host, github }) => {
@@ -302,68 +311,82 @@ testEmptyRepo('sync reports Git access errors during branch lookup and push and 
   const { id } = await host.start()
   github.mode({ path: '/info/refs', status: 401 })
   vi.advanceTimersByTime(0)
-  assert.equal((await syncState(host, id, 'failed')).status.error, 'invalidPat')
+  assert.equal((await syncState(host, 'error')).error, 'invalidPat')
   github.mode({ path: '/git-receive-pack', status: 403 })
-  await host.post('sync', { action: 'retry', bindingId: id })
+  await reqSync()
   vi.advanceTimersByTime(20000)
-  assert.equal((await syncState(host, id, 'failed')).status.error, 'repoAccessDenied')
+  assert.equal((await syncState(host, 'error', 'repoAccessDenied')).error, 'repoAccessDenied')
   github.mode('normal')
-  await host.post('sync', { action: 'retry', bindingId: id })
+  await reqSync()
   vi.advanceTimersByTime(20000)
-  await syncState(host, id, 'idle')
+  await syncState(host, 'idle')
   assert.equal(git(github.remotePath, 'rev-list', '--count', 'main'), '1')
 })
 
-test('pull only fast-forwards a clean checkout of the current binding', async ({ host, github, repository, root }) => {
-  await syncState(host, repository.id, 'idle')
-  const check = () => host.post('sync', { action: 'checkPull' })
-  const pull = () => host.post('sync', { action: 'pull' })
-  const unchanged = { ok: true, updated: false }
-  assert.deepEqual(await check(), { ok: true, needsPull: false })
+test('Host timer syncs local edits, retries failures and fast-forwards remote changes without a client', async ({ host, github, root }) => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], now: initialTime })
+  const { id } = await host.start()
+  vi.advanceTimersByTime(0)
+  await syncState(host, 'idle')
+  const draft = join(host.local, 'draft.md')
+  await writeFile(draft, 'local')
+  github.mode({ path: '/git-receive-pack', status: 503 })
+  vi.advanceTimersByTime(60000)
+  await syncState(host, 'error', 'syncPushFailed')
+  const local = git(host.local, 'rev-parse', 'HEAD')
+  github.mode('normal')
+  vi.advanceTimersByTime(60000)
+  await syncState(host, 'idle')
+  assert.equal(git(github.remotePath, 'rev-parse', 'main'), local)
+  assert.equal(git(github.remotePath, 'show', 'main:draft.md'), 'local')
+
   const other = join(root, 'other')
   git(root, 'clone', '-b', 'main', github.remotePath, other)
-  async function updateRemote(content) {
-    await writeFile(join(other, 'remote.txt'), content)
-    git(other, 'add', 'remote.txt')
-    git(other, 'commit', '-m', content)
-    git(other, 'push', 'origin', 'main')
-  }
-  await updateRemote('new')
-  assert.deepEqual(await check(), { ok: true, needsPull: true })
-  assert.notEqual(git(host.local, 'rev-parse', 'HEAD'), git(other, 'rev-parse', 'HEAD'))
-  // 远端检查结束后启动归档，即使工作区仍然干净也不能拉取。
-  const queueDir = join(host.repositories, '.state', repository.id)
+  await writeFile(join(other, 'remote.txt'), 'new')
+  git(other, 'add', 'remote.txt')
+  git(other, 'commit', '-m', 'remote')
+  git(other, 'push', 'origin', 'main')
+  const queueDir = join(host.repositories, '.state', id)
   await mkdir(queueDir, { recursive: true })
   const setBatch = state => writeFile(join(queueDir, 'parse.json'), JSON.stringify({
     version: 1,
     files: [{ originalName: 'a.pdf', savedName: 'a.pdf', sequence: 1, state: 'parsing' }],
-    batches: [{ id: 'batch', bindingId: repository.id, state, files: ['a.pdf'],
+    batches: [{ id: 'batch', bindingId: id, state, files: ['a.pdf'],
       patient: { key: 'alice', name: 'Alice' }, sessionId: 'session', requestId: 'request' }],
   }))
+  const reader = (await fetch('api/dsh-health/client/push')).body.getReader()
+  assert.equal((await readSyncEvent(reader)).status, 'idle')
   for (const state of ['starting', 'running']) {
     await setBatch(state)
-    assert.deepEqual(await pull(), unchanged)
-    assert.deepEqual(await check(), { ok: true, needsPull: false })
+    vi.advanceTimersByTime(60000)
+    assert.deepEqual(await readSyncEvent(reader), { status: 'idle' })
+    assert.equal(git(host.local, 'rev-parse', 'HEAD'), local)
   }
   await setBatch('completed')
-  assert.deepEqual(await check(), { ok: true, needsPull: true })
-  const draft = join(host.local, 'draft.txt')
-  await writeFile(draft, 'local')
-  assert.deepEqual(await check(), { ok: true, needsPull: false })
-  assert.deepEqual(await pull(), unchanged)
-  await rm(draft)
-  assert.deepEqual(await pull(), { ok: true, updated: true })
+  vi.advanceTimersByTime(60000)
+  assert.deepEqual(await readSyncEvent(reader), { status: 'pull' })
+  assert.deepEqual(await readSyncEvent(reader), { status: 'idle', updated: true })
   assert.equal(await readFile(join(host.local, 'remote.txt'), 'utf8'), 'new')
-  assert.equal(git(host.local, 'status', '--porcelain'), '')
-  assert.deepEqual(await pull(), unchanged)
-  assert.deepEqual(await check(), { ok: true, needsPull: false })
-  git(host.local, 'commit', '--allow-empty', '-m', 'local')
-  const local = git(host.local, 'rev-parse', 'HEAD')
-  assert.deepEqual(await check(), { ok: true, needsPull: false })
-  await updateRemote('diverged')
-  assert.deepEqual(await check(), { ok: true, needsPull: true })
-  const conflict = await pull()
-  assert.equal(conflict.error, 'syncConflict')
-  assert.match(conflict.stack, /at /)
-  assert.equal(git(host.local, 'rev-parse', 'HEAD'), local)
+  vi.advanceTimersByTime(60000)
+  assert.deepEqual(await readSyncEvent(reader), { status: 'idle' })
+  await reader.cancel()
+})
+
+testEmptyRepo('client triggers share the throttle without resetting the Host timer', async ({ host, github }) => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], now: initialTime })
+  await host.start()
+  vi.advanceTimersByTime(0)
+  await syncState(host, 'idle')
+  const note = join(host.local, 'note.md')
+  vi.advanceTimersByTime(50000)
+  await writeFile(note, 'client')
+  assert.deepEqual(await reqSync(), { ok: true })
+  await syncState(host, 'idle')
+  await writeFile(note, 'timer')
+  vi.advanceTimersByTime(19999)
+  assert.equal(github.pushCount(), 2)
+  vi.advanceTimersByTime(1)
+  await syncState(host, 'idle')
+  assert.equal(git(github.remotePath, 'show', 'main:note.md'), 'timer')
+  assert.equal(github.pushCount(), 3)
 })

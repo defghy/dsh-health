@@ -131,7 +131,6 @@ export async function createRepository(fullName: string) {
 }
 
 export async function getRepository(fullName: string) {
-  if (!isFullName(fullName)) throw new RepositoryFailure('repoInvalid')
   const response = await requestRepository(`/repos/${fullName}`, 'repoDownloadFailed')
   if (response.status === 404) {
     await response.body?.cancel()
@@ -184,17 +183,6 @@ export async function pullRepository(fullName: string, dir: string, branch: stri
     }
     throw error
   }
-}
-
-export async function remoteContains(fullName: string, candidate: string, tip: string, signal: AbortSignal) {
-  if (candidate === tip) return true
-  const response = await requestRepository(`/repos/${fullName}/compare/${candidate}...${tip}`, 'repoDownloadFailed', { method: 'GET', signal })
-  if (response.status === 404) {
-    await response.body?.cancel()
-    return false
-  }
-  const { status } = await response.json()
-  return status === 'ahead' || status === 'identical'
 }
 
 // 浅克隆项目，切换阶段和阶段完成时立即输出进度。

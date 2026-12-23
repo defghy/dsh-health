@@ -1,5 +1,5 @@
 import type {
-  AuthorizationResult, MedicalPreviewResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, PullCheckResult, PullResult, ReportDownload, ReportsResult, RepositoryResult, SyncResult, WorkspaceResult,
+  AuthorizationResult, MedicalPreviewResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, ReportDownload, ReportsResult, RepositoryResult, SyncResult, WorkspaceResult,
 } from '@host/types'
 
 async function post(path: string, body: Record<string, unknown>) {
@@ -125,22 +125,8 @@ export function reqDeletePatient(key: string, operationId: string) {
   return postJson<PatientResult>('patients?action=delete', { key, operationId })
 }
 
-/** 查询 Git 同步状态。 */
-export function reqSyncStatus() {
-  return postJson<SyncResult>('sync?action=status')
-}
-
-export function reqCheckPull() {
-  return postJson<PullCheckResult>('sync?action=checkPull')
-}
-
-export function reqPull() {
-  return postJson<PullResult>('sync?action=pull')
-}
-
-/** 重试 Git 同步。 */
-export function reqRetrySync() {
-  return postJson<SyncResult>('sync?action=retry')
+export function reqSync() {
+  return postJson<SyncResult>('sync')
 }
 
 export function reqMedicalStatus() {

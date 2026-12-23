@@ -23,6 +23,6 @@ test('Cordis Loader mounts the built Health plugin and registers its routes', as
   })
   expect(result.stderr).toBe('')
   expect(result.stdout.trim().split(/\r?\n/).sort()).toEqual(
-    ['github/auth', 'github/repo', 'medical', 'patients', 'sync', 'workspace'].map(path => '/api/dsh-health/' + path),
+    ['client/push', 'github/auth', 'github/repo', 'medical', 'patients', 'sync', 'workspace'].map(path => '/api/dsh-health/' + path),
   )
 })

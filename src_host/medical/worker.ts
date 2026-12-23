@@ -9,6 +9,7 @@ import { parsePatients, readPatientFile } from '@host/routes/patients/state'
 import { selectedPatient } from '@host/routes/patients/utils'
 import { getGitHubSettings } from '@host/store/github'
 import type { GitHubRepository } from '@host/types'
+import { sync } from '@host/utils/repository-sync'
 import { isMissing } from '@host/utils/paths'
 import { activeMedicalBatch, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
@@ -238,9 +239,9 @@ class MedicalWorker {
       const current = queue.batches.find(record => record.id === batch.id)
       if (!current) throw new Error('Missing Health parse batch')
       current.state = outcome
-      current.syncPending = true
       delete current.terminal
       await saveMedicalQueue(this.repository, state)
+      await sync(this.repository)
     })
   }
 }
