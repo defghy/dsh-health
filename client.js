@@ -17593,33 +17593,20 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"aria-hidden": "true"
 			}));
 		}
-		// src_host/templates/repo/types/health.ts
-		var ReportType = {
-			lab: "lab",
-			exam: "exam",
-			record: "record",
-			prescription: "prescription"
-		};
-		// src_host/types.ts
-		var SYNC_STATUS_EVENT = "/push/github/syncStatus";
 		// src_client/api-push.ts
 		var events = new EventTarget();
-		var latest = {};
-		function publish(event, data) {
-			latest[event] = data;
-			events.dispatchEvent(new CustomEvent(event, { detail: data }));
-		}
+		var latest = /* @__PURE__ */ new Map();
 		function useConnectPush() {
 			(0, react$1.useEffect)(() => {
 				const source = new EventSource("api/dsh-health/client/push");
-				source.addEventListener(SYNC_STATUS_EVENT, (event) => publish(SYNC_STATUS_EVENT, JSON.parse(event.data)));
-				source.onerror = () => {
-					const status = latest[SYNC_STATUS_EVENT]?.status;
-					if (status === "commit" || status === "pull" || status === "push") publish(SYNC_STATUS_EVENT, { status: "idle" });
-				};
+				source.addEventListener("message", (message) => {
+					const { event, data } = JSON.parse(message.data);
+					latest.set(event, data);
+					events.dispatchEvent(new CustomEvent(event, { detail: data }));
+				});
 				return () => {
 					source.close();
-					delete latest[SYNC_STATUS_EVENT];
+					latest.clear();
 				};
 			}, []);
 		}
@@ -17628,7 +17615,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			(0, react$1.useEffect)(() => {
 				const handle = (message) => callback(message.detail);
 				events.addEventListener(event, handle);
-				if (latest[event]) callback(latest[event]);
+				if (latest.has(event)) callback(latest.get(event));
 				return () => events.removeEventListener(event, handle);
 			}, [event]);
 		}
@@ -18039,6 +18026,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function usePatients() {
 			return useStore(patientStore);
 		}
+		// src_host/templates/repo/types/health.ts
+		var ReportType = {
+			lab: "lab",
+			exam: "exam",
+			record: "record",
+			prescription: "prescription"
+		};
+		// src_host/types.ts
+		var SYNC_STATUS_EVENT = "/push/github/syncStatus";
 		// src_client/components/SyncFeedback.tsx
 		function SyncFeedback() {
 			const { t } = useApp();

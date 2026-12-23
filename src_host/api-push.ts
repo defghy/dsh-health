@@ -14,7 +14,7 @@ function send(client: ReadableStreamDefaultController<Uint8Array>, frame: Uint8A
 }
 
 function encode<K extends keyof PushEvents>(event: K, data: PushEvents[K]) {
-  return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+  return encoder.encode(`data: ${JSON.stringify({ event, data })}\n\n`)
 }
 
 export function pushClient<K extends keyof PushEvents>(event: K, data: PushEvents[K]) {

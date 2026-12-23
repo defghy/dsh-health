@@ -4,9 +4,12 @@ import { expect, test, vi } from 'vitest'
 import { SYNC_STATUS_EVENT } from '../src_host/types.ts'
 import { useConnectPush, usePush } from '../src_client/api-push.ts'
 
+const other = vi.fn()
+
 function Feedback({ listener, second }) {
   usePush(SYNC_STATUS_EVENT, listener)
   usePush(SYNC_STATUS_EVENT, second)
+  usePush('other', other)
   return null
 }
 
@@ -36,7 +39,8 @@ test('多次订阅共用连接，更新回调不重复订阅，重新挂载恢�
   const root = createRoot(container)
   const second = vi.fn()
   const render = listener => act(() => root.render(createElement(Panel, { listener, second })))
-  const send = data => source.dispatchEvent(new MessageEvent(SYNC_STATUS_EVENT, { data: JSON.stringify(data) }))
+  const send = (data, event = SYNC_STATUS_EVENT) =>
+    source.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ event, data }) }))
 
   render()
   send({ status: 'commit' })
@@ -49,15 +53,17 @@ test('多次订阅共用连接，更新回调不重复订阅，重新挂载恢�
   send({ status: 'push' })
   expect(updated).toHaveBeenCalledWith({ status: 'push' })
   expect(listener).toHaveBeenCalledTimes(1)
-  source.onerror()
-  expect(updated).toHaveBeenLastCalledWith({ status: 'idle' })
+  send(false, 'other')
+  expect(other).toHaveBeenCalledWith(false)
+  source.dispatchEvent(new Event('error'))
+  expect(updated).toHaveBeenCalledTimes(1)
   render()
 
   const failure = { status: 'error', error: 'syncPushFailed' }
+  source.dispatchEvent(new Event('open'))
   send(failure)
-  source.onerror()
-  expect(updated).toHaveBeenCalledTimes(2)
-  expect(second).toHaveBeenCalledTimes(3)
+  expect(updated).toHaveBeenCalledTimes(1)
+  expect(second).toHaveBeenCalledTimes(2)
   render(listener)
   expect(listener).toHaveBeenLastCalledWith(failure)
   expect(connections).toBe(1)

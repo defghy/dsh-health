@@ -69,8 +69,10 @@ export async function eventually(fn, matches, label) {
 export async function readSyncEvent(reader) {
   const { value } = await reader.read()
   const frame = new TextDecoder().decode(value)
-  assert.match(frame, /^event: \/push\/github\/syncStatus\ndata: .*\n\n$/)
-  return JSON.parse(frame.split('\n')[1].slice(6))
+  assert.match(frame, /^data: .*\n\n$/)
+  const { event, data } = JSON.parse(frame.slice(6))
+  assert.equal(event, '/push/github/syncStatus')
+  return data
 }
 
 // 空闲快照可能早于后台任务，完成时还要确认工作区干净且两端一致。

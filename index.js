@@ -13096,7 +13096,10 @@ function send(client, frame) {
 	}
 }
 function encode(event, data) {
-	return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+	return encoder.encode(`data: ${JSON.stringify({
+		event,
+		data
+	})}\n\n`);
 }
 function pushClient(event, data) {
 	latest[event] = data;
