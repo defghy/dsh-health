@@ -1,5 +1,5 @@
 ---
-name: github-pr
+name: git-release
 description: 当用户说 "更新health"; "发布health";  或要求创建、更新 PR与CHANGELOG.md 文案时使用。根据当前分支合入 main 的实际差异生成中文标题和改动描述，经用户确认后再更新 CHANGELOG.md、推送代码并创建或更新 PR。
 ---
 
