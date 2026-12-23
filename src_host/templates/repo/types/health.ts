@@ -91,10 +91,10 @@ export interface ExaminationReport extends ReportBase {
 // 病历和处方单共用的药品条目
 export interface PrescriptionItem {
     name: string; // 药品名称
-    specification?: string; // 药品规格，保留原单位和包装
-    quantity?: string; // 开具数量，保留原单位（如有）
+    spec?: string; // 药品规格，保留原单位和包装
+    qty?: string; // 开具数量，保留原单位（如有）
     dose?: string; // 每次用量，含单位
-    frequency?: string; // 用药频次
+    freq?: string; // 用药频次
     route?: string; // 给药途径
     duration?: string; // 用药疗程，含单位
     usage?: string; // 详细用法原文
@@ -105,20 +105,20 @@ export interface PrescriptionItem {
 export interface MedicalRecord extends ReportBase {
     type: typeof ReportType.record; // 病历标记
     visitedAt?: string; // 就诊日期或时间，保留原精度
-    physician?: string; // 病历签名医师姓名
-    chiefComplaint: string; // 主诉
-    presentIllness?: string; // 现病史
-    pastMedicalHistory?: string; // 既往史
-    drugAllergyHistory?: string; // 药物过敏史，保留原文
-    physicalExamination?: string; // 体格检查
-    auxiliaryExaminations?: string; // 辅助检查，保留原文
-    diagnoses?: string[]; // 按原病历顺序列出诊断
+    signDr?: string; // 病历签名医师姓名
+    complaint: string; // 主诉
+    presentHx?: string; // 现病史
+    pastHx?: string; // 既往史
+    drugAllergy?: string; // 药物过敏史，保留原文
+    physicalExam?: string; // 体格检查
+    auxExam?: string; // 辅助检查，保留原文
+    diags?: string[]; // 按原病历顺序列出诊断
     plan?: { // 处理意见
-        examinations?: string; // 安排的检查
-        labTests?: string; // 安排的检验
-        prescriptions?: PrescriptionItem[]; // 按原病历顺序列出处方
+        exams?: string; // 安排的检查
+        labs?: string; // 安排的检验
+        meds?: PrescriptionItem[]; // 按原病历顺序列出处方
         treatment?: string; // 诊疗
-        instructions?: string; // 嘱托
+        advice?: string; // 嘱托
     };
 }
 
@@ -127,14 +127,14 @@ export interface PrescriptionReport extends ReportBase {
     type: typeof ReportType.prescription; // 处方单标记
     category?: string; // 处方类别，如普通
     copyType?: string; // 联别标记，如底方
-    institutionCode?: string; // 定点医疗机构编码
+    orgCode?: string; // 定点医疗机构编码
     pickupCode?: string; // 取药报到条码下方的编号
-    paymentType?: string; // 费别
+    payType?: string; // 费别
     allergyTest?: string; // 过敏试验栏原文
     pharmacy?: string; // 发药药房
     dispenser?: string; // 核对/发药签章姓名
-    referenceAmount?: string; // 参考金额原文，保留小数精度和币种单位
-    pharmacistAdvice?: string; // 药师提示原文，可含处方有效期
+    refAmount?: string; // 参考金额原文，保留小数精度和币种单位
+    rxAdvice?: string; // 药师提示原文，可含处方有效期
     items: PrescriptionItem[]; // 按处方单顺序列出药品
 }
 

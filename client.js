@@ -19898,16 +19898,16 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			examAt: "检查时间",
 			examiner: "检查执行人",
 			visitedAt: "就诊时间",
-			physician: "签名医师",
+			signDr: "签名医师",
 			category: "处方类别",
 			copyType: "联别",
-			institutionCode: "定点医疗机构编码",
+			orgCode: "定点医疗机构编码",
 			pickupCode: "取药码",
-			paymentType: "费别",
+			payType: "费别",
 			allergyTest: "过敏试验",
 			pharmacy: "药房",
 			dispenser: "发药人",
-			referenceAmount: "参考金额",
+			refAmount: "参考金额",
 			name: "名称",
 			abbr: "缩写",
 			result: "结果",
@@ -19920,19 +19920,19 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			resView: "检查所见",
 			resDiag: "诊断意见",
 			resAdvice: "后续建议",
-			chiefComplaint: "主诉",
-			presentIllness: "现病史",
-			pastMedicalHistory: "既往史",
-			drugAllergyHistory: "药物过敏史",
-			physicalExamination: "体格检查",
-			auxiliaryExaminations: "辅助检查",
-			examinations: "检查项目",
-			labTests: "检验项目",
+			complaint: "主诉",
+			presentHx: "现病史",
+			pastHx: "既往史",
+			drugAllergy: "药物过敏史",
+			physicalExam: "体格检查",
+			auxExam: "辅助检查",
+			exams: "检查项目",
+			labs: "检验项目",
 			treatment: "治疗",
-			instructions: "嘱托",
-			specification: "规格",
-			quantity: "数量",
-			pharmacistAdvice: "药师提示"
+			advice: "嘱托",
+			spec: "规格",
+			qty: "数量",
+			rxAdvice: "药师提示"
 		};
 		// src_client/views/reports/ReportTag.tsx
 		function ReportTag(props) {
@@ -20033,15 +20033,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, items?.map((item, index) => {
 				const usage = hasText(item.usage) ? item.usage : [
 					item.dose,
-					item.frequency,
+					item.freq,
 					item.route,
 					item.duration
 				].filter(hasText).join(" ");
 				return /* @__PURE__ */ react$1.default.createElement("article", { key: index }, /* @__PURE__ */ react$1.default.createElement("strong", null, item.name), usage && /* @__PURE__ */ react$1.default.createElement("p", null, usage), /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement(Fields, {
 					data: item,
 					keys: [
-						"specification",
-						"quantity",
+						"spec",
+						"qty",
 						"notes"
 					]
 				})));
@@ -20050,26 +20050,26 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		// src_client/views/reports/details/DetailRecord.tsx
 		function DetailRecord({ report }) {
 			const { t } = useApp();
-			const diagnoses = report.diagnoses?.filter(hasText);
+			const diags = report.diags?.filter(hasText);
 			const plan = report.plan;
-			const beforeKeys = ["examinations", "labTests"];
-			const afterKeys = ["treatment", "instructions"];
-			const prescriptions = plan?.prescriptions;
-			const hasPlan = !!plan && (hasAnyText(plan, beforeKeys) || !!prescriptions?.length || hasAnyText(plan, afterKeys));
+			const beforeKeys = ["exams", "labs"];
+			const afterKeys = ["treatment", "advice"];
+			const meds = plan?.meds;
+			const hasPlan = !!plan && (hasAnyText(plan, beforeKeys) || !!meds?.length || hasAnyText(plan, afterKeys));
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Sections, {
 				data: report,
 				keys: [
-					"chiefComplaint",
-					"presentIllness",
-					"pastMedicalHistory",
-					"drugAllergyHistory",
-					"physicalExamination",
-					"auxiliaryExaminations"
+					"complaint",
+					"presentHx",
+					"pastHx",
+					"drugAllergy",
+					"physicalExam",
+					"auxExam"
 				]
-			}), !!diagnoses?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diagnoses.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), hasPlan && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), /* @__PURE__ */ react$1.default.createElement(Sections, {
+			}), !!diags?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diags.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), hasPlan && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), /* @__PURE__ */ react$1.default.createElement(Sections, {
 				data: plan,
 				keys: beforeKeys
-			}), !!prescriptions?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: prescriptions })), /* @__PURE__ */ react$1.default.createElement(Sections, {
+			}), !!meds?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: meds })), /* @__PURE__ */ react$1.default.createElement(Sections, {
 				data: plan,
 				keys: afterKeys
 			})));
@@ -20078,7 +20078,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function DetailPrescription({ report }) {
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, { items: report.items }), /* @__PURE__ */ react$1.default.createElement(Sections, {
 				data: report,
-				keys: ["pharmacistAdvice"]
+				keys: ["rxAdvice"]
 			}));
 		}
 		// src_client/views/reports/ReportDetail.tsx
@@ -20122,17 +20122,17 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"tester"
 			],
 			exam: ["examAt", "examiner"],
-			record: ["visitedAt", "physician"],
+			record: ["visitedAt", "signDr"],
 			prescription: [
 				"category",
 				"copyType",
-				"institutionCode",
+				"orgCode",
 				"pickupCode",
-				"paymentType",
+				"payType",
 				"allergyTest",
 				"pharmacy",
 				"dispenser",
-				"referenceAmount"
+				"refAmount"
 			]
 		};
 		var itemFields = [
@@ -20143,7 +20143,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"notes"
 		];
 		function doctorName(report) {
-			if (report.type === ReportType.record) return report.physician || report.orderDr;
+			if (report.type === ReportType.record) return report.signDr || report.orderDr;
 			if (report.type === ReportType.exam) return report.examiner || report.orderDr;
 			return report.orderDr;
 		}
@@ -20269,7 +20269,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		var titleGetters = {
 			[ReportType.lab]: (report) => report.name,
 			[ReportType.exam]: (report) => report.name,
-			[ReportType.record]: (report) => report.diagnoses?.join("、") || report.name,
+			[ReportType.record]: (report) => report.diags?.join("、") || report.name,
 			[ReportType.prescription]: (report) => report.items.map((item) => item.name).join("、") || report.name
 		};
 		function ReportListItem({ report, time }) {

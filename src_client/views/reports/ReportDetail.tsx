@@ -17,14 +17,14 @@ const commonFields = ['date', 'hospital', 'dept', 'patientName', 'patientNo', 's
 const extraFields = {
   lab: ['sample', 'sampleNo', 'sampleState', 'collectedAt', 'receivedAt', 'testedAt', 'tester'],
   exam: ['examAt', 'examiner'],
-  record: ['visitedAt', 'physician'],
-  prescription: ['category', 'copyType', 'institutionCode', 'pickupCode', 'paymentType', 'allergyTest',
-    'pharmacy', 'dispenser', 'referenceAmount'],
+  record: ['visitedAt', 'signDr'],
+  prescription: ['category', 'copyType', 'orgCode', 'pickupCode', 'payType', 'allergyTest',
+    'pharmacy', 'dispenser', 'refAmount'],
 } as const
 const itemFields = ['method', 'sample', 'lod', 'loq', 'notes'] as const
 
 function doctorName(report: HealthReport) {
-  if (report.type === ReportType.record) return report.physician || report.orderDr
+  if (report.type === ReportType.record) return report.signDr || report.orderDr
   if (report.type === ReportType.exam) return report.examiner || report.orderDr
   return report.orderDr
 }
