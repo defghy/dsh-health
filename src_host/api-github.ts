@@ -131,7 +131,6 @@ export async function createRepository(fullName: string) {
 }
 
 export async function getRepository(fullName: string) {
-  if (!isFullName(fullName)) throw new RepositoryFailure('repoInvalid')
   const response = await requestRepository(`/repos/${fullName}`, 'repoDownloadFailed')
   if (response.status === 404) {
     await response.body?.cancel()
