@@ -12869,7 +12869,6 @@ async function createRepository$1(fullName) {
 	}), fullName, "repoCreateFailed");
 }
 async function getRepository(fullName) {
-	if (!isFullName(fullName)) throw new RepositoryFailure("repoInvalid");
 	const response = await requestRepository(`/repos/${fullName}`, "repoDownloadFailed");
 	if (response.status === 404) {
 		await response.body?.cancel();
