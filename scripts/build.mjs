@@ -6,6 +6,7 @@ const root = new URL('../', import.meta.url);
 const configFiles = ['./vite.host.config.ts', './vite.client.config.ts'];
 
 const results = await Promise.all(configFiles.map(configFile => build({
+  mode: process.env.BUILD_MODE ?? 'prod',
   configFile: fileURLToPath(new URL(configFile, import.meta.url)),
   build: { write: false },
 })));
