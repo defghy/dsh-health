@@ -138,5 +138,12 @@ export interface PrescriptionReport extends ReportBase {
     items: PrescriptionItem[]; // 按处方单顺序列出药品
 }
 
+// 患者自述
+export interface SelfReport {
+    startTime: number
+    endTime: number
+    content: string
+}
+
 // 按 type 区分的报告类型
 export type HealthReport = LabReport | ExaminationReport | MedicalRecord | PrescriptionReport;
