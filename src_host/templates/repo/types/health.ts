@@ -46,6 +46,7 @@ export const ReportType = {
     exam: 'exam',
     record: 'record',
     prescription: 'prescription',
+    self: 'self',
 } as const
 export type ReportType = (typeof ReportType)[keyof typeof ReportType]
 
@@ -140,6 +141,7 @@ export interface PrescriptionReport extends ReportBase {
 
 // 患者自述
 export interface SelfReport {
+    type: typeof ReportType.self; // 处方单标记
     startTime: number
     endTime: number
     content: string
