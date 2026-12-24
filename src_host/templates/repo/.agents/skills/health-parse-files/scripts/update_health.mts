@@ -2,17 +2,17 @@ import type { Stats } from 'node:fs'
 import { lstat, readFile, rm, unlink } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { ReportType, type HealthReport, type Patient } from '../../../../types/health.ts'
+import { ReportType, type FileReport, type Patient } from '../../../../types/health.ts'
 import { archiveFile, compressImage, ensureDirectory, pdfCachePath, statIfExists, writeJson, type CropBox } from './utils.mts'
 
-type ArchivedReport = HealthReport & { rawFile: string }
+type ArchivedReport = FileReport & { rawFile: string }
 type RawEntry = { state: string, reason?: string, exifCreateDate?: string }
 
-const reportTypes = Object.values(ReportType)
+const reportTypes = Object.values(ReportType).filter(type => type !== ReportType.self)
 const pathSegment = /^[a-z][a-z0-9_-]*$/
 
 /** 用首条报告匹配患者档案，缺少患者信息时使用当前患者。 */
-async function resolvePatient(report: HealthReport, fallbackKey?: string, fallbackName?: string): Promise<[string, string] | undefined> {
+async function resolvePatient(report: FileReport, fallbackKey?: string, fallbackName?: string): Promise<[string, string] | undefined> {
   const patients: Patient[] = JSON.parse(await readFile('user.json', 'utf8'))
   if (!Array.isArray(patients)) throw new Error('user.json 必须包含患者数组')
   const key = report.patientKey
@@ -26,7 +26,7 @@ async function resolvePatient(report: HealthReport, fallbackKey?: string, fallba
   if (patients.some(patient => patient.key === fallbackKey)) return [fallbackKey, fallbackName]
 }
 
-function groupReports(file: string, reports: HealthReport[], patientKey: string, patientName: string) {
+function groupReports(file: string, reports: FileReport[], patientKey: string, patientName: string) {
   if (typeof patientKey !== 'string' || !pathSegment.test(patientKey)) throw new Error('patientKey 无效')
 
   const reportsByType = new Map<ReportType, ArchivedReport[]>()
@@ -126,7 +126,7 @@ async function publishResult(source: string, original: Stats | undefined, result
 
 /** 写入患者的报告，同一份原件重跑时只补写缺少的条目。 */
 async function archiveReports(
-  source: string, original: Stats | undefined, reports: HealthReport[], crop: CropBox | undefined,
+  source: string, original: Stats | undefined, reports: FileReport[], crop: CropBox | undefined,
   patientKey: string, patientName: string,
 ) {
   const name = basename(source)
@@ -155,10 +155,10 @@ async function updateHealth() {
   const fallbackKey = values['curr-patient-key'] ?? values['patient-key']
   const fallbackName = values['curr-patient-name'] ?? values['patient-name']
   if (!file || !reportsJson) {
-    throw new Error('用法：node update_health.mts --raw <file> --reports <HealthReport[]> --curr-patient-key <key> --curr-patient-name <name> [--crop <JSON>] [--reason <原因>]')
+    throw new Error('用法：node update_health.mts --raw <file> --reports <FileReport[]> --curr-patient-key <key> --curr-patient-name <name> [--crop <JSON>] [--reason <原因>]')
   }
   const crop: CropBox | undefined = values.crop === undefined ? undefined : JSON.parse(values.crop)
-  const reports: HealthReport[] = JSON.parse(reportsJson)
+  const reports: FileReport[] = JSON.parse(reportsJson)
   if (!Array.isArray(reports)) throw new Error('--reports 必须是 JSON 数组')
   const reason = values.reason?.trim()
   if (!reports.length && !reason) throw new Error('报告为空时必须提供 --reason')

@@ -1,5 +1,6 @@
 import type {
-  AuthorizationResult, MedicalPreviewResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult, ReportDownload, ReportsResult, RepositoryResult, SyncResult, WorkspaceResult,
+  AuthorizationResult, MedicalPreviewResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult,
+  ReportDownload, ReportsResult, RepositoryResult, SelfReportRequest, SelfReportResult, SyncResult, WorkspaceResult,
 } from '@host/types'
 
 async function post(path: string, body: Record<string, unknown>) {
@@ -147,6 +148,10 @@ async function postMedicalFiles<T>(action: 'preview-batch' | 'upload-batch', fil
   const response = await fetch(`api/dsh-health/medical?action=${action}`, { method: 'POST', body })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)
   return readResult(await response.json())
+}
+
+export function reqSelfReport({ action, ...body }: SelfReportRequest) {
+  return postJson<SelfReportResult>(`medical?action=${action}`, body)
 }
 
 export function reqReports() {

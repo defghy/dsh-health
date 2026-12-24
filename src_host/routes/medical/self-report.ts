@@ -1,0 +1,67 @@
+import { randomUUID } from 'node:crypto'
+import { mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import { getBinding } from '@host/binding'
+import { repoQueue } from '@host/global'
+import { inspectPatientDirectory } from '@host/routes/patients/journal'
+import { parsePatients, readPatientFile } from '@host/routes/patients/state'
+import { selectedPatient } from '@host/routes/patients/utils'
+import { parseActionRequest } from '@host/routes/utils'
+import { readLocalState, writeAtomic } from '@host/store/repository'
+import { ReportType, type SelfReport, type SelfReportRequest, type SelfReportResult } from '@host/types'
+import { hostFailure } from '@host/utils/failure'
+import { sync } from '@host/utils/repository-sync'
+
+function validTime(value?: number) {
+  return value === undefined || (Number.isSafeInteger(value) && new Date(value).getTime() <= Date.now())
+}
+
+// 串行修改当前患者的自述，避免同时保存时覆盖其他记录。
+export async function changeSelfReport(request: Request): Promise<SelfReportResult> {
+  const input = await parseActionRequest<SelfReportRequest>(request)
+  if (!input || (input.id !== undefined && typeof input.id !== 'string')) return { ok: false, error: 'selfReportInvalid' }
+  try {
+    return await repoQueue.add(async (): Promise<SelfReportResult> => {
+      const repository = await getBinding()
+      if (!repository) return { ok: false, error: 'bindingChanged' }
+      const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)))
+      if (!patient || patient.key !== input.patientKey) return { ok: false, error: 'patientMissing' }
+
+      await inspectPatientDirectory(repository, patient.key)
+      const directory = join(repository.localProjectPath, 'users', patient.key)
+      const path = join(directory, 'self.json')
+      const records = await readLocalState<SelfReport[]>(path)
+      const reports = records === undefined ? [] : records
+      if (!Array.isArray(reports) || reports.some(item => item?.type !== ReportType.self || !item.id)) {
+        throw new Error('Invalid self report archive')
+      }
+      const index = reports.findIndex(item => item.id === input.id)
+      if ((input.action === 'delete-self' || input.id !== undefined) && index < 0) {
+        return { ok: false, error: 'selfReportMissing' }
+      }
+
+      let report: SelfReport | null = null
+      if (input.action === 'delete-self') {
+        reports.splice(index, 1)
+      } else {
+        const { startTime, endTime, content } = input
+        if (typeof content !== 'string' || !content.trim() || !validTime(startTime) || !validTime(endTime)
+          || (startTime !== undefined && endTime !== undefined && startTime > endTime)) {
+          return { ok: false, error: 'selfReportInvalid' }
+        }
+        report = {
+          type: ReportType.self, id: input.id ?? randomUUID(), createdAt: reports[index]?.createdAt ?? Date.now(),
+          startTime, endTime, content: content.trim(),
+        }
+        if (index < 0) reports.push(report)
+        else reports[index] = report
+      }
+      await mkdir(directory, { recursive: true })
+      await writeAtomic(path, JSON.stringify(reports, null, 2) + '\n')
+      await sync(repository)
+      return { ok: true, report }
+    })
+  } catch (error) {
+    return hostFailure('selfReportWriteFailed', error)
+  }
+}

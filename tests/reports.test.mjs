@@ -17,6 +17,7 @@ test('medical archive resolves the report patient and recovers interrupted write
   const indexPath = join(root, 'rawfiles.json')
   const readIndex = () => readFile(indexPath, 'utf8').then(JSON.parse)
   await writeFile(join(root, 'raw', 'identified.pdf'), 'identified')
+  assert.throws(() => run('identified.pdf', [{ type: 'self', content: '腹痛' }]), /type 无效/)
   run('identified.pdf', [
     { type: 'lab', name: 'Blood test', patientName: 'Bob', items: [] },
     { type: 'lab', name: 'Second test', patientName: 'Alice', items: [] },
@@ -120,4 +121,62 @@ test('department tags use short names and keep labels within three to four chara
     const label = shortDepartment(name)
     assert.ok(label.length >= 3 && label.length <= 4)
   }
+})
+
+test('self-reports preserve duplicates, identity and cleared times for the current patient', async ({ host, patient }) => {
+  const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '  腹痛  ', ...data })
+  const dir = join(host.local, 'users', 'alice')
+  await rm(dir, { recursive: true })
+  const [first, second] = await Promise.all([save({ startTime: 0, endTime: 0 }), save({})])
+  assert.equal(first.ok, true, JSON.stringify(first))
+  assert.equal(second.ok, true)
+  const { id, createdAt } = first.report
+  assert.ok(id && createdAt)
+  assert.notEqual(id, second.report.id)
+  assert.equal(first.report.content, '腹痛')
+  assert.equal(first.report.startTime, 0)
+  const updated = await save({ id, content: '  胃痛\n' })
+  assert.deepEqual(updated.report, { id, createdAt, type: 'self', content: '胃痛' })
+  const read = async () => (await host.post(medical, { action: 'reports' })).reports
+  assert.deepEqual(new Set(await read()), new Set([updated.report, second.report]))
+  const remove = () => host.post(medical, { action: 'delete-self', patientKey: 'alice', id })
+  assert.equal((await remove()).ok, true)
+  assert.equal((await remove()).error, 'selfReportMissing')
+  assert.equal((await save({ id })).error, 'selfReportMissing')
+  assert.deepEqual(await read(), [second.report])
+  assert.deepEqual(JSON.parse(await readFile(join(dir, 'self.json'), 'utf8')), [second.report])
+})
+
+test('self-report writes reject invalid input, stale patient selection and unsafe files', async ({ host, patient }) => {
+  const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '症状', ...data })
+  for (const data of [{ content: '  ' }, { startTime: 2, endTime: 1 }, { endTime: Date.now() + 60000 }, { startTime: null }]) {
+    assert.equal((await save(data)).error, 'selfReportInvalid')
+  }
+  assert.equal((await save({ patientKey: 'bob' })).error, 'patientMissing')
+  const path = join(host.local, 'users', 'alice', 'self.json')
+  await writeFile(path, 'null')
+  assert.equal((await save()).error, 'selfReportWriteFailed')
+  assert.equal(await readFile(path, 'utf8'), 'null')
+  await rm(path)
+  await symlink(join(host.local, 'user.json'), path)
+  assert.equal((await save()).error, 'selfReportWriteFailed')
+})
+
+test('self-report filtering uses one date and falls back to creation time only for sorting', async () => {
+  const { prepareReports, matchesRange } = await import('../src_client/views/reports/reportModel.ts')
+  const time = (day, hour = 0) => +new Date(2026, 11, day, hour)
+  const row = { type: 'self', createdAt: time(15) }
+  const rows = prepareReports([
+    { ...row, startTime: time(10, 8), endTime: time(13) },
+    { ...row, endTime: time(11, 12) },
+    { ...row, startTime: time(12, 9), endTime: time(12, 10) },
+    { ...row, startTime: time(11, 8) },
+    row,
+    { type: 'record', visitedAt: '2026-12-14' },
+  ])
+  assert.deepEqual(rows.map(item => item.time.text), [
+    undefined, '26-12-14', '26-12-12 09:00 ~ 10:00', '26-12-11 12:00', '26-12-11 08:00', '26-12-10 08:00 ~ 26-12-13 00:00',
+  ])
+  const day = new Date(time(11))
+  assert.deepEqual(rows.map(item => matchesRange(item.time, [day, day])), [true, false, false, true, true, false])
 })

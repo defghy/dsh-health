@@ -13079,7 +13079,8 @@ var ReportType = {
 	lab: "lab",
 	exam: "exam",
 	record: "record",
-	prescription: "prescription"
+	prescription: "prescription",
+	self: "self"
 };
 // src_host/types.ts
 var SYNC_STATUS_EVENT = "/push/github/syncStatus";
@@ -14771,6 +14772,70 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
+// src_host/routes/medical/self-report.ts
+function validTime(value) {
+	return value === void 0 || Number.isSafeInteger(value) && new Date(value).getTime() <= Date.now();
+}
+async function changeSelfReport(request) {
+	const input = await parseActionRequest(request);
+	if (!input || input.id !== void 0 && typeof input.id !== "string") return {
+		ok: false,
+		error: "selfReportInvalid"
+	};
+	try {
+		return await repoQueue.add(async () => {
+			const repository = await getBinding();
+			if (!repository) return {
+				ok: false,
+				error: "bindingChanged"
+			};
+			const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+			if (!patient || patient.key !== input.patientKey) return {
+				ok: false,
+				error: "patientMissing"
+			};
+			await inspectPatientDirectory(repository, patient.key);
+			const directory = join(repository.localProjectPath, "users", patient.key);
+			const path = join(directory, "self.json");
+			const records = await readLocalState(path);
+			const reports = records === void 0 ? [] : records;
+			if (!Array.isArray(reports) || reports.some((item) => item?.type !== ReportType.self || !item.id)) throw new Error("Invalid self report archive");
+			const index = reports.findIndex((item) => item.id === input.id);
+			if ((input.action === "delete-self" || input.id !== void 0) && index < 0) return {
+				ok: false,
+				error: "selfReportMissing"
+			};
+			let report = null;
+			if (input.action === "delete-self") reports.splice(index, 1);
+			else {
+				const { startTime, endTime, content } = input;
+				if (typeof content !== "string" || !content.trim() || !validTime(startTime) || !validTime(endTime) || startTime !== void 0 && endTime !== void 0 && startTime > endTime) return {
+					ok: false,
+					error: "selfReportInvalid"
+				};
+				report = {
+					type: ReportType.self,
+					id: input.id ?? randomUUID(),
+					createdAt: reports[index]?.createdAt ?? Date.now(),
+					startTime,
+					endTime,
+					content: content.trim()
+				};
+				if (index < 0) reports.push(report);
+				else reports[index] = report;
+			}
+			await mkdir(directory, { recursive: true });
+			await writeAtomic(path, JSON.stringify(reports, null, 2) + "\n");
+			await sync(repository);
+			return {
+				ok: true,
+				report
+			};
+		});
+	} catch (error) {
+		return hostFailure("selfReportWriteFailed", error);
+	}
+}
 // src_host/routes/medical/reports.ts
 async function readReports(root, patientKey) {
 	const users = join(root, "users");
@@ -27464,6 +27529,8 @@ async function uploadMedicalFile(request) {
 async function handleMedical(request) {
 	const action = new URL(request.url).searchParams.get("action");
 	switch (action) {
+		case "save-self":
+		case "delete-self": return Response.json(await changeSelfReport(request));
 		case "reports": return Response.json(await getReports());
 		case "status": return Response.json(await getMedicalStatus());
 		case "upload": return uploadMedicalFile(request);

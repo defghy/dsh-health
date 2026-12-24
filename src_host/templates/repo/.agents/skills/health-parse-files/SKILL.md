@@ -19,7 +19,7 @@ description: 将医疗检验报告、检查报告、病历和处方单归档为�
    - PDF：详见 [PDF 预处理](references/pdf.md)
 
 2. 读取 `types/health.ts`。根据资料生成如下信息。
-   - $reports: 类型为`HealthReport[]`
+   - $reports: 类型为`FileReport[]`
       - 一份 $file 可能包含多条报告，比如：体检报告pdf；一张照片包含多份报告；等。
       - 无法识别报告时，将 `$reports` 设为 `[]`，通过 `$reason` 写明原因，尽量控制在 20 字以内。
    - $crop: 暂不需要

@@ -139,13 +139,15 @@ export interface PrescriptionReport extends ReportBase {
     items: PrescriptionItem[]; // 按处方单顺序列出药品
 }
 
-// 患者自述
+// 患者自述，时间均为毫秒时间戳
 export interface SelfReport {
-    type: typeof ReportType.self; // 处方单标记
-    startTime: number
-    endTime: number
-    content: string
+    id: string; // UUID
+    type: typeof ReportType.self;
+    startTime?: number;
+    endTime?: number;
+    createdAt: number; // 首次保存时间
+    content: string;
 }
 
-// 按 type 区分的报告类型
-export type HealthReport = LabReport | ExaminationReport | MedicalRecord | PrescriptionReport;
+export type FileReport = LabReport | ExaminationReport | MedicalRecord | PrescriptionReport;
+export type HealthReport = FileReport | SelfReport;

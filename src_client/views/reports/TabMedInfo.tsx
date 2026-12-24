@@ -57,25 +57,24 @@ function PatientReports({ bindingId, patientKey }: { bindingId: string; patientK
   }
   return <>
     <style href="dsh-health-tab-med-info" precedence="default">{css}</style>
-    <ReportList reports={reports} />
+    <ReportList reports={reports} refreshReports={() => setAttempt(value => value + 1)} />
   </>
 }
 
 const css = `
   .health-wrap > .health-panel {
     .date-range-picker .adm-button { padding-inline: 8px; }
-    .report-types { max-width: 258px; --gap: 6px; --padding: 4px 2px; }
+    .report-types { max-width: 360px; --gap: 6px; --padding: 4px 2px; }
     .report-title { display: flex; align-items: center; gap: 8px; }
     .report-title, .report-title h2 { flex: 1; min-width: 0; }
     .report-tags:not(:empty) { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
 
-    /* 限制组件库的 fixed 弹层及遮罩在面板内。 */
-    .adm-picker-popup {
-      position: absolute;
-      inset: 0;
-      contain: layout;
-      touch-action: auto !important;
+    .report-item {
+      background-color: var(--health-report-card-bg);
+      --adm-card-padding-inline: 8px;
+      .adm-card-body { padding-block: 8px; }
+      .health-muted { margin-right: auto; }
+      .adm-button { flex: none; }
     }
-    &:has(.adm-picker-popup) .health-main { overflow: hidden; }
   }
 `

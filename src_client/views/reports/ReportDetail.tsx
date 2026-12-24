@@ -1,7 +1,7 @@
 import React from 'react'
 import { LeftOutline } from 'antd-mobile-icons'
 import { useApp } from '@client/global'
-import { ReportType, type HealthReport } from '@host/types'
+import { ReportType, type FileReport } from '@host/types'
 import { reportMeta } from './reportModel'
 import { ReportTag } from './ReportTag'
 import { type Props, hasText, Fields } from '@client/views/reports/details/shared'
@@ -23,14 +23,14 @@ const extraFields = {
 } as const
 const itemFields = ['method', 'sample', 'lod', 'loq', 'notes'] as const
 
-function doctorName(report: HealthReport) {
+function doctorName(report: FileReport) {
   if (report.type === ReportType.record) return report.signDr || report.orderDr
   if (report.type === ReportType.exam) return report.examiner || report.orderDr
   return report.orderDr
 }
 
 // 报告正文之上的摘要行，缺失项省略，全部为空时不渲染。
-function ReportSummary({ report }: Props<HealthReport>) {
+function ReportSummary({ report }: Props<FileReport>) {
   const { t } = useApp()
   const dept = report.dept?.trim() || report.orderDept?.trim()
   const doctor = doctorName(report)
@@ -44,7 +44,7 @@ function ReportSummary({ report }: Props<HealthReport>) {
   return <div className="report-summary">{items}</div>
 }
 
-function BasicInfo({ report }: Props<HealthReport>) {
+function BasicInfo({ report }: Props<FileReport>) {
   const { t } = useApp()
   return <AntCollapse>
     <AntCollapse.Panel key="basic" title={t(`基础信息`)}>
@@ -66,12 +66,12 @@ const detailComponents = {
   [ReportType.exam]: DetailExam,
   [ReportType.record]: DetailRecord,
   [ReportType.prescription]: DetailPrescription,
-} satisfies { [T in ReportType]: React.FC<Props<Extract<HealthReport, { type: T }>>> }
+} satisfies { [T in FileReport['type']]: React.FC<Props<Extract<FileReport, { type: T }>>> }
 
-export function ReportDetail({ report, close }: { report: HealthReport; close: () => void }) {
+export function ReportDetail({ report, close }: { report: FileReport; close: () => void }) {
   const { t } = useApp()
   const { color } = reportMeta[report.type]
-  const Detail = detailComponents[report.type] as React.FC<Props<HealthReport>>
+  const Detail = detailComponents[report.type] as React.FC<Props<FileReport>>
   return <div className="report-detail">
     <style href="dsh-health-report-detail" precedence="default">{css}</style>
     <div className="report-heading" style={{ borderColor: color }}>

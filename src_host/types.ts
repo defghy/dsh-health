@@ -1,7 +1,7 @@
-import type { Patient, HealthReport } from '@host/templates/repo/types/health'
+import type { Patient, HealthReport, SelfReport } from '@host/templates/repo/types/health'
 
 export type { Patient }
-export type { HealthReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/repo/types/health'
+export type { HealthReport, FileReport, SelfReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/repo/types/health'
 export { ReportType } from '@host/templates/repo/types/health'
 
 export type HostFailure<T extends string> = { ok: false; error: T; stack?: string }
@@ -9,6 +9,15 @@ export type HostFailure<T extends string> = { ok: false; error: T; stack?: strin
 export type ReportsResult =
   | { ok: true; bindingId: string; patientKey: string; reports: HealthReport[] }
   | HostFailure<'bindingChanged' | 'patientMissing' | 'reportsReadFailed'>
+
+export type SelfReportInput = Pick<SelfReport, 'content' | 'startTime' | 'endTime'> & { id?: string }
+export type SelfReportRequest = { patientKey: string } & (
+  | ({ action: 'save-self' } & SelfReportInput)
+  | { action: 'delete-self'; id: string }
+)
+export type SelfReportResult =
+  | { ok: true; report: SelfReport | null }
+  | HostFailure<'bindingChanged' | 'patientMissing' | 'selfReportInvalid' | 'selfReportWriteFailed' | 'selfReportMissing'>
 
 export type AuthorizationRequest =
   | { action: 'status' }

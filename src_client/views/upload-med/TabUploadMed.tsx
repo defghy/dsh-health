@@ -6,6 +6,8 @@ import { reqMedicalStatus, reqPreviewMedicalFiles, reqUploadMedicalFiles } from 
 import { Progress, RequestError } from '@client/components/Controls'
 import { appEl, useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
+import { usePatients } from '@client/store/patients'
+import { SelfReportForm } from '@client/components/modal/SelfReportForm'
 import { AiSessions } from './AiSessions'
 import { useMedFiles } from './useMedFiles'
 
@@ -148,8 +150,16 @@ export function TabUploadMed() {
     }
   }
 
+  const { data: patients } = usePatients()
   const uploadDisabled = !status?.current || !!statusError || !!progress
-  const { confirm, alert } = useModal()
+  const { confirm, alert, popup } = useModal()
+
+  function openSelf() {
+    popup({
+      mask: false,
+      content: SelfReportForm,
+    })
+  }
 
   function confirmFolder(count: number, duplicates: number, name: string) {
     const title = t(`批量导入医疗报告`)
@@ -178,7 +188,7 @@ export function TabUploadMed() {
   return (
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
-        <p className="health-muted">{t(`支持图片和pdf`)}</p>
+        <p className="health-muted">{t(`支持图片、PDF 和患者自述`)}</p>
         {status && !status.current && <p className="health-muted">
             {patientPromptBefore}<Link to="/me/patients">{t(`患者管理`)}</Link>{patientPromptAfter}
           </p>}
@@ -187,6 +197,10 @@ export function TabUploadMed() {
             onClick={() => void uploadFiles(false)}>{t(`文件`)}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
             onClick={() => void uploadFiles(true)}>{t(`文件夹`)}</AntButton>
+          <AntButton color="success" size="small" disabled={uploadDisabled || patients?.current?.key !== status?.current?.key}
+            onClick={openSelf}>
+            {t('自述')}
+          </AntButton>
         </div>
         {progress && <Progress label={progress} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} />

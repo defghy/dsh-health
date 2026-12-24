@@ -15,6 +15,7 @@ health/                          # Health 项目的 Git 仓库根目录
 │       ├── lab.json             # 检验报告，如血常规和生化检验
 │       ├── exam.json            # 检查报告，如超声和影像检查
 │       ├── record.json          # 就诊病历，如主诉、诊断和处理意见
+│       ├── self.json            # 患者手动录入的自述
 │       └── prescription.json    # 处方，如药品名称、用量和用法
 ├── types/health.ts              # 技能共用的健康数据类型
 ├── .cache/                      # 本地缓存，不纳入 Git 版本管理

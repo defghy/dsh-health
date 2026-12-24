@@ -390,3 +390,25 @@ testEmptyRepo('client triggers share the throttle without resetting the Host tim
   assert.equal(git(github.remotePath, 'show', 'main:note.md'), 'timer')
   assert.equal(github.pushCount(), 3)
 })
+
+test('each self-report change schedules a sync to the patient archive', async ({ host }) => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
+  await host.start()
+  await host.post('patients', { action: 'select', key: 'alice' })
+  vi.advanceTimersByTime(0)
+  await syncState(host, 'idle')
+
+  async function change(input) {
+    const result = await host.post('medical', { patientKey: 'alice', ...input })
+    assert.equal(result.ok, true, JSON.stringify(result))
+    await vi.advanceTimersByTimeAsync(20000)
+    await syncState(host, 'idle')
+    const remote = JSON.parse(git(host.remotePath, 'show', 'main:users/alice/self.json'))
+    assert.deepEqual(remote, result.report ? [result.report] : [])
+    return result.report
+  }
+
+  const { id } = await change({ action: 'save-self', content: '腹痛' })
+  await change({ action: 'save-self', id, content: '腹痛减轻' })
+  await change({ action: 'delete-self', id })
+})

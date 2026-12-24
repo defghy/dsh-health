@@ -1,12 +1,12 @@
 import React from 'react'
 import { useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
-import { ReportType, type HealthReport } from '@host/types'
+import { ReportType, type FileReport } from '@host/types'
 import { ReportDetail } from './ReportDetail'
 import { ReportTag } from './ReportTag'
 
 type Props = {
-  report: HealthReport
+  report: FileReport
   time?: string
 }
 
@@ -15,7 +15,7 @@ const titleGetters = {
   [ReportType.exam]: (report) => report.name,
   [ReportType.record]: (report) => report.diags?.join('、') || report.name,
   [ReportType.prescription]: (report) => report.items.map(item => item.name).join('、') || report.name,
-} satisfies { [T in ReportType]: (report: Extract<HealthReport, { type: T }>) => string }
+} satisfies { [T in FileReport['type']]: (report: Extract<FileReport, { type: T }>) => string }
 
 export function ReportListItem({ report, time }: Props) {
   const { t } = useApp()
@@ -33,7 +33,7 @@ export function ReportListItem({ report, time }: Props) {
     })
   }
 
-  return <AntCard className="health-card report-item">
+  return <AntCard className="health-card report-item file-report-item">
     <style href="dsh-health-report-item" precedence="default">{css}</style>
     <div className="report-title">
       <ReportTag type={report.type} />
@@ -54,15 +54,9 @@ export function ReportListItem({ report, time }: Props) {
 
 const css = `
   .health-wrap > .health-panel {
-    .health-card.report-item {
-      background-color: var(--health-report-card-bg);
-      --adm-card-padding-inline: 8px;
-
-      .adm-card-body { padding-block: 8px; }
+    .file-report-item {
       h2 { white-space: nowrap; overflow: hidden; }
       .health-actions { flex-wrap: nowrap; margin-top: 8px; }
-      .health-muted { margin-right: auto; }
-      .adm-button { flex: none; }
     }
   }
 `

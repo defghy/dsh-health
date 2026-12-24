@@ -216,7 +216,7 @@
 
 .health-wrap > .health-panel {
   /* 将详情弹层限制在健康面板内。 */
-  .adm-popup:has(.report-detail, .health-session-popup) {
+  .adm-popup:has(.report-detail, .health-session-popup, .health-full-popup) {
     position: absolute;
     inset: 0;
     contain: layout;
@@ -224,5 +224,8 @@
     touch-action: auto !important;
     .adm-popup-body { width: 100%; height: 100%; }
   }
-  &:has(.report-detail, .health-session-popup) .health-main { overflow: hidden; }
+  &:has(.report-detail, .health-session-popup, .health-full-popup) .health-main { overflow: hidden; }
+
+  .adm-picker-popup { position: absolute; inset: 0; contain: layout; touch-action: auto !important; }
+  &:has(.adm-picker-popup) .health-main { overflow: hidden; }
 }
