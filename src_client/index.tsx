@@ -6,9 +6,11 @@ import { AppContext } from './global'
 import { HealthPanel } from './HealthPanel'
 import { dictionaries } from './messages'
 import { ParseConversation } from './views/upload-med/ParseConversation'
-import eruda from 'eruda'
 
-eruda.init()
+if (import.meta.env.MODE === 'dev') {
+  import('eruda').then(({ default: eruda }) => eruda.init())
+}
+
 // React 19 下为 antd-mobile 的 Modal 和 Toast 提供独立渲染入口。
 unstableSetRender((node, container) => {
   const root = createRoot(container)
