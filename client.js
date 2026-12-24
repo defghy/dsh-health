@@ -21132,7 +21132,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				disabled: uploadDisabled,
 				onClick: () => void uploadFiles(true)
 			}, t(`文件夹`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
-				color: "success",
+				color: "primary",
 				size: "small",
 				disabled: uploadDisabled || patients?.current?.key !== status?.current?.key,
 				onClick: openSelf

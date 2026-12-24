@@ -197,7 +197,7 @@ export function TabUploadMed() {
             onClick={() => void uploadFiles(false)}>{t(`文件`)}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
             onClick={() => void uploadFiles(true)}>{t(`文件夹`)}</AntButton>
-          <AntButton color="success" size="small" disabled={uploadDisabled || patients?.current?.key !== status?.current?.key}
+          <AntButton color="primary" size="small" disabled={uploadDisabled || patients?.current?.key !== status?.current?.key}
             onClick={openSelf}>
             {t('自述')}
           </AntButton>
