@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { parseISO } from 'date-fns'
 import { getBinding } from '@host/binding'
 import { repoQueue } from '@host/global'
 import { inspectPatientDirectory } from '@host/routes/patients/journal'
@@ -10,11 +11,14 @@ import { parseActionRequest } from '@host/routes/utils'
 import { readLocalState, writeAtomic } from '@host/store/repository'
 import { JSONL } from '@host/templates/repo/scripts/tools.mts'
 import { ReportType, type SelfReport, type SelfReportRequest, type SelfReportResult } from '@host/types'
+import { formatDateTime } from '@host/utils/date-time'
 import { hostFailure } from '@host/utils/failure'
 import { sync } from '@host/utils/repository-sync'
 
-function validTime(value: number) {
-  return Number.isSafeInteger(value) && new Date(value).getTime() <= Date.now()
+function validTime(value: string) {
+  if (typeof value !== 'string') return false
+  const date = parseISO(value)
+  return date.getTime() <= Date.now() && formatDateTime(date) === value
 }
 
 // 串行修改当前患者的自述，避免同时保存时覆盖其他记录。
@@ -51,7 +55,7 @@ export async function changeSelfReport(request: Request): Promise<SelfReportResu
           return { ok: false, error: 'selfReportInvalid' }
         }
         report = {
-          type: ReportType.self, id: input.id ?? randomUUID(), createdAt: reports[index]?.createdAt ?? Date.now(),
+          type: ReportType.self, id: input.id ?? randomUUID(), createdAt: reports[index]?.createdAt ?? formatDateTime(new Date()),
           startTime, endTime, content: content.trim(),
         }
         if (index < 0) reports.push(report)

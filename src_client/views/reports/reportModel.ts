@@ -30,10 +30,11 @@ export function shortDate(day: Date) {
 }
 
 function selfReportTime({ startTime, endTime }: SelfReport) {
-  const date = new Date(startTime)
+  const date = parseISO(startTime)
   let text = lightFormat(date, 'yy-MM-dd HH:mm')
   if (endTime !== undefined) {
-    text += ' ~ ' + lightFormat(endTime, isSameDay(startTime, endTime) ? 'HH:mm' : 'yy-MM-dd HH:mm')
+    const end = parseISO(endTime)
+    text += ' ~ ' + lightFormat(end, isSameDay(date, end) ? 'HH:mm' : 'yy-MM-dd HH:mm')
   }
   return { day: startOfDay(date), minutes: date.getHours() * 60 + date.getMinutes(), text }
 }

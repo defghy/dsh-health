@@ -408,7 +408,7 @@ test('each self-report change schedules a sync to the patient archive', async ({
     return result.report
   }
 
-  const { id } = await change({ action: 'save-self', startTime: 0, content: '腹痛' })
-  await change({ action: 'save-self', startTime: 0, id, content: '腹痛减轻' })
+  const { id } = await change({ action: 'save-self', startTime: '2025-12-01 08:30', content: '腹痛' })
+  await change({ action: 'save-self', startTime: '2025-12-01 08:30', id, content: '腹痛减轻' })
   await change({ action: 'delete-self', id })
 })

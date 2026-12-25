@@ -14777,6 +14777,261 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
+-(Math.pow(10, 8) * 24 * 60 * 60 * 1e3);
+var millisecondsInMinute = 6e4;
+var millisecondsInHour = 36e5;
+var constructFromSymbol = Symbol.for("constructDateFrom");
+// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/constructFrom.js
+function constructFrom(date, value) {
+	if (typeof date === "function") return date(value);
+	if (date && typeof date === "object" && constructFromSymbol in date) return date[constructFromSymbol](value);
+	if (date instanceof Date) return new date.constructor(value);
+	return new Date(value);
+}
+// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/toDate.js
+function toDate(argument, context) {
+	return constructFrom(context || argument, argument);
+}
+// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/isDate.js
+function isDate(value) {
+	return value instanceof Date || typeof value === "object" && Object.prototype.toString.call(value) === "[object Date]";
+}
+// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/isValid.js
+function isValid(date) {
+	return !(!isDate(date) && typeof date !== "number" || isNaN(+toDate(date)));
+}
+// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/_lib/addLeadingZeros.js
+function addLeadingZeros(number, targetLength) {
+	return (number < 0 ? "-" : "") + Math.abs(number).toString().padStart(targetLength, "0");
+}
+// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/_lib/format/lightFormatters.js
+var lightFormatters = {
+	y(date, token) {
+		const signedYear = date.getFullYear();
+		const year = signedYear > 0 ? signedYear : 1 - signedYear;
+		return addLeadingZeros(token === "yy" ? year % 100 : year, token.length);
+	},
+	M(date, token) {
+		const month = date.getMonth();
+		return token === "M" ? String(month + 1) : addLeadingZeros(month + 1, 2);
+	},
+	d(date, token) {
+		return addLeadingZeros(date.getDate(), token.length);
+	},
+	a(date, token) {
+		const dayPeriodEnumValue = date.getHours() / 12 >= 1 ? "pm" : "am";
+		switch (token) {
+			case "a":
+			case "aa": return dayPeriodEnumValue.toUpperCase();
+			case "aaa": return dayPeriodEnumValue;
+			case "aaaaa": return dayPeriodEnumValue[0];
+			default: return dayPeriodEnumValue === "am" ? "a.m." : "p.m.";
+		}
+	},
+	h(date, token) {
+		return addLeadingZeros(date.getHours() % 12 || 12, token.length);
+	},
+	H(date, token) {
+		return addLeadingZeros(date.getHours(), token.length);
+	},
+	m(date, token) {
+		return addLeadingZeros(date.getMinutes(), token.length);
+	},
+	s(date, token) {
+		return addLeadingZeros(date.getSeconds(), token.length);
+	},
+	S(date, token) {
+		const numberOfDigits = token.length;
+		const milliseconds = date.getMilliseconds();
+		return addLeadingZeros(Math.trunc(milliseconds * Math.pow(10, numberOfDigits - 3)), token.length);
+	}
+};
+// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/lightFormat.js
+var formattingTokensRegExp = /(\w)\1*|''|'(''|[^'])+('|$)|./g;
+var escapedStringRegExp = /^'([^]*?)'?$/;
+var doubleQuoteRegExp = /''/g;
+var unescapedLatinCharacterRegExp = /[a-zA-Z]/;
+function lightFormat(date, formatStr) {
+	const date_ = toDate(date);
+	if (!isValid(date_)) throw new RangeError("Invalid time value");
+	const tokens = formatStr.match(formattingTokensRegExp);
+	if (!tokens) return "";
+	return tokens.map((substring) => {
+		if (substring === "''") return "'";
+		const firstCharacter = substring[0];
+		if (firstCharacter === "'") return cleanEscapedString(substring);
+		const formatter = lightFormatters[firstCharacter];
+		if (formatter) return formatter(date_, substring);
+		if (firstCharacter.match(unescapedLatinCharacterRegExp)) throw new RangeError("Format string contains an unescaped latin alphabet character `" + firstCharacter + "`");
+		return substring;
+	}).join("");
+}
+function cleanEscapedString(input) {
+	const matches = input.match(escapedStringRegExp);
+	if (!matches) return input;
+	return matches[1].replace(doubleQuoteRegExp, "'");
+}
+// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/parseISO.js
+function parseISO(argument, options) {
+	const invalidDate = () => constructFrom(options?.in, NaN);
+	const additionalDigits = options?.additionalDigits ?? 2;
+	const dateStrings = splitDateString(argument);
+	let date;
+	if (dateStrings.date) {
+		const parseYearResult = parseYear(dateStrings.date, additionalDigits);
+		date = parseDate(parseYearResult.restDateString, parseYearResult.year);
+	}
+	if (!date || isNaN(+date)) return invalidDate();
+	const timestamp = +date;
+	let time = 0;
+	let offset;
+	if (dateStrings.time) {
+		time = parseTime(dateStrings.time);
+		if (isNaN(time)) return invalidDate();
+	}
+	if (dateStrings.timezone) {
+		offset = parseTimezone(dateStrings.timezone);
+		if (isNaN(offset)) return invalidDate();
+	} else {
+		const tmpDate = new Date(timestamp + time);
+		const result = toDate(0, options?.in);
+		result.setFullYear(tmpDate.getUTCFullYear(), tmpDate.getUTCMonth(), tmpDate.getUTCDate());
+		result.setHours(tmpDate.getUTCHours(), tmpDate.getUTCMinutes(), tmpDate.getUTCSeconds(), tmpDate.getUTCMilliseconds());
+		return result;
+	}
+	return toDate(timestamp + time + offset, options?.in);
+}
+var patterns = {
+	dateTimeDelimiter: /[T ]/,
+	timeZoneDelimiter: /[Z ]/i,
+	timezone: /([Z+-].*)$/
+};
+var dateRegex = /^-?(?:(\d{3})|(\d{2})(?:-?(\d{2}))?|W(\d{2})(?:-?(\d{1}))?|)$/;
+var timeRegex = /^(\d{2}(?:[.,]\d*)?)(?::?(\d{2}(?:[.,]\d*)?))?(?::?(\d{2}(?:[.,]\d*)?))?$/;
+var timezoneRegex = /^([+-])(\d{2})(?::?(\d{2}))?$/;
+function splitDateString(dateString) {
+	const dateStrings = {};
+	const array = dateString.split(patterns.dateTimeDelimiter);
+	let timeString;
+	if (array.length > 2) return dateStrings;
+	if (/:/.test(array[0])) timeString = array[0];
+	else {
+		dateStrings.date = array[0];
+		timeString = array[1];
+		if (patterns.timeZoneDelimiter.test(dateStrings.date)) {
+			dateStrings.date = dateString.split(patterns.timeZoneDelimiter)[0];
+			timeString = dateString.substr(dateStrings.date.length, dateString.length);
+		}
+	}
+	if (timeString) {
+		const token = patterns.timezone.exec(timeString);
+		if (token) {
+			dateStrings.time = timeString.replace(token[1], "");
+			dateStrings.timezone = token[1];
+		} else dateStrings.time = timeString;
+	}
+	return dateStrings;
+}
+function parseYear(dateString, additionalDigits) {
+	const regex = new RegExp("^(?:(\\d{4}|[+-]\\d{" + (4 + additionalDigits) + "})|(\\d{2}|[+-]\\d{" + (2 + additionalDigits) + "})$)");
+	const captures = dateString.match(regex);
+	if (!captures) return {
+		year: NaN,
+		restDateString: ""
+	};
+	const year = captures[1] ? parseInt(captures[1]) : null;
+	const century = captures[2] ? parseInt(captures[2]) : null;
+	return {
+		year: century === null ? year : century * 100,
+		restDateString: dateString.slice((captures[1] || captures[2]).length)
+	};
+}
+function parseDate(dateString, year) {
+	if (year === null) return /* @__PURE__ */ new Date(NaN);
+	const captures = dateString.match(dateRegex);
+	if (!captures) return /* @__PURE__ */ new Date(NaN);
+	const isWeekDate = !!captures[4];
+	const dayOfYear = parseDateUnit(captures[1]);
+	const month = parseDateUnit(captures[2]) - 1;
+	const day = parseDateUnit(captures[3]);
+	const week = parseDateUnit(captures[4]);
+	const dayOfWeek = parseDateUnit(captures[5]) - 1;
+	if (isWeekDate) {
+		if (!validateWeekDate(year, week, dayOfWeek)) return /* @__PURE__ */ new Date(NaN);
+		return dayOfISOWeekYear(year, week, dayOfWeek);
+	} else {
+		const date = /* @__PURE__ */ new Date(0);
+		if (!validateDate(year, month, day) || !validateDayOfYearDate(year, dayOfYear)) return /* @__PURE__ */ new Date(NaN);
+		date.setUTCFullYear(year, month, Math.max(dayOfYear, day));
+		return date;
+	}
+}
+function parseDateUnit(value) {
+	return value ? parseInt(value) : 1;
+}
+function parseTime(timeString) {
+	const captures = timeString.match(timeRegex);
+	if (!captures) return NaN;
+	const hours = parseTimeUnit(captures[1]);
+	const minutes = parseTimeUnit(captures[2]);
+	const seconds = parseTimeUnit(captures[3]);
+	if (!validateTime(hours, minutes, seconds)) return NaN;
+	return hours * millisecondsInHour + minutes * millisecondsInMinute + seconds * 1e3;
+}
+function parseTimeUnit(value) {
+	return value && parseFloat(value.replace(",", ".")) || 0;
+}
+function parseTimezone(timezoneString) {
+	if (timezoneString === "Z") return 0;
+	const captures = timezoneString.match(timezoneRegex);
+	if (!captures) return 0;
+	const sign = captures[1] === "+" ? -1 : 1;
+	const hours = parseInt(captures[2]);
+	const minutes = captures[3] && parseInt(captures[3]) || 0;
+	if (!validateTimezone(hours, minutes)) return NaN;
+	return sign * (hours * millisecondsInHour + minutes * millisecondsInMinute);
+}
+function dayOfISOWeekYear(isoWeekYear, week, day) {
+	const date = /* @__PURE__ */ new Date(0);
+	date.setUTCFullYear(isoWeekYear, 0, 4);
+	const fourthOfJanuaryDay = date.getUTCDay() || 7;
+	const diff = (week - 1) * 7 + day + 1 - fourthOfJanuaryDay;
+	date.setUTCDate(date.getUTCDate() + diff);
+	return date;
+}
+var daysInMonths = [
+	31,
+	null,
+	31,
+	30,
+	31,
+	30,
+	31,
+	31,
+	30,
+	31,
+	30,
+	31
+];
+function isLeapYearIndex(year) {
+	return year % 400 === 0 || year % 4 === 0 && year % 100 !== 0;
+}
+function validateDate(year, month, date) {
+	return month >= 0 && month <= 11 && date >= 1 && date <= (daysInMonths[month] || (isLeapYearIndex(year) ? 29 : 28));
+}
+function validateDayOfYearDate(year, dayOfYear) {
+	return dayOfYear >= 1 && dayOfYear <= (isLeapYearIndex(year) ? 366 : 365);
+}
+function validateWeekDate(_year, week, day) {
+	return week >= 1 && week <= 53 && day >= 0 && day <= 6;
+}
+function validateTime(hours, minutes, seconds) {
+	if (hours === 24) return minutes === 0 && seconds === 0;
+	return seconds >= 0 && seconds < 60 && minutes >= 0 && minutes < 60 && hours >= 0 && hours < 25;
+}
+function validateTimezone(_hours, minutes) {
+	return minutes >= 0 && minutes <= 59;
+}
 // src_host/templates/repo/scripts/tools.mts
 var JSONL = {
 	parse: JSON.parse,
@@ -14785,9 +15040,15 @@ var JSONL = {
 		return "[\n" + records.map((record) => JSON.stringify(record) ?? "null").join(",\n") + "\n]";
 	}
 };
+// src_host/utils/date-time.ts
+function formatDateTime(date) {
+	return lightFormat(date, "yyyy-MM-dd HH:mm");
+}
 // src_host/routes/medical/self-report.ts
 function validTime(value) {
-	return value === void 0 || Number.isSafeInteger(value) && new Date(value).getTime() <= Date.now();
+	if (typeof value !== "string") return false;
+	const date = parseISO(value);
+	return date.getTime() <= Date.now() && formatDateTime(date) === value;
 }
 async function changeSelfReport(request) {
 	const input = await parseActionRequest(request);
@@ -14822,14 +15083,14 @@ async function changeSelfReport(request) {
 			if (input.action === "delete-self") reports.splice(index, 1);
 			else {
 				const { startTime, endTime, content } = input;
-				if (typeof content !== "string" || !content.trim() || !validTime(startTime) || !validTime(endTime) || startTime !== void 0 && endTime !== void 0 && startTime > endTime) return {
+				if (typeof content !== "string" || !content.trim() || !validTime(startTime) || endTime !== void 0 && (!validTime(endTime) || startTime > endTime)) return {
 					ok: false,
 					error: "selfReportInvalid"
 				};
 				report = {
 					type: ReportType.self,
 					id: input.id ?? randomUUID(),
-					createdAt: reports[index]?.createdAt ?? Date.now(),
+					createdAt: reports[index]?.createdAt ?? formatDateTime(/* @__PURE__ */ new Date()),
 					startTime,
 					endTime,
 					content: content.trim()

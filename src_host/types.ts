@@ -1,7 +1,7 @@
 import type { Patient, HealthReport, SelfReport } from '@host/templates/repo/types/health'
 
 export type { Patient }
-export type { HealthReport, FileReport, SelfReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/repo/types/health'
+export type { DateTime, HealthReport, FileReport, SelfReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/repo/types/health'
 export { ReportType } from '@host/templates/repo/types/health'
 
 export type HostFailure<T extends string> = { ok: false; error: T; stack?: string }

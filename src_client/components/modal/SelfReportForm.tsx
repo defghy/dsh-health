@@ -2,12 +2,13 @@ import React, { useState } from 'react'
 import { Toast as AntToast } from 'antd-mobile'
 import enUS from 'antd-mobile/es/locales/en-US'
 import zhCN from 'antd-mobile/es/locales/zh-CN'
-import { lightFormat, startOfDay, startOfMinute } from 'date-fns'
+import { parseISO, startOfDay } from 'date-fns'
 import { reqSelfReport } from '@client/api'
 import { RequestError } from '@client/components/Controls'
 import { appEl, useApp } from '@client/global'
 import { getCurrentPatientKey } from '@client/store/patients'
-import type { SelfReport } from '@host/types'
+import type { DateTime, SelfReport } from '@host/types'
+import { formatDateTime } from '@host/utils/date-time'
 import { SelfReportPanel } from '@client/views/reports/self/SelfReportPanel'
 
 type Props = {
@@ -20,8 +21,8 @@ type Props = {
 export function SelfReportForm({ report, onSaved, close }: Props) {
   const { t } = useApp()
   const [patientKey] = useState(getCurrentPatientKey)
-  const [startTime, setStart] = useState(() => report ? report.startTime : +startOfDay(new Date()))
-  const [endTime, setEnd] = useState(() => report ? report.endTime : +startOfMinute(new Date()))
+  const [startTime, setStart] = useState(() => report?.startTime ?? formatDateTime(startOfDay(new Date())))
+  const [endTime, setEnd] = useState(() => report ? report.endTime : formatDateTime(new Date()))
   const [content, setContent] = useState(report?.content ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string>()
@@ -44,14 +45,14 @@ export function SelfReportForm({ report, onSaved, close }: Props) {
     }
   }
 
-  function field(label: string, value: number | undefined, change: (time: number) => void, clear?: () => void) {
+  function field(label: string, value: DateTime | undefined, change: (time: DateTime) => void, clear?: () => void) {
     return <div className="health-actions">
       <span>{label}</span>
-      <AntDatePicker title={label} precision="minute" value={value === undefined ? null : new Date(value)}
-        max={new Date()} onConfirm={date => change(+startOfMinute(date))}
+      <AntDatePicker title={label} precision="minute" value={value === undefined ? null : parseISO(value)}
+        max={new Date()} onConfirm={date => change(formatDateTime(date))}
         getContainer={() => appEl} destroyOnClose closeOnMaskClick mouseWheel>
         {(_, actions) => <AntButton size="small" onClick={actions.open} disabled={saving}>
-          {value === undefined ? t('请选择') : lightFormat(value, 'yyyy-MM-dd HH:mm')} ▾
+          {value ?? t('请选择')} ▾
         </AntButton>}
       </AntDatePicker>
       {clear && value !== undefined && <AntButton size="mini" fill="none" disabled={saving}

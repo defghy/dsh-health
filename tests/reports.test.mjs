@@ -6,6 +6,7 @@ import { JSONL } from '../src_host/templates/repo/scripts/tools.mts'
 import { test } from './fixtures.mjs'
 
 const medical = 'medical'
+const startTime = '2025-12-01 08:30'
 
 test('JSONL keeps nested values on the same line and parses standard JSON arrays', () => {
   const records = [{ id: 1, children: [{ name: '小明' }, { name: '小红' }] }, { id: 2, children: [] }]
@@ -137,19 +138,21 @@ test('department tags use short names and keep labels within three to four chara
 })
 
 test('self-reports preserve duplicates, identity and a cleared end time for the current patient', async ({ host, patient }) => {
-  const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '  腹痛  ', startTime: 0, ...data })
+  const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '  腹痛  ', startTime, ...data })
   const dir = join(host.local, 'users', 'alice')
   await rm(dir, { recursive: true })
-  const [first, second] = await Promise.all([save({ startTime: 0, endTime: 0 }), save({})])
+  const [first, second] = await Promise.all([save({ endTime: startTime }), save({})])
   assert.equal(first.ok, true, JSON.stringify(first))
   assert.equal(second.ok, true)
   const { id, createdAt } = first.report
-  assert.ok(id && createdAt)
+  assert.ok(id)
+  assert.match(createdAt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)
   assert.notEqual(id, second.report.id)
   assert.equal(first.report.content, '腹痛')
-  assert.equal(first.report.startTime, 0)
+  assert.equal(first.report.startTime, startTime)
+  assert.equal(first.report.endTime, startTime)
   const updated = await save({ id, content: '  胃痛\n' })
-  assert.deepEqual(updated.report, { id, createdAt, type: 'self', startTime: 0, content: '胃痛' })
+  assert.deepEqual(updated.report, { id, createdAt, type: 'self', startTime, content: '胃痛' })
   const read = async () => (await host.post(medical, { action: 'reports' })).reports
   assert.deepEqual(new Set(await read()), new Set([updated.report, second.report]))
   const remove = () => host.post(medical, { action: 'delete-self', patientKey: 'alice', id })
@@ -168,8 +171,9 @@ test('self-reports preserve duplicates, identity and a cleared end time for the 
 test('self-report writes reject invalid input, stale patient selection and unsafe files', async ({ host, patient }) => {
   const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '症状', ...data })
   for (const data of [
-    {}, { endTime: 1 }, { startTime: null }, { startTime: 0, content: '  ' },
-    { startTime: 2, endTime: 1 }, { startTime: 0, endTime: Date.now() + 60000 },
+    {}, { startTime: 0 }, { startTime: null }, { startTime, content: '  ' },
+    { startTime: '2025-02-30 08:30' }, { startTime: '2025-12-01' },
+    { startTime, endTime: '2025-12-01 08:29' }, { startTime, endTime: '2099-12-01 08:30' },
   ]) {
     assert.equal((await save(data)).error, 'selfReportInvalid')
   }
@@ -185,7 +189,7 @@ test('self-report writes reject invalid input, stale patient selection and unsaf
 
 test('self-report filtering and sorting use only the start time', async () => {
   const { prepareReports, matchesRange } = await import('../src_client/views/reports/reportModel.ts')
-  const time = (day, hour = 0) => +new Date(2026, 11, day, hour)
+  const time = (day, hour = 0) => `2026-12-${day} ${String(hour).padStart(2, '0')}:00`
   const row = { type: 'self', createdAt: time(15) }
   const rows = prepareReports([
     { ...row, startTime: time(10, 8), endTime: time(13) },
@@ -196,7 +200,7 @@ test('self-report filtering and sorting use only the start time', async () => {
   assert.deepEqual(rows.map(item => item.time.text), [
     '26-12-14', '26-12-12 09:00 ~ 10:00', '26-12-11 08:00', '26-12-10 08:00 ~ 26-12-13 00:00',
   ])
-  const day = new Date(time(11))
+  const day = new Date(2026, 11, 11)
   assert.deepEqual(rows.map(item => matchesRange(item.time, [day, day])), [false, false, true, false])
   assert.ok(rows.every(item => matchesRange(item.time, null)))
 })

@@ -19326,37 +19326,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return addLeadingZeros(Math.trunc(milliseconds * Math.pow(10, numberOfDigits - 3)), token.length);
 			}
 		};
-		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/startOfMinute.js
-		/**
-		* The {@link startOfMinute} function options.
-		*/
-		/**
-		* @name startOfMinute
-		* @category Minute Helpers
-		* @summary Return the start of a minute for the given date.
-		*
-		* @description
-		* Return the start of a minute for the given date.
-		* The result will be in the local timezone.
-		*
-		* @typeParam DateType - The `Date` type, the function operates on. Gets inferred from passed arguments. Allows to use extensions like [`UTCDate`](https://github.com/date-fns/utc).
-		* @typeParam ResultDate - The result `Date` type, it is the type returned from the context function if it is passed, or inferred from the arguments.
-		*
-		* @param date - The original date
-		* @param options - An object with options
-		*
-		* @returns The start of a minute
-		*
-		* @example
-		* // The start of a minute for 1 December 2014 22:15:45.400:
-		* const result = startOfMinute(new Date(2014, 11, 1, 22, 15, 45, 400))
-		* //=> Mon Dec 01 2014 22:15:00
-		*/
-		function startOfMinute(date, options) {
-			const date_ = toDate(date, options?.in);
-			date_.setSeconds(0, 0);
-			return date_;
-		}
 		// node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/lightFormat.js
 		var formattingTokensRegExp = /(\w)\1*|''|'(''|[^'])+('|$)|./g;
 		var escapedStringRegExp = /^'([^]*?)'?$/;
@@ -19882,16 +19851,17 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function shortDate(day) {
 			return lightFormat(day, "yy-MM-dd");
 		}
-		function selfReportTime({ startTime, endTime, createdAt }) {
-			const value = startTime ?? endTime;
-			const date = new Date(value ?? createdAt);
-			let text = value === void 0 ? void 0 : lightFormat(date, "yy-MM-dd HH:mm");
-			if (startTime !== void 0 && endTime !== void 0) text += " ~ " + lightFormat(endTime, isSameDay(startTime, endTime) ? "HH:mm" : "yy-MM-dd HH:mm");
+		function selfReportTime({ startTime, endTime }) {
+			const date = parseISO(startTime);
+			let text = lightFormat(date, "yy-MM-dd HH:mm");
+			if (endTime !== void 0) {
+				const end = parseISO(endTime);
+				text += " ~ " + lightFormat(end, isSameDay(date, end) ? "HH:mm" : "yy-MM-dd HH:mm");
+			}
 			return {
 				day: startOfDay(date),
 				minutes: date.getHours() * 60 + date.getMinutes(),
-				text,
-				undated: value === void 0
+				text
 			};
 		}
 		function reportTime(report) {
@@ -19905,7 +19875,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				const hasTime = value.includes(" ");
 				return {
 					day: startOfDay(date),
-					undated: false,
 					minutes: hasTime ? date.getHours() * 60 + date.getMinutes() : -1,
 					text: hasTime ? lightFormat(date, "yy-MM-dd HH:mm") : shortDate(date)
 				};
@@ -19919,7 +19888,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			})).sort((a, b) => (b.time?.day.getTime() ?? -1e400) - (a.time?.day.getTime() ?? -1e400) || (b.time?.minutes ?? -1) - (a.time?.minutes ?? -1));
 		}
 		function matchesRange(time, range) {
-			return !range || !!time && (time.undated || time.day >= range[0] && time.day <= range[1]);
+			return !range || !!time && time.day >= range[0] && time.day <= range[1];
 		}
 		var abnormalFlags = /* @__PURE__ */ new Set([
 			"H",
@@ -20423,6 +20392,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
     }
   }
 `;
+		// src_host/utils/date-time.ts
+		function formatDateTime(date) {
+			return lightFormat(date, "yyyy-MM-dd HH:mm");
+		}
 		// src_client/views/reports/self/SelfReportPanel.tsx
 		function SelfReportPanel({ children }) {
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack health-full-popup self-report-panel" }, /* @__PURE__ */ react$1.default.createElement("style", {
@@ -20447,12 +20420,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function SelfReportForm({ report, onSaved, close }) {
 			const { t } = useApp();
 			const [patientKey] = (0, react$1.useState)(getCurrentPatientKey);
-			const [startTime, setStart] = (0, react$1.useState)(() => report ? report.startTime : +startOfDay(/* @__PURE__ */ new Date()));
-			const [endTime, setEnd] = (0, react$1.useState)(() => report ? report.endTime : +startOfMinute(/* @__PURE__ */ new Date()));
+			const [startTime, setStart] = (0, react$1.useState)(() => report?.startTime ?? formatDateTime(startOfDay(/* @__PURE__ */ new Date())));
+			const [endTime, setEnd] = (0, react$1.useState)(() => report ? report.endTime : formatDateTime(/* @__PURE__ */ new Date()));
 			const [content, setContent] = (0, react$1.useState)(report?.content ?? "");
 			const [saving, setSaving] = (0, react$1.useState)(false);
 			const [error, setError] = (0, react$1.useState)();
-			const reversed = startTime !== void 0 && endTime !== void 0 && startTime > endTime;
+			const reversed = endTime !== void 0 && startTime > endTime;
 			async function save() {
 				setSaving(true);
 				try {
@@ -20477,13 +20450,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					setSaving(false);
 				}
 			}
-			function field(label, value, change) {
+			function field(label, value, change, clear) {
 				return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", null, label), /* @__PURE__ */ react$1.default.createElement(date_picker_default, {
 					title: label,
 					precision: "minute",
-					value: value === void 0 ? null : new Date(value),
+					value: value === void 0 ? null : parseISO(value),
 					max: /* @__PURE__ */ new Date(),
-					onConfirm: (date) => change(+startOfMinute(date)),
+					onConfirm: (date) => change(formatDateTime(date)),
 					getContainer: () => appEl,
 					destroyOnClose: true,
 					closeOnMaskClick: true,
@@ -20492,18 +20465,18 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					size: "small",
 					onClick: actions.open,
 					disabled: saving
-				}, value === void 0 ? t("请选择") : lightFormat(value, "yyyy-MM-dd HH:mm"), " ▾")), value !== void 0 && /* @__PURE__ */ react$1.default.createElement(button_default, {
+				}, value ?? t("请选择"), " ▾")), clear && value !== void 0 && /* @__PURE__ */ react$1.default.createElement(button_default, {
 					size: "mini",
 					fill: "none",
 					disabled: saving,
 					"aria-label": t("清除") + " " + label,
-					onClick: () => change(void 0)
+					onClick: clear
 				}, t("清除")));
 			}
 			return /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(SelfReportPanel, null, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-self-report-form",
 				precedence: "default"
-			}, css$3), /* @__PURE__ */ react$1.default.createElement("h2", null, report ? t("编辑自述") : t("患者自述")), field(t("开始"), startTime, setStart), field(t("结束"), endTime, setEnd), reversed && /* @__PURE__ */ react$1.default.createElement("div", { role: "alert" }, t("结束时间不能早于开始时间")), /* @__PURE__ */ react$1.default.createElement("label", null, t("症状"), /* @__PURE__ */ react$1.default.createElement(text_area_default, {
+			}, css$3), /* @__PURE__ */ react$1.default.createElement("h2", null, report ? t("编辑自述") : t("患者自述")), field(t("开始"), startTime, setStart), field(t("结束"), endTime, setEnd, () => setEnd(void 0)), reversed && /* @__PURE__ */ react$1.default.createElement("div", { role: "alert" }, t("结束时间不能早于开始时间")), /* @__PURE__ */ react$1.default.createElement("label", null, t("症状"), /* @__PURE__ */ react$1.default.createElement(text_area_default, {
 				rows: 6,
 				value: content,
 				onChange: setContent,
@@ -20591,7 +20564,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				fill: "none",
 				loading: deleting,
 				onClick: remove
-			}, t("删除"))), error && /* @__PURE__ */ react$1.default.createElement(RequestError, { message: error }), report.startTime !== void 0 && /* @__PURE__ */ react$1.default.createElement("div", null, t("开始"), "　", lightFormat(report.startTime, "yyyy-MM-dd HH:mm")), report.endTime !== void 0 && /* @__PURE__ */ react$1.default.createElement("div", null, t("结束"), "　", lightFormat(report.endTime, "yyyy-MM-dd HH:mm")), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-muted" }, t("创建时间"), "　", lightFormat(report.createdAt, "yyyy-MM-dd HH:mm")), /* @__PURE__ */ react$1.default.createElement("strong", null, t("症状")), /* @__PURE__ */ react$1.default.createElement("p", { className: "self-report-content" }, report.content));
+			}, t("删除"))), error && /* @__PURE__ */ react$1.default.createElement(RequestError, { message: error }), /* @__PURE__ */ react$1.default.createElement("div", null, t("开始"), "　", report.startTime), report.endTime !== void 0 && /* @__PURE__ */ react$1.default.createElement("div", null, t("结束"), "　", report.endTime), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-muted" }, t("创建时间"), "　", report.createdAt), /* @__PURE__ */ react$1.default.createElement("strong", null, t("症状")), /* @__PURE__ */ react$1.default.createElement("p", { className: "self-report-content" }, report.content));
 		}
 		var css$2 = `
   .health-wrap > .health-panel .self-report-content {
@@ -20619,7 +20592,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item self-report-item" }, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-self-report-item",
 				precedence: "default"
-			}, css$1), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.content)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time ?? t("时间未知")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, css$1), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.content)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "mini",
 				color: "primary",
 				onClick: (event) => showDetail(event.currentTarget)

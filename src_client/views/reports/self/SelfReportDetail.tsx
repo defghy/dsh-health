@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { LeftOutline } from 'antd-mobile-icons'
-import { lightFormat } from 'date-fns'
 import { reqSelfReport } from '@client/api'
 import { RequestError } from '@client/components/Controls'
 import { SelfReportForm } from '@client/components/modal/SelfReportForm'
@@ -66,9 +65,9 @@ export function SelfReportDetail({ report: initial, modal, refreshReports, close
       <AntButton size="small" color="danger" fill="none" loading={deleting} onClick={remove}>{t('删除')}</AntButton>
     </div>
     {error && <RequestError message={error} />}
-    <div>{t('开始')}　{lightFormat(report.startTime, 'yyyy-MM-dd HH:mm')}</div>
-    {report.endTime !== undefined && <div>{t('结束')}　{lightFormat(report.endTime, 'yyyy-MM-dd HH:mm')}</div>}
-    <div className="health-muted">{t('创建时间')}　{lightFormat(report.createdAt, 'yyyy-MM-dd HH:mm')}</div>
+    <div>{t('开始')}　{report.startTime}</div>
+    {report.endTime !== undefined && <div>{t('结束')}　{report.endTime}</div>}
+    <div className="health-muted">{t('创建时间')}　{report.createdAt}</div>
     <strong>{t('症状')}</strong>
     <p className="self-report-content">{report.content}</p>
   </SelfReportPanel>
