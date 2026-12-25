@@ -143,7 +143,7 @@ export interface PrescriptionReport extends ReportBase {
 export interface SelfReport {
     id: string; // UUID
     type: typeof ReportType.self;
-    startTime?: number;
+    startTime: number;
     endTime?: number;
     createdAt: number; // 首次保存时间
     content: string;

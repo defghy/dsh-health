@@ -66,7 +66,7 @@ export function SelfReportDetail({ report: initial, modal, refreshReports, close
       <AntButton size="small" color="danger" fill="none" loading={deleting} onClick={remove}>{t('删除')}</AntButton>
     </div>
     {error && <RequestError message={error} />}
-    {report.startTime !== undefined && <div>{t('开始')}　{lightFormat(report.startTime, 'yyyy-MM-dd HH:mm')}</div>}
+    <div>{t('开始')}　{lightFormat(report.startTime, 'yyyy-MM-dd HH:mm')}</div>
     {report.endTime !== undefined && <div>{t('结束')}　{lightFormat(report.endTime, 'yyyy-MM-dd HH:mm')}</div>}
     <div className="health-muted">{t('创建时间')}　{lightFormat(report.createdAt, 'yyyy-MM-dd HH:mm')}</div>
     <strong>{t('症状')}</strong>

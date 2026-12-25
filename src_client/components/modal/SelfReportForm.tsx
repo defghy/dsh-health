@@ -16,7 +16,7 @@ type Props = {
   close: () => void
 }
 
-// 新增时填入今天的时间，编辑时保留原有空值。
+// 新增时默认从今天零点开始，编辑时回填原值。
 export function SelfReportForm({ report, onSaved, close }: Props) {
   const { t } = useApp()
   const [patientKey] = useState(getCurrentPatientKey)
@@ -25,7 +25,7 @@ export function SelfReportForm({ report, onSaved, close }: Props) {
   const [content, setContent] = useState(report?.content ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string>()
-  const reversed = startTime !== undefined && endTime !== undefined && startTime > endTime
+  const reversed = endTime !== undefined && startTime > endTime
 
   async function save() {
     setSaving(true)
@@ -44,7 +44,7 @@ export function SelfReportForm({ report, onSaved, close }: Props) {
     }
   }
 
-  function field(label: string, value: number | undefined, change: (time?: number) => void) {
+  function field(label: string, value: number | undefined, change: (time: number) => void, clear?: () => void) {
     return <div className="health-actions">
       <span>{label}</span>
       <AntDatePicker title={label} precision="minute" value={value === undefined ? null : new Date(value)}
@@ -54,8 +54,8 @@ export function SelfReportForm({ report, onSaved, close }: Props) {
           {value === undefined ? t('请选择') : lightFormat(value, 'yyyy-MM-dd HH:mm')} ▾
         </AntButton>}
       </AntDatePicker>
-      {value !== undefined && <AntButton size="mini" fill="none" disabled={saving}
-        aria-label={t('清除') + ' ' + label} onClick={() => change(undefined)}>{t('清除')}</AntButton>}
+      {clear && value !== undefined && <AntButton size="mini" fill="none" disabled={saving}
+        aria-label={t('清除') + ' ' + label} onClick={clear}>{t('清除')}</AntButton>}
     </div>
   }
 
@@ -64,7 +64,7 @@ export function SelfReportForm({ report, onSaved, close }: Props) {
       <style href="dsh-health-self-report-form" precedence="default">{css}</style>
       <h2>{report ? t('编辑自述') : t('患者自述')}</h2>
       {field(t('开始'), startTime, setStart)}
-      {field(t('结束'), endTime, setEnd)}
+      {field(t('结束'), endTime, setEnd, () => setEnd(undefined))}
       {reversed && <div role="alert">{t('结束时间不能早于开始时间')}</div>}
       <label>{t('症状')}
         <AntTextArea rows={6} value={content} onChange={setContent} disabled={saving}

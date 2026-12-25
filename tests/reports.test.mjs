@@ -136,8 +136,8 @@ test('department tags use short names and keep labels within three to four chara
   }
 })
 
-test('self-reports preserve duplicates, identity and cleared times for the current patient', async ({ host, patient }) => {
-  const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '  腹痛  ', ...data })
+test('self-reports preserve duplicates, identity and a cleared end time for the current patient', async ({ host, patient }) => {
+  const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '  腹痛  ', startTime: 0, ...data })
   const dir = join(host.local, 'users', 'alice')
   await rm(dir, { recursive: true })
   const [first, second] = await Promise.all([save({ startTime: 0, endTime: 0 }), save({})])
@@ -149,7 +149,7 @@ test('self-reports preserve duplicates, identity and cleared times for the curre
   assert.equal(first.report.content, '腹痛')
   assert.equal(first.report.startTime, 0)
   const updated = await save({ id, content: '  胃痛\n' })
-  assert.deepEqual(updated.report, { id, createdAt, type: 'self', content: '胃痛' })
+  assert.deepEqual(updated.report, { id, createdAt, type: 'self', startTime: 0, content: '胃痛' })
   const read = async () => (await host.post(medical, { action: 'reports' })).reports
   assert.deepEqual(new Set(await read()), new Set([updated.report, second.report]))
   const remove = () => host.post(medical, { action: 'delete-self', patientKey: 'alice', id })
@@ -167,7 +167,10 @@ test('self-reports preserve duplicates, identity and cleared times for the curre
 
 test('self-report writes reject invalid input, stale patient selection and unsafe files', async ({ host, patient }) => {
   const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '症状', ...data })
-  for (const data of [{ content: '  ' }, { startTime: 2, endTime: 1 }, { endTime: Date.now() + 60000 }, { startTime: null }]) {
+  for (const data of [
+    {}, { endTime: 1 }, { startTime: null }, { startTime: 0, content: '  ' },
+    { startTime: 2, endTime: 1 }, { startTime: 0, endTime: Date.now() + 60000 },
+  ]) {
     assert.equal((await save(data)).error, 'selfReportInvalid')
   }
   assert.equal((await save({ patientKey: 'bob' })).error, 'patientMissing')
@@ -180,21 +183,20 @@ test('self-report writes reject invalid input, stale patient selection and unsaf
   assert.equal((await save()).error, 'selfReportWriteFailed')
 })
 
-test('self-report filtering uses one date and falls back to creation time only for sorting', async () => {
+test('self-report filtering and sorting use only the start time', async () => {
   const { prepareReports, matchesRange } = await import('../src_client/views/reports/reportModel.ts')
   const time = (day, hour = 0) => +new Date(2026, 11, day, hour)
   const row = { type: 'self', createdAt: time(15) }
   const rows = prepareReports([
     { ...row, startTime: time(10, 8), endTime: time(13) },
-    { ...row, endTime: time(11, 12) },
     { ...row, startTime: time(12, 9), endTime: time(12, 10) },
     { ...row, startTime: time(11, 8) },
-    row,
     { type: 'record', visitedAt: '2026-12-14' },
   ])
   assert.deepEqual(rows.map(item => item.time.text), [
-    undefined, '26-12-14', '26-12-12 09:00 ~ 10:00', '26-12-11 12:00', '26-12-11 08:00', '26-12-10 08:00 ~ 26-12-13 00:00',
+    '26-12-14', '26-12-12 09:00 ~ 10:00', '26-12-11 08:00', '26-12-10 08:00 ~ 26-12-13 00:00',
   ])
   const day = new Date(time(11))
-  assert.deepEqual(rows.map(item => matchesRange(item.time, [day, day])), [true, false, false, true, true, false])
+  assert.deepEqual(rows.map(item => matchesRange(item.time, [day, day])), [false, false, true, false])
+  assert.ok(rows.every(item => matchesRange(item.time, null)))
 })

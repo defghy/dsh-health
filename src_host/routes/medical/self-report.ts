@@ -13,8 +13,8 @@ import { ReportType, type SelfReport, type SelfReportRequest, type SelfReportRes
 import { hostFailure } from '@host/utils/failure'
 import { sync } from '@host/utils/repository-sync'
 
-function validTime(value?: number) {
-  return value === undefined || (Number.isSafeInteger(value) && new Date(value).getTime() <= Date.now())
+function validTime(value: number) {
+  return Number.isSafeInteger(value) && new Date(value).getTime() <= Date.now()
 }
 
 // 串行修改当前患者的自述，避免同时保存时覆盖其他记录。
@@ -46,8 +46,8 @@ export async function changeSelfReport(request: Request): Promise<SelfReportResu
         reports.splice(index, 1)
       } else {
         const { startTime, endTime, content } = input
-        if (typeof content !== 'string' || !content.trim() || !validTime(startTime) || !validTime(endTime)
-          || (startTime !== undefined && endTime !== undefined && startTime > endTime)) {
+        if (typeof content !== 'string' || !content.trim() || !validTime(startTime)
+          || (endTime !== undefined && (!validTime(endTime) || startTime > endTime))) {
           return { ok: false, error: 'selfReportInvalid' }
         }
         report = {

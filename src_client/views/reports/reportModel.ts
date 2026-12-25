@@ -29,15 +29,13 @@ export function shortDate(day: Date) {
   return lightFormat(day, 'yy-MM-dd')
 }
 
-// 缺少起止时间时只用创建时间排序，不参与日期过滤。
-function selfReportTime({ startTime, endTime, createdAt }: SelfReport) {
-  const value = startTime ?? endTime
-  const date = new Date(value ?? createdAt)
-  let text = value === undefined ? undefined : lightFormat(date, 'yy-MM-dd HH:mm')
-  if (startTime !== undefined && endTime !== undefined) {
+function selfReportTime({ startTime, endTime }: SelfReport) {
+  const date = new Date(startTime)
+  let text = lightFormat(date, 'yy-MM-dd HH:mm')
+  if (endTime !== undefined) {
     text += ' ~ ' + lightFormat(endTime, isSameDay(startTime, endTime) ? 'HH:mm' : 'yy-MM-dd HH:mm')
   }
-  return { day: startOfDay(date), minutes: date.getHours() * 60 + date.getMinutes(), text, undated: value === undefined }
+  return { day: startOfDay(date), minutes: date.getHours() * 60 + date.getMinutes(), text }
 }
 
 // 区分只有日期的报告和明确记录了零点的报告。
@@ -52,7 +50,6 @@ function reportTime(report: HealthReport) {
     const hasTime = value.includes(' ')
     return {
       day: startOfDay(date),
-      undated: false,
       minutes: hasTime ? date.getHours() * 60 + date.getMinutes() : -1,
       text: hasTime ? lightFormat(date, 'yy-MM-dd HH:mm') : shortDate(date),
     }
@@ -66,7 +63,7 @@ export function prepareReports(reports: HealthReport[]) {
 }
 
 export function matchesRange(time: ReturnType<typeof reportTime>, range: DateRange | null) {
-  return !range || !!time && (time.undated || (time.day >= range[0] && time.day <= range[1]))
+  return !range || (!!time && time.day >= range[0] && time.day <= range[1])
 }
 
 const abnormalFlags = new Set(['H', 'HH', 'L', 'LL', '↑', '↓', '高', '低', '偏高', '偏低', '异常'])
