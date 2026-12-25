@@ -186,13 +186,15 @@ async function updateHealth() {
   await publishResult(source, original, { state: 'succeeded' })
 
   // 归档已提交，清理缓存失败不应让 Agent 重复归档。
-  if (/\.pdf$/i.test(source)) {
+  const cache = /\.pdf$/i.test(source) ? 'pdf' : /\.(xlsx?|ods|csv|tsv)$/i.test(source) ? 'xlsx' : undefined
+  if (cache) {
     try {
-      if ((await statIfExists('.cache'))?.isDirectory() && (await statIfExists('.cache/pdf'))?.isDirectory()) {
-        await rm(pdfCachePath(source), { recursive: true, force: true })
+      if ((await statIfExists('.cache'))?.isDirectory() && (await statIfExists(join('.cache', cache)))?.isDirectory()) {
+        if (cache === 'pdf') await rm(pdfCachePath(source), { recursive: true, force: true })
+        else await rm(join('.cache', cache, basename(source) + '.json'), { force: true })
       }
     } catch (error) {
-      console.warn('PDF 缓存清理失败', error)
+      console.warn('原件缓存清理失败', error)
     }
   }
 }

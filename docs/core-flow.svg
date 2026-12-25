@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="192" viewBox="0 0 1040 192" role="img" aria-labelledby="title desc">
   <title id="title">DSH Health 核心流程</title>
-  <desc id="desc">上传图片或 PDF，AI 按患者整理为结构化 JSON，插件自动提交并推送到 GitHub 私有仓库。健康管理工作区可直接读取本地资料，分析趋势或生成病史摘要。</desc>
+  <desc id="desc">上传图片、PDF 或电子表格，AI 按患者整理为结构化 JSON，插件自动提交并推送到 GitHub 私有仓库。健康管理工作区可直接读取本地资料，分析趋势或生成病史摘要。</desc>
   <style>
     text { font-family: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; text-anchor: middle; fill: #153449; font-size: 21px; font-weight: 650 }
     .detail { fill: #415e70; font-size: 16px; font-weight: 400 }

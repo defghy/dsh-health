@@ -5,6 +5,7 @@ import { repoQueue } from '@host/global'
 import {
   MedicalFailure, activeMedicalBatch, medicalFileName, readMedicalState, saveMedicalFile, saveMedicalQueue,
 } from '@host/medical/queue'
+import { supportsMedicalFile } from '@host/medical/file-types'
 import { wakeMedicalQueue } from '@host/medical/worker'
 import type { GitHubRepository, MedicalError, MedicalFile, MedicalFileState, MedicalPreviewResult, MedicalUploadResult } from '@host/types'
 import { PatientFailure, parsePatients, readPatientFile } from '@host/routes/patients/state'
@@ -26,7 +27,7 @@ export async function parseUploadForm(request: Request, batch: boolean): Promise
 }
 
 export function validMedicalFile(file: FormDataEntryValue): file is File {
-  return typeof file !== 'string' && file.size > 0 && (file.type.startsWith('image/') || file.type === 'application/pdf')
+  return typeof file !== 'string' && file.size > 0 && supportsMedicalFile(file)
 }
 
 export function medicalUploadError(error: unknown): MedicalError {

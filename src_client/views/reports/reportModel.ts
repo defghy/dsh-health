@@ -3,7 +3,7 @@ import { isSameDay, isValid, lightFormat, parseISO, startOfDay, subMonths } from
 import { ReportType, type HealthReport, type SelfReport } from '@host/types'
 
 type ReportMeta = {
-  [T in ReportType]: {
+  [T in HealthReport['type']]: {
     label: string
     color: string
     times: (keyof Extract<HealthReport, { type: T }>)[]
@@ -18,7 +18,7 @@ export const reportMeta: ReportMeta = {
   [ReportType.prescription]: { label: '处方', color: '#A45109', times: ['orderedAt', 'date'] },
 }
 
-export const reportTypes = Object.values(ReportType)
+export const reportTypes = Object.values(ReportType).filter((type): type is keyof ReportMeta => type in reportMeta)
 
 export function recentRange(months: number, today = new Date()): DateRange {
   const end = startOfDay(today)

@@ -1,6 +1,6 @@
 # 医疗报告（DSH Health 插件）
 
-收集医疗报告(图片，pdf)，借助AI解析为结构化json，辅助AI诊断。数据存储到个人 GitHub 私有仓库。
+收集医疗报告（图片、PDF、XLSX电子表格），借助AI解析为结构化json，辅助AI诊断。数据存储到个人 GitHub 私有仓库。
 
 <details>
 <summary>项目背景</summary>

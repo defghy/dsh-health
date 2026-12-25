@@ -17,6 +17,7 @@ description: 将医疗检验报告、检查报告、病历和处方单归档为�
 1. $rawfile 预处理为 $file
    - 图片：无需操作
    - PDF：详见 [PDF 预处理](references/pdf.md)
+   - XLSX、XLS、ODS、CSV、TSV：详见 [电子表格预处理](references/spreadsheet.md)
 
 2. 读取 `types/health.ts`。根据资料生成如下信息。
    - $reports: 类型为`FileReport[]`

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Toast as AntToast } from 'antd-mobile'
 import { Link } from 'react-router'
+import { medicalFileAccept, supportsMedicalFile } from '@host/medical/file-types'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
 import { reqMedicalStatus, reqPreviewMedicalFiles, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
@@ -24,12 +25,7 @@ const fileStates = Object.keys(fileLabels) as MedicalFileState[]
 
 const medicalFilePickerOptions: OpenFilePickerOptions = {
   multiple: true,
-  types: [{
-    accept: {
-      'image/*': ['.avif', '.bmp', '.gif', '.heic', '.heif', '.jpeg', '.jpg', '.png', '.svg', '.tif', '.tiff', '.webp'],
-      'application/pdf': ['.pdf'],
-    },
-  }],
+  types: [{ accept: medicalFileAccept }],
 }
 
 export function TabUploadMed() {
@@ -102,7 +98,7 @@ export function TabUploadMed() {
     upload.current = true
     try {
       let files = folder
-        ? (await chooseDir()).filter(file => file.type.startsWith('image/') || file.type === 'application/pdf')
+        ? (await chooseDir()).filter(supportsMedicalFile)
         : await chooseFiles(medicalFilePickerOptions)
       if (view.current !== instance) return
       if (!folder && !files.length) return
@@ -174,7 +170,7 @@ export function TabUploadMed() {
         <>
           <strong>{summary}{t(`将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？`)}</strong>
           <ul style={{ paddingLeft: '1.2em', listStyle: 'disc' }}>
-            <li>{t(`导入文件夹及子文件夹下的：图片，pdf文档`)}</li>
+            <li>{t(`导入文件夹及子文件夹中的图片、PDF 和电子表格`)}</li>
             <li>{t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace('{name}', () => name)}</li>
           </ul>
         </>
@@ -188,7 +184,7 @@ export function TabUploadMed() {
   return (
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
-        <p className="health-muted">{t(`支持图片、PDF 和患者自述`)}</p>
+        <p className="health-muted">{t(`支持图片、PDF、电子表格和患者自述`)}</p>
         {status && !status.current && <p className="health-muted">
             {patientPromptBefore}<Link to="/me/patients">{t(`患者管理`)}</Link>{patientPromptAfter}
           </p>}
