@@ -135,6 +135,23 @@ test('unreadable images upload without a date', async ({ host, patient }) => {
   assert.deepEqual(Object.values(await readRawFiles(host)), [{ state: 'queued' }])
 })
 
+testParsing('spreadsheets support folder preview, upload and original-file archiving', async ({ dsh, host, patient }) => {
+  const files = ['报告.XLSX', '历史.xls', '指标.ods', '记录.csv', '结果.tsv'].map(name =>
+    new File(['data'], name, { type: 'application/octet-stream' }))
+  const preview = await reqPreviewMedicalFiles([...files, new File(['lock'], '~$报告.xlsx')])
+  assert.deepEqual(preview.files, files.map(({ name }, index) => ({ name, index })))
+  assert.equal(preview.failed, 1)
+  assert.equal((await uploadReport(host, files[0].name, 'data', '')).ok, true)
+  await promptCount(dsh, 1)
+  const [name] = getArguments(dsh.prompts[0]).files
+  const cache = join(host.local, '.cache', 'xlsx', name + '.json')
+  await mkdir(dirname(cache), { recursive: true })
+  await writeFile(cache, '{}')
+  runMedicalScript(host.local, name, [{ type: 'lab', name: 'Lab', items: [] }])
+  assert.equal(await readFile(join(host.local, 'users', 'alice', 'raw', name), 'utf8'), 'data')
+  await assert.rejects(access(cache), { code: 'ENOENT' })
+})
+
 testParsing('folder preview filters duplicates without starting parsing or saving originals', async ({ dsh, host, patient }) => {
   const pdf = content => new File([content], '报告.pdf', { type: 'application/pdf' })
   const files = [pdf('one'), pdf('one'), pdf('two'), pdf('')]

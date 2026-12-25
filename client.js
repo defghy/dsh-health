@@ -17444,7 +17444,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			selfReportMissing: "该自述已不存在，请刷新报告列表。",
 			reportsReadFailed: "报告读取失败",
 			medicalPatientRequired: "请先在「{patients}」中选择当前患者。",
-			medicalFileInvalid: "请选择图片或 PDF，并检查文件名。",
+			medicalFileInvalid: "请选择图片、PDF 或电子表格，并检查文件名。",
 			medicalFileConflict: "本地已有同名原件，请检查文件名后重试。",
 			medicalStatusFailed: "无法读取解析状态，请重试。",
 			medicalUploadFailed: "上传失败，请检查本地目录后重试。",
@@ -17606,7 +17606,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"数量": "Quantity",
 			"药师提示": "Pharmacist advice",
 			"请先在「{patients}」中选择当前患者。": "Select a current patient in {patients} first.",
-			"请选择图片或 PDF，并检查文件名。": "Choose images or PDFs and check their filenames.",
+			"请选择图片、PDF 或电子表格，并检查文件名。": "Choose images, PDFs or spreadsheets and check their filenames.",
 			"本地已有同名原件，请检查文件名后重试。": "A local original has the same name. Check the filename and try again.",
 			"无法读取解析状态，请重试。": "Could not load parsing status. Try again.",
 			"上传失败，请检查本地目录后重试。": "Upload failed. Check the local folder and try again.",
@@ -17711,7 +17711,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"患者管理": "Manage patients",
 			"文件": "File",
 			"文件夹": "Folder",
-			"支持图片、PDF 和患者自述": "Images, PDFs and self-reports",
+			"支持图片、PDF、电子表格和患者自述": "Images, PDFs, spreadsheets and self-reports",
 			"患者自述": "Patient self-report",
 			"自述": "Self-report",
 			"开始": "Start",
@@ -17742,7 +17742,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"已处理文件数": "Files processed",
 			"处理失败文件数": "Files failed",
 			"批量导入医疗报告": "Import medical reports in bulk",
-			"导入文件夹及子文件夹下的：图片，pdf文档": "Import images and PDFs from the selected folder and its subfolders.",
+			"导入文件夹及子文件夹中的图片、PDF 和电子表格": "Import images, PDFs and spreadsheets from the selected folder and its subfolders.",
 			"保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}": "Make sure all reports belong to the same patient. If the patient cannot be identified from a report, it will be assigned to {name}.",
 			"待处理文件 {count} 个，重复文件 {duplicates} 个。": "Files to process: {count}. Duplicates: {duplicates}. ",
 			"无需处理": "No processing needed.",
@@ -18240,7 +18240,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			exam: "exam",
 			record: "record",
 			prescription: "prescription",
-			self: "self"
+			self: "self",
+			diet: "diet"
 		};
 		// src_host/types.ts
 		var SYNC_STATUS_EVENT = "/push/github/syncStatus";
@@ -19843,7 +19844,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				times: ["orderedAt", "date"]
 			}
 		};
-		var reportTypes = Object.values(ReportType);
+		var reportTypes = Object.values(ReportType).filter((type) => type in reportMeta);
 		function recentRange(months, today = /* @__PURE__ */ new Date()) {
 			const end = startOfDay(today);
 			return [subMonths(end, months), end];
@@ -20752,6 +20753,32 @@ import(${JSON.stringify(manifest.entry.module)});`;
     }
   }
 `;
+		// src_host/medical/file-types.ts
+		var medicalFileAccept = {
+			"image/*": [
+				".avif",
+				".bmp",
+				".gif",
+				".heic",
+				".heif",
+				".jpeg",
+				".jpg",
+				".png",
+				".svg",
+				".tif",
+				".tiff",
+				".webp"
+			],
+			"application/pdf": [".pdf"],
+			"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+			"application/vnd.ms-excel": [".xls"],
+			"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+			"text/csv": [".csv"],
+			"text/tab-separated-values": [".tsv"]
+		};
+		function supportsMedicalFile(file) {
+			return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && /\.(xlsx?|ods|csv|tsv)$/i.test(file.name);
+		}
 		// src_client/views/upload-med/ParseConversation.tsx
 		function ChatView({ renderSlot }) {
 			return renderSlot("conversation.session", { view: "chat" });
@@ -20926,23 +20953,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		var fileStates = Object.keys(fileLabels);
 		var medicalFilePickerOptions = {
 			multiple: true,
-			types: [{ accept: {
-				"image/*": [
-					".avif",
-					".bmp",
-					".gif",
-					".heic",
-					".heif",
-					".jpeg",
-					".jpg",
-					".png",
-					".svg",
-					".tif",
-					".tiff",
-					".webp"
-				],
-				"application/pdf": [".pdf"]
-			} }]
+			types: [{ accept: medicalFileAccept }]
 		};
 		function TabUploadMed() {
 			const { t } = useApp();
@@ -21010,7 +21021,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				if (!instance || !status?.current || statusError || upload.current) return;
 				upload.current = true;
 				try {
-					let files = folder ? (await chooseDir()).filter((file) => file.type.startsWith("image/") || file.type === "application/pdf") : await chooseFiles(medicalFilePickerOptions);
+					let files = folder ? (await chooseDir()).filter(supportsMedicalFile) : await chooseFiles(medicalFilePickerOptions);
 					if (view.current !== instance) return;
 					if (!folder && !files.length) return;
 					setFeedback(void 0);
@@ -21086,7 +21097,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					content: /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("strong", null, summary, t(`将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？`)), /* @__PURE__ */ react$1.default.createElement("ul", { style: {
 						paddingLeft: "1.2em",
 						listStyle: "disc"
-					} }, /* @__PURE__ */ react$1.default.createElement("li", null, t(`导入文件夹及子文件夹下的：图片，pdf文档`)), /* @__PURE__ */ react$1.default.createElement("li", null, t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace("{name}", () => name)))),
+					} }, /* @__PURE__ */ react$1.default.createElement("li", null, t(`导入文件夹及子文件夹中的图片、PDF 和电子表格`)), /* @__PURE__ */ react$1.default.createElement("li", null, t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace("{name}", () => name)))),
 					confirmText: t(`继续`)
 				});
 			}
@@ -21094,7 +21105,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack" }, /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`支持图片、PDF 和患者自述`)), status && !status.current && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, patientPromptBefore, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t(`患者管理`)), patientPromptAfter), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, t(`支持图片、PDF、电子表格和患者自述`)), status && !status.current && /* @__PURE__ */ react$1.default.createElement("p", { className: "health-muted" }, patientPromptBefore, /* @__PURE__ */ react$1.default.createElement(Link, { to: "/me/patients" }, t(`患者管理`)), patientPromptAfter), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "success",
 				size: "small",
 				disabled: uploadDisabled,

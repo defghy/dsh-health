@@ -31,7 +31,7 @@ test "$1" = install
 test -f package.json
 mkdir -p node_modules
 echo "$@" > node_modules/install-args
-ln -s "$HEALTH_TEST_SHARP" node_modules/sharp
+ln -sfn "$HEALTH_TEST_SHARP" node_modules/sharp
 `, { mode: 0o755 })
     vi.stubEnv('HEALTH_TEST_SHARP', join(process.cwd(), 'node_modules/sharp'))
     vi.stubEnv('PATH', root + ':' + process.env.PATH)

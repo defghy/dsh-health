@@ -13080,7 +13080,8 @@ var ReportType = {
 	exam: "exam",
 	record: "record",
 	prescription: "prescription",
-	self: "self"
+	self: "self",
+	diet: "diet"
 };
 // src_host/types.ts
 var SYNC_STATUS_EVENT = "/push/github/syncStatus";
@@ -14088,12 +14089,71 @@ async function finishPatientWrite(repository, path, state, pending) {
 	state.pending = void 0;
 	await writeAtomic(path, JSON.stringify(state));
 }
+// src_host/utils/pnpm.ts
+var exec = promisify(execFile);
+var registries = ["https://registry.npmjs.org/", "https://registry.npmmirror.com/"];
+async function getRegistry() {
+	const signal = AbortSignal.timeout(1500);
+	return Promise.any(registries.map(async (registry) => {
+		const response = await fetch(`${registry}-/ping`, {
+			signal,
+			redirect: "error"
+		});
+		if (!response.ok) throw new Error(`Registry ping failed: ${response.status}`);
+		return registry;
+	})).catch(() => void 0);
+}
+function getDesktopRuntime() {
+	const resources = process.resourcesPath;
+	const roots = [join(getDataDirectory(), "dsh-runtimes", "dsh-primary-runtime")];
+	if (resources) roots.unshift(join(resources, "runtime", "primary-runtime"));
+	for (const root of roots) {
+		const node = join(root, "dependencies", "node", "bin", "node.exe");
+		const pnpm = join(root, "dependencies", "pnpm", "bin", "pnpm.mjs");
+		if (existsSync(node) && existsSync(pnpm)) return {
+			node,
+			pnpm
+		};
+	}
+}
+async function installDependencies(cwd) {
+	const registry = await getRegistry();
+	const args = [
+		"install",
+		"--ignore-scripts",
+		"--ignore-pnpmfile",
+		"--ignore-workspace",
+		"--lockfile=false"
+	];
+	if (registry) args.push(`--registry=${registry}`);
+	const windows = process.platform === "win32";
+	const runtime = windows && getDesktopRuntime();
+	try {
+		if (runtime) await exec(runtime.node, [runtime.pnpm, ...args], { cwd });
+		else await exec("pnpm", args, {
+			cwd,
+			shell: windows
+		});
+	} catch (error) {
+		const { code, signal, cmd, message, stdout, stderr } = error;
+		const detail = [
+			`cwd: ${cwd}`,
+			code != null && `code: ${code}`,
+			signal && `signal: ${signal}`,
+			cmd && stderr ? cmd : message,
+			stderr?.trim(),
+			stdout?.trim().slice(-3e3)
+		].filter(Boolean).join("\n");
+		console.warn("[dsh-health] pnpm install failed", detail);
+		throw new RepositoryFailure("repoInstallFailed", detail, error);
+	}
+}
 // src_host/templates/install-skills.ts
 var templateRoot = fileURLToPath(new URL("./src_host/templates/repo/", import.meta.url));
 var skillsDir = join(templateRoot, ".agents/skills");
 var healthType = join(templateRoot, "types/health.ts");
 var toolsFile = join(templateRoot, "scripts/tools.mts");
-async function installSkills(projectPath) {
+async function installSkills(projectPath, forceInstall = false) {
 	const files = [
 		healthType,
 		toolsFile,
@@ -14102,13 +14162,18 @@ async function installSkills(projectPath) {
 			withFileTypes: true
 		})).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))
 	];
-	const paths = [];
-	for (const source of files) {
-		const path = relative(templateRoot, source).split(sep).join("/");
-		await installFile(projectPath, path, source);
-		paths.push(path);
+	for (const source of files) await installFile(projectPath, relative(templateRoot, source).split(sep).join("/"), source);
+	const change = await installFile(projectPath, "package.json", join(templateRoot, "package.json"));
+	if (!change && !forceInstall) return;
+	try {
+		await installDependencies(projectPath);
+	} catch (error) {
+		if (change && !forceInstall) {
+			if (change.before === void 0) await rm(change.target, { force: true });
+			else await writeAtomic(change.target, change.before, { mode: 420 });
+		}
+		throw error;
 	}
-	return paths;
 }
 async function installFile(projectPath, relative, source) {
 	let parent = projectPath;
@@ -14127,7 +14192,14 @@ async function installFile(projectPath, relative, source) {
 		if (!isMissing(error)) throw error;
 	});
 	if (previous && !previous.isFile()) throw new Error("Invalid skill file");
-	if (!previous || previous.mode & 64 || await readFile(target, "utf8") !== contents) await writeAtomic(target, contents, { mode: 420 });
+	const before = previous ? await readFile(target, "utf8") : void 0;
+	if (!previous || before !== contents || previous.mode & 64) {
+		await writeAtomic(target, contents, { mode: 420 });
+		if (before !== contents) return {
+			target,
+			before
+		};
+	}
 }
 // src_host/routes/utils.ts
 async function parseActionRequest(request) {
@@ -14171,54 +14243,6 @@ async function handleAuthorization(request) {
 		}
 	}).catch(() => void 0);
 	return Response.json(result);
-}
-// src_host/utils/pnpm.ts
-var exec = promisify(execFile);
-var registries = ["https://registry.npmjs.org/", "https://registry.npmmirror.com/"];
-async function getRegistry() {
-	const signal = AbortSignal.timeout(1500);
-	return Promise.any(registries.map(async (registry) => {
-		const response = await fetch(`${registry}-/ping`, {
-			signal,
-			redirect: "error"
-		});
-		if (!response.ok) throw new Error(`Registry ping failed: ${response.status}`);
-		return registry;
-	})).catch(() => void 0);
-}
-function getDesktopRuntime() {
-	const resources = process.resourcesPath;
-	const roots = [join(getDataDirectory(), "dsh-runtimes", "dsh-primary-runtime")];
-	if (resources) roots.unshift(join(resources, "runtime", "primary-runtime"));
-	for (const root of roots) {
-		const node = join(root, "dependencies", "node", "bin", "node.exe");
-		const pnpm = join(root, "dependencies", "pnpm", "bin", "pnpm.mjs");
-		if (existsSync(node) && existsSync(pnpm)) return {
-			node,
-			pnpm
-		};
-	}
-}
-async function installDependencies(cwd) {
-	const registry = await getRegistry();
-	const args = [
-		"install",
-		"--ignore-scripts",
-		"--ignore-pnpmfile",
-		"--ignore-workspace",
-		"--lockfile=false"
-	];
-	if (registry) args.push(`--registry=${registry}`);
-	const windows = process.platform === "win32";
-	const runtime = windows && getDesktopRuntime();
-	if (runtime) {
-		await exec(runtime.node, [runtime.pnpm, ...args], { cwd });
-		return;
-	}
-	await exec("pnpm", args, {
-		cwd,
-		shell: windows
-	});
 }
 // src_host/templates/copy-repo.ts
 async function copyRepositoryTemplate({ localProjectPath: dir, branch }) {
@@ -14291,21 +14315,9 @@ async function bindRepository(fullName, payload) {
 	await copyRepositoryTemplate(repository).catch((error) => {
 		throw new RepositoryFailure("repoLocalError", `copyRepositoryTemplate: ${error.message}`, error);
 	});
-	await installSkills(repository.localProjectPath).catch((error) => {
+	await installSkills(repository.localProjectPath, true).catch((error) => {
+		if (error instanceof RepositoryFailure) throw error;
 		throw new RepositoryFailure("repoSkillFailed", error.message, error);
-	});
-	await installDependencies(repository.localProjectPath).catch((error) => {
-		const { code, signal, cmd, message, stdout, stderr } = error;
-		const detail = [
-			`cwd: ${repository.localProjectPath}`,
-			code != null && `code: ${code}`,
-			signal && `signal: ${signal}`,
-			cmd && stderr ? cmd : message,
-			stderr?.trim(),
-			stdout?.trim().slice(-3e3)
-		].filter(Boolean).join("\n");
-		console.warn("[dsh-health] pnpm install failed", detail);
-		throw new RepositoryFailure("repoInstallFailed", detail, error);
 	});
 	await repositorySync(repository);
 	await saveGitHubSettings({
@@ -20144,7 +20156,7 @@ var init_package = __esmMin((() => {
 		packageManager
 	};
 }));
-// src_host/routes/medical/upload/utils.ts
+// src_host/medical/file-types.ts
 var import_exif_reader = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
 	var define;
 	(function(e, t) {
@@ -27620,6 +27632,10 @@ var import_exif_reader = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(
 		var e, t;
 	});
 })))(), 1);
+function supportsMedicalFile(file) {
+	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && /\.(xlsx?|ods|csv|tsv)$/i.test(file.name);
+}
+// src_host/routes/medical/upload/utils.ts
 async function parseUploadForm(request, batch) {
 	const form = await request.formData().catch(() => null);
 	const files = form?.getAll("file") ?? [];
@@ -27627,7 +27643,7 @@ async function parseUploadForm(request, batch) {
 	return files;
 }
 function validMedicalFile(file) {
-	return typeof file !== "string" && file.size > 0 && (file.type.startsWith("image/") || file.type === "application/pdf");
+	return typeof file !== "string" && file.size > 0 && supportsMedicalFile(file);
 }
 function medicalUploadError(error) {
 	return error instanceof MedicalFailure || error instanceof PatientFailure ? error.code : "medicalUploadFailed";

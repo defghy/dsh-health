@@ -231,6 +231,43 @@ testMissingRepo('create rechecks a pending repository that disappeared from GitH
   await access(join(checkout, '.agents/skills/health-parse-files/SKILL.md'))
 })
 
+testEmptyRepo('startup installs dependencies only when package.json changes', async ({ host }) => {
+  await host.start()
+  const manifest = join(host.local, 'package.json')
+  const args = join(host.local, 'node_modules/install-args')
+  const template = await readFile(new URL('../src_host/templates/repo/package.json', import.meta.url), 'utf8')
+  await rm(args)
+  await writeFile(manifest, '{"dependencies":{}}')
+  host.restart()
+  await host.post(repo, { action: 'status' })
+  assert.equal(await readFile(manifest, 'utf8'), template)
+  assert.match(await readFile(args, 'utf8'), /^install /)
+
+  await rm(args)
+  await writeFile(join(host.local, 'types/health.ts'), '// old')
+  host.restart()
+  await host.post(repo, { action: 'status' })
+  await assert.rejects(access(args), { code: 'ENOENT' })
+})
+
+testEmptyRepo('failed dependency update restores the manifest for the next startup', async ({ root, host }) => {
+  await host.start()
+  const manifest = join(host.local, 'package.json')
+  const pnpm = join(root, 'pnpm')
+  const original = await readFile(pnpm)
+  const template = await readFile(manifest, 'utf8')
+  await writeFile(manifest, '{}')
+  await writeFile(pnpm, '#!/bin/sh\nexit 1\n')
+  host.restart()
+  await host.post(repo, { action: 'status' })
+  assert.equal(await readFile(manifest, 'utf8'), '{}')
+
+  await writeFile(pnpm, original)
+  host.restart()
+  await host.post(repo, { action: 'status' })
+  assert.equal(await readFile(manifest, 'utf8'), template)
+})
+
 testEmptyRepo('Host startup installs current skill templates and syncs the latest working tree', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
   await host.start()
