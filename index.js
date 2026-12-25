@@ -14092,11 +14092,16 @@ async function finishPatientWrite(repository, path, state, pending) {
 var templateRoot = fileURLToPath(new URL("./src_host/templates/repo/", import.meta.url));
 var skillsDir = join(templateRoot, ".agents/skills");
 var healthType = join(templateRoot, "types/health.ts");
+var toolsFile = join(templateRoot, "scripts/tools.mts");
 async function installSkills(projectPath) {
-	const files = [healthType, ...(await readdir(skillsDir, {
-		recursive: true,
-		withFileTypes: true
-	})).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))];
+	const files = [
+		healthType,
+		toolsFile,
+		...(await readdir(skillsDir, {
+			recursive: true,
+			withFileTypes: true
+		})).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))
+	];
 	const paths = [];
 	for (const source of files) {
 		const path = relative(templateRoot, source).split(sep).join("/");
@@ -14224,7 +14229,7 @@ async function copyRepositoryTemplate({ localProjectPath: dir, branch }) {
 		recursive: true,
 		force: false,
 		async filter(path) {
-			if (path === skillsDir || path === healthType) return false;
+			if (path === skillsDir || path === healthType || path === toolsFile) return false;
 			if (path === gitignore || basename(path).toLowerCase() === ".git") return false;
 			const info = await lstat(path);
 			if (info.isFile()) paths.push(relative(templateRoot, path).split(sep).join("/"));
@@ -14772,6 +14777,14 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
+// src_host/templates/repo/scripts/tools.mts
+var JSONL = {
+	parse: JSON.parse,
+	stringify(records) {
+		if (!records.length) return "[]";
+		return "[\n" + records.map((record) => JSON.stringify(record) ?? "null").join(",\n") + "\n]";
+	}
+};
 // src_host/routes/medical/self-report.ts
 function validTime(value) {
 	return value === void 0 || Number.isSafeInteger(value) && new Date(value).getTime() <= Date.now();
@@ -14825,7 +14838,7 @@ async function changeSelfReport(request) {
 				else reports[index] = report;
 			}
 			await mkdir(directory, { recursive: true });
-			await writeAtomic(path, JSON.stringify(reports, null, 2) + "\n");
+			await writeAtomic(path, JSONL.stringify(reports) + "\n");
 			await sync(repository);
 			return {
 				ok: true,

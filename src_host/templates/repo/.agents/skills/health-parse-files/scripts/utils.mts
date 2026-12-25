@@ -67,9 +67,13 @@ export async function archiveFile(source: string, destination: string, compresse
 }
 
 export async function writeJson(path: string, value: unknown, scratch: string) {
+  return writeText(path, JSON.stringify(value, null, 2) + '\n', scratch)
+}
+
+export async function writeText(path: string, content: string, scratch: string) {
   const temporaryPath = join(scratch, `.update-health-${randomUUID()}.tmp`)
   try {
-    await writeFile(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' })
+    await writeFile(temporaryPath, content, { flag: 'wx' })
     await rename(temporaryPath, path)
   } finally {
     await rm(temporaryPath, { force: true })

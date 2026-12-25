@@ -2,8 +2,9 @@ import type { Stats } from 'node:fs'
 import { lstat, readFile, rm, unlink } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
+import { JSONL } from '../../../../scripts/tools.mts'
 import { ReportType, type FileReport, type Patient } from '../../../../types/health.ts'
-import { archiveFile, compressImage, ensureDirectory, pdfCachePath, statIfExists, writeJson, type CropBox } from './utils.mts'
+import { archiveFile, compressImage, ensureDirectory, pdfCachePath, statIfExists, writeJson, writeText, type CropBox } from './utils.mts'
 
 type ArchivedReport = FileReport & { rawFile: string }
 type RawEntry = { state: string, reason?: string, exifCreateDate?: string }
@@ -71,7 +72,7 @@ async function prepareArchive(
     const reportPath = join(patientDirectory, `${type}.json`)
     const reportInfo = await statIfExists(reportPath)
     if (reportInfo && !reportInfo.isFile()) throw new Error(`不是普通文件：${reportPath}`)
-    const reports: ArchivedReport[] = reportInfo ? JSON.parse(await readFile(reportPath, 'utf8')) : []
+    const reports: ArchivedReport[] = reportInfo ? JSONL.parse(await readFile(reportPath, 'utf8')) : []
     if (!Array.isArray(reports)) throw new Error(`报告文件必须包含 JSON 数组：${reportPath}`)
 
     let missing = incoming
@@ -141,7 +142,7 @@ async function archiveReports(
   const { destination, archived, updates, compressed } = await prepareArchive(source, original, name, patientKey, reportsByType, crop)
   if (!archived) await archiveFile(source, destination, compressed)
   const scratch = dirname(source)
-  for (const { reportPath, reports } of updates) await writeJson(reportPath, reports, scratch)
+  for (const { reportPath, reports } of updates) await writeText(reportPath, JSONL.stringify(reports) + '\n', scratch)
 }
 
 /** 按单份原件归档报告或记录失败，并更新索引。 */

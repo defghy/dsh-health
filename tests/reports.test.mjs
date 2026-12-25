@@ -2,9 +2,19 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { access, link, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { JSONL } from '../src_host/templates/repo/scripts/tools.mts'
 import { test } from './fixtures.mjs'
 
 const medical = 'medical'
+
+test('JSONL keeps nested values on the same line and parses standard JSON arrays', () => {
+  const records = [{ id: 1, children: [{ name: '小明' }, { name: '小红' }] }, { id: 2, children: [] }]
+  const text = JSONL.stringify(records)
+  assert.equal(text, '[\n{"id":1,"children":[{"name":"小明"},{"name":"小红"}]},\n{"id":2,"children":[]}\n]')
+  assert.equal(JSONL.parse, JSON.parse)
+  assert.deepEqual(JSONL.parse(text), records)
+  assert.equal(JSONL.stringify([]), '[]')
+})
 
 test('medical archive resolves the report patient and recovers interrupted writes', async ({ root }) => {
   const script = new URL('../src_host/templates/repo/.agents/skills/health-parse-files/scripts/update_health.mts', import.meta.url).pathname
@@ -22,7 +32,10 @@ test('medical archive resolves the report patient and recovers interrupted write
     { type: 'lab', name: 'Blood test', patientName: 'Bob', items: [] },
     { type: 'lab', name: 'Second test', patientName: 'Alice', items: [] },
   ])
-  assert.equal(JSON.parse(await readFile(join(root, 'users', 'bob', 'lab.json'), 'utf8'))[0].patientKey, 'bob')
+  const lab = await readFile(join(root, 'users', 'bob', 'lab.json'), 'utf8')
+  const records = JSON.parse(lab)
+  assert.equal(records[0].patientKey, 'bob')
+  assert.equal(lab, JSONL.stringify(records) + '\n')
   assert.equal(await readFile(join(root, 'users', 'bob', 'raw', 'identified.pdf'), 'utf8'), 'identified')
   await assert.rejects(access(join(root, 'raw', 'identified.pdf')), { code: 'ENOENT' })
   assert.deepEqual((await readIndex())['identified.pdf'], { state: 'succeeded' })
@@ -144,7 +157,12 @@ test('self-reports preserve duplicates, identity and cleared times for the curre
   assert.equal((await remove()).error, 'selfReportMissing')
   assert.equal((await save({ id })).error, 'selfReportMissing')
   assert.deepEqual(await read(), [second.report])
-  assert.deepEqual(JSON.parse(await readFile(join(dir, 'self.json'), 'utf8')), [second.report])
+  const path = join(dir, 'self.json')
+  assert.equal(await readFile(path, 'utf8'), JSONL.stringify([second.report]) + '\n')
+  await writeFile(path, JSON.stringify([second.report], null, 2))
+  const edited = await save({ id: second.report.id, content: '第一行\n第二行' })
+  assert.equal(await readFile(path, 'utf8'), JSONL.stringify([edited.report]) + '\n')
+  assert.deepEqual(await read(), [edited.report])
 })
 
 test('self-report writes reject invalid input, stale patient selection and unsafe files', async ({ host, patient }) => {

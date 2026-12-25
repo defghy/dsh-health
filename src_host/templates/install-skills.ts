@@ -7,11 +7,12 @@ import { isMissing } from '@host/utils/paths'
 export const templateRoot = fileURLToPath(new URL('./src_host/templates/repo/', import.meta.url))
 export const skillsDir = join(templateRoot, '.agents/skills')
 export const healthType = join(templateRoot, 'types/health.ts')
+export const toolsFile = join(templateRoot, 'scripts/tools.mts')
 
-// 按模板中的相对路径安装类型和所有技能文件，已存在的文件也交给同步队列检查。
+// 按模板中的相对路径安装类型、共用工具和所有技能文件，已存在的文件也交给同步队列检查。
 export async function installSkills(projectPath: string) {
   const entries = await readdir(skillsDir, { recursive: true, withFileTypes: true })
-  const files = [healthType, ...entries.filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))]
+  const files = [healthType, toolsFile, ...entries.filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))]
   const paths: string[] = []
   for (const source of files) {
     const path = relative(templateRoot, source).split(sep).join('/')

@@ -8,6 +8,7 @@ import { parsePatients, readPatientFile } from '@host/routes/patients/state'
 import { selectedPatient } from '@host/routes/patients/utils'
 import { parseActionRequest } from '@host/routes/utils'
 import { readLocalState, writeAtomic } from '@host/store/repository'
+import { JSONL } from '@host/templates/repo/scripts/tools.mts'
 import { ReportType, type SelfReport, type SelfReportRequest, type SelfReportResult } from '@host/types'
 import { hostFailure } from '@host/utils/failure'
 import { sync } from '@host/utils/repository-sync'
@@ -57,7 +58,7 @@ export async function changeSelfReport(request: Request): Promise<SelfReportResu
         else reports[index] = report
       }
       await mkdir(directory, { recursive: true })
-      await writeAtomic(path, JSON.stringify(reports, null, 2) + '\n')
+      await writeAtomic(path, JSONL.stringify(reports) + '\n')
       await sync(repository)
       return { ok: true, report }
     })
