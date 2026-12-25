@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="192" viewBox="0 0 1040 192" role="img" aria-labelledby="title desc">
+  <title id="title">DSH Health 核心流程</title>
+  <desc id="desc">上传图片或 PDF，AI 按患者整理为结构化 JSON，插件自动提交并推送到 GitHub 私有仓库。健康管理工作区可直接读取本地资料，分析趋势或生成病史摘要。</desc>
+  <style>
+    text { font-family: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; text-anchor: middle; fill: #153449; font-size: 21px; font-weight: 650 }
+    .detail { fill: #415e70; font-size: 16px; font-weight: 400 }
+    .icon { fill: none; stroke: #087a75; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+  </style>
+  <rect width="1040" height="192" rx="18" fill="#f3f8fa"/>
+  <g fill="#d9f3ee">
+    <circle cx="130" cy="61" r="36"/>
+    <circle cx="390" cy="61" r="36"/>
+    <circle cx="650" cy="61" r="36"/>
+    <circle cx="910" cy="61" r="36" fill="#087a75"/>
+  </g>
+  <g fill="none" stroke="#599b9c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M184 61H333m-8-8 8 8-8 8M444 61H593m-8-8 8 8-8 8M704 61H853m-8-8 8 8-8 8"/>
+  </g>
+  <g class="icon">
+    <path d="M130 67V43m-10 10 10-10 10 10m-27 10v10q0 4 4 4h26q4 0 4-4V63"/>
+    <path d="M382 44q-7 0-7 7v4q0 6-6 6 6 0 6 6v4q0 7 7 7m16-34q7 0 7 7v4q0 6 6 6-6 0-6 6v4q0 7-7 7M384 61h12m-6-6v12"/>
+    <path d="M639 44v25m22-15q0 10-11 10t-11 5"/>
+    <circle cx="639" cy="74" r="5"/>
+    <circle cx="661" cy="49" r="5"/>
+    <path stroke="white" d="M897 45h26q5 0 5 5v18q0 5-5 5h-17l-12 8v-9q-2-1-2-5V50q0-5 5-5ZM900 64l7-7 6 5 8-9"/>
+  </g>
+  <text x="130" y="130">上传报告</text>
+  <text x="390" y="130">AI 解析为 JSON</text>
+  <text x="650" y="130">提交到 GitHub</text>
+  <text x="910" y="130">使用健康管理工作区</text>
+  <text class="detail" x="130" y="160">病历，检查检验，处方，食谱</text>
+  <text class="detail" x="390" y="160">区分患者和报告类型</text>
+  <text class="detail" x="650" y="160">自动推送到个人私有仓库</text>
+  <text class="detail" x="910" y="160">分析指标趋势、生成病史摘要</text>
+</svg>

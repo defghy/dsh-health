@@ -2,6 +2,52 @@
 
 收集医疗报告(图片，pdf)，借助AI解析为结构化json，辅助AI诊断。数据存储到个人 GitHub 私有仓库。
 
+<details>
+<summary>项目背景</summary>
+
+## Why
+
+现代医院基本都有小程序或者app，提供就医过程中报告的查询，但是 2026-12 为止依然存在以下缺陷：
+
+- 数据隔离：A医院医生看不到B医院检查结果
+- 有效期：仅能看到半年到1年内的报告
+- 纸质报告：不是所有报告都入网，有时仅提供纸质报告
+
+### 演进
+
+#### AI时代前
+
+我一直有收集医疗报告的习惯，因为每次就医医生会询问病史以及当时的检查结果。
+报告一般是 下载/截图/拍照，然后按照日期和科室分文件夹进行存放
+
+#### AI-2026
+
+AI时代我之前存的报告有了更多的用户，用agent：问答诊断建议，生成简要病史给医生，询问药物用法用量，对医生治疗方案进行解释。收集报告工作流如下：
+
+- a. 去医院就医
+- b. 下载/截图/拍照 本次的医疗报告
+- c. 文件拷贝到对应github目录
+- d. 使用agent将新的报告内容转化为json
+- e. 医疗报告，json数据 提交到github
+
+其中c，d，e步是回家后在pc完成的
+
+#### dsh-go
+
+`dsh`开放了agent相关功能api给插件，`dsh-go`可以在手机上实现nodejs环境。于是开发了`health`插件，简化c,d,e步骤，可以直接手机上操作
+
+### 为什么是github
+
+为了实现数据同步，需要一个云存储空间而且是免费的，有足够多的api。正常人一生的检查报告，大概1-2个GB就够了，实际大概率小于这个数。我第一个想到的就是github，足够多的生态，缺点是国内连接不稳定。
+
+另外数据隐私上，项目虽然是私有的，github理论上是可以看到你的医疗数据的
+
+</details>
+
+## 功能
+
+![上传报告 → AI 解析为 JSON → 提交到 GitHub 私有仓库 → 使用健康管理工作区](https://raw.githubusercontent.com/defghy/dsh-health/main/docs/core-flow.svg)
+
 ## 使用
 
 ![PC 使用教程](https://raw.githubusercontent.com/defghy/dsh-health/main/docs/pc-demo.gif)
@@ -21,9 +67,9 @@
 dsh plugin --profile web add -w @yuhufe/dsh-health
 ```
 
-## git项目 - health
+## health - 医疗报告项目
 
-医疗报告以及结构化数据存放在用户私人github项目中
+医疗报告以及JSONL数据存放在用户私人github项目中
 
 - 项目地址：`https://github.com/${user}/health`
 - 目录结构：[health_repo_catalog.md](https://github.com/defghy/dsh-health/blob/main/src_host/templates/repo/docs/health_repo_catalog.md)
