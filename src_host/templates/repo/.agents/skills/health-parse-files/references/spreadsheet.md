@@ -1,14 +1,12 @@
 # 电子表格预处理
 
-在健康仓库根目录执行以下命令。将两处 `<文件名>` 替换为队列提供的完整文件名（含扩展名），按当前 Shell 的规则安全引用路径。
+在健康仓库根目录执行以下命令。将 `<文件名>` 替换为队列提供的完整文件名（含扩展名），按当前 Shell 的规则安全引用路径。
 
 ```sh
-mkdir -p .cache/xlsx
-pnpm exec xlsx-cli --all --dump --sparse "raw/<文件名>" > ".cache/xlsx/<文件名>.json"
+node .agents/skills/health-parse-files/scripts/parse_spreadsheet.mts "<文件名>"
 ```
 
-- CSV、TSV 在文件路径前增加 `--codepage 65001`，避免中文乱码。
-- 将输出的 JSON 作为 `$file`。转换失败、输出为空或不可读时，按解析失败处理，写明原因。
+将脚本输出的 JSON 文件路径作为 `$file`。转换失败、输出为空或不可读时，按解析失败处理，写明原因。
 
 按 `SheetNames` 逐表读取 `Sheets`。大表用 Node.js 按行分段读取。结合 `!merges` 还原多行表头，参考 `!cols` 的列宽和隐藏状态。按单元格地址关联项目、结果、单位和参考范围。优先读取显示值 `w`，结合原值 `v`、类型 `t` 和格式 `z` 核对日期、百分比和前导零。CSV、TSV 没有工作簿样式，必要时核对原文。
 
