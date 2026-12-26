@@ -4,6 +4,6 @@
   "dependencies": {
     "sharp": "~0.35.5",
     "pdfjs-dist": "~6.5.438",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+    "xlsx": "npm:@e965/xlsx@0.20.3"
   }
 }
