@@ -13533,7 +13533,7 @@ function _usingCtx() {
 		}
 	};
 }
-// src_host/medical/session.ts
+// src_host/logic/dsh-session.ts
 async function observeMedicalSession(ctx, batch, signal) {
 	try {
 		try {

@@ -13,7 +13,7 @@ import { sync } from '@host/utils/repository-sync'
 import { isMissing } from '@host/utils/paths'
 import { activeMedicalBatch, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
-import { archiveMedicalSession, createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
+import { archiveMedicalSession, createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from '@host/logic/dsh-session'
 
 let worker: MedicalWorker | undefined
 let retiring: Promise<void> | undefined
