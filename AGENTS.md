@@ -44,6 +44,7 @@ Health 插件的 Host 端负责 GitHub 授权与凭据存储、仓库管理、�
 src_host/
 ├── global.ts       # 提供 Cordis 上下文访问和初始化回调
 ├── api-github.ts   # 封装 GitHub 仓库操作，如提交、拉取和推送
+├── common/         # Node 和 Web 共用的工具，两端统一从 @host/common 引用
 ├── routes/         # 提供客户端调用的 GitHub 和工作区接口
 ├── store/          # 管理 GitHub 凭据和仓库设置的读取、保存与缓存
 ├── utils/          # Host 各模块共用的工具方法
