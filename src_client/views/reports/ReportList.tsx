@@ -4,7 +4,6 @@ import { DateRangePicker, type DateRange } from '@client/components/DateRangePic
 import { ReportType, type HealthReport } from '@host/types'
 import { matchesRange, prepareReports, recentRange, reportMeta, reportTypes } from './reportModel'
 import { ReportListItem } from './ReportListItem'
-import { SelfReportListItem } from '@client/views/reports/self/SelfReportListItem'
 
 type Props = { reports: HealthReport[]; refreshReports: () => void }
 
@@ -31,9 +30,8 @@ export function ReportList({ reports, refreshReports }: Props) {
     <AntSelector className="report-types" multiple columns={5} value={types} onChange={setTypes}
       options={reportTypes.map(value => ({ value, label: t(reportMeta[value].label) }))} />
     {!visible.length && <AntErrorBlock status="empty" title={t(`数据为空`)} description={null} />}
-    {visible.map(({ id, report, time }) => report.type === ReportType.self
-      ? <SelfReportListItem key={report.id} report={report} time={time.text}
-          refreshReports={refreshReports} />
-      : <ReportListItem key={id} report={report} time={time?.text} />)}
+    {visible.map(({ id, report, time }) =>
+      <ReportListItem key={report.type === ReportType.self ? report.id : id}
+        report={report} time={time?.text} refreshReports={refreshReports} />)}
   </>
 }

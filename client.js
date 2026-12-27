@@ -20074,125 +20074,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return hasText(text) && /* @__PURE__ */ react$1.default.createElement("div", { key }, /* @__PURE__ */ react$1.default.createElement("dt", null, t(fieldLabels[key])), /* @__PURE__ */ react$1.default.createElement("dd", null, text));
 			}));
 		}
-		// src_client/views/reports/details/DetailLab.tsx
-		var columns = [
-			{
-				key: "name",
-				width: void 0
-			},
-			{
-				key: "abbr",
-				width: 40
-			},
-			{
-				key: "result",
-				width: 48
-			},
-			{
-				key: "unit",
-				width: 48
-			},
-			{
-				key: "flag",
-				width: 32
-			},
-			{
-				key: "refRange",
-				width: 90
-			}
-		];
-		function DetailLab({ report }) {
-			const { t } = useApp();
-			if (!report.items?.length) return null;
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("style", {
-				href: "dsh-health-detail-lab",
-				precedence: "default"
-			}, css$7), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-table" }, /* @__PURE__ */ react$1.default.createElement("table", null, /* @__PURE__ */ react$1.default.createElement("colgroup", null, columns.map(({ key, width }) => /* @__PURE__ */ react$1.default.createElement("col", {
-				key,
-				style: width ? { width } : void 0
-			}))), /* @__PURE__ */ react$1.default.createElement("thead", null, /* @__PURE__ */ react$1.default.createElement("tr", null, columns.map(({ key }) => /* @__PURE__ */ react$1.default.createElement("th", { key }, t(fieldLabels[key]))))), /* @__PURE__ */ react$1.default.createElement("tbody", null, report.items.map((item, index) => /* @__PURE__ */ react$1.default.createElement("tr", {
-				key: index,
-				className: isAbnormalFlag(item.flag) ? "report-abnormal" : void 0
-			}, columns.map(({ key }) => /* @__PURE__ */ react$1.default.createElement("td", { key }, hasText(item[key]) ? item[key] : "—"))))))));
-		}
-		var css$7 = `
-  .health-wrap > .health-panel .report-table {
-    overflow-x: auto;
-    margin-bottom: 16px;
-    font-size: var(--adm-font-size-5);
-
-    table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 354px; }
-    th, td { padding: 4px 2px; text-align: start; white-space: normal; overflow-wrap: anywhere; border-bottom: 1px solid var(--adm-color-border); }
-    th { background: var(--adm-color-fill-content); }
-    .report-abnormal { background: rgba(255, 49, 65, .12); }
-  }
-`;
-		// src_client/views/reports/details/DetailExam.tsx
-		function DetailExam({ report }) {
-			return /* @__PURE__ */ react$1.default.createElement(Sections, {
-				data: report,
-				keys: [
-					"part",
-					"resView",
-					"resDiag",
-					"resAdvice"
-				]
-			});
-		}
-		// src_client/views/reports/details/Medicines.tsx
-		function Medicines({ items }) {
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, items?.map((item, index) => {
-				const usage = hasText(item.usage) ? item.usage : [
-					item.dose,
-					item.freq,
-					item.route,
-					item.duration
-				].filter(hasText).join(" ");
-				return /* @__PURE__ */ react$1.default.createElement("article", { key: index }, /* @__PURE__ */ react$1.default.createElement("strong", null, item.name), usage && /* @__PURE__ */ react$1.default.createElement("p", null, usage), /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement(Fields, {
-					data: item,
-					keys: [
-						"spec",
-						"qty",
-						"notes"
-					]
-				})));
-			}));
-		}
-		// src_client/views/reports/details/DetailRecord.tsx
-		function DetailRecord({ report }) {
-			const { t } = useApp();
-			const diags = report.diags?.filter(hasText);
-			const plan = report.plan;
-			const beforeKeys = ["exams", "labs"];
-			const afterKeys = ["treatment", "advice"];
-			const meds = plan?.meds;
-			const hasPlan = !!plan && (hasAnyText(plan, beforeKeys) || !!meds?.length || hasAnyText(plan, afterKeys));
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Sections, {
-				data: report,
-				keys: [
-					"complaint",
-					"presentHx",
-					"pastHx",
-					"drugAllergy",
-					"physicalExam",
-					"auxExam"
-				]
-			}), !!diags?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diags.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), hasPlan && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), /* @__PURE__ */ react$1.default.createElement(Sections, {
-				data: plan,
-				keys: beforeKeys
-			}), !!meds?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: meds })), /* @__PURE__ */ react$1.default.createElement(Sections, {
-				data: plan,
-				keys: afterKeys
-			})));
-		}
-		// src_client/views/reports/details/DetailPrescription.tsx
-		function DetailPrescription({ report }) {
-			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, { items: report.items }), /* @__PURE__ */ react$1.default.createElement(Sections, {
-				data: report,
-				keys: ["rxAdvice"]
-			}));
-		}
-		// src_client/views/reports/ReportDetail.tsx
+		// src_client/views/reports/details/DetailLayout.tsx
 		var commonFields = [
 			"date",
 			"hospital",
@@ -20266,30 +20148,25 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				keys: itemFields
 			}))))));
 		}
-		var detailComponents = {
-			[ReportType.lab]: DetailLab,
-			[ReportType.exam]: DetailExam,
-			[ReportType.record]: DetailRecord,
-			[ReportType.prescription]: DetailPrescription
-		};
-		function ReportDetail({ report, close }) {
+		function DetailLayout({ report, title, content, onBack, backDisabled }) {
 			const { t } = useApp();
 			const { color } = reportMeta[report.type];
-			const Detail = detailComponents[report.type];
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "report-detail" }, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-report-detail",
 				precedence: "default"
-			}, css$6), /* @__PURE__ */ react$1.default.createElement("div", {
+			}, css$5), /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "report-heading",
 				style: { borderColor: color }
 			}, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				fill: "none",
 				"aria-label": t(`返回`),
-				onClick: close,
+				className: "report-back",
+				disabled: backDisabled,
+				onClick: onBack,
 				size: "small"
-			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.name))), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, /* @__PURE__ */ react$1.default.createElement(ReportSummary, { report }), /* @__PURE__ */ react$1.default.createElement(Detail, { report }), /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
+			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), typeof title === "string" ? /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)) : title), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, report.type !== ReportType.self && /* @__PURE__ */ react$1.default.createElement(ReportSummary, { report }), content, report.type !== ReportType.self && /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
 		}
-		var css$6 = `
+		var css$5 = `
   .health-wrap > .health-panel {
     .report-detail {
       box-sizing: border-box;
@@ -20307,7 +20184,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
         border-bottom: 2px solid;
 
         button { flex: none; }
-        .adm-button { width: 28px; height: 28px; min-height: 0; padding: 0; font-size: 22px; }
+        .report-back { width: 28px; height: 28px; min-height: 0; padding: 0; font-size: 22px; }
       }
 
       .report-title {
@@ -20317,7 +20194,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 
         .adm-tag { float: left; margin: 4px 8px 0 0; }
       }
-      h2 { max-height: none; overflow: visible; }
+      h2 { flex: 1; max-height: none; overflow: visible; }
 
       .report-body {
         overflow-y: auto;
@@ -20348,48 +20225,147 @@ import(${JSON.stringify(manifest.entry.module)});`;
     }
   }
 `;
-		// src_client/views/reports/ReportListItem.tsx
-		function ReportListItem({ report, time }) {
-			const { t } = useApp();
-			const { popup } = useModal();
-			const { getTitle } = reportMeta[report.type];
-			const title = getTitle?.(report) || report.name;
-			const dept = getReportDept(report);
-			const hospital = report.hospital?.trim();
-			function showDetail(trigger) {
-				popup({
-					mask: false,
-					props: { report },
-					content: ReportDetail,
-					afterClose: () => trigger.focus({ preventScroll: true })
-				});
+		// src_client/views/reports/details/DetailLab.tsx
+		var columns = [
+			{
+				key: "name",
+				width: void 0
+			},
+			{
+				key: "abbr",
+				width: 40
+			},
+			{
+				key: "result",
+				width: 48
+			},
+			{
+				key: "unit",
+				width: 48
+			},
+			{
+				key: "flag",
+				width: 32
+			},
+			{
+				key: "refRange",
+				width: 90
 			}
-			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item file-report-item" }, /* @__PURE__ */ react$1.default.createElement("style", {
-				href: "dsh-health-report-item",
+		];
+		function DetailLab({ report, close }) {
+			const { t } = useApp();
+			const content = !!report.items?.length && /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("style", {
+				href: "dsh-health-detail-lab",
 				precedence: "default"
-			}, css$5), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-tags" }, dept && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
-				type: "dept",
-				name: dept
-			}), hospital && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
-				type: "hospital",
-				name: hospital
-			})), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time ?? t(`时间未知`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
-				size: "mini",
-				disabled: true
-			}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
-				size: "mini",
-				color: "primary",
-				onClick: (event) => showDetail(event.currentTarget)
-			}, t(`查看详情`))));
+			}, css$4), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-table" }, /* @__PURE__ */ react$1.default.createElement("table", null, /* @__PURE__ */ react$1.default.createElement("colgroup", null, columns.map(({ key, width }) => /* @__PURE__ */ react$1.default.createElement("col", {
+				key,
+				style: width ? { width } : void 0
+			}))), /* @__PURE__ */ react$1.default.createElement("thead", null, /* @__PURE__ */ react$1.default.createElement("tr", null, columns.map(({ key }) => /* @__PURE__ */ react$1.default.createElement("th", { key }, t(fieldLabels[key]))))), /* @__PURE__ */ react$1.default.createElement("tbody", null, report.items.map((item, index) => /* @__PURE__ */ react$1.default.createElement("tr", {
+				key: index,
+				className: isAbnormalFlag(item.flag) ? "report-abnormal" : void 0
+			}, columns.map(({ key }) => /* @__PURE__ */ react$1.default.createElement("td", { key }, hasText(item[key]) ? item[key] : "—"))))))));
+			return /* @__PURE__ */ react$1.default.createElement(DetailLayout, {
+				report,
+				title: report.name,
+				content,
+				onBack: close
+			});
 		}
-		var css$5 = `
-  .health-wrap > .health-panel {
-    .file-report-item {
-      h2 { white-space: nowrap; overflow: hidden; }
-      .health-actions { flex-wrap: nowrap; margin-top: 8px; }
-    }
+		var css$4 = `
+  .health-wrap > .health-panel .report-table {
+    overflow-x: auto;
+    margin-bottom: 16px;
+    font-size: var(--adm-font-size-5);
+
+    table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 354px; }
+    th, td { padding: 4px 2px; text-align: start; white-space: normal; overflow-wrap: anywhere; border-bottom: 1px solid var(--adm-color-border); }
+    th { background: var(--adm-color-fill-content); }
+    .report-abnormal { background: rgba(255, 49, 65, .12); }
   }
 `;
+		// src_client/views/reports/details/DetailExam.tsx
+		function DetailExam({ report, close }) {
+			const content = /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: report,
+				keys: [
+					"part",
+					"resView",
+					"resDiag",
+					"resAdvice"
+				]
+			});
+			return /* @__PURE__ */ react$1.default.createElement(DetailLayout, {
+				report,
+				title: report.name,
+				content,
+				onBack: close
+			});
+		}
+		// src_client/views/reports/details/Medicines.tsx
+		function Medicines({ items }) {
+			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, items?.map((item, index) => {
+				const usage = hasText(item.usage) ? item.usage : [
+					item.dose,
+					item.freq,
+					item.route,
+					item.duration
+				].filter(hasText).join(" ");
+				return /* @__PURE__ */ react$1.default.createElement("article", { key: index }, /* @__PURE__ */ react$1.default.createElement("strong", null, item.name), usage && /* @__PURE__ */ react$1.default.createElement("p", null, usage), /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement(Fields, {
+					data: item,
+					keys: [
+						"spec",
+						"qty",
+						"notes"
+					]
+				})));
+			}));
+		}
+		// src_client/views/reports/details/DetailRecord.tsx
+		function DetailRecord({ report, close }) {
+			const { t } = useApp();
+			const diags = report.diags?.filter(hasText);
+			const plan = report.plan;
+			const beforeKeys = ["exams", "labs"];
+			const afterKeys = ["treatment", "advice"];
+			const meds = plan?.meds;
+			const hasPlan = !!plan && (hasAnyText(plan, beforeKeys) || !!meds?.length || hasAnyText(plan, afterKeys));
+			const content = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: report,
+				keys: [
+					"complaint",
+					"presentHx",
+					"pastHx",
+					"drugAllergy",
+					"physicalExam",
+					"auxExam"
+				]
+			}), !!diags?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`诊断`)), diags.map((value, index) => /* @__PURE__ */ react$1.default.createElement("p", { key: index }, value))), hasPlan && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处理意见`)), /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: plan,
+				keys: beforeKeys
+			}), !!meds?.length && /* @__PURE__ */ react$1.default.createElement("section", null, /* @__PURE__ */ react$1.default.createElement("h3", null, t(`处方明细`)), /* @__PURE__ */ react$1.default.createElement(Medicines, { items: meds })), /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: plan,
+				keys: afterKeys
+			})));
+			return /* @__PURE__ */ react$1.default.createElement(DetailLayout, {
+				report,
+				title: report.name,
+				content,
+				onBack: close
+			});
+		}
+		// src_client/views/reports/details/DetailPrescription.tsx
+		function DetailPrescription({ report, close }) {
+			const content = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement(Medicines, { items: report.items }), /* @__PURE__ */ react$1.default.createElement(Sections, {
+				data: report,
+				keys: ["rxAdvice"]
+			}));
+			return /* @__PURE__ */ react$1.default.createElement(DetailLayout, {
+				report,
+				title: report.name,
+				content,
+				onBack: close
+			});
+		}
 		// src_host/utils/date-time.ts
 		function formatDateTime(date) {
 			return lightFormat(date, "yyyy-MM-dd HH:mm");
@@ -20399,9 +20375,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-stack health-full-popup self-report-panel" }, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-self-report-panel",
 				precedence: "default"
-			}, css$4), children);
+			}, css$3), children);
 		}
-		var css$4 = `
+		var css$3 = `
   .health-wrap > .health-panel .self-report-panel {
     box-sizing: border-box;
     height: 100%;
@@ -20474,7 +20450,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(SelfReportPanel, null, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-self-report-form",
 				precedence: "default"
-			}, css$3), /* @__PURE__ */ react$1.default.createElement("h2", null, report ? t("编辑自述") : t("患者自述")), field(t("开始"), startTime, setStart), field(t("结束"), endTime, setEnd, () => setEnd(void 0)), reversed && /* @__PURE__ */ react$1.default.createElement("div", { role: "alert" }, t("结束时间不能早于开始时间")), /* @__PURE__ */ react$1.default.createElement("label", null, t("症状"), /* @__PURE__ */ react$1.default.createElement(text_area_default, {
+			}, css$2), /* @__PURE__ */ react$1.default.createElement("h2", null, report ? t("编辑自述") : t("患者自述")), field(t("开始"), startTime, setStart), field(t("结束"), endTime, setEnd, () => setEnd(void 0)), reversed && /* @__PURE__ */ react$1.default.createElement("div", { role: "alert" }, t("结束时间不能早于开始时间")), /* @__PURE__ */ react$1.default.createElement("label", null, t("症状"), /* @__PURE__ */ react$1.default.createElement(text_area_default, {
 				rows: 6,
 				value: content,
 				onChange: setContent,
@@ -20490,7 +20466,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				onClick: save
 			}, t("保存")))));
 		}
-		var css$3 = `
+		var css$2 = `
   .health-wrap > .health-panel .self-report-panel .adm-text-area {
     box-sizing: border-box;
     padding: 10px;
@@ -20498,8 +20474,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
     border-radius: var(--adm-radius-m);
   }
 `;
-		// src_client/views/reports/self/SelfReportDetail.tsx
-		function SelfReportDetail({ report: initial, modal, refreshReports, close }) {
+		// src_client/views/reports/details/DetailSelf.tsx
+		function DetailSelf({ report: initial, modal, refreshReports, close }) {
 			const { t } = useApp();
 			const [patientKey] = (0, react$1.useState)(getCurrentPatientKey);
 			const [report, setReport] = (0, react$1.useState)(initial);
@@ -20542,16 +20518,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					setDeleting(false);
 				}
 			}
-			return /* @__PURE__ */ react$1.default.createElement(SelfReportPanel, null, /* @__PURE__ */ react$1.default.createElement("style", {
-				href: "dsh-health-self-report-detail",
-				precedence: "default"
-			}, css$2), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				fill: "none",
-				size: "small",
-				"aria-label": t("返回"),
-				disabled: deleting,
-				onClick: back
-			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), /* @__PURE__ */ react$1.default.createElement("h2", null, t("患者自述")), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			const title = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("h2", null, t("患者自述")), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				color: "primary",
 				disabled: deleting,
@@ -20562,23 +20529,35 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				fill: "none",
 				loading: deleting,
 				onClick: remove
-			}, t("删除"))), error && /* @__PURE__ */ react$1.default.createElement(RequestError, { message: error }), /* @__PURE__ */ react$1.default.createElement("div", null, t("开始"), "　", report.startTime), report.endTime !== void 0 && /* @__PURE__ */ react$1.default.createElement("div", null, t("结束"), "　", report.endTime), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-muted" }, t("创建时间"), "　", report.createdAt), /* @__PURE__ */ react$1.default.createElement("strong", null, t("症状")), /* @__PURE__ */ react$1.default.createElement("p", { className: "self-report-content" }, report.content));
+			}, t("删除")));
+			const content = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, error && /* @__PURE__ */ react$1.default.createElement(RequestError, { message: error }), /* @__PURE__ */ react$1.default.createElement("div", null, t("开始"), "　", report.startTime), report.endTime !== void 0 && /* @__PURE__ */ react$1.default.createElement("div", null, t("结束"), "　", report.endTime), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-muted" }, t("创建时间"), "　", report.createdAt), /* @__PURE__ */ react$1.default.createElement("strong", null, t("症状")), /* @__PURE__ */ react$1.default.createElement("p", null, report.content));
+			return /* @__PURE__ */ react$1.default.createElement(DetailLayout, {
+				report,
+				title,
+				content,
+				onBack: back,
+				backDisabled: deleting
+			});
 		}
-		var css$2 = `
-  .health-wrap > .health-panel .self-report-content {
-    white-space: pre-wrap;
-    line-height: 1.6;
-    margin: 0;
-  }
-`;
-		// src_client/views/reports/self/SelfReportListItem.tsx
-		function SelfReportListItem({ report, time, refreshReports }) {
+		// src_client/views/reports/ReportListItem.tsx
+		var detailComponents = {
+			[ReportType.lab]: DetailLab,
+			[ReportType.exam]: DetailExam,
+			[ReportType.record]: DetailRecord,
+			[ReportType.prescription]: DetailPrescription,
+			[ReportType.self]: DetailSelf
+		};
+		function ReportListItem({ report, time, refreshReports }) {
 			const { t } = useApp();
 			const modal = useModal();
+			const isSelf = report.type === ReportType.self;
+			const title = isSelf ? report.content : reportMeta[report.type].getTitle?.(report) || report.name;
+			const dept = getReportDept(report);
+			const hospital = report.hospital?.trim();
 			function showDetail(trigger) {
 				modal.popup({
 					mask: false,
-					content: SelfReportDetail,
+					content: detailComponents[report.type],
 					props: {
 						report,
 						refreshReports,
@@ -20587,25 +20566,30 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					afterClose: () => trigger.focus({ preventScroll: true })
 				});
 			}
-			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item self-report-item" }, /* @__PURE__ */ react$1.default.createElement("style", {
-				href: "dsh-health-self-report-item",
+			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item" }, /* @__PURE__ */ react$1.default.createElement("style", {
+				href: "dsh-health-report-item",
 				precedence: "default"
-			}, css$1), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, report.content)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time), /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, css$1), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-tags" }, dept && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
+				type: "dept",
+				name: dept
+			}), hospital && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
+				type: "hospital",
+				name: hospital
+			})), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time ?? t(`时间未知`)), !isSelf && /* @__PURE__ */ react$1.default.createElement(button_default, {
+				size: "mini",
+				disabled: true
+			}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "mini",
 				color: "primary",
 				onClick: (event) => showDetail(event.currentTarget)
-			}, t("查看详情"))));
+			}, t(`查看详情`))));
 		}
 		var css$1 = `
-  .health-wrap > .health-panel .self-report-item {
-    h2 {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      overflow-wrap: anywhere;
+  .health-wrap > .health-panel {
+    .report-item {
+      h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .health-actions { flex-wrap: nowrap; margin-top: 8px; }
     }
-    .health-actions { margin-top: 8px; }
   }
 `;
 		// src_client/views/reports/ReportList.tsx
@@ -20651,15 +20635,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				status: "empty",
 				title: t(`数据为空`),
 				description: null
-			}), visible.map(({ id, report, time }) => report.type === ReportType.self ? /* @__PURE__ */ react$1.default.createElement(SelfReportListItem, {
-				key: report.id,
+			}), visible.map(({ id, report, time }) => /* @__PURE__ */ react$1.default.createElement(ReportListItem, {
+				key: report.type === ReportType.self ? report.id : id,
 				report,
-				time: time.text,
+				time: time?.text,
 				refreshReports
-			}) : /* @__PURE__ */ react$1.default.createElement(ReportListItem, {
-				key: id,
-				report,
-				time: time?.text
 			})));
 		}
 		// src_client/views/reports/TabMedInfo.tsx

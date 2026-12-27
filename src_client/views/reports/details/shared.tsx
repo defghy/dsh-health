@@ -1,8 +1,14 @@
 import React from 'react'
 import { useApp } from '@client/global'
+import type { useModal } from '@client/hooks/useModal'
 import { fieldLabels } from '@client/views/reports/const'
 
-export type Props<T> = { report: T }
+export type Props<T> = {
+  report: T
+  modal: ReturnType<typeof useModal>
+  refreshReports: () => void
+  close: () => void
+}
 
 type Keys = readonly (keyof typeof fieldLabels)[]
 

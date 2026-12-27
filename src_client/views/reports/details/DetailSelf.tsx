@@ -1,23 +1,15 @@
 import React, { useState } from 'react'
-import { LeftOutline } from 'antd-mobile-icons'
 import { reqSelfReport } from '@client/api'
 import { RequestError } from '@client/components/Controls'
 import { SelfReportForm } from '@client/components/modal/SelfReportForm'
-import { SelfReportPanel } from './SelfReportPanel'
+import { DetailLayout } from './DetailLayout'
 import { useApp } from '@client/global'
-import type { useModal } from '@client/hooks/useModal'
 import { getCurrentPatientKey } from '@client/store/patients'
 import type { SelfReport } from '@host/types'
-
-type Props = {
-  report: SelfReport
-  modal: ReturnType<typeof useModal>
-  refreshReports: () => void
-  close: () => void
-}
+import type { Props } from './shared'
 
 // 编辑后先更新详情，退出时再刷新列表，避免日期筛选提前卸载弹窗。
-export function SelfReportDetail({ report: initial, modal, refreshReports, close }: Props) {
+export function DetailSelf({ report: initial, modal, refreshReports, close }: Props<SelfReport>) {
   const { t } = useApp()
   const [patientKey] = useState(getCurrentPatientKey)
   const [report, setReport] = useState(initial)
@@ -54,29 +46,18 @@ export function SelfReportDetail({ report: initial, modal, refreshReports, close
     }
   }
 
-  return <SelfReportPanel>
-    <style href="dsh-health-self-report-detail" precedence="default">{css}</style>
-    <div className="health-actions">
-      <AntButton fill="none" size="small" aria-label={t('返回')} disabled={deleting} onClick={back}>
-        <LeftOutline aria-hidden="true" />
-      </AntButton>
-      <h2>{t('患者自述')}</h2>
-      <AntButton size="small" color="primary" disabled={deleting} onClick={edit}>{t('编辑')}</AntButton>
-      <AntButton size="small" color="danger" fill="none" loading={deleting} onClick={remove}>{t('删除')}</AntButton>
-    </div>
+  const title = <>
+    <h2>{t('患者自述')}</h2>
+    <AntButton size="small" color="primary" disabled={deleting} onClick={edit}>{t('编辑')}</AntButton>
+    <AntButton size="small" color="danger" fill="none" loading={deleting} onClick={remove}>{t('删除')}</AntButton>
+  </>
+  const content = <>
     {error && <RequestError message={error} />}
     <div>{t('开始')}　{report.startTime}</div>
     {report.endTime !== undefined && <div>{t('结束')}　{report.endTime}</div>}
     <div className="health-muted">{t('创建时间')}　{report.createdAt}</div>
     <strong>{t('症状')}</strong>
-    <p className="self-report-content">{report.content}</p>
-  </SelfReportPanel>
+    <p>{report.content}</p>
+  </>
+  return <DetailLayout report={report} title={title} content={content} onBack={back} backDisabled={deleting} />
 }
-
-const css = `
-  .health-wrap > .health-panel .self-report-content {
-    white-space: pre-wrap;
-    line-height: 1.6;
-    margin: 0;
-  }
-`

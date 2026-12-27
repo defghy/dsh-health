@@ -1,14 +1,10 @@
 import React from 'react'
 import { LeftOutline } from 'antd-mobile-icons'
 import { useApp } from '@client/global'
-import { ReportType, type FileReport } from '@host/types'
-import { getReportDept, reportMeta, type ReportGetters } from './reportModel'
-import { ReportTag } from './ReportTag'
-import { type Props, hasText, Fields } from '@client/views/reports/details/shared'
-import { DetailLab } from '@client/views/reports/details/DetailLab'
-import { DetailExam } from '@client/views/reports/details/DetailExam'
-import { DetailRecord } from '@client/views/reports/details/DetailRecord'
-import { DetailPrescription } from '@client/views/reports/details/DetailPrescription'
+import { ReportType, type FileReport, type HealthReport } from '@host/types'
+import { getReportDept, reportMeta, type ReportGetters } from '@client/views/reports/reportModel'
+import { ReportTag } from '@client/views/reports/ReportTag'
+import { hasText, Fields } from './shared'
 
 const commonFields = ['date', 'hospital', 'dept', 'patientName', 'patientNo', 'sex', 'age', 'visit',
   'recordNo', 'outpatientNo', 'inpatientNo', 'ward', 'bedNo', 'reportNo', 'orderNo', 'orderDept',
@@ -17,7 +13,7 @@ const commonFields = ['date', 'hospital', 'dept', 'patientName', 'patientNo', 's
 const itemFields = ['method', 'sample', 'lod', 'loq', 'notes'] as const
 
 // 报告正文之上的摘要行，缺失项省略，全部为空时不渲染。
-function ReportSummary({ report }: Props<FileReport>) {
+function ReportSummary({ report }: { report: FileReport }) {
   const { t } = useApp()
   const dept = getReportDept(report)
   const { getDoctor }: ReportGetters = reportMeta[report.type]
@@ -32,7 +28,7 @@ function ReportSummary({ report }: Props<FileReport>) {
   return <div className="report-summary">{items}</div>
 }
 
-function BasicInfo({ report }: Props<FileReport>) {
+function BasicInfo({ report }: { report: FileReport }) {
   const { t } = useApp()
   return <AntCollapse>
     <AntCollapse.Panel key="basic" title={t(`基础信息`)}>
@@ -49,32 +45,33 @@ function BasicInfo({ report }: Props<FileReport>) {
   </AntCollapse>
 }
 
-const detailComponents = {
-  [ReportType.lab]: DetailLab,
-  [ReportType.exam]: DetailExam,
-  [ReportType.record]: DetailRecord,
-  [ReportType.prescription]: DetailPrescription,
-} satisfies { [T in FileReport['type']]: React.FC<Props<Extract<FileReport, { type: T }>>> }
+type LayoutProps = {
+  report: HealthReport
+  title: React.ReactNode
+  content: React.ReactNode
+  onBack: () => void
+  backDisabled?: boolean
+}
 
-export function ReportDetail({ report, close }: { report: FileReport; close: () => void }) {
+// 共用详情页头和滚动区域，文件报告额外展示摘要和基础信息。
+export function DetailLayout({ report, title, content, onBack, backDisabled }: LayoutProps) {
   const { t } = useApp()
   const { color } = reportMeta[report.type]
-  const Detail = detailComponents[report.type] as React.FC<Props<FileReport>>
   return <div className="report-detail">
     <style href="dsh-health-report-detail" precedence="default">{css}</style>
     <div className="report-heading" style={{ borderColor: color }}>
-      <AntButton fill="none" aria-label={t(`返回`)} onClick={close} size="small">
+      <AntButton fill="none" aria-label={t(`返回`)} className="report-back" disabled={backDisabled} onClick={onBack} size="small">
         <LeftOutline aria-hidden="true" />
       </AntButton>
-      <div className="report-title">
+      {typeof title === 'string' ? <div className="report-title">
         <ReportTag type={report.type} />
-        <h2>{report.name}</h2>
-      </div>
+        <h2>{title}</h2>
+      </div> : title}
     </div>
     <div className="report-body">
-      <ReportSummary report={report} />
-      <Detail report={report} />
-      <BasicInfo report={report} />
+      {report.type !== ReportType.self && <ReportSummary report={report} />}
+      {content}
+      {report.type !== ReportType.self && <BasicInfo report={report} />}
     </div>
   </div>
 }
@@ -97,7 +94,7 @@ const css = `
         border-bottom: 2px solid;
 
         button { flex: none; }
-        .adm-button { width: 28px; height: 28px; min-height: 0; padding: 0; font-size: 22px; }
+        .report-back { width: 28px; height: 28px; min-height: 0; padding: 0; font-size: 22px; }
       }
 
       .report-title {
@@ -107,7 +104,7 @@ const css = `
 
         .adm-tag { float: left; margin: 4px 8px 0 0; }
       }
-      h2 { max-height: none; overflow: visible; }
+      h2 { flex: 1; max-height: none; overflow: visible; }
 
       .report-body {
         overflow-y: auto;

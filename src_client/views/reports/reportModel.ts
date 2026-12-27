@@ -45,7 +45,7 @@ export const reportMeta: ReportMeta = {
   },
 }
 
-export function getReportDept(report: FileReport) {
+export function getReportDept(report: Pick<FileReport, 'dept' | 'orderDept'>) {
   return report.dept?.trim() || report.orderDept?.trim()
 }
 

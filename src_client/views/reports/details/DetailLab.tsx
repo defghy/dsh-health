@@ -1,4 +1,5 @@
 import React from 'react'
+import { DetailLayout } from './DetailLayout'
 import { useApp } from '@client/global'
 import type { LabReport } from '@host/types'
 import { isAbnormalFlag } from '@client/views/reports/reportModel'
@@ -14,10 +15,9 @@ const columns = [
   { key: 'refRange', width: 90 },
 ] as const
 
-export function DetailLab({ report }: Props<LabReport>) {
+export function DetailLab({ report, close }: Props<LabReport>) {
   const { t } = useApp()
-  if (!report.items?.length) return null
-  return <>
+  const content = !!report.items?.length && <>
     <style href="dsh-health-detail-lab" precedence="default">{css}</style>
     <div className="report-table">
       <table>
@@ -32,6 +32,7 @@ export function DetailLab({ report }: Props<LabReport>) {
       </table>
     </div>
   </>
+  return <DetailLayout report={report} title={report.name} content={content} onBack={close} />
 }
 
 const css = `
