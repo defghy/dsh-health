@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Toast as AntToast } from 'antd-mobile'
 import { Link } from 'react-router'
-import { medicalFileAccept, supportsMedicalFile } from '@host/medical/file-types'
+import { medicalFileAccept, supportsMedicalFile } from '@host/common'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
 import { reqMedicalStatus, reqPreviewMedicalFiles, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'

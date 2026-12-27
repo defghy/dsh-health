@@ -5,7 +5,7 @@ import { repoQueue } from '@host/global'
 import {
   MedicalFailure, activeMedicalBatch, medicalFileName, readMedicalState, saveMedicalFile, saveMedicalQueue,
 } from '@host/medical/queue'
-import { supportsMedicalFile } from '@host/medical/file-types'
+import { supportsMedicalFile } from '@host/common'
 import { wakeMedicalQueue } from '@host/medical/worker'
 import type { GitHubRepository, MedicalError, MedicalFile, MedicalFileState, MedicalPreviewResult, MedicalUploadResult } from '@host/types'
 import { PatientFailure, parsePatients, readPatientFile } from '@host/routes/patients/state'

@@ -20366,7 +20366,33 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				onBack: close
 			});
 		}
-		// src_host/utils/date-time.ts
+		// src_host/common/file-types.ts
+		var medicalFileAccept = {
+			"image/*": [
+				".avif",
+				".bmp",
+				".gif",
+				".heic",
+				".heif",
+				".jpeg",
+				".jpg",
+				".png",
+				".svg",
+				".tif",
+				".tiff",
+				".webp"
+			],
+			"application/pdf": [".pdf"],
+			"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+			"application/vnd.ms-excel": [".xls"],
+			"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+			"text/csv": [".csv"],
+			"text/tab-separated-values": [".tsv"]
+		};
+		function supportsMedicalFile(file) {
+			return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && /\.(xlsx?|ods|csv|tsv)$/i.test(file.name);
+		}
+		// src_host/common/date-time.ts
 		function formatDateTime(date) {
 			return lightFormat(date, "yyyy-MM-dd HH:mm");
 		}
@@ -20730,32 +20756,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
     }
   }
 `;
-		// src_host/medical/file-types.ts
-		var medicalFileAccept = {
-			"image/*": [
-				".avif",
-				".bmp",
-				".gif",
-				".heic",
-				".heif",
-				".jpeg",
-				".jpg",
-				".png",
-				".svg",
-				".tif",
-				".tiff",
-				".webp"
-			],
-			"application/pdf": [".pdf"],
-			"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
-			"application/vnd.ms-excel": [".xls"],
-			"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
-			"text/csv": [".csv"],
-			"text/tab-separated-values": [".tsv"]
-		};
-		function supportsMedicalFile(file) {
-			return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && /\.(xlsx?|ods|csv|tsv)$/i.test(file.name);
-		}
 		// src_client/views/upload-med/ParseConversation.tsx
 		function ChatView({ renderSlot }) {
 			return renderSlot("conversation.session", { view: "chat" });

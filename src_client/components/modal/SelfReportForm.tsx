@@ -8,7 +8,7 @@ import { RequestError } from '@client/components/Controls'
 import { appEl, useApp } from '@client/global'
 import { getCurrentPatientKey } from '@client/store/patients'
 import type { DateTime, SelfReport } from '@host/types'
-import { formatDateTime } from '@host/utils/date-time'
+import { formatDateTime } from '@host/common'
 import { SelfReportPanel } from '@client/views/reports/self/SelfReportPanel'
 
 type Props = {

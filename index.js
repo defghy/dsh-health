@@ -15052,7 +15052,11 @@ var JSONL = {
 		return "[\n" + records.map((record) => JSON.stringify(record) ?? "null").join(",\n") + "\n]";
 	}
 };
-// src_host/utils/date-time.ts
+// src_host/common/file-types.ts
+function supportsMedicalFile(file) {
+	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && /\.(xlsx?|ods|csv|tsv)$/i.test(file.name);
+}
+// src_host/common/date-time.ts
 function formatDateTime(date) {
 	return lightFormat(date, "yyyy-MM-dd HH:mm");
 }
@@ -20156,7 +20160,7 @@ var init_package = __esmMin((() => {
 		packageManager
 	};
 }));
-// src_host/medical/file-types.ts
+// src_host/routes/medical/upload/utils.ts
 var import_exif_reader = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
 	var define;
 	(function(e, t) {
@@ -27632,10 +27636,6 @@ var import_exif_reader = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(
 		var e, t;
 	});
 })))(), 1);
-function supportsMedicalFile(file) {
-	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && /\.(xlsx?|ods|csv|tsv)$/i.test(file.name);
-}
-// src_host/routes/medical/upload/utils.ts
 async function parseUploadForm(request, batch) {
 	const form = await request.formData().catch(() => null);
 	const files = form?.getAll("file") ?? [];

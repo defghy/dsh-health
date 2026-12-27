@@ -11,7 +11,7 @@ import { parseActionRequest } from '@host/routes/utils'
 import { readLocalState, writeAtomic } from '@host/store/repository'
 import { JSONL } from '@host/templates/repo/scripts/tools.mts'
 import { ReportType, type SelfReport, type SelfReportRequest, type SelfReportResult } from '@host/types'
-import { formatDateTime } from '@host/utils/date-time'
+import { formatDateTime } from '@host/common'
 import { hostFailure } from '@host/utils/failure'
 import { sync } from '@host/utils/repository-sync'
 
