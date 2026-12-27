@@ -15000,8 +15000,23 @@ var JSONL = {
 	}
 };
 // src_host/common/file-types.ts
+var documentAccept = {
+	"text/plain": [".txt"],
+	"text/markdown": [".md", ".markdown"],
+	"application/json": [".json"],
+	"application/xml": [".xml"],
+	"application/yaml": [".yaml", ".yml"],
+	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+	"application/vnd.ms-excel": [".xls"],
+	"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+	"text/csv": [".csv"],
+	"text/tab-separated-values": [".tsv"]
+};
+var documentExtensions = new Set(Object.values(documentAccept).flat());
+({ ...documentAccept });
 function supportsMedicalFile(file) {
-	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && /\.(xlsx?|ods|csv|tsv)$/i.test(file.name);
+	const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && documentExtensions.has(extension);
 }
 // src_host/common/date-time.ts
 function formatDateTime(date) {

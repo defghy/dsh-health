@@ -170,7 +170,7 @@ export function TabUploadMed() {
         <>
           <strong>{summary}{t(`将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？`)}</strong>
           <ul style={{ paddingLeft: '1.2em', listStyle: 'disc' }}>
-            <li>{t(`导入文件夹及子文件夹中的图片、PDF 和电子表格`)}</li>
+            <li>{t(`导入文件夹及子文件夹中的图片、PDF、电子表格和文本文档`)}</li>
             <li>{t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace('{name}', () => name)}</li>
           </ul>
         </>
@@ -192,7 +192,7 @@ export function TabUploadMed() {
             onClick={() => void uploadFiles(false)}>{t(`文件`)}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
             onClick={() => void uploadFiles(true)}>{t(`文件夹`)}</AntButton>
-          <span className="health-muted" style={{ flex: 1 }}>{t(`支持 图片/pdf/电子表格`)}</span>
+          <span className="health-muted" style={{ flex: 1 }}>{t(`支持图片、PDF、电子表格和文本文档`)}</span>
         </div>
         <div className="health-actions">
           <AntButton color="primary" size="small" disabled={uploadDisabled || patients?.current?.key !== status?.current?.key}

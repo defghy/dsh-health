@@ -17444,7 +17444,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			selfReportMissing: "该自述已不存在，请刷新报告列表。",
 			reportsReadFailed: "报告读取失败",
 			medicalPatientRequired: "请先在「{patients}」中选择当前患者。",
-			medicalFileInvalid: "请选择图片、PDF 或电子表格，并检查文件名。",
+			medicalFileInvalid: "请选择图片、PDF、电子表格或文本文档，并检查文件名。",
 			medicalFileConflict: "本地已有同名原件，请检查文件名后重试。",
 			medicalStatusFailed: "无法读取解析状态，请重试。",
 			medicalUploadFailed: "上传失败，请检查本地目录后重试。",
@@ -17606,7 +17606,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"数量": "Quantity",
 			"药师提示": "Pharmacist advice",
 			"请先在「{patients}」中选择当前患者。": "Select a current patient in {patients} first.",
-			"请选择图片、PDF 或电子表格，并检查文件名。": "Choose images, PDFs or spreadsheets and check their filenames.",
+			"请选择图片、PDF、电子表格或文本文档，并检查文件名。": "Choose images, PDFs, spreadsheets or text documents and check their filenames.",
 			"本地已有同名原件，请检查文件名后重试。": "A local original has the same name. Check the filename and try again.",
 			"无法读取解析状态，请重试。": "Could not load parsing status. Try again.",
 			"上传失败，请检查本地目录后重试。": "Upload failed. Check the local folder and try again.",
@@ -17711,7 +17711,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"患者管理": "Manage patients",
 			"文件": "File",
 			"文件夹": "Folder",
-			"支持 图片/pdf/电子表格": "Supports images, PDFs and spreadsheets",
+			"支持图片、PDF、电子表格和文本文档": "Supports images, PDFs, spreadsheets and text documents",
 			"自述 病史/症状": "Describe your medical history or symptoms",
 			"患者自述": "Patient self-report",
 			"自述": "Self-report",
@@ -17743,7 +17743,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"已处理文件数": "Files processed",
 			"处理失败文件数": "Files failed",
 			"批量导入医疗报告": "Import medical reports in bulk",
-			"导入文件夹及子文件夹中的图片、PDF 和电子表格": "Import images, PDFs and spreadsheets from the selected folder and its subfolders.",
+			"导入文件夹及子文件夹中的图片、PDF、电子表格和文本文档": "Import images, PDFs, spreadsheets and text documents from the selected folder and its subfolders.",
 			"保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}": "Make sure all reports belong to the same patient. If the patient cannot be identified from a report, it will be assigned to {name}.",
 			"待处理文件 {count} 个，重复文件 {duplicates} 个。": "Files to process: {count}. Duplicates: {duplicates}. ",
 			"无需处理": "No processing needed.",
@@ -20367,6 +20367,19 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			});
 		}
 		// src_host/common/file-types.ts
+		var documentAccept = {
+			"text/plain": [".txt"],
+			"text/markdown": [".md", ".markdown"],
+			"application/json": [".json"],
+			"application/xml": [".xml"],
+			"application/yaml": [".yaml", ".yml"],
+			"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+			"application/vnd.ms-excel": [".xls"],
+			"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+			"text/csv": [".csv"],
+			"text/tab-separated-values": [".tsv"]
+		};
+		var documentExtensions = new Set(Object.values(documentAccept).flat());
 		var medicalFileAccept = {
 			"image/*": [
 				".avif",
@@ -20383,14 +20396,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				".webp"
 			],
 			"application/pdf": [".pdf"],
-			"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
-			"application/vnd.ms-excel": [".xls"],
-			"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
-			"text/csv": [".csv"],
-			"text/tab-separated-values": [".tsv"]
+			...documentAccept
 		};
 		function supportsMedicalFile(file) {
-			return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && /\.(xlsx?|ods|csv|tsv)$/i.test(file.name);
+			const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+			return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && documentExtensions.has(extension);
 		}
 		// src_host/common/date-time.ts
 		function formatDateTime(date) {
@@ -21074,7 +21084,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					content: /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("strong", null, summary, t(`将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？`)), /* @__PURE__ */ react$1.default.createElement("ul", { style: {
 						paddingLeft: "1.2em",
 						listStyle: "disc"
-					} }, /* @__PURE__ */ react$1.default.createElement("li", null, t(`导入文件夹及子文件夹中的图片、PDF 和电子表格`)), /* @__PURE__ */ react$1.default.createElement("li", null, t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace("{name}", () => name)))),
+					} }, /* @__PURE__ */ react$1.default.createElement("li", null, t(`导入文件夹及子文件夹中的图片、PDF、电子表格和文本文档`)), /* @__PURE__ */ react$1.default.createElement("li", null, t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace("{name}", () => name)))),
 					confirmText: t(`继续`)
 				});
 			}
@@ -21095,7 +21105,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, t(`文件夹`)), /* @__PURE__ */ react$1.default.createElement("span", {
 				className: "health-muted",
 				style: { flex: 1 }
-			}, t(`支持 图片/pdf/电子表格`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, t(`支持图片、PDF、电子表格和文本文档`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				size: "small",
 				disabled: uploadDisabled || patients?.current?.key !== status?.current?.key,
@@ -21144,12 +21154,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const repository = useGithub((state) => state.binding?.repository);
 			const path = location.pathname;
 			const fromMe = path === "/github-binding" && !!location.state?.fromMe;
-			const onBindingChanged = (0, react$1.useCallback)(() => {
+			function onBindingChanged() {
 				navigate("/", {
 					replace: true,
 					state: { refresh: true }
 				});
-			}, [navigate]);
+			}
 			const title = tabs.find((tab) => tab.path === path)?.title ?? (path === "/me/patients" ? "患者管理" : path === "/github-binding" ? "GitHub 绑定" : "Health · 医疗报告");
 			return /* @__PURE__ */ react$1.default.createElement("section", {
 				className: "health-panel",

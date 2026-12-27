@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { Link, MemoryRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 import antdMobileCss from 'antd-mobile/bundle/style.css?inline'
 import type { GitHubRepository } from '@host/types'
@@ -43,9 +43,10 @@ function HealthApp() {
   const repository = useGithub(state => state.binding?.repository)
   const path = location.pathname
   const fromMe = path === '/github-binding' && !!location.state?.fromMe
-  const onBindingChanged = useCallback(() => {
+
+  function onBindingChanged() {
     navigate('/', { replace: true, state: { refresh: true } })
-  }, [navigate])
+  }
 
   const title = tabs.find(tab => tab.path === path)?.title
     ?? (path === '/me/patients' ? '患者管理' : path === '/github-binding' ? 'GitHub 绑定' : 'Health · 医疗报告')

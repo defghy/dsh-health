@@ -33,7 +33,7 @@ test('medical upload validates the binding, patient and single-file request befo
   assert.equal((await uploadReport(host, 'report.pdf', 'report')).error, 'medicalPatientRequired')
   await host.post('patients', { action: 'select', key: 'alice' })
   assert.equal((await uploadReport(host, 'report.pdf', 'report', 'application/pdf', true)).error, 'medicalFileInvalid')
-  assert.equal((await uploadReport(host, 'report.txt', 'report', 'text/plain')).error, 'medicalFileInvalid')
+  assert.equal((await uploadReport(host, 'report.bin', 'report', 'text/plain')).error, 'medicalFileInvalid')
   await assert.rejects(access(join(host.local, 'raw')), { code: 'ENOENT' })
   await assert.rejects(access(join(host.local, 'parse.json')), { code: 'ENOENT' })
 })
@@ -135,6 +135,14 @@ test('unreadable images upload without a date', async ({ host, patient }) => {
   assert.deepEqual(Object.values(await readRawFiles(host)), [{ state: 'queued' }])
 })
 
+test('text documents support folder preview and upload without a specific MIME type', async ({ host, patient }) => {
+  const files = ['记录.MD', '病史.markdown', '报告.json', '说明.txt', '结果.xml', '指标.yaml', '数据.yml'].map(name =>
+    new File(['data'], name, { type: 'application/octet-stream' }))
+  const preview = await reqPreviewMedicalFiles(files)
+  assert.deepEqual(preview.files, files.map(({ name }, index) => ({ name, index })))
+  assert.equal((await uploadReport(host, '报告.json', '{}', 'application/json')).ok, true)
+})
+
 testParsing('spreadsheets support folder preview, upload and original-file archiving', async ({ dsh, host, patient }) => {
   const files = ['报告.XLSX', '历史.xls', '指标.ods', '记录.csv', '结果.tsv'].map(name =>
     new File(['data'], name, { type: 'application/octet-stream' }))
@@ -178,7 +186,7 @@ testParsing('multiple selected documents enter the queue before parsing and repo
   const form = new FormData()
   form.append('file', new Blob(['first'], { type: 'application/pdf' }), 'first.pdf')
   form.append('file', new Blob(['first'], { type: 'application/pdf' }), 'first.pdf')
-  form.append('file', new Blob(['invalid'], { type: 'text/plain' }), 'invalid.txt')
+  form.append('file', new Blob(['invalid'], { type: 'text/plain' }), 'invalid.bin')
   form.append('file', new Blob(['second'], { type: 'image/png' }), 'second.png')
   assert.deepEqual(await host.post(medical, { action: 'upload-batch' }, form), { ok: true, uploaded: 2, duplicates: 1, failed: 1 })
 
