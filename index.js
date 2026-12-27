@@ -13184,12 +13184,6 @@ function activeMedicalBatch(queue, bindingId) {
 	return queue.batches.find((batch) => batch.bindingId === bindingId && (batch.state === "starting" || batch.state === "running"));
 }
 var rawFilesName = "rawfiles.json";
-var fileStates = [
-	"queued",
-	"parsing",
-	"succeeded",
-	"failed"
-];
 var MedicalFailure = class extends Error {
 	constructor(code) {
 		super(code);
@@ -13207,43 +13201,21 @@ function medicalFileName(file, contents) {
 	if (!safeName(savedName)) throw new MedicalFailure("medicalFileInvalid");
 	return savedName;
 }
-function validateMedicalQueue(queue) {
-	if (queue?.version !== 1 || !Array.isArray(queue.files) || !Array.isArray(queue.batches)) throw new Error("Invalid Health parse queue");
-	const names = /* @__PURE__ */ new Set();
-	const batchStates = [
-		"starting",
-		"running",
-		"completed",
-		"interrupted"
-	];
-	for (const [index, file] of queue.files.entries()) {
-		if (!safeName(file?.originalName) || !safeName(file.savedName) || file.sequence !== index + 1 || names.has(file.savedName) || !fileStates.includes(file.state)) throw new Error("Invalid Health parse file");
-		names.add(file.savedName);
-	}
-	const ids = /* @__PURE__ */ new Set();
-	for (const batch of queue.batches) {
-		if (typeof batch?.id !== "string" || ids.has(batch.id) || typeof batch.bindingId !== "string" || !validKey(batch.patient?.key) || typeof batch.patient.name !== "string" || typeof batch.sessionId !== "string" || typeof batch.requestId !== "string" || !Array.isArray(batch.files) || !batch.files.length || batch.files.some((name) => !names.has(name)) || !batchStates.includes(batch.state) || batch.terminal !== void 0 && !["completed", "interrupted"].includes(batch.terminal)) throw new Error("Invalid Health parse batch");
-		ids.add(batch.id);
-	}
-	if (queue.pendingRawFiles !== void 0 && (!isRecord(queue.pendingRawFiles) || Object.entries(queue.pendingRawFiles).some(([name, state]) => !names.has(name) || !fileStates.includes(state)))) throw new Error("Invalid Health pending raw file states");
-}
-function isRecord(value) {
-	return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 async function readRawFiles(repository) {
 	const index = await readLocalState(join(repository.localProjectPath, rawFilesName));
 	if (index === void 0) return;
-	if (!isRecord(index) || !Object.keys(index).every(safeName)) throw new Error("Invalid Health raw file index");
+	if (!index || typeof index !== "object" || Array.isArray(index) || !Object.keys(index).every(safeName)) throw new Error("Invalid Health raw file index");
 	return Object.assign(Object.create(null), index);
 }
 async function readQueue(path) {
 	const stored = path ? await readLocalState(path) : void 0;
-	if (stored !== void 0) validateMedicalQueue(stored);
-	return stored ?? {
+	if (stored === void 0) return {
 		version: 1,
 		files: [],
 		batches: []
 	};
+	if (stored?.version !== 1 || !Array.isArray(stored.files) || !Array.isArray(stored.batches)) throw new Error("Invalid Health parse queue");
+	return stored;
 }
 function applyPending(rawFiles, queue) {
 	for (const { savedName, exifCreateDate } of queue.files) {
@@ -13312,19 +13284,10 @@ async function publishRawFiles(repository, { path, queue, rawFiles }) {
 	delete queue.pendingRawFiles;
 	await writeAtomic(path, JSON.stringify(queue, null, 2));
 }
-async function rawDirectory(repository, create = false) {
-	const path = join(repository.localProjectPath, "raw");
-	if (create) await mkdir(path, { recursive: true });
-	try {
-		if (!(await lstat(path)).isDirectory()) throw new Error("Invalid Health raw directory");
-		return path;
-	} catch (error) {
-		if (!isMissing(error) || create) throw error;
-		return;
-	}
-}
 async function saveMedicalFile(repository, savedName, contents) {
-	const raw = await rawDirectory(repository, true);
+	const raw = join(repository.localProjectPath, "raw");
+	await mkdir(raw, { recursive: true });
+	if (!(await lstat(raw)).isDirectory()) throw new Error("Invalid Health raw directory");
 	const target = join(raw, savedName);
 	const temporary = await repositoryStatePath(repository.localProjectPath, `upload-${randomUUID()}.tmp`);
 	try {
@@ -13762,19 +13725,22 @@ var MedicalWorker = class {
 		if (!batch || !this.validBinding()) return false;
 		const outcome = await this.runSession(batch);
 		if (outcome) {
-			await this.settle(batch, outcome);
+			await this.updateBatch(batch, { state: outcome });
 			await archiveMedicalSession(this.ctx, batch);
 		}
 		return true;
 	}
-	async updateBatch(batch, update) {
+	async updateBatch(batch, changes) {
 		await repoQueue.add(async () => {
 			if (!this.validBinding()) return;
 			const state = await readMedicalState(this.repository);
 			const current = state.queue.batches.find((record) => record.id === batch.id);
 			if (!current) throw new Error("Missing Health parse batch");
-			update(current);
+			Object.assign(current, changes);
+			const finished = changes.state === "completed" || changes.state === "interrupted";
+			if (finished) delete current.terminal;
 			await saveMedicalQueue(this.repository, state);
+			if (finished) await sync(this.repository);
 		});
 	}
 	async runSession(batch) {
@@ -13783,9 +13749,7 @@ var MedicalWorker = class {
 		const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal]);
 		if (agent?.status === "running") {
 			if (batch.state === "starting" && !this.pauses) {
-				if ((await observeMedicalSession(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, (record) => {
-					record.state = "running";
-				});
+				if ((await observeMedicalSession(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, { state: "running" });
 			}
 			if (this.pauses) agent.cancel({ kind: "user" });
 			await waitForIdle(agent.whenIdle(), waitSignal);
@@ -13805,9 +13769,7 @@ var MedicalWorker = class {
 			if (!this.validBinding()) return;
 			const { sessionId } = await createMedicalSession(this.ctx, this.repository.localProjectPath, batch);
 			if (sessionId !== batch.sessionId) {
-				await this.updateBatch(batch, (record) => {
-					record.sessionId = sessionId;
-				});
+				await this.updateBatch(batch, { sessionId });
 				batch.sessionId = sessionId;
 			}
 			if (!this.validBinding()) return;
@@ -13819,22 +13781,7 @@ var MedicalWorker = class {
 			if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== "running") return "interrupted";
 			if (!latest.accepted) throw error;
 		}
-		await this.updateBatch(batch, (record) => {
-			record.state = "running";
-		});
-	}
-	async settle(batch, outcome) {
-		await repoQueue.add(async () => {
-			if (!this.validBinding()) return;
-			const state = await readMedicalState(this.repository);
-			const { queue } = state;
-			const current = queue.batches.find((record) => record.id === batch.id);
-			if (!current) throw new Error("Missing Health parse batch");
-			current.state = outcome;
-			delete current.terminal;
-			await saveMedicalQueue(this.repository, state);
-			await sync(this.repository);
-		});
+		await this.updateBatch(batch, { state: "running" });
 	}
 };
 function waitForIdle(idle, signal) {
