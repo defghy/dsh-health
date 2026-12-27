@@ -1,21 +1,52 @@
 import type { DateRange } from '@client/components/DateRangePicker'
 import { isSameDay, isValid, lightFormat, parseISO, startOfDay, subMonths } from 'date-fns'
-import { ReportType, type HealthReport, type SelfReport } from '@host/types'
+import { ReportType, type FileReport, type HealthReport, type SelfReport } from '@host/types'
+import type { fieldLabels } from './const'
+
+export type ReportGetters<R extends FileReport = FileReport> = {
+  getTitle?(report: R): string | undefined
+  getDoctor?(report: R): string | undefined
+}
+
+type FileMeta<R extends FileReport> = ReportGetters<R> & {
+  extraFields: (keyof R & keyof typeof fieldLabels)[]
+}
 
 type ReportMeta = {
   [T in HealthReport['type']]: {
     label: string
     color: string
     times: (keyof Extract<HealthReport, { type: T }>)[]
-  }
+  } & (T extends FileReport['type'] ? FileMeta<Extract<FileReport, { type: T }>> : {})
 }
 
 export const reportMeta: ReportMeta = {
   [ReportType.self]: { label: '自述', color: '#B03265', times: [] },
-  [ReportType.lab]: { label: '检验', color: '#1664C0', times: ['reportedAt', 'testedAt', 'date'] },
-  [ReportType.exam]: { label: '检查', color: '#08786B', times: ['reportedAt', 'examAt', 'date'] },
-  [ReportType.record]: { label: '病历', color: '#7546B8', times: ['visitedAt', 'date'] },
-  [ReportType.prescription]: { label: '处方', color: '#A45109', times: ['orderedAt', 'date'] },
+  [ReportType.lab]: {
+    label: '检验', color: '#1664C0', times: ['reportedAt', 'testedAt', 'date'],
+    extraFields: ['sample', 'sampleNo', 'sampleState', 'collectedAt', 'receivedAt', 'testedAt', 'tester'],
+  },
+  [ReportType.exam]: {
+    label: '检查', color: '#08786B', times: ['reportedAt', 'examAt', 'date'],
+    extraFields: ['examAt', 'examiner'],
+    getDoctor: report => report.examiner,
+  },
+  [ReportType.record]: {
+    label: '病历', color: '#7546B8', times: ['visitedAt', 'date'],
+    extraFields: ['visitedAt', 'signDr'],
+    getTitle: report => report.diags?.join('、'),
+    getDoctor: report => report.signDr,
+  },
+  [ReportType.prescription]: {
+    label: '处方', color: '#A45109', times: ['orderedAt', 'date'],
+    extraFields: ['category', 'copyType', 'orgCode', 'pickupCode', 'payType', 'allergyTest',
+      'pharmacy', 'dispenser', 'refAmount'],
+    getTitle: report => report.items.map(item => item.name).join('、'),
+  },
+}
+
+export function getReportDept(report: FileReport) {
+  return report.dept?.trim() || report.orderDept?.trim()
 }
 
 export const reportTypes = Object.values(ReportType).filter((type): type is keyof ReportMeta => type in reportMeta)

@@ -187,6 +187,16 @@ test('self-report writes reject invalid input, stale patient selection and unsaf
   assert.equal((await save()).error, 'selfReportWriteFailed')
 })
 
+test('file report metadata selects titles and doctors by type', async () => {
+  const { reportMeta, getReportDept } = await import('../src_client/views/reports/reportModel.ts')
+  const record = { type: 'record', signDr: '签名医生', diags: ['甲', '乙'] }
+  assert.equal(reportMeta.record.getTitle(record), '甲、乙')
+  assert.equal(reportMeta.record.getDoctor(record), '签名医生')
+  assert.equal(reportMeta.exam.getDoctor({ examiner: '检查医生' }), '检查医生')
+  assert.equal(reportMeta.prescription.getTitle({ items: [{ name: '药品' }] }), '药品')
+  assert.equal(getReportDept({ dept: ' ', orderDept: ' 内科 ' }), '内科')
+})
+
 test('self-report filtering and sorting use only the start time', async () => {
   const { prepareReports, matchesRange } = await import('../src_client/views/reports/reportModel.ts')
   const time = (day, hour = 0) => `2026-12-${day} ${String(hour).padStart(2, '0')}:00`

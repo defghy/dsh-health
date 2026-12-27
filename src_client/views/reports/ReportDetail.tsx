@@ -2,7 +2,7 @@ import React from 'react'
 import { LeftOutline } from 'antd-mobile-icons'
 import { useApp } from '@client/global'
 import { ReportType, type FileReport } from '@host/types'
-import { reportMeta } from './reportModel'
+import { getReportDept, reportMeta, type ReportGetters } from './reportModel'
 import { ReportTag } from './ReportTag'
 import { type Props, hasText, Fields } from '@client/views/reports/details/shared'
 import { DetailLab } from '@client/views/reports/details/DetailLab'
@@ -14,26 +14,14 @@ const commonFields = ['date', 'hospital', 'dept', 'patientName', 'patientNo', 's
   'recordNo', 'outpatientNo', 'inpatientNo', 'ward', 'bedNo', 'reportNo', 'orderNo', 'orderDept',
   'orderDr', 'reporter', 'reviewer', 'orderDiag', 'urgent', 'method', 'orderedAt', 'reportedAt',
   'reviewedAt', 'publishedAt', 'notes'] as const
-const extraFields = {
-  lab: ['sample', 'sampleNo', 'sampleState', 'collectedAt', 'receivedAt', 'testedAt', 'tester'],
-  exam: ['examAt', 'examiner'],
-  record: ['visitedAt', 'signDr'],
-  prescription: ['category', 'copyType', 'orgCode', 'pickupCode', 'payType', 'allergyTest',
-    'pharmacy', 'dispenser', 'refAmount'],
-} as const
 const itemFields = ['method', 'sample', 'lod', 'loq', 'notes'] as const
-
-function doctorName(report: FileReport) {
-  if (report.type === ReportType.record) return report.signDr || report.orderDr
-  if (report.type === ReportType.exam) return report.examiner || report.orderDr
-  return report.orderDr
-}
 
 // 报告正文之上的摘要行，缺失项省略，全部为空时不渲染。
 function ReportSummary({ report }: Props<FileReport>) {
   const { t } = useApp()
-  const dept = report.dept?.trim() || report.orderDept?.trim()
-  const doctor = doctorName(report)
+  const dept = getReportDept(report)
+  const { getDoctor }: ReportGetters = reportMeta[report.type]
+  const doctor = getDoctor?.(report) || report.orderDr
   const items = [
     hasText(report.hospital) && <span key="hospital"><span className="report-summary-label">{t(`医院`)}：</span><ReportTag type="hospital" name={report.hospital} /></span>,
     hasText(dept) && <span key="dept"><span className="report-summary-label">{t(`科室`)}：</span><ReportTag type="dept" name={dept} full /></span>,
@@ -51,7 +39,7 @@ function BasicInfo({ report }: Props<FileReport>) {
       <dl>
         <div><dt>{t(`类型`)}</dt><dd><ReportTag type={report.type} /></dd></div>
         <Fields data={report} keys={commonFields} />
-        <Fields data={report} keys={extraFields[report.type]} />
+        <Fields data={report} keys={reportMeta[report.type].extraFields} />
       </dl>
       {report.type === ReportType.lab && report.items?.map((item, index) =>
         itemFields.some(key => hasText(item[key])) && <section key={index}>

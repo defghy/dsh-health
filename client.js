@@ -19823,6 +19823,15 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					"reportedAt",
 					"testedAt",
 					"date"
+				],
+				extraFields: [
+					"sample",
+					"sampleNo",
+					"sampleState",
+					"collectedAt",
+					"receivedAt",
+					"testedAt",
+					"tester"
 				]
 			},
 			[ReportType.exam]: {
@@ -19832,19 +19841,39 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					"reportedAt",
 					"examAt",
 					"date"
-				]
+				],
+				extraFields: ["examAt", "examiner"],
+				getDoctor: (report) => report.examiner
 			},
 			[ReportType.record]: {
 				label: "病历",
 				color: "#7546B8",
-				times: ["visitedAt", "date"]
+				times: ["visitedAt", "date"],
+				extraFields: ["visitedAt", "signDr"],
+				getTitle: (report) => report.diags?.join("、"),
+				getDoctor: (report) => report.signDr
 			},
 			[ReportType.prescription]: {
 				label: "处方",
 				color: "#A45109",
-				times: ["orderedAt", "date"]
+				times: ["orderedAt", "date"],
+				extraFields: [
+					"category",
+					"copyType",
+					"orgCode",
+					"pickupCode",
+					"payType",
+					"allergyTest",
+					"pharmacy",
+					"dispenser",
+					"refAmount"
+				],
+				getTitle: (report) => report.items.map((item) => item.name).join("、")
 			}
 		};
+		function getReportDept(report) {
+			return report.dept?.trim() || report.orderDept?.trim();
+		}
 		var reportTypes = Object.values(ReportType).filter((type) => type in reportMeta);
 		function recentRange(months, today = /* @__PURE__ */ new Date()) {
 			const end = startOfDay(today);
@@ -20193,30 +20222,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"publishedAt",
 			"notes"
 		];
-		var extraFields = {
-			lab: [
-				"sample",
-				"sampleNo",
-				"sampleState",
-				"collectedAt",
-				"receivedAt",
-				"testedAt",
-				"tester"
-			],
-			exam: ["examAt", "examiner"],
-			record: ["visitedAt", "signDr"],
-			prescription: [
-				"category",
-				"copyType",
-				"orgCode",
-				"pickupCode",
-				"payType",
-				"allergyTest",
-				"pharmacy",
-				"dispenser",
-				"refAmount"
-			]
-		};
 		var itemFields = [
 			"method",
 			"sample",
@@ -20224,15 +20229,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"loq",
 			"notes"
 		];
-		function doctorName(report) {
-			if (report.type === ReportType.record) return report.signDr || report.orderDr;
-			if (report.type === ReportType.exam) return report.examiner || report.orderDr;
-			return report.orderDr;
-		}
 		function ReportSummary({ report }) {
 			const { t } = useApp();
-			const dept = report.dept?.trim() || report.orderDept?.trim();
-			const doctor = doctorName(report);
+			const dept = getReportDept(report);
+			const { getDoctor } = reportMeta[report.type];
+			const doctor = getDoctor?.(report) || report.orderDr;
 			const items = [
 				hasText(report.hospital) && /* @__PURE__ */ react$1.default.createElement("span", { key: "hospital" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "report-summary-label" }, t(`医院`), "："), /* @__PURE__ */ react$1.default.createElement(ReportTag, {
 					type: "hospital",
@@ -20259,7 +20260,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				keys: commonFields
 			}), /* @__PURE__ */ react$1.default.createElement(Fields, {
 				data: report,
-				keys: extraFields[report.type]
+				keys: reportMeta[report.type].extraFields
 			})), report.type === ReportType.lab && report.items?.map((item, index) => itemFields.some((key) => hasText(item[key])) && /* @__PURE__ */ react$1.default.createElement("section", { key: index }, /* @__PURE__ */ react$1.default.createElement("h3", null, item.name), /* @__PURE__ */ react$1.default.createElement("dl", null, /* @__PURE__ */ react$1.default.createElement(Fields, {
 				data: item,
 				keys: itemFields
@@ -20348,17 +20349,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
   }
 `;
 		// src_client/views/reports/ReportListItem.tsx
-		var titleGetters = {
-			[ReportType.lab]: (report) => report.name,
-			[ReportType.exam]: (report) => report.name,
-			[ReportType.record]: (report) => report.diags?.join("、") || report.name,
-			[ReportType.prescription]: (report) => report.items.map((item) => item.name).join("、") || report.name
-		};
 		function ReportListItem({ report, time }) {
 			const { t } = useApp();
 			const { popup } = useModal();
-			const title = titleGetters[report.type](report);
-			const dept = report.dept?.trim() || report.orderDept?.trim();
+			const { getTitle } = reportMeta[report.type];
+			const title = getTitle?.(report) || report.name;
+			const dept = getReportDept(report);
 			const hospital = report.hospital?.trim();
 			function showDetail(trigger) {
 				popup({

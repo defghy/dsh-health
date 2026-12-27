@@ -1,7 +1,8 @@
 import React from 'react'
 import { useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
-import { ReportType, type FileReport } from '@host/types'
+import type { FileReport } from '@host/types'
+import { getReportDept, reportMeta, type ReportGetters } from './reportModel'
 import { ReportDetail } from './ReportDetail'
 import { ReportTag } from './ReportTag'
 
@@ -10,18 +11,12 @@ type Props = {
   time?: string
 }
 
-const titleGetters = {
-  [ReportType.lab]: (report) => report.name,
-  [ReportType.exam]: (report) => report.name,
-  [ReportType.record]: (report) => report.diags?.join('、') || report.name,
-  [ReportType.prescription]: (report) => report.items.map(item => item.name).join('、') || report.name,
-} satisfies { [T in FileReport['type']]: (report: Extract<FileReport, { type: T }>) => string }
-
 export function ReportListItem({ report, time }: Props) {
   const { t } = useApp()
   const { popup } = useModal()
-  const title = titleGetters[report.type](report as any)
-  const dept = report.dept?.trim() || report.orderDept?.trim()
+  const { getTitle }: ReportGetters = reportMeta[report.type]
+  const title = getTitle?.(report) || report.name
+  const dept = getReportDept(report)
   const hospital = report.hospital?.trim()
 
   function showDetail(trigger: HTMLButtonElement) {
