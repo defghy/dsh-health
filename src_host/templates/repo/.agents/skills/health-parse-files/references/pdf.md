@@ -3,7 +3,7 @@
 从健康仓库根目录运行以下命令。将 `<$rawfile>` 替换为 `raw/` 下的文件名，按当前 Shell 的规则安全引用。
 
 ```sh
-node .agents/skills/health-parse-files/scripts/parse_pdf.mts --raw <$rawfile>
+node .agents/skills/common/scripts/parse_pdf.mts --raw <$rawfile>
 ```
 
 将命令输出的 `index.json` 路径作为 `$file`。索引按页排列，`page` 从 1 开始。

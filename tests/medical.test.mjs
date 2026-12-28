@@ -17,7 +17,7 @@ const readQueue = (host, id) => readFile(queuePath(host, id), 'utf8').then(JSON.
 const readRawFiles = host => readFile(join(host.local, 'rawfiles.json'), 'utf8').then(JSON.parse)
 
 function runMedicalScript(root, raw, reports, reason, crop) {
-  const script = join(root, '.agents', 'skills', 'health-parse-files', 'scripts', 'update_health.mts')
+  const script = join(root, '.agents', 'skills', 'common', 'scripts', 'update_health.mts')
   const args = [script, '--raw', raw, '--reports', JSON.stringify(reports),
     '--curr-patient-key', 'alice', '--curr-patient-name', 'Alice']
   if (crop !== undefined) args.push('--crop', JSON.stringify(crop))
