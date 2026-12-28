@@ -14,20 +14,17 @@ disable-model-invocation: true
 
 ## 后续步骤
 
-1. 根据用户提示词，确定患者：$patient $patientKey。
-  - 用户未指定患者：使用 `$currPatient` 和 `$currPatientKey`
-  - 用户指定了患者：从 `user.json` 匹配最接近的 `$patient`，取患者的 `key` 作为 `patientKey`。
-2. 读取 `types/health.ts`，根据用户输入生成 `$reports`。
-  - $reports: 类型为`FileReport[]`
-  - 病史、症状：类型为`SelfReport`。
-    - startTime, endTime: 根据用户输入判断
-  - 饮食：`DietReport`，需要排除掉干扰项：
-    - 内容无具体食物的，比如：商务套餐；
-    - 非食物，比如 日用品，药品
-3. 从仓库根目录执行以下命令。将 `$reports` 序列化为 JSON，按当前 Shell 的规则安全引用，作为一个参数传入。
+1. 确定本次录入的患者。用户未指定时使用 `$currPatient` 和 `$currPatientKey`。指定了患者时从 `user.json` 匹配。生成：
+  - $patient
+  - $patientKey
+2. 读取 `types/health.ts`，根据用户输入生成同一患者的记录数组 `$reports`。脚本会生成每条记录的 `id` 和自述的 `createdAt`。
+   - 病史、症状按 `SelfReport` 填写 `type: "self"`、`content`、`startTime`，可选 `endTime`。
+   - 饮食按 `DietReport` 填写 `type: "diet"`、`content`、`time`，可选 `site`。排除未说明具体食物的条目（如商务套餐）及日用品、药品等非食物。
+   - 时间使用本地时间 `YYYY-MM-DD HH:mm`。必要信息不明确时先追问。没有可录入的记录时跳过脚本。
+3. 从仓库根目录执行以下命令。将 `$reports` 序列化为 JSON，按当前 Shell 的规则安全引用各参数。
 
    ```sh
-   node .agents/skills/health-parse-files/scripts/update_health.mts --report "$report"
+   node .agents/skills/health-self-input/scripts/update_self.ts --patient-key "$patientKey" --reports "$reports"
    ```
 
-4. 脚本会将记录追加到 `users/<patientKey>`。执行成功后再告知用户已记录。
+4. 脚本按类型将记录追加到 `users/<patientKey>/self.json` 和 `users/<patientKey>/diet.json`。执行成功后再告知用户已记录。

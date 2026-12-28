@@ -137,6 +137,35 @@ test('department tags use short names and keep labels within three to four chara
   }
 })
 
+test('installed self input script appends mixed records and checks the batch before writing', async ({ host, patient }) => {
+  const script = '.agents/skills/health-self-input/scripts/update_self.ts'
+  const run = (reports, key = 'alice') => execFileSync(process.execPath, [
+    script, '--patient-key', key, '--reports', JSON.stringify(reports),
+  ], { cwd: host.local, stdio: 'pipe' })
+  const self = { type: 'self', startTime, content: '腹痛' }
+  const diet = { type: 'diet', time: startTime, content: '面包', site: '家' }
+  const directory = join(host.local, 'users', 'alice')
+  const read = name => readFile(join(directory, name), 'utf8')
+  run([self, diet, { ...self, endTime: startTime, content: '  已缓解  ' }])
+  run([self])
+  const text = await read('self.json')
+  const records = JSON.parse(text)
+  assert.deepEqual(records.map(r => r.content), ['腹痛', '已缓解', '腹痛'])
+  assert.equal(records[1].endTime, startTime)
+  assert.equal(new Set(records.map(r => r.id)).size, 3)
+  assert.match(records[0].createdAt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)
+  assert.equal(text, JSONL.stringify(records) + '\n')
+  const [meal] = JSON.parse(await read('diet.json'))
+  assert.ok(meal.id)
+  assert.deepEqual(meal, { ...diet, id: meal.id })
+  assert.throws(() => run([self], 'missing'), /患者不匹配/)
+  assert.throws(() => run([self, { ...diet, time: '2025-02-30 08:30' }]), /饮食时间无效/)
+  assert.throws(() => run([{ ...self, endTime: '2025-12-01 08:00' }]), /自述时间无效/)
+  await writeFile(join(directory, 'diet.json'), '{}')
+  assert.throws(() => run([self, diet]), /JSON 数组/)
+  assert.equal(await read('self.json'), text)
+})
+
 test('self-reports preserve duplicates, identity and a cleared end time for the current patient', async ({ host, patient }) => {
   const save = data => host.post(medical, { action: 'save-self', patientKey: 'alice', content: '  腹痛  ', startTime, ...data })
   const dir = join(host.local, 'users', 'alice')

@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
-import { ensureDirectory, pdfCachePath, writeJson } from './utils.mts'
+import { ensureDirectory, writeJson } from '../../common/scripts/files.mts'
+import { pdfCachePath } from './utils.mts'
 
 type Block = { type: 'text', content: string } | { type: 'image', path: string }
 type Page = { page: number, blocks: Block[] }

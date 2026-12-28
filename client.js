@@ -20402,9 +20402,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
 			return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && documentExtensions.has(extension);
 		}
-		// src_host/common/date-time.ts
+		// src_host/templates/repo/scripts/tools.mts
 		function formatDateTime(date) {
-			return lightFormat(date, "yyyy-MM-dd HH:mm");
+			return (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16).replace("T", " ");
 		}
 		// src_client/views/reports/self/SelfReportPanel.tsx
 		function SelfReportPanel({ children }) {

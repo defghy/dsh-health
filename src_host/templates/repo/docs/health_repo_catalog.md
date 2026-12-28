@@ -18,7 +18,7 @@ health/                          # Health 项目的 Git 仓库根目录
 │       ├── self.json            # 患者手动录入的自述
 │       ├── diet.json            # 患者手动录入的饮食
 │       └── prescription.json    # 处方，如药品名称、用量和用法
-├── scripts/tools.mts            # Host 和技能共用的 JSON 数组格式化工具
+├── scripts/tools.mts            # Host 和技能共用的 JSON 数组和日期时间工具
 ├── types/health.ts              # 技能共用的健康数据类型
 ├── .cache/                      # 本地缓存，不纳入 Git 版本管理
 │   ├── xlsx/                    # 电子表格的工作簿 JSON，归档成功后清理
@@ -26,9 +26,9 @@ health/                          # Health 项目的 Git 仓库根目录
 └── .agents/                     # 保存项目级代理资源
     └── skills/                  # 保存此项目可用的代理技能
         ├── health-parse-files/  # 医疗原件解析和归档说明及脚本
-        └── health-self-input/   # 患者自述和饮食录入说明
+        └── health-self-input/   # 患者自述和饮食录入说明及脚本
 ```
 
 ## 报告存储格式
 
-患者目录下的 报告json 文件，使用类似JSONL的标准json。写入时每条报告占一行，嵌套字段保持在同一行。空数组写为 `[]`。
+患者目录下的 报告json 文件，使用类似`JSONL`的标准json。写入时每条报告占一行，嵌套字段保持在同一行。空数组写为 `[]`。

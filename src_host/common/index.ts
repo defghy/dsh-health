@@ -4,4 +4,4 @@
 export { medicalFileAccept, supportsMedicalFile } from './file-types'
 
 // 自述报告的日期时间格式（yyyy-MM-dd HH:mm）
-export { formatDateTime } from './date-time'
+export { formatDateTime, validTime } from '@host/templates/repo/scripts/tools.mts'

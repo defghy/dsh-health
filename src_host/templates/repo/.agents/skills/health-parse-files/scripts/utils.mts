@@ -1,21 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, rename, rm, writeFile } from 'node:fs/promises'
+import { link, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
 
 export type CropBox = { left: number, top: number, right: number, bottom: number }
-
-export async function statIfExists(path: string) {
-  try {
-    return await lstat(path)
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-  }
-}
-
-export async function ensureDirectory(path: string) {
-  await mkdir(path, { recursive: true })
-  if (!(await lstat(path)).isDirectory()) throw new Error(`不是目录：${path}`)
-}
 
 /** 按转正后的图片尺寸向外取整，坐标无效时跳过裁剪。 */
 function cropRegion(crop: CropBox | undefined, { width, height }: { width: number, height: number }) {
@@ -63,20 +50,6 @@ export async function archiveFile(source: string, destination: string, compresse
     await link(temporary, destination)
   } finally {
     await rm(temporary, { force: true })
-  }
-}
-
-export async function writeJson(path: string, value: unknown, scratch: string) {
-  return writeText(path, JSON.stringify(value, null, 2) + '\n', scratch)
-}
-
-export async function writeText(path: string, content: string, scratch: string) {
-  const temporaryPath = join(scratch, `.update-health-${randomUUID()}.tmp`)
-  try {
-    await writeFile(temporaryPath, content, { flag: 'wx' })
-    await rename(temporaryPath, path)
-  } finally {
-    await rm(temporaryPath, { force: true })
   }
 }
 

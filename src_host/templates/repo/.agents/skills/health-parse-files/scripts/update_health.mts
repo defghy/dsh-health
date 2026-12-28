@@ -2,42 +2,14 @@ import type { Stats } from 'node:fs'
 import { lstat, readFile, rm, unlink } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { JSONL } from '../../../../scripts/tools.mts'
-import { ReportType, type FileReport, type Patient } from '../../../../types/health.ts'
-import { archiveFile, compressImage, ensureDirectory, pdfCachePath, statIfExists, writeJson, writeText, type CropBox } from './utils.mts'
+import { ReportType, type FileReport } from '../../../../types/health.ts'
+import { ensureDirectory, ensurePatientDirectory, readJsonL, resolvePatient, statIfExists, writeJson, writeJsonL } from '../../common/scripts/files.mts'
+import { archiveFile, compressImage, pdfCachePath, type CropBox } from './utils.mts'
 
 type ArchivedReport = FileReport & { rawFile: string }
 type RawEntry = { state: string, reason?: string, exifCreateDate?: string }
 
-const reportTypes = Object.values(ReportType).filter(type => type !== ReportType.self)
-const pathSegment = /^[a-z][a-z0-9_-]*$/
-
-/** 用首条报告匹配患者档案，缺少患者信息时使用当前患者。 */
-async function resolvePatient(report: FileReport, fallbackKey?: string, fallbackName?: string): Promise<[string, string] | undefined> {
-  const patients: Patient[] = JSON.parse(await readFile('user.json', 'utf8'))
-  if (!Array.isArray(patients)) throw new Error('user.json 必须包含患者数组')
-  const key = report.patientKey
-  const name = typeof report.patientName === 'string' ? report.patientName.trim() : ''
-  if (key || name) {
-    const matches = patients.filter(patient => (!key || patient.key === key) && (!name || patient.name.trim() === name))
-    if (matches.length !== 1) return
-    return [matches[0].key, matches[0].name]
-  }
-  if (!fallbackKey || !fallbackName?.trim()) throw new Error('缺少当前患者信息')
-  if (patients.some(patient => patient.key === fallbackKey)) return [fallbackKey, fallbackName]
-}
-
-function groupReports(file: string, reports: FileReport[], patientKey: string, patientName: string) {
-  if (typeof patientKey !== 'string' || !pathSegment.test(patientKey)) throw new Error('patientKey 无效')
-
-  const reportsByType = new Map<ReportType, ArchivedReport[]>()
-  for (const report of reports) {
-    const group = reportsByType.get(report.type) ?? []
-    group.push({ ...report, patientKey, patientName, rawFile: file })
-    reportsByType.set(report.type, group)
-  }
-  return reportsByType
-}
+const reportTypes = Object.values(ReportType).filter(type => type !== ReportType.self && type !== ReportType.diet)
 
 function resolveRawFile(file: string, rawDirectory: string) {
   return file === basename(file) ? resolve(rawDirectory, file) : resolve(file)
@@ -48,11 +20,8 @@ async function prepareArchive(
   source: string, original: Stats | undefined, file: string, patientKey: string,
   reportsByType: Map<ReportType, ArchivedReport[]>, crop?: CropBox,
 ) {
-  const users = resolve('users')
-  await ensureDirectory(users)
-  const patientDirectory = join(users, patientKey)
+  const patientDirectory = await ensurePatientDirectory(patientKey)
   const archiveDirectory = join(patientDirectory, 'raw')
-  await ensureDirectory(patientDirectory)
   await ensureDirectory(archiveDirectory)
 
   const destination = join(archiveDirectory, basename(source))
@@ -70,10 +39,7 @@ async function prepareArchive(
   const updates = []
   for (const [type, incoming] of reportsByType) {
     const reportPath = join(patientDirectory, `${type}.json`)
-    const reportInfo = await statIfExists(reportPath)
-    if (reportInfo && !reportInfo.isFile()) throw new Error(`不是普通文件：${reportPath}`)
-    const reports: ArchivedReport[] = reportInfo ? JSONL.parse(await readFile(reportPath, 'utf8')) : []
-    if (!Array.isArray(reports)) throw new Error(`报告文件必须包含 JSON 数组：${reportPath}`)
+    const reports = await readJsonL<ArchivedReport>(reportPath)
 
     let missing = incoming
     if (archived) {
@@ -138,11 +104,12 @@ async function archiveReports(
       if (!report.date?.trim()) report.date = date
     }
   }
-  const reportsByType = groupReports(name, reports, patientKey, patientName)
+  const entries = reports.map(report => ({ ...report, patientKey, patientName, rawFile: name }))
+  const reportsByType = Map.groupBy(entries, report => report.type)
   const { destination, archived, updates, compressed } = await prepareArchive(source, original, name, patientKey, reportsByType, crop)
   if (!archived) await archiveFile(source, destination, compressed)
   const scratch = dirname(source)
-  for (const { reportPath, reports } of updates) await writeText(reportPath, JSONL.stringify(reports) + '\n', scratch)
+  for (const { reportPath, reports } of updates) await writeJsonL(reportPath, reports, scratch)
 }
 
 /** 按单份原件归档报告或记录失败，并更新索引。 */

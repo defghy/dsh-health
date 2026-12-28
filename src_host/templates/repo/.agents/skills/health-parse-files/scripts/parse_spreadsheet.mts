@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module'
 import { basename, join } from 'node:path'
-import { ensureDirectory, writeText } from './utils.mts'
+import { ensureDirectory, writeText } from '../../common/scripts/files.mts'
 
 const xlsx = createRequire(import.meta.url)('xlsx')
 const filename = basename(process.argv[2])
