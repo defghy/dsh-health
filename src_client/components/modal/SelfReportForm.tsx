@@ -49,7 +49,7 @@ export function SelfReportForm({ report, onSaved, close }: Props) {
     return <div className="health-actions">
       <span>{label}</span>
       <AntDatePicker title={label} precision="minute" value={value === undefined ? null : parseISO(value)}
-        max={new Date()} onConfirm={date => change(formatDateTime(date))}
+        min={new Date(1960, 0, 1)} max={new Date()} onConfirm={date => change(formatDateTime(date))}
         getContainer={() => appEl} destroyOnClose closeOnMaskClick mouseWheel>
         {(_, actions) => <AntButton size="small" onClick={actions.open} disabled={saving}>
           {value ?? t('请选择')} ▾
