@@ -159,7 +159,7 @@ export interface DietReport {
     type: typeof ReportType.diet;
     time: DateTime;
     content: string;
-    rest?: string; // 店铺
+    site?: string; // 在哪吃的
 }
 
 export type FileReport = LabReport | ExaminationReport | MedicalRecord | PrescriptionReport;
