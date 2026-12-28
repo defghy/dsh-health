@@ -25,7 +25,7 @@ health/                          # Health 项目的 Git 仓库根目录
 │   └── pdf/                     # PDF 拆分结果(文本，图片)目录，用于agent读取
 └── .agents/                     # 保存项目级代理资源
     └── skills/                  # 保存此项目可用的代理技能
-        ├── health-parse-files/  # 医疗原件解析和归档说明
+        ├── health-parse-files/  # 医疗原件解析和归档说明及脚本
         └── health-self-input/   # 患者自述和饮食录入说明
 ```
 

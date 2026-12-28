@@ -276,7 +276,7 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
 
   const skill = '.agents/skills/health-parse-files/'
   const instructions = `${skill}SKILL.md`
-  const script = '.agents/skills/common/scripts/update_health.mts'
+  const script = '.agents/skills/health-parse-files/scripts/update_health.mts'
   const schema = 'types/health.ts'
   const reference = `${skill}references/crop.md`
   const currentReference = await readFile(new URL(`../src_host/templates/repo/${reference}`, import.meta.url), 'utf8')

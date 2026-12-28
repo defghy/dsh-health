@@ -3,7 +3,7 @@
 在健康仓库根目录执行以下命令。将 `<文件名>` 替换为队列提供的完整文件名（含扩展名），按当前 Shell 的规则安全引用路径。
 
 ```sh
-node .agents/skills/common/scripts/parse_spreadsheet.mts "<文件名>"
+node .agents/skills/health-parse-files/scripts/parse_spreadsheet.mts "<文件名>"
 ```
 
 将脚本输出的 JSON 文件路径作为 `$file`。转换失败、输出为空或不可读时，按解析失败处理，写明原因。

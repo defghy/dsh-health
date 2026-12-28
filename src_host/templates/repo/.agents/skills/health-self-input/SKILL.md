@@ -27,7 +27,7 @@ disable-model-invocation: true
 3. 从仓库根目录执行以下命令。将 `$reports` 序列化为 JSON，按当前 Shell 的规则安全引用，作为一个参数传入。
 
    ```sh
-   node .agents/skills/common/scripts/update_health.mts --report "$report"
+   node .agents/skills/health-parse-files/scripts/update_health.mts --report "$report"
    ```
 
 4. 脚本会将记录追加到 `users/<patientKey>`。执行成功后再告知用户已记录。

@@ -29,7 +29,7 @@ description: 将医疗检验报告、检查报告、病历和处方单归档为�
 3. 从仓库根目录为每份文件运行以下脚本。
 
    ```sh
-   node .agents/skills/common/scripts/update_health.mts --raw <$rawfile> --crop <$crop> --reports <$reports> --curr-patient-key <$currPatientKey> --curr-patient-name <$currPatientName> --reason <$reason>
+   node .agents/skills/health-parse-files/scripts/update_health.mts --raw <$rawfile> --crop <$crop> --reports <$reports> --curr-patient-key <$currPatientKey> --curr-patient-name <$currPatientName> --reason <$reason>
    ```
 
    说明：
