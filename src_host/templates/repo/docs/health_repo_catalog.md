@@ -16,6 +16,7 @@ health/                          # Health 项目的 Git 仓库根目录
 │       ├── exam.json            # 检查报告，如超声和影像检查
 │       ├── record.json          # 就诊病历，如主诉、诊断和处理意见
 │       ├── self.json            # 患者手动录入的自述
+│       ├── diet.json            # 患者手动录入的饮食
 │       └── prescription.json    # 处方，如药品名称、用量和用法
 ├── scripts/tools.mts            # Host 和技能共用的 JSON 数组格式化工具
 ├── types/health.ts              # 技能共用的健康数据类型
@@ -24,7 +25,8 @@ health/                          # Health 项目的 Git 仓库根目录
 │   └── pdf/                     # PDF 拆分结果(文本，图片)目录，用于agent读取
 └── .agents/                     # 保存项目级代理资源
     └── skills/                  # 保存此项目可用的代理技能
-        └── health-parse-files/  # 提供医疗原件解析和归档所需的说明和脚本
+        ├── health-parse-files/  # 医疗原件解析和归档说明
+        └── health-self-input/   # 患者自述和饮食录入说明
 ```
 
 ## 报告存储格式
