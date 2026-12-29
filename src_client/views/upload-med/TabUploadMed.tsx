@@ -192,14 +192,14 @@ export function TabUploadMed() {
             onClick={() => void uploadFiles(false)}>{t(`文件`)}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
             onClick={() => void uploadFiles(true)}>{t(`文件夹`)}</AntButton>
-          <span className="health-muted" style={{ flex: 1 }}>{t(`支持图片、PDF、电子表格和文本文档`)}</span>
+          <span className="health-muted" style={{ flex: 1 }}>{t(`图片,文档,电子表格`)}</span>
         </div>
         <div className="health-actions">
           <AntButton color="primary" size="small" disabled={uploadDisabled || patients?.current?.key !== status?.current?.key}
             onClick={openSelf}>
             {t('自述')}
           </AntButton>
-          <span className="health-muted">{t(`自述 病史/症状`)}</span>
+          <span className="health-muted">{t(`自述&记录 病史/症状/饮食`)}</span>
         </div>
         {progress && <Progress label={progress} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} />

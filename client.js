@@ -17711,8 +17711,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"患者管理": "Manage patients",
 			"文件": "File",
 			"文件夹": "Folder",
-			"支持图片、PDF、电子表格和文本文档": "Supports images, PDFs, spreadsheets and text documents",
-			"自述 病史/症状": "Describe your medical history or symptoms",
+			"图片,文档,电子表格": "Images, documents, spreadsheets",
+			"自述&记录 病史/症状/饮食": "Describe and record your medical history, symptoms, and diet",
 			"患者自述": "Patient self-report",
 			"自述": "Self-report",
 			"开始": "Start",
@@ -21103,12 +21103,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, t(`文件夹`)), /* @__PURE__ */ react$1.default.createElement("span", {
 				className: "health-muted",
 				style: { flex: 1 }
-			}, t(`支持图片、PDF、电子表格和文本文档`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, t(`图片,文档,电子表格`))), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				color: "primary",
 				size: "small",
 				disabled: uploadDisabled || patients?.current?.key !== status?.current?.key,
 				onClick: openSelf
-			}, t("自述")), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, t(`自述 病史/症状`))), progress && /* @__PURE__ */ react$1.default.createElement(Progress, { label: progress }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, { message: feedback.error }) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t(`已提交`), " ", feedback.uploaded, " · ", t(`重复`), " ", feedback.duplicates, " · ", t(`失败`), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
+			}, t("自述")), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, t(`自述&记录 病史/症状/饮食`))), progress && /* @__PURE__ */ react$1.default.createElement(Progress, { label: progress }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, { message: feedback.error }) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t(`已提交`), " ", feedback.uploaded, " · ", t(`重复`), " ", feedback.duplicates, " · ", t(`失败`), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: statusError,
 				retry: () => refresh.current()
 			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取解析状态…`) })), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
