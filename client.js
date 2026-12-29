@@ -18300,9 +18300,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				strokeLinecap: "round",
 				strokeLinejoin: "round",
 				"aria-hidden": "true"
-			}, /* @__PURE__ */ react$1.default.createElement("path", { d: "M20 7v5h-5M4 17v-5h5" }), /* @__PURE__ */ react$1.default.createElement("path", { d: "M5 8a8 8 0 0 1 13-2l2 2M4 16l2 2a8 8 0 0 0 13-2" }))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$3));
+			}, /* @__PURE__ */ react$1.default.createElement("path", { d: "M20 7v5h-5M4 17v-5h5" }), /* @__PURE__ */ react$1.default.createElement("path", { d: "M5 8a8 8 0 0 1 13-2l2 2M4 16l2 2a8 8 0 0 0 13-2" }))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$4));
 		}
-		var styles$3 = `
+		var styles$4 = `
 .health-panel {
   .health-sync-bubble {
     --initial-position-right: 16px;
@@ -18708,9 +18708,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, /* @__PURE__ */ react$1.default.createElement("p", null, t(cleanup.state === "workspaceFailed" ? "已解除绑定，工作区登记暂时无法移除。请重试清理。" : "已解除绑定，本地仓库目录清理失败。")), /* @__PURE__ */ react$1.default.createElement("p", { className: "health-path" }, cleanup.path)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				disabled: !!busy,
 				onClick: () => run("正在清理本地仓库…", retryCleanup)
-			}, t(`重试本地清理`)))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$2));
+			}, t(`重试本地清理`)))), /* @__PURE__ */ react$1.default.createElement("style", null, styles$3));
 		}
-		var styles$2 = `
+		var styles$3 = `
 .health-panel {
   .health-download progress { width: 100%; accent-color: var(--adm-color-primary); }
   .health-step, .health-path { font-size: .875rem; }
@@ -18890,9 +18890,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			})))), failure && (!adding || !nameInvalid && !keyInvalid) && /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: failure.message,
 				retry: busy ? void 0 : failure.retry
-			}), writing && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在保存本地变更…`) }), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
+			}), writing && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在保存本地变更…`) }), /* @__PURE__ */ react$1.default.createElement("style", null, styles$2));
 		}
-		var styles$1 = `
+		var styles$2 = `
 .health-panel {
   .health-input-error { border-color: var(--adm-color-danger); }
 }
@@ -20797,6 +20797,45 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			if (!session) return /* @__PURE__ */ react$1.default.createElement(dot_loading_default, null);
 			return /* @__PURE__ */ react$1.default.createElement(SessionProvider, { session }, renderSlot("health.conversation", {}));
 		}
+		// src_client/components/modal/SessionPopup.tsx
+		function openSessionPopup(popup, props, trigger) {
+			popup({
+				mask: false,
+				content: SessionPopup,
+				props,
+				afterClose: () => trigger.focus({ preventScroll: true })
+			});
+		}
+		function SessionPopup({ sessionId, title, close }) {
+			const { t } = useApp();
+			return /* @__PURE__ */ react$1.default.createElement("div", {
+				className: "health-session-popup",
+				role: "dialog",
+				"aria-labelledby": "health-session-title"
+			}, /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				className: "health-back",
+				fill: "none",
+				"aria-label": t("返回"),
+				onClick: close
+			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", { id: "health-session-title" }, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-session-body" }, /* @__PURE__ */ react$1.default.createElement(SessionBody, { sessionId })), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
+		}
+		var styles$1 = `
+.health-panel {
+  .health-session-popup {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding-top: var(--dsh-frame-top-clearance, 0px);
+  }
+  .health-session-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+}
+`;
 		// src_client/views/upload-med/AiSessions.tsx
 		var batchLabels = {
 			starting: "正在启动",
@@ -20804,40 +20843,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			completed: "已结束",
 			interrupted: "异常结束"
 		};
-		function PopupContainer({ close, mount }) {
-			return /* @__PURE__ */ react$1.default.createElement("div", {
-				className: "health-session-popup",
-				role: "dialog",
-				"aria-labelledby": "health-session-title",
-				ref: (el) => {
-					if (el) mount(el, close);
-				}
-			});
-		}
 		function AiSessions({ batches = [] }) {
 			const { t } = useApp();
 			const { popup } = useModal();
-			const [dialog, setDialog] = (0, react$1.useState)();
-			const selected = dialog && batches.find((batch) => batch.id === dialog.id);
 			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
 			const active = recent.find((batch) => batch.state === "starting" || batch.state === "running");
 			const title = t(`会话`);
-			function openSession(id, trigger) {
-				popup({
-					mask: false,
-					content: PopupContainer,
-					props: { mount: (container, close) => setDialog({
-						id,
-						container,
-						close
-					}) },
-					afterClose: () => {
-						setDialog(void 0);
-						trigger.focus({ preventScroll: true });
-					}
-				});
-			}
 			function fileCount(batch) {
 				return `${batch.count} ${t(batch.count === 1 ? "medicalSingleFile" : "medicalMultipleFiles")}`;
 			}
@@ -20856,37 +20868,18 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}))), /* @__PURE__ */ react$1.default.createElement(list_default, { className: "health-inset-list" }, recent.map((batch) => /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
 				key: batch.id,
 				className: "health-keyboard-action",
-				tabIndex: 0,
+				disabled: batch.state === "starting",
+				tabIndex: batch.state === "starting" ? -1 : 0,
 				"aria-haspopup": "dialog",
 				extra: t(batchLabels[batch.state]),
-				onClick: (event) => openSession(batch.id, event.currentTarget)
-			}, fileCount(batch))))), selected && (0, react_dom.createPortal)(/* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				className: "health-back",
-				fill: "none",
-				"aria-label": t("返回"),
-				onClick: dialog.close
-			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", { id: "health-session-title" }, t("医疗报告解析")), /* @__PURE__ */ react$1.default.createElement("span", { role: "status" }, t(batchLabels[selected.state]))), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-session-body" }, selected.state === "starting" ? /* @__PURE__ */ react$1.default.createElement(dot_loading_default, null) : /* @__PURE__ */ react$1.default.createElement(SessionBody, {
-				key: selected.sessionId,
-				sessionId: selected.sessionId
-			}))), dialog.container), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
+				onClick: (event) => openSessionPopup(popup, {
+					sessionId: batch.sessionId,
+					title: t("医疗报告解析")
+				}, event.currentTarget)
+			}, fileCount(batch))))), /* @__PURE__ */ react$1.default.createElement("style", null, styles));
 		}
 		var styles = `
 .health-panel {
-  .health-session-popup {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    height: 100%;
-    padding-top: var(--dsh-frame-top-clearance, 0px);
-
-    .health-header [role=status] { margin-left: auto; }
-  }
-  .health-session-body {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    min-width: 0;
-  }
   .health-sessions {
     border-top: 1px solid var(--adm-color-border);
     padding-top: 12px;
