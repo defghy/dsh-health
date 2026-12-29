@@ -17737,11 +17737,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"{count}个原始报告已加入队列，准备开始解析": "Reports queued: {count}. Preparing to start analysis.",
 			"重复": "Duplicates",
 			"失败": "Failed",
-			"报告解析结果": "Processing status",
-			"待梳理文件数": "Files queued",
-			"梳理中文件数": "Files processing",
-			"已处理文件数": "Files processed",
-			"处理失败文件数": "Files failed",
+			"报告解析": "Report parsing",
+			"待处理": "Pending",
+			"处理中": "Processing",
+			"成功": "Succeeded",
 			"批量导入医疗报告": "Import medical reports in bulk",
 			"导入文件夹及子文件夹中的图片、PDF、电子表格和文本文档": "Import images, PDFs, spreadsheets and text documents from the selected folder and its subfolders.",
 			"保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}": "Make sure all reports belong to the same patient. If the patient cannot be identified from a report, it will be assigned to {name}.",
@@ -17749,7 +17748,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"无需处理": "No processing needed.",
 			"将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？": "The agent will parse the pending files into JSON. This uses tokens. Continue?",
 			"正在检查文件…": "Checking files…",
-			"医疗报告解析-会话": "AI sessions",
+			"会话": "Sessions",
 			"医疗报告解析": "Medical report parsing",
 			"无法打开此会话。请确认会话仍可用。": "Could not open this session. Check whether it is still available.",
 			"正在启动": "Starting",
@@ -20823,7 +20822,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
 			const active = recent.find((batch) => batch.state === "starting" || batch.state === "running");
-			const title = t(`医疗报告解析-会话`);
+			const title = t(`会话`);
 			function openSession(id, trigger) {
 				popup({
 					mask: false,
@@ -20845,10 +20844,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("div", {
 				className: "health-visually-hidden",
 				role: "status"
-			}, latest && `${title} · ${t(batchLabels[latest.state])} · ${fileCount(latest)}`), latest && /* @__PURE__ */ react$1.default.createElement("div", { onKeyDown: activateKeyboardAction }, /* @__PURE__ */ react$1.default.createElement(card_default, {
-				className: "health-card",
-				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", { className: "health-sessions-title" }, title, active && /* @__PURE__ */ react$1.default.createElement("span", {
+			}, latest && `${title} · ${t(batchLabels[latest.state])} · ${fileCount(latest)}`), latest && /* @__PURE__ */ react$1.default.createElement("div", {
+				className: "health-sessions",
+				onKeyDown: activateKeyboardAction
+			}, /* @__PURE__ */ react$1.default.createElement("strong", { className: "health-actions" }, active && /* @__PURE__ */ react$1.default.createElement("span", {
 				className: "health-session-progress",
 				"aria-hidden": "true"
 			}, t(batchLabels[active.state]), /* @__PURE__ */ react$1.default.createElement(dot_loading_default, {
@@ -20861,7 +20860,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				"aria-haspopup": "dialog",
 				extra: t(batchLabels[batch.state]),
 				onClick: (event) => openSession(batch.id, event.currentTarget)
-			}, fileCount(batch)))))), selected && (0, react_dom.createPortal)(/* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+			}, fileCount(batch))))), selected && (0, react_dom.createPortal)(/* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
 				className: "health-back",
 				fill: "none",
 				"aria-label": t("返回"),
@@ -20888,11 +20887,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
     min-height: 0;
     min-width: 0;
   }
-  .health-sessions-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+  .health-sessions {
+    border-top: 1px solid var(--adm-color-border);
+    padding-top: 12px;
   }
   .health-session-progress {
     color: var(--adm-color-primary);
@@ -20933,10 +20930,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		}
 		// src_client/views/upload-med/TabUploadMed.tsx
 		var fileLabels = {
-			queued: "待梳理文件数",
-			parsing: "梳理中文件数",
-			succeeded: "已处理文件数",
-			failed: "处理失败文件数"
+			queued: "待处理",
+			parsing: "处理中",
+			succeeded: "成功",
+			failed: "失败"
 		};
 		var fileStates = Object.keys(fileLabels);
 		var medicalFilePickerOptions = {
@@ -21114,13 +21111,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}, t("自述")), /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, t(`自述 病史/症状`))), progress && /* @__PURE__ */ react$1.default.createElement(Progress, { label: progress }), feedback?.ok === false ? /* @__PURE__ */ react$1.default.createElement(RequestError, { message: feedback.error }) : feedback && /* @__PURE__ */ react$1.default.createElement("p", { role: "status" }, t(`已提交`), " ", feedback.uploaded, " · ", t(`重复`), " ", feedback.duplicates, " · ", t(`失败`), " ", feedback.failed), statusError ? /* @__PURE__ */ react$1.default.createElement(RequestError, {
 				message: statusError,
 				retry: () => refresh.current()
-			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取解析状态…`) })), /* @__PURE__ */ react$1.default.createElement(AiSessions, { batches: status?.batches }), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
+			}) : !status && /* @__PURE__ */ react$1.default.createElement(Progress, { label: t(`正在读取解析状态…`) })), status && /* @__PURE__ */ react$1.default.createElement(card_default, {
 				className: "health-card",
 				bodyClassName: "health-stack"
-			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t(`报告解析结果`)), /* @__PURE__ */ react$1.default.createElement(list_default, { className: "health-inset-list" }, fileStates.map((state) => /* @__PURE__ */ react$1.default.createElement(list_default.Item, {
+			}, /* @__PURE__ */ react$1.default.createElement("h2", null, t(`报告解析`)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, fileStates.map((state) => /* @__PURE__ */ react$1.default.createElement("span", {
 				key: state,
-				extra: /* @__PURE__ */ react$1.default.createElement("strong", null, status.counts[state])
-			}, t(fileLabels[state]))))));
+				style: { whiteSpace: "nowrap" }
+			}, t(fileLabels[state]), " ", /* @__PURE__ */ react$1.default.createElement("strong", null, status.counts[state])))), /* @__PURE__ */ react$1.default.createElement(AiSessions, { batches: status.batches })));
 		}
 		// src_client/HealthPanel.css?inline
 		var HealthPanel_default = ".health-wrap {\n  --dsh-go-island-pad-x: 4px !important;\n  --dsh-go-island-pad-y: 8px !important;\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  container-type: inline-size;\n}\n\n.health-panel {\n  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);\n  background-color: var(--adm-color-background-body);\n  color: var(--adm-color-text);\n  font-size: var(--adm-font-size-main);\n  font-family: var(--adm-font-family);\n\n  a,\n  button {\n    cursor: pointer;\n  }\n  a {\n    color: var(--adm-color-primary);\n    transition: opacity ease-in-out 0.2s;\n  }\n  a:active {\n    opacity: 0.8;\n  }\n}\n\n.health-panel {\n  --adm-button-border-radius: var(--adm-radius-m);\n  --adm-card-border-radius: var(--adm-radius-l);\n  --adm-card-padding-inline: 16px;\n  --adm-card-body-padding-block: 16px;\n  --adm-center-popup-border-radius: var(--adm-radius-l);\n  --adm-center-popup-min-width: min(320px, calc(100vw - 32px));\n  --adm-center-popup-max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  margin-inline: auto;\n  padding-top: var(--dsh-frame-top-clearance, 0px);\n  color: var(--adm-color-text);\n  background: var(--adm-color-background);\n  font-size: var(--adm-font-size-6);\n\n  @container (min-width: 600px) {\n    max-width: 360px;\n  }\n\n  .health-header,\n  .health-main,\n  .health-nav {\n    padding-inline: 8px;\n  }\n\n  .health-header {\n    flex: none;\n    border-bottom: 1px solid var(--adm-color-border);\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-height: 56px;\n  }\n\n  .health-back {\n    min-width: 44px;\n    min-height: 44px;\n    padding: 0;\n    font-size: 1.75rem;\n    line-height: 1;\n  }\n\n  .health-current-patient {\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    min-height: 44px;\n    max-width: 50%;\n    min-width: 0;\n    margin-inline-start: auto;\n    text-align: end;\n    text-decoration: none;\n  }\n\n  .health-current-patient span {\n    color: var(--adm-color-text-secondary);\n    font-size: var(--adm-font-size-4);\n  }\n\n  .health-current-patient span, .health-current-patient strong {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  h1, h2 { color: var(--adm-color-text); }\n  h1, h2, p, ul { margin: 0; }\n  h1 { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }\n  h2 { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }\n\n  .health-main {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    scrollbar-gutter: stable;\n    padding-block: 12px 18px;\n  }\n\n  .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }\n  .health-muted { color: var(--adm-color-text-secondary); }\n\n  .health-card {\n    min-width: 0;\n    border: 1px solid var(--adm-color-border);\n  }\n\n  .health-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .adm-button:focus-visible, a:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: 2px;\n  }\n\n  .health-form {\n    --border-inner: 0;\n    --border-top: 0;\n    --border-bottom: 0;\n  }\n\n  .health-form .adm-form-footer { padding: 8px 0 0; }\n\n  .health-input {\n    --font-size: 16px;\n    box-sizing: border-box;\n    min-height: 44px;\n    padding: 0 12px;\n    border: 1px solid var(--adm-color-border);\n    border-radius: var(--adm-radius-m);\n  }\n\n  .adm-form-item-has-error .health-input { border-color: var(--adm-color-danger); }\n  .health-input:focus-within { outline: 2px solid var(--adm-color-primary); outline-offset: 1px; }\n\n  .health-feedback pre {\n    margin: 0;\n    width: 100%;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    user-select: text;\n  }\n\n  .health-feedback {\n    color: var(--adm-color-danger);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n\n  .health-inset-list {\n    --border-top: 0;\n    --border-bottom: 0;\n    --padding-left: 0px;\n    --padding-right: 0px;\n    --font-size: var(--adm-font-size-6);\n    overflow-wrap: anywhere;\n  }\n\n  .health-queue-toast .adm-toast-main {\n    max-width: min(90vw, 360px);\n    text-align: center;\n  }\n\n  .health-loading { color: var(--adm-color-text-secondary); }\n\n  @media (prefers-reduced-motion: reduce) {\n    .health-loading-indicator { display: none; }\n  }\n\n  .health-nav {\n    flex: none;\n    border-top: 1px solid var(--adm-color-border);\n  }\n\n  .health-nav .adm-tab-bar-wrap { min-height: 56px; }\n  .health-nav .adm-tab-bar-item { white-space: normal; text-align: center; }\n  .health-nav .adm-tab-bar-item-title {\n    font-size: var(--adm-font-size-6);\n    line-height: 1.4;\n  }\n\n  .health-nav .adm-tab-bar-item-active {\n    box-shadow: inset 0 2px var(--adm-color-primary);\n    font-weight: 650;\n  }\n\n  .health-keyboard-action:focus-visible {\n    outline: 2px solid var(--adm-color-primary);\n    outline-offset: -3px;\n  }\n\n  .adm-modal-title, .adm-modal-content { overflow-wrap: anywhere; }\n  .adm-modal-button.health-modal-cancel { --color: var(--adm-color-text-secondary); }\n  .adm-modal-button:focus-visible { outline-offset: -4px; }\n}\n\n.health-wrap > .health-panel {\n  /* 将详情弹层限制在健康面板内。 */\n  .adm-popup:has(.report-detail, .health-session-popup, .health-full-popup) {\n    position: absolute;\n    inset: 0;\n    contain: layout;\n    overflow: clip;\n    touch-action: auto !important;\n    .adm-popup-body { width: 100%; height: 100%; }\n  }\n  &:has(.report-detail, .health-session-popup, .health-full-popup) .health-main { overflow: hidden; }\n\n  .adm-picker-popup { position: absolute; inset: 0; contain: layout; touch-action: auto !important; }\n  &:has(.adm-picker-popup) .health-main { overflow: hidden; }\n}\n";

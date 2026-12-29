@@ -16,10 +16,10 @@ type Status = Extract<MedicalStatusResult, { ok: true }>
 type UploadFeedback = MedicalUploadBatchResult | { ok: false; error: 'medicalFolderUnsupported' }
 
 const fileLabels = {
-  queued: '待梳理文件数',
-  parsing: '梳理中文件数',
-  succeeded: '已处理文件数',
-  failed: '处理失败文件数',
+  queued: '待处理',
+  parsing: '处理中',
+  succeeded: '成功',
+  failed: '失败',
 } satisfies Record<MedicalFileState, string>
 const fileStates = Object.keys(fileLabels) as MedicalFileState[]
 
@@ -209,17 +209,17 @@ export function TabUploadMed() {
         {statusError ? <RequestError message={statusError} retry={() => refresh.current()} />
           : !status && <Progress label={t(`正在读取解析状态…`)} />}
       </AntCard>
-      <AiSessions batches={status?.batches} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">
-          <h2>{t(`报告解析结果`)}</h2>
-          <AntList className="health-inset-list">
+          <h2>{t(`报告解析`)}</h2>
+          <div className="health-actions">
             {fileStates.map(state => (
-              <AntList.Item key={state} extra={<strong>{status.counts[state]}</strong>}>
-                {t(fileLabels[state])}
-              </AntList.Item>
+              <span key={state} style={{ whiteSpace: 'nowrap' }}>
+                {t(fileLabels[state])} <strong>{status.counts[state]}</strong>
+              </span>
             ))}
-          </AntList>
+          </div>
+          <AiSessions batches={status.batches} />
         </AntCard>
       )}
     </div>

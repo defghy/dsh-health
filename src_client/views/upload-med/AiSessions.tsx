@@ -32,7 +32,7 @@ export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
 
   const latest = recent[0]
   const active = recent.find(batch => batch.state === 'starting' || batch.state === 'running')
-  const title = t(`医疗报告解析-会话`)
+  const title = t(`会话`)
 
   function openSession(id: string, trigger: HTMLElement) {
     popup({
@@ -56,25 +56,22 @@ export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
         {latest && `${title} · ${t(batchLabels[latest.state])} · ${fileCount(latest)}`}
       </div>
       {latest && (
-        <div onKeyDown={activateKeyboardAction}>
-          <AntCard className="health-card" bodyClassName="health-stack">
-            <h2 className="health-sessions-title">
-              {title}
-              {active && (
-                <span className="health-session-progress" aria-hidden="true">
-                  {t(batchLabels[active.state])}<AntDotLoading className="health-loading-indicator" color="primary" />
-                </span>
-              )}
-            </h2>
-            <AntList className="health-inset-list">
-              {recent.map(batch => (
-                <AntList.Item key={batch.id} className="health-keyboard-action" tabIndex={0} aria-haspopup="dialog"
-                  extra={t(batchLabels[batch.state])} onClick={event => openSession(batch.id, event.currentTarget)}>
-                  {fileCount(batch)}
-                </AntList.Item>
-              ))}
-            </AntList>
-          </AntCard>
+        <div className="health-sessions" onKeyDown={activateKeyboardAction}>
+          <strong className="health-actions">
+            {active && (
+              <span className="health-session-progress" aria-hidden="true">
+                {t(batchLabels[active.state])}<AntDotLoading className="health-loading-indicator" color="primary" />
+              </span>
+            )}
+          </strong>
+          <AntList className="health-inset-list">
+            {recent.map(batch => (
+              <AntList.Item key={batch.id} className="health-keyboard-action" tabIndex={0} aria-haspopup="dialog"
+                extra={t(batchLabels[batch.state])} onClick={event => openSession(batch.id, event.currentTarget)}>
+                {fileCount(batch)}
+              </AntList.Item>
+            ))}
+          </AntList>
         </div>
       )}
       {selected && createPortal(<>
@@ -111,11 +108,9 @@ const styles = `
     min-height: 0;
     min-width: 0;
   }
-  .health-sessions-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+  .health-sessions {
+    border-top: 1px solid var(--adm-color-border);
+    padding-top: 12px;
   }
   .health-session-progress {
     color: var(--adm-color-primary);
