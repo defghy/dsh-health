@@ -1,7 +1,7 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
-import { SessionBody } from '@client/views/upload-med/ParseConversation'
+import type { SessionReference } from '@client/types'
 
 type SessionProps = { sessionId: string; title: string }
 
@@ -34,6 +34,26 @@ function SessionPopup({ sessionId, title, close }: SessionProps & { close: () =>
       <style>{styles}</style>
     </div>
   )
+}
+
+// 只在弹窗显示期间订阅会话，不改变 DSH 主窗口选中的会话。
+function SessionBody({ sessionId }: { sessionId: string }) {
+  const { ctx, t, SessionProvider, renderSlot } = useApp()
+  const [session, setSession] = useState<SessionReference | null>()
+
+  useEffect(() => {
+    try {
+      const reference = ctx.sessions.retain(sessionId, { source: 'health', facets: { conversation: true } })
+      setSession(reference)
+      return () => reference.release()
+    } catch {
+      setSession(null)
+    }
+  }, [ctx, sessionId])
+
+  if (session === null) return <p role="alert">{t('无法打开此会话。请确认会话仍可用。')}</p>
+  if (!session) return <AntDotLoading />
+  return <SessionProvider session={session}>{renderSlot('health.conversation', {})}</SessionProvider>
 }
 
 const styles = `

@@ -5,7 +5,6 @@ import type { ClientContext } from './types'
 import { AppContext } from './global'
 import { HealthPanel } from './HealthPanel'
 import { dictionaries } from './messages'
-import { ParseConversation } from './views/upload-med/ParseConversation'
 
 if (import.meta.env.MODE === 'dev') {
   import('eruda').then(({ default: eruda }) => eruda.init())
@@ -40,7 +39,15 @@ export function apply(ctx: ClientContext) {
   ctx.effect(() => ctx.locale.register(locale, dictionaries), 'health: dictionaries')
   const t = ctx.locale.bind(locale)
   ctx.slots.inject('health.conversation', () =>
-    ctx.slots.register({ name: 'health.conversation' }, ParseConversation)
+    ctx.slots.register({ name: 'health.conversation' }, ({ renderFactorySlot }) =>
+      renderFactorySlot('conversation.content', {
+        variant: 'embedded', phase: 'active', hero: false, onWorkspaceSelected: async () => {},
+      }, {
+        slots: {
+          views: ({ renderSlot }) => renderSlot('conversation.session', { view: 'chat' }),
+        },
+      })
+    )
   )
 
   ctx.slots.inject('main', () =>
