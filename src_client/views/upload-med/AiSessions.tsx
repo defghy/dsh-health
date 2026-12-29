@@ -1,5 +1,4 @@
-import React, { useState } from 'react'
-import { createPortal } from 'react-dom'
+import React from 'react'
 import { SessionBody } from './ParseConversation'
 import { useApp } from '@client/global'
 import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
@@ -15,34 +14,39 @@ const batchLabels: Record<MedicalBatchState, string> = {
   interrupted: '异常结束',
 }
 
-type SessionPopup = { id: string; container: HTMLDivElement; close: () => void }
-
-// 将内容从主 React 树投送到 popup，保留 DSH 的渲染上下文和批次状态更新。
-function PopupContainer({ close, mount }: { close: () => void; mount: (el: HTMLDivElement, close: () => void) => void }) {
-  return <div className="health-session-popup" role="dialog" aria-labelledby="health-session-title" ref={el => { if (el) mount(el, close) }} />
+function SessionPopup({ sessionId, close }: { sessionId: string; close: () => void }) {
+  const { t } = useApp()
+  return (
+    <div className="health-session-popup" role="dialog" aria-labelledby="health-session-title">
+      <header className="health-header">
+        <AntButton className="health-back" fill="none" aria-label={t('返回')} onClick={close}>
+          <span aria-hidden="true">‹</span>
+        </AntButton>
+        <h1 id="health-session-title">{t('医疗报告解析')}</h1>
+      </header>
+      <div className="health-session-body">
+        <SessionBody sessionId={sessionId} />
+      </div>
+    </div>
+  )
 }
 
-// 展示最近三次解析，弹窗按批次 ID 跟随后台状态刷新。
+// 展示最近三次解析，打开后由弹窗独立订阅会话。
 export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
   const { t } = useApp()
   const { popup } = useModal()
-  const [dialog, setDialog] = useState<SessionPopup>()
-  const selected = dialog && batches.find(batch => batch.id === dialog.id)
   const recent = batches.slice(-3).reverse()
 
   const latest = recent[0]
   const active = recent.find(batch => batch.state === 'starting' || batch.state === 'running')
   const title = t(`会话`)
 
-  function openSession(id: string, trigger: HTMLElement) {
+  function openSession(sessionId: string, trigger: HTMLElement) {
     popup({
       mask: false,
-      content: PopupContainer,
-      props: { mount: (container, close) => setDialog({ id, container, close }) },
-      afterClose: () => {
-        setDialog(undefined)
-        trigger.focus({ preventScroll: true })
-      },
+      content: SessionPopup,
+      props: { sessionId },
+      afterClose: () => trigger.focus({ preventScroll: true }),
     })
   }
 
@@ -66,26 +70,15 @@ export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
           </strong>
           <AntList className="health-inset-list">
             {recent.map(batch => (
-              <AntList.Item key={batch.id} className="health-keyboard-action" tabIndex={0} aria-haspopup="dialog"
-                extra={t(batchLabels[batch.state])} onClick={event => openSession(batch.id, event.currentTarget)}>
+              <AntList.Item key={batch.id} className="health-keyboard-action" disabled={batch.state === 'starting'}
+                tabIndex={batch.state === 'starting' ? -1 : 0} aria-haspopup="dialog"
+                extra={t(batchLabels[batch.state])} onClick={event => openSession(batch.sessionId, event.currentTarget)}>
                 {fileCount(batch)}
               </AntList.Item>
             ))}
           </AntList>
         </div>
       )}
-      {selected && createPortal(<>
-        <header className="health-header">
-          <AntButton className="health-back" fill="none" aria-label={t('返回')} onClick={dialog.close}>
-            <span aria-hidden="true">‹</span>
-          </AntButton>
-          <h1 id="health-session-title">{t('医疗报告解析')}</h1>
-          <span role="status">{t(batchLabels[selected.state])}</span>
-        </header>
-        <div className="health-session-body">
-          {selected.state === 'starting' ? <AntDotLoading /> : <SessionBody key={selected.sessionId} sessionId={selected.sessionId} />}
-        </div>
-      </>, dialog.container)}
       <style>{styles}</style>
     </>
   )
@@ -99,8 +92,6 @@ const styles = `
     box-sizing: border-box;
     height: 100%;
     padding-top: var(--dsh-frame-top-clearance, 0px);
-
-    .health-header [role=status] { margin-left: auto; }
   }
   .health-session-body {
     display: flex;
