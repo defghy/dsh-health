@@ -3,6 +3,7 @@
   "private": true,
   "dependencies": {
     "sharp": "~0.35.5",
-    "pdfjs-dist": "~6.5.438"
+    "pdfjs-dist": "~6.5.438",
+    "xlsx": "npm:@e965/xlsx@0.20.3"
   }
 }

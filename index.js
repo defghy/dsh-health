@@ -13079,7 +13079,9 @@ var ReportType = {
 	lab: "lab",
 	exam: "exam",
 	record: "record",
-	prescription: "prescription"
+	prescription: "prescription",
+	self: "self",
+	diet: "diet"
 };
 // src_host/types.ts
 var SYNC_STATUS_EVENT = "/push/github/syncStatus";
@@ -13182,12 +13184,6 @@ function activeMedicalBatch(queue, bindingId) {
 	return queue.batches.find((batch) => batch.bindingId === bindingId && (batch.state === "starting" || batch.state === "running"));
 }
 var rawFilesName = "rawfiles.json";
-var fileStates = [
-	"queued",
-	"parsing",
-	"succeeded",
-	"failed"
-];
 var MedicalFailure = class extends Error {
 	constructor(code) {
 		super(code);
@@ -13205,43 +13201,21 @@ function medicalFileName(file, contents) {
 	if (!safeName(savedName)) throw new MedicalFailure("medicalFileInvalid");
 	return savedName;
 }
-function validateMedicalQueue(queue) {
-	if (queue?.version !== 1 || !Array.isArray(queue.files) || !Array.isArray(queue.batches)) throw new Error("Invalid Health parse queue");
-	const names = /* @__PURE__ */ new Set();
-	const batchStates = [
-		"starting",
-		"running",
-		"completed",
-		"interrupted"
-	];
-	for (const [index, file] of queue.files.entries()) {
-		if (!safeName(file?.originalName) || !safeName(file.savedName) || file.sequence !== index + 1 || names.has(file.savedName) || !fileStates.includes(file.state)) throw new Error("Invalid Health parse file");
-		names.add(file.savedName);
-	}
-	const ids = /* @__PURE__ */ new Set();
-	for (const batch of queue.batches) {
-		if (typeof batch?.id !== "string" || ids.has(batch.id) || typeof batch.bindingId !== "string" || !validKey(batch.patient?.key) || typeof batch.patient.name !== "string" || typeof batch.sessionId !== "string" || typeof batch.requestId !== "string" || !Array.isArray(batch.files) || !batch.files.length || batch.files.some((name) => !names.has(name)) || !batchStates.includes(batch.state) || batch.terminal !== void 0 && !["completed", "interrupted"].includes(batch.terminal)) throw new Error("Invalid Health parse batch");
-		ids.add(batch.id);
-	}
-	if (queue.pendingRawFiles !== void 0 && (!isRecord(queue.pendingRawFiles) || Object.entries(queue.pendingRawFiles).some(([name, state]) => !names.has(name) || !fileStates.includes(state)))) throw new Error("Invalid Health pending raw file states");
-}
-function isRecord(value) {
-	return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 async function readRawFiles(repository) {
 	const index = await readLocalState(join(repository.localProjectPath, rawFilesName));
 	if (index === void 0) return;
-	if (!isRecord(index) || !Object.keys(index).every(safeName)) throw new Error("Invalid Health raw file index");
+	if (!index || typeof index !== "object" || Array.isArray(index) || !Object.keys(index).every(safeName)) throw new Error("Invalid Health raw file index");
 	return Object.assign(Object.create(null), index);
 }
 async function readQueue(path) {
 	const stored = path ? await readLocalState(path) : void 0;
-	if (stored !== void 0) validateMedicalQueue(stored);
-	return stored ?? {
+	if (stored === void 0) return {
 		version: 1,
 		files: [],
 		batches: []
 	};
+	if (stored?.version !== 1 || !Array.isArray(stored.files) || !Array.isArray(stored.batches)) throw new Error("Invalid Health parse queue");
+	return stored;
 }
 function applyPending(rawFiles, queue) {
 	for (const { savedName, exifCreateDate } of queue.files) {
@@ -13310,19 +13284,10 @@ async function publishRawFiles(repository, { path, queue, rawFiles }) {
 	delete queue.pendingRawFiles;
 	await writeAtomic(path, JSON.stringify(queue, null, 2));
 }
-async function rawDirectory(repository, create = false) {
-	const path = join(repository.localProjectPath, "raw");
-	if (create) await mkdir(path, { recursive: true });
-	try {
-		if (!(await lstat(path)).isDirectory()) throw new Error("Invalid Health raw directory");
-		return path;
-	} catch (error) {
-		if (!isMissing(error) || create) throw error;
-		return;
-	}
-}
 async function saveMedicalFile(repository, savedName, contents) {
-	const raw = await rawDirectory(repository, true);
+	const raw = join(repository.localProjectPath, "raw");
+	await mkdir(raw, { recursive: true });
+	if (!(await lstat(raw)).isDirectory()) throw new Error("Invalid Health raw directory");
 	const target = join(raw, savedName);
 	const temporary = await repositoryStatePath(repository.localProjectPath, `upload-${randomUUID()}.tmp`);
 	try {
@@ -13531,7 +13496,7 @@ function _usingCtx() {
 		}
 	};
 }
-// src_host/medical/session.ts
+// src_host/logic/dsh-session.ts
 async function observeMedicalSession(ctx, batch, signal) {
 	try {
 		try {
@@ -13760,19 +13725,22 @@ var MedicalWorker = class {
 		if (!batch || !this.validBinding()) return false;
 		const outcome = await this.runSession(batch);
 		if (outcome) {
-			await this.settle(batch, outcome);
+			await this.updateBatch(batch, { state: outcome });
 			await archiveMedicalSession(this.ctx, batch);
 		}
 		return true;
 	}
-	async updateBatch(batch, update) {
+	async updateBatch(batch, changes) {
 		await repoQueue.add(async () => {
 			if (!this.validBinding()) return;
 			const state = await readMedicalState(this.repository);
 			const current = state.queue.batches.find((record) => record.id === batch.id);
 			if (!current) throw new Error("Missing Health parse batch");
-			update(current);
+			Object.assign(current, changes);
+			const finished = changes.state === "completed" || changes.state === "interrupted";
+			if (finished) delete current.terminal;
 			await saveMedicalQueue(this.repository, state);
+			if (finished) await sync(this.repository);
 		});
 	}
 	async runSession(batch) {
@@ -13781,9 +13749,7 @@ var MedicalWorker = class {
 		const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal]);
 		if (agent?.status === "running") {
 			if (batch.state === "starting" && !this.pauses) {
-				if ((await observeMedicalSession(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, (record) => {
-					record.state = "running";
-				});
+				if ((await observeMedicalSession(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, { state: "running" });
 			}
 			if (this.pauses) agent.cancel({ kind: "user" });
 			await waitForIdle(agent.whenIdle(), waitSignal);
@@ -13803,9 +13769,7 @@ var MedicalWorker = class {
 			if (!this.validBinding()) return;
 			const { sessionId } = await createMedicalSession(this.ctx, this.repository.localProjectPath, batch);
 			if (sessionId !== batch.sessionId) {
-				await this.updateBatch(batch, (record) => {
-					record.sessionId = sessionId;
-				});
+				await this.updateBatch(batch, { sessionId });
 				batch.sessionId = sessionId;
 			}
 			if (!this.validBinding()) return;
@@ -13817,22 +13781,7 @@ var MedicalWorker = class {
 			if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== "running") return "interrupted";
 			if (!latest.accepted) throw error;
 		}
-		await this.updateBatch(batch, (record) => {
-			record.state = "running";
-		});
-	}
-	async settle(batch, outcome) {
-		await repoQueue.add(async () => {
-			if (!this.validBinding()) return;
-			const state = await readMedicalState(this.repository);
-			const { queue } = state;
-			const current = queue.batches.find((record) => record.id === batch.id);
-			if (!current) throw new Error("Missing Health parse batch");
-			current.state = outcome;
-			delete current.terminal;
-			await saveMedicalQueue(this.repository, state);
-			await sync(this.repository);
-		});
+		await this.updateBatch(batch, { state: "running" });
 	}
 };
 function waitForIdle(idle, signal) {
@@ -14087,22 +14036,91 @@ async function finishPatientWrite(repository, path, state, pending) {
 	state.pending = void 0;
 	await writeAtomic(path, JSON.stringify(state));
 }
+// src_host/utils/pnpm.ts
+var exec = promisify(execFile);
+var registries = ["https://registry.npmjs.org/", "https://registry.npmmirror.com/"];
+async function getRegistry() {
+	const signal = AbortSignal.timeout(1500);
+	return Promise.any(registries.map(async (registry) => {
+		const response = await fetch(`${registry}-/ping`, {
+			signal,
+			redirect: "error"
+		});
+		if (!response.ok) throw new Error(`Registry ping failed: ${response.status}`);
+		return registry;
+	})).catch(() => void 0);
+}
+function getDesktopRuntime() {
+	const resources = process.resourcesPath;
+	const roots = [join(getDataDirectory(), "dsh-runtimes", "dsh-primary-runtime")];
+	if (resources) roots.unshift(join(resources, "runtime", "primary-runtime"));
+	for (const root of roots) {
+		const node = join(root, "dependencies", "node", "bin", "node.exe");
+		const pnpm = join(root, "dependencies", "pnpm", "bin", "pnpm.mjs");
+		if (existsSync(node) && existsSync(pnpm)) return {
+			node,
+			pnpm
+		};
+	}
+}
+async function installDependencies(cwd) {
+	const registry = await getRegistry();
+	const args = [
+		"install",
+		"--ignore-scripts",
+		"--ignore-pnpmfile",
+		"--ignore-workspace",
+		"--lockfile=false"
+	];
+	if (registry) args.push(`--registry=${registry}`);
+	const windows = process.platform === "win32";
+	const runtime = windows && getDesktopRuntime();
+	try {
+		if (runtime) await exec(runtime.node, [runtime.pnpm, ...args], { cwd });
+		else await exec("pnpm", args, {
+			cwd,
+			shell: windows
+		});
+	} catch (error) {
+		const { code, signal, cmd, message, stdout, stderr } = error;
+		const detail = [
+			`cwd: ${cwd}`,
+			code != null && `code: ${code}`,
+			signal && `signal: ${signal}`,
+			cmd && stderr ? cmd : message,
+			stderr?.trim(),
+			stdout?.trim().slice(-3e3)
+		].filter(Boolean).join("\n");
+		console.warn("[dsh-health] pnpm install failed", detail);
+		throw new RepositoryFailure("repoInstallFailed", detail, error);
+	}
+}
 // src_host/templates/install-skills.ts
 var templateRoot = fileURLToPath(new URL("./src_host/templates/repo/", import.meta.url));
 var skillsDir = join(templateRoot, ".agents/skills");
 var healthType = join(templateRoot, "types/health.ts");
-async function installSkills(projectPath) {
-	const files = [healthType, ...(await readdir(skillsDir, {
-		recursive: true,
-		withFileTypes: true
-	})).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))];
-	const paths = [];
-	for (const source of files) {
-		const path = relative(templateRoot, source).split(sep).join("/");
-		await installFile(projectPath, path, source);
-		paths.push(path);
+var toolsFile = join(templateRoot, "scripts/tools.mts");
+async function installSkills(projectPath, forceInstall = false) {
+	const files = [
+		healthType,
+		toolsFile,
+		...(await readdir(skillsDir, {
+			recursive: true,
+			withFileTypes: true
+		})).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))
+	];
+	for (const source of files) await installFile(projectPath, relative(templateRoot, source).split(sep).join("/"), source);
+	const change = await installFile(projectPath, "package.json", join(templateRoot, "package.json"));
+	if (!change && !forceInstall) return;
+	try {
+		await installDependencies(projectPath);
+	} catch (error) {
+		if (change && !forceInstall) {
+			if (change.before === void 0) await rm(change.target, { force: true });
+			else await writeAtomic(change.target, change.before, { mode: 420 });
+		}
+		throw error;
 	}
-	return paths;
 }
 async function installFile(projectPath, relative, source) {
 	let parent = projectPath;
@@ -14121,7 +14139,14 @@ async function installFile(projectPath, relative, source) {
 		if (!isMissing(error)) throw error;
 	});
 	if (previous && !previous.isFile()) throw new Error("Invalid skill file");
-	if (!previous || previous.mode & 64 || await readFile(target, "utf8") !== contents) await writeAtomic(target, contents, { mode: 420 });
+	const before = previous ? await readFile(target, "utf8") : void 0;
+	if (!previous || before !== contents || previous.mode & 64) {
+		await writeAtomic(target, contents, { mode: 420 });
+		if (before !== contents) return {
+			target,
+			before
+		};
+	}
 }
 // src_host/routes/utils.ts
 async function parseActionRequest(request) {
@@ -14166,54 +14191,6 @@ async function handleAuthorization(request) {
 	}).catch(() => void 0);
 	return Response.json(result);
 }
-// src_host/utils/pnpm.ts
-var exec = promisify(execFile);
-var registries = ["https://registry.npmjs.org/", "https://registry.npmmirror.com/"];
-async function getRegistry() {
-	const signal = AbortSignal.timeout(1500);
-	return Promise.any(registries.map(async (registry) => {
-		const response = await fetch(`${registry}-/ping`, {
-			signal,
-			redirect: "error"
-		});
-		if (!response.ok) throw new Error(`Registry ping failed: ${response.status}`);
-		return registry;
-	})).catch(() => void 0);
-}
-function getDesktopRuntime() {
-	const resources = process.resourcesPath;
-	const roots = [join(getDataDirectory(), "dsh-runtimes", "dsh-primary-runtime")];
-	if (resources) roots.unshift(join(resources, "runtime", "primary-runtime"));
-	for (const root of roots) {
-		const node = join(root, "dependencies", "node", "bin", "node.exe");
-		const pnpm = join(root, "dependencies", "pnpm", "bin", "pnpm.mjs");
-		if (existsSync(node) && existsSync(pnpm)) return {
-			node,
-			pnpm
-		};
-	}
-}
-async function installDependencies(cwd) {
-	const registry = await getRegistry();
-	const args = [
-		"install",
-		"--ignore-scripts",
-		"--ignore-pnpmfile",
-		"--ignore-workspace",
-		"--lockfile=false"
-	];
-	if (registry) args.push(`--registry=${registry}`);
-	const windows = process.platform === "win32";
-	const runtime = windows && getDesktopRuntime();
-	if (runtime) {
-		await exec(runtime.node, [runtime.pnpm, ...args], { cwd });
-		return;
-	}
-	await exec("pnpm", args, {
-		cwd,
-		shell: windows
-	});
-}
 // src_host/templates/copy-repo.ts
 async function copyRepositoryTemplate({ localProjectPath: dir, branch }) {
 	if (await readBranch(dir, branch)) return [];
@@ -14223,7 +14200,7 @@ async function copyRepositoryTemplate({ localProjectPath: dir, branch }) {
 		recursive: true,
 		force: false,
 		async filter(path) {
-			if (path === skillsDir || path === healthType) return false;
+			if (path === skillsDir || path === healthType || path === toolsFile) return false;
 			if (path === gitignore || basename(path).toLowerCase() === ".git") return false;
 			const info = await lstat(path);
 			if (info.isFile()) paths.push(relative(templateRoot, path).split(sep).join("/"));
@@ -14285,21 +14262,9 @@ async function bindRepository(fullName, payload) {
 	await copyRepositoryTemplate(repository).catch((error) => {
 		throw new RepositoryFailure("repoLocalError", `copyRepositoryTemplate: ${error.message}`, error);
 	});
-	await installSkills(repository.localProjectPath).catch((error) => {
+	await installSkills(repository.localProjectPath, true).catch((error) => {
+		if (error instanceof RepositoryFailure) throw error;
 		throw new RepositoryFailure("repoSkillFailed", error.message, error);
-	});
-	await installDependencies(repository.localProjectPath).catch((error) => {
-		const { code, signal, cmd, message, stdout, stderr } = error;
-		const detail = [
-			`cwd: ${repository.localProjectPath}`,
-			code != null && `code: ${code}`,
-			signal && `signal: ${signal}`,
-			cmd && stderr ? cmd : message,
-			stderr?.trim(),
-			stdout?.trim().slice(-3e3)
-		].filter(Boolean).join("\n");
-		console.warn("[dsh-health] pnpm install failed", detail);
-		throw new RepositoryFailure("repoInstallFailed", detail, error);
 	});
 	await repositorySync(repository);
 	await saveGitHubSettings({
@@ -14771,6 +14736,102 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
+// src_host/templates/repo/scripts/tools.mts
+var JSONL = {
+	parse: JSON.parse,
+	stringify(records) {
+		if (!records.length) return "[]";
+		return "[\n" + records.map((record) => JSON.stringify(record) ?? "null").join(",\n") + "\n]";
+	}
+};
+function formatDateTime(date) {
+	return (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16).replace("T", " ");
+}
+function validTime(value) {
+	if (typeof value !== "string") return false;
+	const date = new Date(value.replace(" ", "T"));
+	return date.getTime() <= Date.now() && formatDateTime(date) === value;
+}
+// src_host/common/file-types.ts
+var documentAccept = {
+	"text/plain": [".txt"],
+	"text/markdown": [".md", ".markdown"],
+	"application/json": [".json"],
+	"application/xml": [".xml"],
+	"application/yaml": [".yaml", ".yml"],
+	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+	"application/vnd.ms-excel": [".xls"],
+	"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+	"text/csv": [".csv"],
+	"text/tab-separated-values": [".tsv"]
+};
+var documentExtensions = new Set(Object.values(documentAccept).flat());
+({ ...documentAccept });
+function supportsMedicalFile(file) {
+	const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && documentExtensions.has(extension);
+}
+// src_host/routes/medical/self-report.ts
+async function changeSelfReport(request) {
+	const input = await parseActionRequest(request);
+	if (!input || input.id !== void 0 && typeof input.id !== "string") return {
+		ok: false,
+		error: "selfReportInvalid"
+	};
+	try {
+		return await repoQueue.add(async () => {
+			const repository = await getBinding();
+			if (!repository) return {
+				ok: false,
+				error: "bindingChanged"
+			};
+			const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+			if (!patient || patient.key !== input.patientKey) return {
+				ok: false,
+				error: "patientMissing"
+			};
+			await inspectPatientDirectory(repository, patient.key);
+			const directory = join(repository.localProjectPath, "users", patient.key);
+			const path = join(directory, "self.json");
+			const records = await readLocalState(path);
+			const reports = records === void 0 ? [] : records;
+			if (!Array.isArray(reports) || reports.some((item) => item?.type !== ReportType.self || !item.id)) throw new Error("Invalid self report archive");
+			const index = reports.findIndex((item) => item.id === input.id);
+			if ((input.action === "delete-self" || input.id !== void 0) && index < 0) return {
+				ok: false,
+				error: "selfReportMissing"
+			};
+			let report = null;
+			if (input.action === "delete-self") reports.splice(index, 1);
+			else {
+				const { startTime, endTime, content } = input;
+				if (typeof content !== "string" || !content.trim() || !validTime(startTime) || endTime !== void 0 && (!validTime(endTime) || startTime > endTime)) return {
+					ok: false,
+					error: "selfReportInvalid"
+				};
+				report = {
+					type: ReportType.self,
+					id: input.id ?? randomUUID(),
+					createdAt: reports[index]?.createdAt ?? formatDateTime(/* @__PURE__ */ new Date()),
+					startTime,
+					endTime,
+					content: content.trim()
+				};
+				if (index < 0) reports.push(report);
+				else reports[index] = report;
+			}
+			await mkdir(directory, { recursive: true });
+			await writeAtomic(path, JSONL.stringify(reports) + "\n");
+			await sync(repository);
+			return {
+				ok: true,
+				report
+			};
+		});
+	} catch (error) {
+		return hostFailure("selfReportWriteFailed", error);
+	}
+}
 // src_host/routes/medical/reports.ts
 async function readReports(root, patientKey) {
 	const users = join(root, "users");
@@ -27288,7 +27349,7 @@ async function parseUploadForm(request, batch) {
 	return files;
 }
 function validMedicalFile(file) {
-	return typeof file !== "string" && file.size > 0 && (file.type.startsWith("image/") || file.type === "application/pdf");
+	return typeof file !== "string" && file.size > 0 && supportsMedicalFile(file);
 }
 function medicalUploadError(error) {
 	return error instanceof MedicalFailure || error instanceof PatientFailure ? error.code : "medicalUploadFailed";
@@ -27464,6 +27525,8 @@ async function uploadMedicalFile(request) {
 async function handleMedical(request) {
 	const action = new URL(request.url).searchParams.get("action");
 	switch (action) {
+		case "save-self":
+		case "delete-self": return Response.json(await changeSelfReport(request));
 		case "reports": return Response.json(await getReports());
 		case "status": return Response.json(await getMedicalStatus());
 		case "upload": return uploadMedicalFile(request);

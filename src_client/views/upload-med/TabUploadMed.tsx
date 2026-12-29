@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Toast as AntToast } from 'antd-mobile'
 import { Link } from 'react-router'
+import { medicalFileAccept, supportsMedicalFile } from '@host/common'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
 import { reqMedicalStatus, reqPreviewMedicalFiles, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
 import { appEl, useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
+import { usePatients } from '@client/store/patients'
+import { SelfReportForm } from '@client/components/modal/SelfReportForm'
 import { AiSessions } from './AiSessions'
 import { useMedFiles } from './useMedFiles'
 
@@ -22,12 +25,7 @@ const fileStates = Object.keys(fileLabels) as MedicalFileState[]
 
 const medicalFilePickerOptions: OpenFilePickerOptions = {
   multiple: true,
-  types: [{
-    accept: {
-      'image/*': ['.avif', '.bmp', '.gif', '.heic', '.heif', '.jpeg', '.jpg', '.png', '.svg', '.tif', '.tiff', '.webp'],
-      'application/pdf': ['.pdf'],
-    },
-  }],
+  types: [{ accept: medicalFileAccept }],
 }
 
 export function TabUploadMed() {
@@ -100,7 +98,7 @@ export function TabUploadMed() {
     upload.current = true
     try {
       let files = folder
-        ? (await chooseDir()).filter(file => file.type.startsWith('image/') || file.type === 'application/pdf')
+        ? (await chooseDir()).filter(supportsMedicalFile)
         : await chooseFiles(medicalFilePickerOptions)
       if (view.current !== instance) return
       if (!folder && !files.length) return
@@ -148,8 +146,16 @@ export function TabUploadMed() {
     }
   }
 
+  const { data: patients } = usePatients()
   const uploadDisabled = !status?.current || !!statusError || !!progress
-  const { confirm, alert } = useModal()
+  const { confirm, alert, popup } = useModal()
+
+  function openSelf() {
+    popup({
+      mask: false,
+      content: SelfReportForm,
+    })
+  }
 
   function confirmFolder(count: number, duplicates: number, name: string) {
     const title = t(`批量导入医疗报告`)
@@ -164,7 +170,7 @@ export function TabUploadMed() {
         <>
           <strong>{summary}{t(`将使用 agent 对待处理文件进行 JSON 解析（需花费 token），是否继续？`)}</strong>
           <ul style={{ paddingLeft: '1.2em', listStyle: 'disc' }}>
-            <li>{t(`导入文件夹及子文件夹下的：图片，pdf文档`)}</li>
+            <li>{t(`导入文件夹及子文件夹中的图片、PDF、电子表格和文本文档`)}</li>
             <li>{t(`保证文件夹下的报告属于同一患者，否则原始报告无法提取患者时，会认定属于 {name}`).replace('{name}', () => name)}</li>
           </ul>
         </>
@@ -178,7 +184,6 @@ export function TabUploadMed() {
   return (
     <div className="health-stack">
       <AntCard className="health-card" bodyClassName="health-stack">
-        <p className="health-muted">{t(`支持图片和pdf`)}</p>
         {status && !status.current && <p className="health-muted">
             {patientPromptBefore}<Link to="/me/patients">{t(`患者管理`)}</Link>{patientPromptAfter}
           </p>}
@@ -187,6 +192,14 @@ export function TabUploadMed() {
             onClick={() => void uploadFiles(false)}>{t(`文件`)}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
             onClick={() => void uploadFiles(true)}>{t(`文件夹`)}</AntButton>
+          <span className="health-muted" style={{ flex: 1 }}>{t(`支持图片、PDF、电子表格和文本文档`)}</span>
+        </div>
+        <div className="health-actions">
+          <AntButton color="primary" size="small" disabled={uploadDisabled || patients?.current?.key !== status?.current?.key}
+            onClick={openSelf}>
+            {t('自述')}
+          </AntButton>
+          <span className="health-muted">{t(`自述 病史/症状`)}</span>
         </div>
         {progress && <Progress label={progress} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} />

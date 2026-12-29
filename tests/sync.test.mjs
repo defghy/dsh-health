@@ -231,6 +231,43 @@ testMissingRepo('create rechecks a pending repository that disappeared from GitH
   await access(join(checkout, '.agents/skills/health-parse-files/SKILL.md'))
 })
 
+testEmptyRepo('startup installs dependencies only when package.json changes', async ({ host }) => {
+  await host.start()
+  const manifest = join(host.local, 'package.json')
+  const args = join(host.local, 'node_modules/install-args')
+  const template = await readFile(new URL('../src_host/templates/repo/package.json', import.meta.url), 'utf8')
+  await rm(args)
+  await writeFile(manifest, '{"dependencies":{}}')
+  host.restart()
+  await host.post(repo, { action: 'status' })
+  assert.equal(await readFile(manifest, 'utf8'), template)
+  assert.match(await readFile(args, 'utf8'), /^install /)
+
+  await rm(args)
+  await writeFile(join(host.local, 'types/health.ts'), '// old')
+  host.restart()
+  await host.post(repo, { action: 'status' })
+  await assert.rejects(access(args), { code: 'ENOENT' })
+})
+
+testEmptyRepo('failed dependency update restores the manifest for the next startup', async ({ root, host }) => {
+  await host.start()
+  const manifest = join(host.local, 'package.json')
+  const pnpm = join(root, 'pnpm')
+  const original = await readFile(pnpm)
+  const template = await readFile(manifest, 'utf8')
+  await writeFile(manifest, '{}')
+  await writeFile(pnpm, '#!/bin/sh\nexit 1\n')
+  host.restart()
+  await host.post(repo, { action: 'status' })
+  assert.equal(await readFile(manifest, 'utf8'), '{}')
+
+  await writeFile(pnpm, original)
+  host.restart()
+  await host.post(repo, { action: 'status' })
+  assert.equal(await readFile(manifest, 'utf8'), template)
+})
+
 testEmptyRepo('Host startup installs current skill templates and syncs the latest working tree', async ({ host, github }) => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
   await host.start()
@@ -239,7 +276,7 @@ testEmptyRepo('Host startup installs current skill templates and syncs the lates
 
   const skill = '.agents/skills/health-parse-files/'
   const instructions = `${skill}SKILL.md`
-  const script = `${skill}scripts/update_health.mts`
+  const script = '.agents/skills/health-parse-files/scripts/update_health.mts'
   const schema = 'types/health.ts'
   const reference = `${skill}references/crop.md`
   const currentReference = await readFile(new URL(`../src_host/templates/repo/${reference}`, import.meta.url), 'utf8')
@@ -389,4 +426,26 @@ testEmptyRepo('client triggers share the throttle without resetting the Host tim
   await syncState(host, 'idle')
   assert.equal(git(github.remotePath, 'show', 'main:note.md'), 'timer')
   assert.equal(github.pushCount(), 3)
+})
+
+test('each self-report change schedules a sync to the patient archive', async ({ host }) => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: initialTime })
+  await host.start()
+  await host.post('patients', { action: 'select', key: 'alice' })
+  vi.advanceTimersByTime(0)
+  await syncState(host, 'idle')
+
+  async function change(input) {
+    const result = await host.post('medical', { patientKey: 'alice', ...input })
+    assert.equal(result.ok, true, JSON.stringify(result))
+    await vi.advanceTimersByTimeAsync(20000)
+    await syncState(host, 'idle')
+    const remote = JSON.parse(git(host.remotePath, 'show', 'main:users/alice/self.json'))
+    assert.deepEqual(remote, result.report ? [result.report] : [])
+    return result.report
+  }
+
+  const { id } = await change({ action: 'save-self', startTime: '2025-12-01 08:30', content: '腹痛' })
+  await change({ action: 'save-self', startTime: '2025-12-01 08:30', id, content: '腹痛减轻' })
+  await change({ action: 'delete-self', id })
 })

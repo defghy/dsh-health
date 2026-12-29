@@ -2,7 +2,7 @@ import { cp, lstat } from 'node:fs/promises'
 import { basename, join, relative, sep } from 'node:path'
 import { readBranch } from '@host/api-github'
 import type { GitHubRepository } from '@host/types'
-import { templateRoot as source, skillsDir, healthType } from './install-skills'
+import { templateRoot as source, skillsDir, healthType, toolsFile } from './install-skills'
 
 // 将模板复制到尚无提交的项目，重试时保留已存在的文件。
 export async function copyRepositoryTemplate({ localProjectPath: dir, branch }: GitHubRepository) {
@@ -14,8 +14,8 @@ export async function copyRepositoryTemplate({ localProjectPath: dir, branch }: 
     recursive: true,
     force: false,
     async filter(path) {
-      // 技能及其类型由 installSkills 统一安装。
-      if (path === skillsDir || path === healthType) return false
+      // 技能、共用工具及类型由 installSkills 统一安装。
+      if (path === skillsDir || path === healthType || path === toolsFile) return false
       if (path === gitignore || basename(path).toLowerCase() === '.git') return false
       const info = await lstat(path)
       if (info.isFile()) paths.push(relative(source, path).split(sep).join('/'))

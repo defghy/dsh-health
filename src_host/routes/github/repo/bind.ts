@@ -1,4 +1,3 @@
-import type { ExecFileException } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import { lstat, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
@@ -9,7 +8,6 @@ import {
 } from '@host/api-github'
 import { getBinding, hasConfiguredRepository, retryCleanup } from '@host/binding'
 import { getHealthRepositoriesDirectory } from '@host/utils/paths'
-import { installDependencies } from '@host/utils/pnpm'
 import { repositorySync, stopRepositorySync } from '@host/utils/repository-sync'
 import { getGitHubSettings, saveGitHubSettings } from '@host/store/github'
 import { wakeMedicalQueue } from '@host/medical/worker'
@@ -52,22 +50,9 @@ export async function bindRepository(fullName: string, payload: DownloadPayload 
   await copyRepositoryTemplate(repository).catch(error => {
     throw new RepositoryFailure('repoLocalError', `copyRepositoryTemplate: ${error.message}`, error)
   })
-  await installSkills(repository.localProjectPath).catch(error => {
+  await installSkills(repository.localProjectPath, true).catch(error => {
+    if (error instanceof RepositoryFailure) throw error
     throw new RepositoryFailure('repoSkillFailed', error.message, error)
-  })
-  await installDependencies(repository.localProjectPath).catch(error => {
-    // pnpm 的错误可能只写入 stdout，execFile 的 message 则已包含 stderr。
-    const { code, signal, cmd, message, stdout, stderr } = error as ExecFileException
-    const detail = [
-      `cwd: ${repository.localProjectPath}`,
-      code != null && `code: ${code}`,
-      signal && `signal: ${signal}`,
-      cmd && stderr ? cmd : message,
-      stderr?.trim(),
-      stdout?.trim().slice(-3000),
-    ].filter(Boolean).join('\n')
-    console.warn('[dsh-health] pnpm install failed', detail)
-    throw new RepositoryFailure('repoInstallFailed', detail, error)
   })
   await repositorySync(repository)
   await saveGitHubSettings({

@@ -13,7 +13,7 @@ import { sync } from '@host/utils/repository-sync'
 import { isMissing } from '@host/utils/paths'
 import { activeMedicalBatch, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
-import { archiveMedicalSession, createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from './session'
+import { archiveMedicalSession, createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from '@host/logic/dsh-session'
 
 let worker: MedicalWorker | undefined
 let retiring: Promise<void> | undefined
@@ -165,20 +165,24 @@ class MedicalWorker {
 
     const outcome = await this.runSession(batch)
     if (outcome) {
-      await this.settle(batch, outcome)
+      await this.updateBatch(batch, { state: outcome })
       await archiveMedicalSession(this.ctx, batch)
     }
     return true
   }
 
-  private async updateBatch(batch: MedicalBatch, update: (record: MedicalBatch) => void) {
+  /** 更新批次记录，结束时登记 Git 同步。 */
+  private async updateBatch(batch: MedicalBatch, changes: Partial<Pick<MedicalBatch, 'state' | 'sessionId'>>) {
     await repoQueue.add(async () => {
       if (!this.validBinding()) return
       const state = await readMedicalState(this.repository)
       const current = state.queue.batches.find(record => record.id === batch.id)
       if (!current) throw new Error('Missing Health parse batch')
-      update(current)
+      Object.assign(current, changes)
+      const finished = changes.state === 'completed' || changes.state === 'interrupted'
+      if (finished) delete current.terminal
       await saveMedicalQueue(this.repository, state)
+      if (finished) await sync(this.repository)
     })
   }
 
@@ -190,7 +194,7 @@ class MedicalWorker {
     if (agent?.status === 'running') {
       if (batch.state === 'starting' && !this.pauses) {
         const observed = await observeMedicalSession(this.ctx, batch, signal)
-        if (observed.accepted) await this.updateBatch(batch, record => { record.state = 'running' })
+        if (observed.accepted) await this.updateBatch(batch, { state: 'running' })
       }
       if (this.pauses) agent.cancel({ kind: 'user' })
       await waitForIdle(agent.whenIdle(), waitSignal)
@@ -214,7 +218,7 @@ class MedicalWorker {
       if (!this.validBinding()) return
       const { sessionId } = await createMedicalSession(this.ctx, this.repository.localProjectPath, batch)
       if (sessionId !== batch.sessionId) {
-        await this.updateBatch(batch, record => { record.sessionId = sessionId })
+        await this.updateBatch(batch, { sessionId })
         batch.sessionId = sessionId
       }
       if (!this.validBinding()) return
@@ -227,22 +231,7 @@ class MedicalWorker {
       if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== 'running') return 'interrupted'
       if (!latest.accepted) throw error
     }
-    await this.updateBatch(batch, record => { record.state = 'running' })
-  }
-
-  /** 记录会话结束状态，并登记本批改动的 Git 同步。 */
-  private async settle(batch: MedicalBatch, outcome: NonNullable<MedicalBatch['terminal']>) {
-    await repoQueue.add(async () => {
-      if (!this.validBinding()) return
-      const state = await readMedicalState(this.repository)
-      const { queue } = state
-      const current = queue.batches.find(record => record.id === batch.id)
-      if (!current) throw new Error('Missing Health parse batch')
-      current.state = outcome
-      delete current.terminal
-      await saveMedicalQueue(this.repository, state)
-      await sync(this.repository)
-    })
+    await this.updateBatch(batch, { state: 'running' })
   }
 }
 

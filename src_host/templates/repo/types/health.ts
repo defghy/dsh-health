@@ -45,7 +45,9 @@ export const ReportType = {
     lab: 'lab',
     exam: 'exam',
     record: 'record',
-    prescription: 'prescription',
+    prescription: 'prescription', // 处方
+    self: 'self', // 症状自述
+    diet: 'diet', // 饮食
 } as const
 export type ReportType = (typeof ReportType)[keyof typeof ReportType]
 
@@ -138,5 +140,27 @@ export interface PrescriptionReport extends ReportBase {
     items: PrescriptionItem[]; // 按处方单顺序列出药品
 }
 
-// 按 type 区分的报告类型
-export type HealthReport = LabReport | ExaminationReport | MedicalRecord | PrescriptionReport;
+// 本地时间（YYYY-MM-DD HH:mm）
+export type DateTime = `${number}-${number}-${number} ${number}:${number}`;
+
+// 患者自述
+export interface SelfReport {
+    id: string; // UUID
+    type: typeof ReportType.self;
+    startTime: DateTime;
+    endTime?: DateTime;
+    createdAt: DateTime; // 首次保存时间
+    content: string;
+}
+
+// 饮食
+export interface DietReport {
+    id: string; // UUID
+    type: typeof ReportType.diet;
+    time: DateTime;
+    content: string;
+    site?: string; // 在哪吃的
+}
+
+export type FileReport = LabReport | ExaminationReport | MedicalRecord | PrescriptionReport;
+export type HealthReport = FileReport | SelfReport;

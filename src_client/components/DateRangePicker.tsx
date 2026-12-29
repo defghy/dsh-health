@@ -1,5 +1,5 @@
 import React from 'react'
-import { addDays, lightFormat, subDays } from 'date-fns'
+import { lightFormat } from 'date-fns'
 import enUS from 'antd-mobile/es/locales/en-US'
 import zhCN from 'antd-mobile/es/locales/zh-CN'
 import { appEl, useApp } from '@client/global'
@@ -14,7 +14,7 @@ type Props = {
   onChange: (range: DateRange | null) => void
 }
 
-// 修改任一端时，另一端至少与它相隔一个自然日。
+// 起止日期都包含在筛选范围内，允许选择同一天。
 export function DateRangePicker({ value, bounds, shortcuts, onChange, showFormat = 'YYYY-MM-DD' }: Props) {
   const { t } = useApp()
   const [min, max] = bounds
@@ -22,7 +22,7 @@ export function DateRangePicker({ value, bounds, shortcuts, onChange, showFormat
   const format = showFormat.replace(/[YD]/g, token => token.toLowerCase())
 
   function select(range: DateRange | null) {
-    if (!range || range[0] < range[1]) onChange(range)
+    if (!range || range[0] <= range[1]) onChange(range)
   }
 
   function picker(date: Date, title: string, from: Date, to: Date, confirm: (day: Date) => void) {
@@ -36,9 +36,9 @@ export function DateRangePicker({ value, bounds, shortcuts, onChange, showFormat
 
   return <AntConfigProvider locale={t('reportLocale') === 'en' ? enUS : zhCN}>
     <div className="health-actions date-range-picker">
-      {picker(start, t('开始日期'), min, subDays(end, 1), day => select([day, end]))}
+      {picker(start, t('开始日期'), min, end, day => select([day, end]))}
       {t('至')}
-      {picker(end, t('结束日期'), addDays(start, 1), max, day => select([start, day]))}
+      {picker(end, t('结束日期'), start, max, day => select([start, day]))}
       {shortcuts.map(({ title, range }) =>
         <AntButton key={title} size="small" onClick={() => select(range())}>{title}</AntButton>
       )}

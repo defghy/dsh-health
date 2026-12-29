@@ -1,11 +1,12 @@
 import React from 'react'
+import { DetailLayout } from './DetailLayout'
 import { useApp } from '@client/global'
 import type { MedicalRecord } from '@host/types'
 import { Medicines } from './Medicines'
 import { type Props, hasText, hasAnyText, Sections } from './shared'
 
 // 病历中的处理意见仅在至少一项有内容时展示。
-export function DetailRecord({ report }: Props<MedicalRecord>) {
+export function DetailRecord({ report, close }: Props<MedicalRecord>) {
   const { t } = useApp()
   const diags = report.diags?.filter(hasText)
   const plan = report.plan
@@ -13,7 +14,7 @@ export function DetailRecord({ report }: Props<MedicalRecord>) {
   const afterKeys = ['treatment', 'advice'] as const
   const meds = plan?.meds
   const hasPlan = !!plan && (hasAnyText(plan, beforeKeys) || !!meds?.length || hasAnyText(plan, afterKeys))
-  return <>
+  const content = <>
     <Sections data={report} keys={['complaint', 'presentHx', 'pastHx', 'drugAllergy', 'physicalExam', 'auxExam']} />
     {!!diags?.length && <section><h3>{t(`诊断`)}</h3>
       {diags.map((value, index) => <p key={index}>{value}</p>)}
@@ -27,4 +28,5 @@ export function DetailRecord({ report }: Props<MedicalRecord>) {
       <Sections data={plan} keys={afterKeys} />
     </section>}
   </>
+  return <DetailLayout report={report} title={report.name} content={content} onBack={close} />
 }

@@ -89,6 +89,11 @@ const patientStore = createStore<PatientStore>()((set, get) => {
 
 export const loadPatients = patientStore.getState().load
 
+// 弹窗打开时记录患者，避免切换患者后把原有输入写入新档案。
+export function getCurrentPatientKey() {
+  return patientStore.getState().data?.current?.key
+}
+
 /** 标题栏和「患者管理」共用的患者数据和操作。 */
 export function usePatients() {
   return useStore(patientStore)

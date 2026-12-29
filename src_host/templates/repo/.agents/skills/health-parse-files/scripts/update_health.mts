@@ -2,41 +2,14 @@ import type { Stats } from 'node:fs'
 import { lstat, readFile, rm, unlink } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { ReportType, type HealthReport, type Patient } from '../../../../types/health.ts'
-import { archiveFile, compressImage, ensureDirectory, pdfCachePath, statIfExists, writeJson, type CropBox } from './utils.mts'
+import { ReportType, type FileReport } from '../../../../types/health.ts'
+import { ensureDirectory, ensurePatientDirectory, readJsonL, resolvePatient, statIfExists, writeJson, writeJsonL } from '../../common/scripts/files.mts'
+import { archiveFile, compressImage, pdfCachePath, type CropBox } from './utils.mts'
 
-type ArchivedReport = HealthReport & { rawFile: string }
+type ArchivedReport = FileReport & { rawFile: string }
 type RawEntry = { state: string, reason?: string, exifCreateDate?: string }
 
-const reportTypes = Object.values(ReportType)
-const pathSegment = /^[a-z][a-z0-9_-]*$/
-
-/** 用首条报告匹配患者档案，缺少患者信息时使用当前患者。 */
-async function resolvePatient(report: HealthReport, fallbackKey?: string, fallbackName?: string): Promise<[string, string] | undefined> {
-  const patients: Patient[] = JSON.parse(await readFile('user.json', 'utf8'))
-  if (!Array.isArray(patients)) throw new Error('user.json 必须包含患者数组')
-  const key = report.patientKey
-  const name = typeof report.patientName === 'string' ? report.patientName.trim() : ''
-  if (key || name) {
-    const matches = patients.filter(patient => (!key || patient.key === key) && (!name || patient.name.trim() === name))
-    if (matches.length !== 1) return
-    return [matches[0].key, matches[0].name]
-  }
-  if (!fallbackKey || !fallbackName?.trim()) throw new Error('缺少当前患者信息')
-  if (patients.some(patient => patient.key === fallbackKey)) return [fallbackKey, fallbackName]
-}
-
-function groupReports(file: string, reports: HealthReport[], patientKey: string, patientName: string) {
-  if (typeof patientKey !== 'string' || !pathSegment.test(patientKey)) throw new Error('patientKey 无效')
-
-  const reportsByType = new Map<ReportType, ArchivedReport[]>()
-  for (const report of reports) {
-    const group = reportsByType.get(report.type) ?? []
-    group.push({ ...report, patientKey, patientName, rawFile: file })
-    reportsByType.set(report.type, group)
-  }
-  return reportsByType
-}
+const reportTypes = Object.values(ReportType).filter(type => type !== ReportType.self && type !== ReportType.diet)
 
 function resolveRawFile(file: string, rawDirectory: string) {
   return file === basename(file) ? resolve(rawDirectory, file) : resolve(file)
@@ -47,11 +20,8 @@ async function prepareArchive(
   source: string, original: Stats | undefined, file: string, patientKey: string,
   reportsByType: Map<ReportType, ArchivedReport[]>, crop?: CropBox,
 ) {
-  const users = resolve('users')
-  await ensureDirectory(users)
-  const patientDirectory = join(users, patientKey)
+  const patientDirectory = await ensurePatientDirectory(patientKey)
   const archiveDirectory = join(patientDirectory, 'raw')
-  await ensureDirectory(patientDirectory)
   await ensureDirectory(archiveDirectory)
 
   const destination = join(archiveDirectory, basename(source))
@@ -69,10 +39,7 @@ async function prepareArchive(
   const updates = []
   for (const [type, incoming] of reportsByType) {
     const reportPath = join(patientDirectory, `${type}.json`)
-    const reportInfo = await statIfExists(reportPath)
-    if (reportInfo && !reportInfo.isFile()) throw new Error(`不是普通文件：${reportPath}`)
-    const reports: ArchivedReport[] = reportInfo ? JSON.parse(await readFile(reportPath, 'utf8')) : []
-    if (!Array.isArray(reports)) throw new Error(`报告文件必须包含 JSON 数组：${reportPath}`)
+    const reports = await readJsonL<ArchivedReport>(reportPath)
 
     let missing = incoming
     if (archived) {
@@ -126,7 +93,7 @@ async function publishResult(source: string, original: Stats | undefined, result
 
 /** 写入患者的报告，同一份原件重跑时只补写缺少的条目。 */
 async function archiveReports(
-  source: string, original: Stats | undefined, reports: HealthReport[], crop: CropBox | undefined,
+  source: string, original: Stats | undefined, reports: FileReport[], crop: CropBox | undefined,
   patientKey: string, patientName: string,
 ) {
   const name = basename(source)
@@ -137,11 +104,12 @@ async function archiveReports(
       if (!report.date?.trim()) report.date = date
     }
   }
-  const reportsByType = groupReports(name, reports, patientKey, patientName)
+  const entries = reports.map(report => ({ ...report, patientKey, patientName, rawFile: name }))
+  const reportsByType = Map.groupBy(entries, report => report.type)
   const { destination, archived, updates, compressed } = await prepareArchive(source, original, name, patientKey, reportsByType, crop)
   if (!archived) await archiveFile(source, destination, compressed)
   const scratch = dirname(source)
-  for (const { reportPath, reports } of updates) await writeJson(reportPath, reports, scratch)
+  for (const { reportPath, reports } of updates) await writeJsonL(reportPath, reports, scratch)
 }
 
 /** 按单份原件归档报告或记录失败，并更新索引。 */
@@ -155,10 +123,10 @@ async function updateHealth() {
   const fallbackKey = values['curr-patient-key'] ?? values['patient-key']
   const fallbackName = values['curr-patient-name'] ?? values['patient-name']
   if (!file || !reportsJson) {
-    throw new Error('用法：node update_health.mts --raw <file> --reports <HealthReport[]> --curr-patient-key <key> --curr-patient-name <name> [--crop <JSON>] [--reason <原因>]')
+    throw new Error('用法：node update_health.mts --raw <file> --reports <FileReport[]> --curr-patient-key <key> --curr-patient-name <name> [--crop <JSON>] [--reason <原因>]')
   }
   const crop: CropBox | undefined = values.crop === undefined ? undefined : JSON.parse(values.crop)
-  const reports: HealthReport[] = JSON.parse(reportsJson)
+  const reports: FileReport[] = JSON.parse(reportsJson)
   if (!Array.isArray(reports)) throw new Error('--reports 必须是 JSON 数组')
   const reason = values.reason?.trim()
   if (!reports.length && !reason) throw new Error('报告为空时必须提供 --reason')
@@ -185,13 +153,15 @@ async function updateHealth() {
   await publishResult(source, original, { state: 'succeeded' })
 
   // 归档已提交，清理缓存失败不应让 Agent 重复归档。
-  if (/\.pdf$/i.test(source)) {
+  const cache = /\.pdf$/i.test(source) ? 'pdf' : /\.(xlsx?|ods|csv|tsv)$/i.test(source) ? 'xlsx' : undefined
+  if (cache) {
     try {
-      if ((await statIfExists('.cache'))?.isDirectory() && (await statIfExists('.cache/pdf'))?.isDirectory()) {
-        await rm(pdfCachePath(source), { recursive: true, force: true })
+      if ((await statIfExists('.cache'))?.isDirectory() && (await statIfExists(join('.cache', cache)))?.isDirectory()) {
+        if (cache === 'pdf') await rm(pdfCachePath(source), { recursive: true, force: true })
+        else await rm(join('.cache', cache, basename(source) + '.json'), { force: true })
       }
     } catch (error) {
-      console.warn('PDF 缓存清理失败', error)
+      console.warn('原件缓存清理失败', error)
     }
   }
 }

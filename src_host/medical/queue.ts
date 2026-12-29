@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { link, lstat, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, extname, join } from 'node:path'
-import { validKey } from '@host/routes/patients/utils'
 import { readLocalState, repositoryStatePath, writeAtomic } from '@host/store/repository'
 import type { GitHubRepository, MedicalBatchState, MedicalError, MedicalFile, MedicalFileState, Patient } from '@host/types'
 import { isMissing, medicalQueuePath } from '@host/utils/paths'
@@ -38,7 +37,6 @@ interface MedicalState {
 }
 
 const rawFilesName = 'rawfiles.json'
-const fileStates: readonly MedicalFileState[] = ['queued', 'parsing', 'succeeded', 'failed']
 
 export class MedicalFailure extends Error {
   constructor(readonly code: MedicalError) {
@@ -62,43 +60,10 @@ export function medicalFileName(file: File, contents: Buffer) {
   return savedName
 }
 
-/** 验证队列中的原件、批次和待同步状态。 */
-function validateMedicalQueue(queue: MedicalQueue) {
-  if (queue?.version !== 1 || !Array.isArray(queue.files) || !Array.isArray(queue.batches)) {
-    throw new Error('Invalid Health parse queue')
-  }
-  const names = new Set<string>()
-  const batchStates = ['starting', 'running', 'completed', 'interrupted']
-  for (const [index, file] of queue.files.entries()) {
-    if (!safeName(file?.originalName) || !safeName(file.savedName) || file.sequence !== index + 1
-        || names.has(file.savedName) || !fileStates.includes(file.state)) throw new Error('Invalid Health parse file')
-    names.add(file.savedName)
-  }
-  const ids = new Set<string>()
-  for (const batch of queue.batches) {
-    if (typeof batch?.id !== 'string' || ids.has(batch.id) || typeof batch.bindingId !== 'string'
-        || !validKey(batch.patient?.key) || typeof batch.patient.name !== 'string' || typeof batch.sessionId !== 'string'
-        || typeof batch.requestId !== 'string' || !Array.isArray(batch.files) || !batch.files.length
-        || batch.files.some(name => !names.has(name)) || !batchStates.includes(batch.state)
-        || (batch.terminal !== undefined && !['completed', 'interrupted'].includes(batch.terminal))) {
-      throw new Error('Invalid Health parse batch')
-    }
-    ids.add(batch.id)
-  }
-  if (queue.pendingRawFiles !== undefined && (!isRecord(queue.pendingRawFiles)
-      || Object.entries(queue.pendingRawFiles).some(([name, state]) => !names.has(name) || !fileStates.includes(state)))) {
-    throw new Error('Invalid Health pending raw file states')
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
 async function readRawFiles(repository: GitHubRepository): Promise<RawFiles | undefined> {
   const index = await readLocalState<RawFiles>(join(repository.localProjectPath, rawFilesName))
   if (index === undefined) return
-  if (!isRecord(index) || !Object.keys(index).every(safeName)) {
+  if (!index || typeof index !== 'object' || Array.isArray(index) || !Object.keys(index).every(safeName)) {
     throw new Error('Invalid Health raw file index')
   }
   return Object.assign(Object.create(null), index)
@@ -106,8 +71,11 @@ async function readRawFiles(repository: GitHubRepository): Promise<RawFiles | un
 
 async function readQueue(path?: string): Promise<MedicalQueue> {
   const stored = path ? await readLocalState<MedicalQueue>(path) : undefined
-  if (stored !== undefined) validateMedicalQueue(stored)
-  return stored ?? { version: 1, files: [], batches: [] }
+  if (stored === undefined) return { version: 1, files: [], batches: [] }
+  if (stored?.version !== 1 || !Array.isArray(stored.files) || !Array.isArray(stored.batches)) {
+    throw new Error('Invalid Health parse queue')
+  }
+  return stored
 }
 
 function applyPending(rawFiles: RawFiles, queue: MedicalQueue) {
@@ -178,21 +146,11 @@ async function publishRawFiles(repository: GitHubRepository, { path, queue, rawF
   await writeAtomic(path, JSON.stringify(queue, null, 2))
 }
 
-export async function rawDirectory(repository: GitHubRepository, create = false) {
-  const path = join(repository.localProjectPath, 'raw')
-  if (create) await mkdir(path, { recursive: true })
-  try {
-    if (!(await lstat(path)).isDirectory()) throw new Error('Invalid Health raw directory')
-    return path
-  } catch (error) {
-    if (!isMissing(error) || create) throw error
-    return undefined
-  }
-}
-
 /** 写入原件或认领一次中断上传留下的同名原件。 */
 export async function saveMedicalFile(repository: GitHubRepository, savedName: string, contents: Buffer) {
-  const raw = await rawDirectory(repository, true)
+  const raw = join(repository.localProjectPath, 'raw')
+  await mkdir(raw, { recursive: true })
+  if (!(await lstat(raw)).isDirectory()) throw new Error('Invalid Health raw directory')
   const target = join(raw, savedName)
   const temporary = await repositoryStatePath(repository.localProjectPath, `upload-${randomUUID()}.tmp`)
   try {

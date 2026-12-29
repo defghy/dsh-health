@@ -1,34 +1,44 @@
 import React from 'react'
 import { useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
-import { ReportType, type HealthReport } from '@host/types'
-import { ReportDetail } from './ReportDetail'
+import { ReportType, type HealthReport, type FileReport } from '@host/types'
+import { getReportDept, reportMeta, type ReportGetters } from './reportModel'
+import { DetailLab } from '@client/views/reports/details/DetailLab'
+import { DetailExam } from '@client/views/reports/details/DetailExam'
+import { DetailRecord } from '@client/views/reports/details/DetailRecord'
+import { DetailPrescription } from '@client/views/reports/details/DetailPrescription'
+import { DetailSelf } from '@client/views/reports/details/DetailSelf'
+import type { Props as DetailProps } from '@client/views/reports/details/shared'
 import { ReportTag } from './ReportTag'
 
 type Props = {
-  report: HealthReport
+  report: HealthReport & Pick<FileReport, 'dept' | 'orderDept' | 'hospital'>
+  refreshReports: () => void
   time?: string
 }
 
-const titleGetters = {
-  [ReportType.lab]: (report) => report.name,
-  [ReportType.exam]: (report) => report.name,
-  [ReportType.record]: (report) => report.diags?.join('、') || report.name,
-  [ReportType.prescription]: (report) => report.items.map(item => item.name).join('、') || report.name,
-} satisfies { [T in ReportType]: (report: Extract<HealthReport, { type: T }>) => string }
+const detailComponents = {
+  [ReportType.lab]: DetailLab,
+  [ReportType.exam]: DetailExam,
+  [ReportType.record]: DetailRecord,
+  [ReportType.prescription]: DetailPrescription,
+  [ReportType.self]: DetailSelf,
+} satisfies { [T in HealthReport['type']]: React.FC<DetailProps<Extract<HealthReport, { type: T }>>> }
 
-export function ReportListItem({ report, time }: Props) {
+// 按报告类型打开对应详情，关闭后恢复按钮焦点。
+export function ReportListItem({ report, time, refreshReports }: Props) {
   const { t } = useApp()
-  const { popup } = useModal()
-  const title = titleGetters[report.type](report as any)
-  const dept = report.dept?.trim() || report.orderDept?.trim()
+  const modal = useModal()
+  const isSelf = report.type === ReportType.self
+  const title = isSelf ? report.content : (reportMeta[report.type] as ReportGetters).getTitle?.(report) || report.name
+  const dept = getReportDept(report)
   const hospital = report.hospital?.trim()
 
   function showDetail(trigger: HTMLButtonElement) {
-    popup({
+    modal.popup({
       mask: false,
-      props: { report },
-      content: ReportDetail,
+      content: detailComponents[report.type] as React.FC<DetailProps<HealthReport>>,
+      props: { report, refreshReports, modal },
       afterClose: () => trigger.focus({ preventScroll: true }),
     })
   }
@@ -45,7 +55,7 @@ export function ReportListItem({ report, time }: Props) {
     </div>
     <div className="health-actions">
       <span className="health-muted">{time ?? t(`时间未知`)}</span>
-      <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>
+      {!isSelf && <AntButton size="mini" disabled>{t(`查看原件`)}</AntButton>}
       <AntButton size="mini" color="primary"
         onClick={event => showDetail(event.currentTarget)}>{t(`查看详情`)}</AntButton>
     </div>
@@ -54,15 +64,9 @@ export function ReportListItem({ report, time }: Props) {
 
 const css = `
   .health-wrap > .health-panel {
-    .health-card.report-item {
-      background-color: var(--health-report-card-bg);
-      --adm-card-padding-inline: 8px;
-
-      .adm-card-body { padding-block: 8px; }
-      h2 { white-space: nowrap; overflow: hidden; }
+    .report-item {
+      h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .health-actions { flex-wrap: nowrap; margin-top: 8px; }
-      .health-muted { margin-right: auto; }
-      .adm-button { flex: none; }
     }
   }
 `
