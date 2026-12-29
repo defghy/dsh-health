@@ -17825,6 +17825,53 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return () => events.removeEventListener(event, handle);
 			}, [event]);
 		}
+		// src_client/hooks/popup.tsx
+		var PopupContext = (0, react$1.createContext)(null);
+		var popupId = 0;
+		function PopupProvider({ children }) {
+			const [popups, setPopups] = (0, react$1.useState)([]);
+			return /* @__PURE__ */ react$1.default.createElement(PopupContext, { value: setPopups }, children, popups);
+		}
+		function PopupLayer({ signal, ...props }) {
+			const [visible, setVisible] = (0, react$1.useState)(false);
+			(0, react$1.useEffect)(() => {
+				if (signal.aborted) return props.afterClose();
+				setVisible(true);
+				const hide = () => setVisible(false);
+				signal.addEventListener("abort", hide);
+				return () => signal.removeEventListener("abort", hide);
+			}, [signal]);
+			return /* @__PURE__ */ react$1.default.createElement(popup_default, {
+				...props,
+				visible,
+				getContainer: () => appEl
+			});
+		}
+		function usePopup(closes) {
+			const setPopups = (0, react$1.useContext)(PopupContext);
+			return function popup(options) {
+				const { content: Content, props, position = "right", afterClose, ...popupProps } = options;
+				const controller = new AbortController();
+				const close = () => controller.abort();
+				const element = /* @__PURE__ */ react$1.default.createElement(PopupLayer, {
+					key: ++popupId,
+					...popupProps,
+					position,
+					signal: controller.signal,
+					afterClose: () => {
+						closes.current.delete(close);
+						setPopups((items) => items.filter((item) => item !== element));
+						afterClose?.();
+					}
+				}, /* @__PURE__ */ react$1.default.createElement(Content, {
+					...props,
+					close
+				}));
+				setPopups((items) => [...items, element]);
+				closes.current.add(close);
+				return { close };
+			};
+		}
 		// node_modules/.pnpm/zustand@5.1.0_@types+react@19.3.4_react@19.3.1_use-sync-external-store@1.7.0_react@19.3.1_/node_modules/zustand/esm/vanilla.mjs
 		var createStoreImpl = (createState) => {
 			let state;
@@ -18353,10 +18400,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			};
 		}
 		function useModal() {
-			const app = useApp();
-			const { t } = app;
+			const { t } = useApp();
 			const location = useLocation();
 			const closes = (0, react$1.useRef)(/* @__PURE__ */ new Set());
+			const popup = usePopup(closes);
 			(0, react$1.useEffect)(() => {
 				const active = closes.current;
 				return () => {
@@ -18412,23 +18459,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 						onClose: () => resolve(result)
 					});
 				});
-			}
-			function popup(options) {
-				const { content: Content, props, position = "right", afterClose, ...popupProps } = options;
-				const { close } = renderImperatively(/* @__PURE__ */ react$1.default.createElement(popup_default, {
-					...popupProps,
-					position,
-					getContainer: () => appEl,
-					afterClose: () => {
-						closes.current.delete(close);
-						afterClose?.();
-					}
-				}, /* @__PURE__ */ react$1.default.createElement(AppContext, { value: app }, /* @__PURE__ */ react$1.default.createElement(Content, {
-					...props,
-					close: () => close()
-				}))));
-				closes.current.add(close);
-				return { close };
 			}
 			return {
 				confirm,
@@ -20773,17 +20803,30 @@ import(${JSON.stringify(manifest.entry.module)});`;
     }
   }
 `;
-		// src_client/views/upload-med/ParseConversation.tsx
-		function ChatView({ renderSlot }) {
-			return renderSlot("conversation.session", { view: "chat" });
+		// src_client/components/modal/SessionPopup.tsx
+		function useSessionPopup() {
+			const { popup } = useModal();
+			return function popupSession(props, trigger) {
+				popup({
+					mask: false,
+					content: SessionPopup,
+					props,
+					afterClose: () => trigger.focus({ preventScroll: true })
+				});
+			};
 		}
-		function ParseConversation({ renderFactorySlot }) {
-			return renderFactorySlot("conversation.content", {
-				variant: "embedded",
-				phase: "active",
-				hero: false,
-				onWorkspaceSelected: async () => {}
-			}, { slots: { views: ChatView } });
+		function SessionPopup({ sessionId, title, close }) {
+			const { t } = useApp();
+			return /* @__PURE__ */ react$1.default.createElement("div", {
+				className: "health-session-popup",
+				role: "dialog",
+				"aria-labelledby": "health-session-title"
+			}, /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
+				className: "health-back",
+				fill: "none",
+				"aria-label": t("返回"),
+				onClick: close
+			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", { id: "health-session-title" }, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-session-body" }, /* @__PURE__ */ react$1.default.createElement(SessionBody, { sessionId })), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
 		}
 		function SessionBody({ sessionId }) {
 			const { ctx, t, SessionProvider, renderSlot } = useApp();
@@ -20803,28 +20846,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			if (session === null) return /* @__PURE__ */ react$1.default.createElement("p", { role: "alert" }, t("无法打开此会话。请确认会话仍可用。"));
 			if (!session) return /* @__PURE__ */ react$1.default.createElement(dot_loading_default, null);
 			return /* @__PURE__ */ react$1.default.createElement(SessionProvider, { session }, renderSlot("health.conversation", {}));
-		}
-		// src_client/components/modal/SessionPopup.tsx
-		function openSessionPopup(popup, props, trigger) {
-			popup({
-				mask: false,
-				content: SessionPopup,
-				props,
-				afterClose: () => trigger.focus({ preventScroll: true })
-			});
-		}
-		function SessionPopup({ sessionId, title, close }) {
-			const { t } = useApp();
-			return /* @__PURE__ */ react$1.default.createElement("div", {
-				className: "health-session-popup",
-				role: "dialog",
-				"aria-labelledby": "health-session-title"
-			}, /* @__PURE__ */ react$1.default.createElement("header", { className: "health-header" }, /* @__PURE__ */ react$1.default.createElement(button_default, {
-				className: "health-back",
-				fill: "none",
-				"aria-label": t("返回"),
-				onClick: close
-			}, /* @__PURE__ */ react$1.default.createElement("span", { "aria-hidden": "true" }, "‹")), /* @__PURE__ */ react$1.default.createElement("h1", { id: "health-session-title" }, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-session-body" }, /* @__PURE__ */ react$1.default.createElement(SessionBody, { sessionId })), /* @__PURE__ */ react$1.default.createElement("style", null, styles$1));
 		}
 		var styles$1 = `
 .health-panel {
@@ -20852,7 +20873,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		};
 		function AiSessions({ batches = [] }) {
 			const { t } = useApp();
-			const { popup } = useModal();
+			const popupSession = useSessionPopup();
 			const recent = batches.slice(-3).reverse();
 			const latest = recent[0];
 			const active = recent.find((batch) => batch.state === "starting" || batch.state === "running");
@@ -20879,7 +20900,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				tabIndex: batch.state === "starting" ? -1 : 0,
 				"aria-haspopup": "dialog",
 				extra: t(batchLabels[batch.state]),
-				onClick: (event) => openSessionPopup(popup, {
+				onClick: (event) => popupSession({
 					sessionId: batch.sessionId,
 					title: t("医疗报告解析")
 				}, event.currentTarget)
@@ -21064,7 +21085,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}
 			const { data: patients } = usePatients();
 			const uploadDisabled = !status?.current || !!statusError || !!progress;
-			const { confirm, alert, popup } = useModal();
+			const { confirm, alert } = useModal();
+			const popupSession = useSessionPopup();
 			async function openSelf(trigger) {
 				const instance = view.current;
 				if (!instance || !status?.current) return;
@@ -21073,7 +21095,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					const result = await reqStartSelfSession(status.current.key);
 					if (view.current !== instance) return;
 					if (result.ok === false) return setSelfError(result.error);
-					openSessionPopup(popup, result, trigger);
+					popupSession(result, trigger);
 				} catch {
 					if (view.current === instance) setSelfError("selfSessionFailed");
 				}
@@ -21153,7 +21175,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		/** 健康管理面板入口，挂载页面路由和共享布局。 */
 		function HealthPanel() {
 			useConnectPush();
-			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-wrap" }, /* @__PURE__ */ react$1.default.createElement(HealthApp, null)));
+			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-wrap" }, /* @__PURE__ */ react$1.default.createElement(PopupProvider, null, /* @__PURE__ */ react$1.default.createElement(HealthApp, null))));
 		}
 		function HealthApp() {
 			const { t } = useApp();
@@ -36758,7 +36780,12 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function apply(ctx) {
 			ctx.effect(() => ctx.locale.register(locale, dictionaries), "health: dictionaries");
 			const t = ctx.locale.bind(locale);
-			ctx.slots.inject("health.conversation", () => ctx.slots.register({ name: "health.conversation" }, ParseConversation));
+			ctx.slots.inject("health.conversation", () => ctx.slots.register({ name: "health.conversation" }, ({ renderFactorySlot }) => renderFactorySlot("conversation.content", {
+				variant: "embedded",
+				phase: "active",
+				hero: false,
+				onWorkspaceSelected: async () => {}
+			}, { slots: { views: ({ renderSlot }) => renderSlot("conversation.session", { view: "chat" }) } })));
 			ctx.slots.inject("main", () => ctx.slots.register({
 				name: "main",
 				key: panelId,

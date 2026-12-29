@@ -1,12 +1,8 @@
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
-import { Modal as AntModal, type ModalShowProps, type PopupProps } from 'antd-mobile'
-import { renderImperatively } from 'antd-mobile/es/utils/render-imperatively'
-import { AppContext, appEl, useApp } from '@client/global'
-
-type PopupOptions<P, Props = Omit<P, 'close'>> = Pick<PopupProps, 'className' | 'mask' | 'position' | 'afterClose'> & {
-  content: React.ComponentType<P>
-} & ({} extends Props ? { props?: Props } : { props: Props })
+import { Modal as AntModal, type ModalShowProps } from 'antd-mobile'
+import { appEl, useApp } from '@client/global'
+import { usePopup } from './usePopup'
 
 type ModalOptions = {
   title: string
@@ -28,10 +24,10 @@ function modalContainer(title: string) {
 }
 
 export function useModal() {
-  const app = useApp()
-  const { t } = app
+  const { t } = useApp()
   const location = useLocation()
   const closes = useRef(new Set<() => void>())
+  const popup = usePopup(closes)
 
   useEffect(() => {
     const active = closes.current
@@ -78,23 +74,6 @@ export function useModal() {
         onClose: () => resolve(result),
       })
     })
-  }
-
-  // 指令式弹层挂载在独立的 React 根节点，需要重新提供应用上下文。
-  function popup<P extends { close: () => void }>(options: PopupOptions<P>) {
-    const { content: Content, props, position = 'right', afterClose, ...popupProps } = options
-    const { close } = renderImperatively(
-      <AntPopup {...popupProps} position={position} getContainer={() => appEl} afterClose={() => {
-        closes.current.delete(close)
-        afterClose?.()
-      }}>
-        <AppContext value={app}>
-          <Content {...props as P} close={() => close()} />
-        </AppContext>
-      </AntPopup>
-    )
-    closes.current.add(close)
-    return { close }
   }
 
   return { confirm, alert, popup }
