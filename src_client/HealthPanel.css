@@ -55,7 +55,7 @@
   .health-header,
   .health-main,
   .health-nav {
-    padding-inline: 8px;
+    padding-inline: 4px;
   }
 
   .health-header {
@@ -108,7 +108,7 @@
     min-height: 0;
     overflow-y: auto;
     scrollbar-gutter: stable;
-    padding-block: 12px 18px;
+    padding-block: 8px 12px;
   }
 
   .health-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
