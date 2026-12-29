@@ -13584,6 +13584,33 @@ var SessionKit = {
 	archive,
 	agent
 };
+function setLowReasoning(agent) {
+	const selection = agent.model.current();
+	if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) agent.model.select({
+		...selection,
+		reasoningEffort: "low"
+	});
+}
+var selfSessionKit = { async start(ctx, cwd, patient, signal) {
+	const title = `自述 - ${patient.name}`;
+	const { sessionId } = await SessionKit.create(ctx, {
+		cwd,
+		sessionId: randomUUID(),
+		title,
+		configure: (agent) => {
+			setLowReasoning(agent);
+			ctx.permissionPresets.set(agent.session, "workspace-write");
+		}
+	});
+	await SessionKit.prompt(ctx, {
+		sessionId,
+		requestId: randomUUID()
+	}, `/health-self-input ${patient.name} ${patient.key}`, signal);
+	return {
+		sessionId,
+		title
+	};
+} };
 var medReportSessionKit = {
 	...SessionKit,
 	create(ctx, cwd, { sessionId, patient, files }) {
@@ -13592,11 +13619,7 @@ var medReportSessionKit = {
 			sessionId,
 			title: `资料解析json - ${patient.name}（${files.length}份）`,
 			configure: (agent) => {
-				const selection = agent.model.current();
-				if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) agent.model.select({
-					...selection,
-					reasoningEffort: "low"
-				});
+				setLowReasoning(agent);
 				ctx.permissionPresets.set(agent.session, "danger-full-access");
 			}
 		});
@@ -14798,6 +14821,27 @@ function supportsMedicalFile(file) {
 	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && documentExtensions.has(extension);
 }
 // src_host/routes/medical/self-report.ts
+async function startSelfSession(request) {
+	try {
+		const input = await parseActionRequest(request);
+		const repository = await getBinding();
+		if (!repository) return {
+			ok: false,
+			error: "bindingChanged"
+		};
+		const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+		if (!patient || patient.key !== input?.patientKey) return {
+			ok: false,
+			error: "patientChanged"
+		};
+		return {
+			ok: true,
+			...await selfSessionKit.start(getCtx(), repository.localProjectPath, patient, request.signal)
+		};
+	} catch (error) {
+		return hostFailure("selfSessionFailed", error);
+	}
+}
 async function changeSelfReport(request) {
 	const input = await parseActionRequest(request);
 	if (!input || input.id !== void 0 && typeof input.id !== "string") return {
@@ -27551,6 +27595,7 @@ async function uploadMedicalFile(request) {
 async function handleMedical(request) {
 	const action = new URL(request.url).searchParams.get("action");
 	switch (action) {
+		case "start-self": return Response.json(await startSelfSession(request));
 		case "save-self":
 		case "delete-self": return Response.json(await changeSelfReport(request));
 		case "reports": return Response.json(await getReports());

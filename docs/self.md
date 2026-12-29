@@ -19,9 +19,9 @@
 
 ### Host 按业务创建会话
 
-[dsh-session.ts](../src_host/logic/dsh-session.ts) 已提取公共的 `SessionKit`。保留报告解析专用的 `medReportSessionKit`，在同一文件新增 `selfSessionKit`，两者分别调用 `SessionKit.create` 和 `SessionKit.prompt`。自述只需创建会话和发送首条指令，无需构造 `MedicalBatch`。
+[dsh-session.ts](../src_host/logic/dsh-session.ts) 已提取公共的 `SessionKit`。保留报告解析专用的 `medReportSessionKit`，自述由同一文件的 `selfSessionKit.start` 负责，两者分别调用 `SessionKit.create` 和 `SessionKit.prompt`。自述只需创建会话和发送首条指令，无需构造 `MedicalBatch`。
 
-| 项目 | 自述（拟新增） | 报告解析（现有） |
+| 项目 | 自述 | 报告解析 |
 | --- | --- | --- |
 | 入口 | 点击「自述」时由 Host 新建 | [解析任务](../src_host/medical/worker.ts)按批次创建，点击列表项打开已有会话 |
 | DSH 会话标题 | 自述 - 张三 | 资料解析json - 张三（2份） |
@@ -29,7 +29,7 @@
 | 首条指令 | `/health-self-input 张三 abc123` | `/health-parse-files` 加患者和文件信息的 JSON |
 | 生命周期 | 保留在 DSH 历史中 | 由解析队列跟踪，批次结束后归档 |
 
-在 [medical 路由](../src_host/routes/medical/index.ts)新增启动自述会话的接口。每次点击只调用一次，流程如下。
+[medical 路由](../src_host/routes/medical/index.ts)通过 `POST /api/dsh-health/medical?action=start-self` 启动自述会话，请求体为 `{ "patientKey": "abc123" }`。每次点击只调用一次，流程如下。
 
 1. 通过 `getBinding()` 获取当前仓库，以 `localProjectPath` 为 `cwd`。沿用[解析状态接口](../src_host/routes/medical/status.ts)读取当前患者的逻辑，核对客户端点击时的患者 key。若患者已切换，提示刷新后重试。标题和指令使用同一份患者姓名和 key。
 2. 用 `randomUUID()` 分别生成 `sessionId` 和首条消息的 `requestId`。调用 `SessionKit.create(ctx, { cwd, sessionId, title, configure })`，在 `configure` 中设置自述权限。复用报告解析的模型设置逻辑，仅将本次会话的 DeepSeek 模型的 `reasoningEffort` 设为 `low`，其他模型沿用默认配置。
@@ -37,7 +37,7 @@
 
 ### 客户端共用会话弹窗
 
-- [TabUploadMed.tsx](../src_client/views/upload-med/TabUploadMed.tsx) 的 `openSelf` 目前打开 `SelfReportForm`。改为调用启动接口，等待期间禁用重复点击，成功后用返回的 `sessionId` 和标题打开弹窗。
+- [TabUploadMed.tsx](../src_client/views/upload-med/TabUploadMed.tsx) 的 `openSelf` 调用启动接口，通过 `loading="auto"` 在等待期间禁用重复点击，成功后用返回的 `sessionId` 和标题打开弹窗。
 - 复用 [AiSessions.tsx](../src_client/views/upload-med/AiSessions.tsx) 已使用的 [openSessionPopup](../src_client/components/modal/SessionPopup.tsx)，由调用方传入会话 ID、标题和触发按钮。报告解析仍显示「医疗报告解析」，自述显示「自述 - 患者姓名」。保留返回按钮和关闭后焦点恢复行为。
 - 弹窗正文沿用 [ParseConversation.tsx](../src_client/views/upload-med/ParseConversation.tsx) 的 `SessionBody`，按 `sessionId` 订阅并通过 `SessionProvider` 渲染嵌入式会话。组件挂载和重新订阅只负责显示会话，不触发创建或发送，也不改变 DSH 主窗口选中的会话。
 - 「报告解析」卡片的统计和 `AiSessions` 最近三次批次列表仍只读取报告解析数据。自述会话不写入解析队列，不占用列表名额。
@@ -51,9 +51,9 @@
 - Agent 根据上下文区分新增与补充。明确纠正本次会话创建的记录时，期望更新原记录，避免重复新增。删除请求也交给 Agent 判断。现有脚本只支持追加，能否正确修改或删除需实测，App 不新增专用逻辑。
 - 保留原表单和[自述接口](../src_host/routes/medical/self-report.ts)，详情页仍可编辑和删除历史自述。会话写入的文件沿用[仓库定时同步](../src_host/utils/repository-sync.ts)机制，每 60 秒触发一次同步检查。
 
-## 待验证
+## 验证情况
 
-项目依赖基线为 DSH `0.3.0-rc.2`。自述会话尚未接入，以下场景待实现后验证。
+项目依赖基线为 DSH `0.3.0-rc.2`。[自动化测试](../tests/medical.test.mjs)使用模拟 DSH 验证患者校验、含空格的姓名、独立会话、模型设置、权限、首条指令、发送失败不重试和解析队列隔离。以下场景仍需在实际 DSH 环境验证。
 
 - 首条消息只发送一次，技能能识别姓名和 key，并在 `workspace-write` 下执行脚本写入正确的患者目录。
 - 分别验证默认患者、姓名含空格、指定其他患者和重名追问。

@@ -1,6 +1,6 @@
 import type {
   AuthorizationResult, MedicalPreviewResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult,
-  ReportDownload, ReportsResult, RepositoryResult, SelfReportRequest, SelfReportResult, SyncResult, WorkspaceResult,
+  ReportDownload, ReportsResult, RepositoryResult, SelfReportRequest, SelfReportResult, SelfSessionResult, SyncResult, WorkspaceResult,
 } from '@host/types'
 
 async function post(path: string, body: Record<string, unknown>) {
@@ -128,6 +128,10 @@ export function reqDeletePatient(key: string, operationId: string) {
 
 export function reqSync() {
   return postJson<SyncResult>('sync')
+}
+
+export function reqStartSelfSession(patientKey: string) {
+  return postJson<SelfSessionResult>('medical?action=start-self', { patientKey })
 }
 
 export function reqMedicalStatus() {

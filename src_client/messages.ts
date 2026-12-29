@@ -1,5 +1,7 @@
 // Host 错误码和客户端错误码对应的中文提示。
 export const errorMessages = {
+  patientChanged: '当前患者已变更，请刷新后重试。',
+  selfSessionFailed: '无法启动自述会话，请重试。',
   selfReportInvalid: '请填写症状并检查起止时间。',
   selfReportWriteFailed: '自述写入失败，请检查患者资料目录后重试。',
   selfReportMissing: '该自述已不存在，请刷新报告列表。',
@@ -280,6 +282,8 @@ const translations = {
   '图片,文档,电子表格': 'Images, documents, spreadsheets',
   '自述&记录 病史/症状/饮食': 'Describe and record your medical history, symptoms, and diet',
   '患者自述': 'Patient self-report',
+  '当前患者已变更，请刷新后重试。': 'The current patient has changed. Refresh and try again.',
+  '无法启动自述会话，请重试。': 'Could not start the self-report session. Try again.',
   '自述': 'Self-report',
   '开始': 'Start',
   '结束': 'End',

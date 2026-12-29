@@ -10,6 +10,10 @@ export type ReportsResult =
   | { ok: true; bindingId: string; patientKey: string; reports: HealthReport[] }
   | HostFailure<'bindingChanged' | 'patientMissing' | 'reportsReadFailed'>
 
+export type SelfSessionResult =
+  | { ok: true; sessionId: string; title: string }
+  | HostFailure<'bindingChanged' | 'patientChanged' | 'selfSessionFailed'>
+
 export type SelfReportInput = Pick<SelfReport, 'content' | 'startTime' | 'endTime'> & { id?: string }
 export type SelfReportRequest = { patientKey: string } & (
   | ({ action: 'save-self' } & SelfReportInput)

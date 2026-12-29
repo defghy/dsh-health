@@ -3,12 +3,12 @@ import { Toast as AntToast } from 'antd-mobile'
 import { Link } from 'react-router'
 import { medicalFileAccept, supportsMedicalFile } from '@host/common'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
-import { reqMedicalStatus, reqPreviewMedicalFiles, reqUploadMedicalFiles } from '@client/api'
+import { reqMedicalStatus, reqPreviewMedicalFiles, reqStartSelfSession, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
 import { appEl, useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
 import { usePatients } from '@client/store/patients'
-import { SelfReportForm } from '@client/components/modal/SelfReportForm'
+import { useSessionPopup } from '@client/components/modal/SessionPopup'
 import { AiSessions } from './AiSessions'
 import { useMedFiles } from './useMedFiles'
 
@@ -33,6 +33,7 @@ export function TabUploadMed() {
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
   const [progress, setProgress] = useState<string>()
+  const [selfError, setSelfError] = useState<string>()
   const [feedback, setFeedback] = useState<UploadFeedback>()
   const view = useRef<object>(undefined)
   const upload = useRef(false)
@@ -148,13 +149,21 @@ export function TabUploadMed() {
 
   const { data: patients } = usePatients()
   const uploadDisabled = !status?.current || !!statusError || !!progress
-  const { confirm, alert, popup } = useModal()
+  const { confirm, alert } = useModal()
+  const popupSession = useSessionPopup()
 
-  function openSelf() {
-    popup({
-      mask: false,
-      content: SelfReportForm,
-    })
+  async function openSelf(trigger: HTMLElement) {
+    const instance = view.current
+    if (!instance || !status?.current) return
+    setSelfError(undefined)
+    try {
+      const result = await reqStartSelfSession(status.current.key)
+      if (view.current !== instance) return
+      if (result.ok === false) return setSelfError(result.error)
+      popupSession(result, trigger)
+    } catch {
+      if (view.current === instance) setSelfError('selfSessionFailed')
+    }
   }
 
   function confirmFolder(count: number, duplicates: number, name: string) {
@@ -196,11 +205,12 @@ export function TabUploadMed() {
         </div>
         <div className="health-actions">
           <AntButton color="primary" size="small" disabled={uploadDisabled || patients?.current?.key !== status?.current?.key}
-            onClick={openSelf}>
+            loading="auto" aria-haspopup="dialog" onClick={event => openSelf(event.currentTarget)}>
             {t('自述')}
           </AntButton>
           <span className="health-muted">{t(`自述&记录 病史/症状/饮食`)}</span>
         </div>
+        {selfError && <RequestError message={selfError} />}
         {progress && <Progress label={progress} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} />
           : feedback && <p role="status">

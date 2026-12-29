@@ -1,9 +1,8 @@
 import React from 'react'
-import { openSessionPopup } from '@client/components/modal/SessionPopup'
+import { useSessionPopup } from '@client/components/modal/SessionPopup'
 import { useApp } from '@client/global'
 import type { MedicalBatchState, MedicalStatusResult } from '@host/types'
 import { activateKeyboardAction } from '@client/components/Controls'
-import { useModal } from '@client/hooks/useModal'
 
 type Batch = Extract<MedicalStatusResult, { ok: true }>['batches'][number]
 
@@ -17,7 +16,7 @@ const batchLabels: Record<MedicalBatchState, string> = {
 // 展示最近三次解析，打开后由弹窗独立订阅会话。
 export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
   const { t } = useApp()
-  const { popup } = useModal()
+  const popupSession = useSessionPopup()
   const recent = batches.slice(-3).reverse()
 
   const latest = recent[0]
@@ -47,7 +46,7 @@ export function AiSessions({ batches = [] }: { batches?: Batch[] }) {
               <AntList.Item key={batch.id} className="health-keyboard-action" disabled={batch.state === 'starting'}
                 tabIndex={batch.state === 'starting' ? -1 : 0} aria-haspopup="dialog"
                 extra={t(batchLabels[batch.state])}
-                onClick={event => openSessionPopup(popup, {
+                onClick={event => popupSession({
                   sessionId: batch.sessionId, title: t('医疗报告解析'),
                 }, event.currentTarget)}>
                 {fileCount(batch)}

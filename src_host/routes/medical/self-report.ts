@@ -2,17 +2,34 @@ import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getBinding } from '@host/binding'
-import { repoQueue } from '@host/global'
+import { selfSessionKit } from '@host/logic/dsh-session'
+import { getCtx, repoQueue } from '@host/global'
 import { inspectPatientDirectory } from '@host/routes/patients/journal'
 import { parsePatients, readPatientFile } from '@host/routes/patients/state'
 import { selectedPatient } from '@host/routes/patients/utils'
 import { parseActionRequest } from '@host/routes/utils'
 import { readLocalState, writeAtomic } from '@host/store/repository'
 import { JSONL } from '@host/templates/repo/scripts/tools.mts'
-import { ReportType, type SelfReport, type SelfReportRequest, type SelfReportResult } from '@host/types'
+import { ReportType, type SelfReport, type SelfReportRequest, type SelfReportResult, type SelfSessionResult } from '@host/types'
 import { formatDateTime, validTime } from '@host/common'
 import { hostFailure } from '@host/utils/failure'
 import { sync } from '@host/utils/repository-sync'
+
+// 按点击时的患者启动独立会话，不进入报告解析队列。
+export async function startSelfSession(request: Request): Promise<SelfSessionResult> {
+  try {
+    const input = await parseActionRequest<{ patientKey: string }>(request)
+    const repository = await getBinding()
+    if (!repository) return { ok: false, error: 'bindingChanged' }
+    const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)))
+    if (!patient || patient.key !== input?.patientKey) return { ok: false, error: 'patientChanged' }
+
+    const session = await selfSessionKit.start(getCtx(), repository.localProjectPath, patient, request.signal)
+    return { ok: true, ...session }
+  } catch (error) {
+    return hostFailure('selfSessionFailed', error)
+  }
+}
 
 // 串行修改当前患者的自述，避免同时保存时覆盖其他记录。
 export async function changeSelfReport(request: Request): Promise<SelfReportResult> {

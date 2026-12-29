@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import type { Patient } from '@host/types'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
 import type {} from '@deepseek-ai/dsh-session-query'
@@ -93,6 +95,30 @@ function archive(ctx: Context, sessionId: string) {
 
 export const SessionKit = { create, observe, prompt, archive, agent }
 
+function setLowReasoning(agent: NonNullable<ReturnType<typeof SessionKit.agent>>) {
+  const selection = agent.model.current()
+  if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) {
+    agent.model.select({ ...selection, reasoningEffort: 'low' as typeof selection.reasoningEffort })
+  }
+}
+
+export const selfSessionKit = {
+  // 每次打开只提交一次首条指令，后续对话由 DSH 接管。
+  async start(ctx: Context, cwd: string, patient: Patient, signal: AbortSignal) {
+    const title = `自述 - ${patient.name}`
+    const { sessionId } = await SessionKit.create(ctx, {
+      cwd, sessionId: randomUUID(), title,
+      configure: agent => {
+        setLowReasoning(agent)
+        ctx.permissionPresets.set(agent.session, 'workspace-write')
+      },
+    })
+    await SessionKit.prompt(ctx, { sessionId, requestId: randomUUID() },
+      `/health-self-input ${patient.name} ${patient.key}`, signal)
+    return { sessionId, title }
+  },
+}
+
 export const medReportSessionKit = {
   ...SessionKit,
 
@@ -103,10 +129,7 @@ export const medReportSessionKit = {
       sessionId,
       title: `资料解析json - ${patient.name}（${files.length}份）`,
       configure: agent => {
-        const selection = agent.model.current()
-        if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) {
-          agent.model.select({ ...selection, reasoningEffort: 'low' as typeof selection.reasoningEffort })
-        }
+        setLowReasoning(agent)
         ctx.permissionPresets.set(agent.session, 'danger-full-access')
       },
     })

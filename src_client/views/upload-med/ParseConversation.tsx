@@ -12,7 +12,7 @@ export function ParseConversation({ renderFactorySlot }: ConversationProps) {
   }, { slots: { views: ChatView } })
 }
 
-// 只在弹窗显示期间订阅解析会话，不改变 DSH 主窗口选中的会话。
+// 只在弹窗显示期间订阅会话，不改变 DSH 主窗口选中的会话。
 export function SessionBody({ sessionId }: { sessionId: string }) {
   const { ctx, t, SessionProvider, renderSlot } = useApp()
   const [session, setSession] = useState<SessionReference | null>()

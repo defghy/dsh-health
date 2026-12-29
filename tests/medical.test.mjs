@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
-import { reqPreviewMedicalFiles, reqUploadMedicalFiles } from '../src_client/api.ts'
+import { reqPreviewMedicalFiles, reqStartSelfSession, reqUploadMedicalFiles } from '../src_client/api.ts'
 import { vi } from 'vitest'
 import { auth, repo, uploadReport } from './helpers/host.mjs'
 import { git } from './helpers/git.mjs'
@@ -196,6 +196,52 @@ testParsing('multiple selected documents enter the queue before parsing and repo
   assert.deepEqual(files.map(file => file.originalName), ['first.pdf', 'second.png'])
   assert.deepEqual(getArguments(dsh.prompts[0]).files, files.map(file => file.savedName))
   assert.deepEqual((await medicalStatus(host)).counts, { queued: 0, parsing: 2, succeeded: 0, failed: 0 })
+})
+
+testParsing('self sessions use the selected patient and stay independent of report parsing', async ({ dsh, host, patient }) => {
+  await host.post('patients', { action: 'rename', key: 'alice', name: 'Alice Chen', operationId: 'rename' })
+  await patient.upload('first.pdf', 'one')
+  await promptCount(dsh, 1)
+  const report = dsh.prompts[0]
+  const before = await medicalStatus(host)
+  dsh.defaultModel = { model: 'deepseek-v4.1-flash', reasoningEffort: 'high' }
+  dsh.beforeCreate = () => 'resolved-self'
+  const first = await reqStartSelfSession('alice')
+  assert.deepEqual(first, { ok: true, sessionId: 'resolved-self', title: '自述 - Alice Chen' })
+  assert.equal(dsh.creates[1].cwd, host.local)
+  const session = dsh.session(first.sessionId)
+  assert.equal(session.title, first.title)
+  assert.equal(session.preset, 'workspace-write')
+  assert.equal(session.selection.reasoningEffort, 'low')
+  assert.equal(dsh.defaultModel.reasoningEffort, 'high')
+  const prompt = dsh.prompts[1]
+  assert.equal(prompt.sessionId, first.sessionId)
+  assert.equal(prompt.mode, 'queue')
+  assert.deepEqual(prompt.content, [{ type: 'text', text: '/health-self-input Alice Chen alice' }])
+  assert.notEqual(prompt.requestId, dsh.creates[1].sessionId)
+
+  dsh.beforeCreate = undefined
+  dsh.defaultModel = { model: 'other-model', reasoningEffort: 'high' }
+  const next = await reqStartSelfSession('alice')
+  assert.equal(next.ok, true)
+  assert.notEqual(next.sessionId, first.sessionId)
+  assert.equal(dsh.session(next.sessionId).selection, undefined)
+  assert.equal(dsh.prompts.length, 3)
+  assert.notEqual(dsh.prompts[2].requestId, prompt.requestId)
+  assert.deepEqual(await medicalStatus(host), before)
+  for (const id of [first.sessionId, next.sessionId, report.sessionId]) dsh.end(id, 'completed')
+  await eventually(() => dsh.archived.length, count => count === 1, 'report archived')
+  assert.deepEqual(dsh.archived, [report.sessionId])
+})
+
+testParsing('self sessions reject stale patients and never resend on prompt failure', async ({ dsh, host, patient }) => {
+  assert.equal((await reqStartSelfSession('bob')).error, 'patientChanged')
+  assert.equal(dsh.creates.length, 0)
+  dsh.afterAcceptance = () => { throw new Error('Lost receipt') }
+  const result = await host.post(medical, { action: 'start-self', patientKey: 'alice' })
+  assert.equal(result.error, 'selfSessionFailed')
+  assert.equal(dsh.prompts.length, 1)
+  assert.equal(dsh.creates.length, 1)
 })
 
 testParsing('only DeepSeek parsing sessions use low reasoning effort', async ({ dsh, patient }) => {

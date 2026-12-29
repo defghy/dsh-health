@@ -1,17 +1,21 @@
 import React from 'react'
 import { useApp } from '@client/global'
-import type { useModal } from '@client/hooks/useModal'
+import { useModal } from '@client/hooks/useModal'
 import { SessionBody } from '@client/views/upload-med/ParseConversation'
 
 type SessionProps = { sessionId: string; title: string }
 
-export function openSessionPopup(popup: ReturnType<typeof useModal>['popup'], props: SessionProps, trigger: HTMLElement) {
-  popup({
-    mask: false,
-    content: SessionPopup,
-    props,
-    afterClose: () => trigger.focus({ preventScroll: true }),
-  })
+export function useSessionPopup() {
+  const { popup } = useModal()
+
+  return function popupSession(props: SessionProps, trigger: HTMLElement) {
+    popup({
+      mask: false,
+      content: SessionPopup,
+      props,
+      afterClose: () => trigger.focus({ preventScroll: true }),
+    })
+  }
 }
 
 function SessionPopup({ sessionId, title, close }: SessionProps & { close: () => void }) {
