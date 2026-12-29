@@ -1,29 +1,51 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-permission-presets'
 import type {} from '@deepseek-ai/dsh-session-query'
+import type {} from '@deepseek-ai/dsh-permission-presets'
 import type { MedicalBatch } from '@host/medical/queue'
 
 type SessionId = Parameters<Context['agents']['get']>[0]
 type PromptRequest = Parameters<Context['sessionController']['prompt']>[0]
 
-/** 从解析请求开始，按主会话最后一轮的结束原因判断结果。 */
-export async function observeMedicalSession(ctx: Context, batch: MedicalBatch, signal: AbortSignal) {
+type SessionRequest = { sessionId: string, requestId: string }
+
+interface CreateOptions {
+  cwd: string
+  sessionId: string
+  title?: string
+  configure?: (agent: NonNullable<ReturnType<Context['agents']['get']>>) => void
+}
+
+async function create(ctx: Context, { cwd, sessionId, title, configure }: CreateOptions) {
+  const session = await ctx.sessionController.create({ cwd, sessionId: sessionId as SessionId })
+  if (configure) {
+    const agent = SessionKit.agent(ctx, session.sessionId)
+    if (!agent) throw new Error('未找到会话代理')
+    configure(agent)
+  }
+  if (title) {
+    await ctx.sessionController.rename({ sessionId: session.sessionId, title }).catch(() => {}) // 标题设置失败不影响会话
+  }
+  return session
+}
+
+/** 从指定请求开始，按主会话最后一轮的结束原因判断结果。 */
+async function observe(ctx: Context, { sessionId, requestId }: SessionRequest, signal: AbortSignal) {
   try {
-    using observation = await ctx.sessionQuery.observeSession(batch.sessionId as SessionId, {
+    using observation = await ctx.sessionQuery.observeSession(sessionId as SessionId, {
       signal, projectionMode: 'none',
     })
     let accepted = false
     let turn: number | undefined
     let started = false
-    let outcome: MedicalBatch['terminal']
+    let outcome: 'completed' | 'interrupted' | undefined
     for (const event of observation.events) {
       switch (event.type) {
         case 'agent/inbox/spliced':
-          if (event.data.inserted.some(message => matchesRequest(message.source, batch.requestId))) accepted = true
+          if (event.data.inserted.some(message => matchesRequest(message.source, requestId))) accepted = true
           break
         case 'user/message':
-          if (matchesRequest(event.data.source, batch.requestId)) {
+          if (matchesRequest(event.data.source, requestId)) {
             accepted = true
             started = true
           }
@@ -51,42 +73,53 @@ function matchesRequest(source: { kind: string }, requestId: string) {
   return source.kind === 'user' && 'rpcId' in source && source.rpcId === requestId
 }
 
-export async function createMedicalSession(ctx: Context, cwd: string, batch: MedicalBatch) {
-  const session = await ctx.sessionController.create({ cwd, sessionId: batch.sessionId as SessionId })
-  const agent = ctx.agents.get(session.sessionId)
-  if (!agent) throw new Error('未找到资料解析会话')
-  // 只调整本次解析会话，避免覆盖 DSH 的默认模型配置。
-  const selection = agent.model.current()
-  if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) {
-    agent.model.select({ ...selection, reasoningEffort: 'low' as typeof selection.reasoningEffort })
-  }
-  ctx.permissionPresets.set(agent.session, 'danger-full-access')
-  await ctx.sessionController.rename({
-    sessionId: session.sessionId,
-    title: `资料解析json - ${batch.patient.name}（${batch.files.length}份）`,
-  }).catch(() => {}) // 设置标题失败时仍继续解析文件
-  return session
-}
-
-export function submitMedicalPrompt(ctx: Context, batch: MedicalBatch, signal: AbortSignal) {
-  const data = {
-    files: batch.files,
-    currPatientKey: batch.patient.key,
-    currPatientName: batch.patient.name,
-  }
+function prompt(ctx: Context, { sessionId, requestId }: SessionRequest, text: string, signal: AbortSignal) {
   return ctx.sessionController.prompt({
-    sessionId: batch.sessionId as SessionId,
-    requestId: batch.requestId as PromptRequest['requestId'],
+    sessionId: sessionId as SessionId,
+    requestId: requestId as PromptRequest['requestId'],
     mode: 'queue',
-    content: [{ type: 'text', text: `/health-parse-files ${JSON.stringify(data)}` }],
+    content: [{ type: 'text', text }],
   }, signal)
 }
 
-export function archiveMedicalSession(ctx: Context, batch: MedicalBatch) {
-  return ctx.workspaceRegistry.archiveSession(batch.sessionId as SessionId)
-    .catch(error => console.warn('[dsh-health] Failed to archive parse session', error))
+function agent(ctx: Context, sessionId: string) {
+  return ctx.agents.get(sessionId as SessionId)
 }
 
-export function medicalAgent(ctx: Context, batch: MedicalBatch) {
-  return ctx.agents.get(batch.sessionId as SessionId)
+function archive(ctx: Context, sessionId: string) {
+  return ctx.workspaceRegistry.archiveSession(sessionId as SessionId)
+    .catch(error => console.warn('[dsh-health] Failed to archive session', error))
+}
+
+export const SessionKit = { create, observe, prompt, archive, agent }
+
+export const medReportSessionKit = {
+  ...SessionKit,
+
+  /** 创建解析会话，只调整本次会话的模型和权限。 */
+  create(ctx: Context, cwd: string, { sessionId, patient, files }: MedicalBatch) {
+    return SessionKit.create(ctx, {
+      cwd,
+      sessionId,
+      title: `资料解析json - ${patient.name}（${files.length}份）`,
+      configure: agent => {
+        const selection = agent.model.current()
+        if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) {
+          agent.model.select({ ...selection, reasoningEffort: 'low' as typeof selection.reasoningEffort })
+        }
+        ctx.permissionPresets.set(agent.session, 'danger-full-access')
+      },
+    })
+  },
+
+  initPromit(ctx: Context, batch: MedicalBatch, signal: AbortSignal) {
+    const { patient, files } = batch
+    const data = {
+      files,
+      currPatientKey: patient.key,
+      currPatientName: patient.name,
+    }
+
+    return SessionKit.prompt(ctx, batch, `/health-parse-files ${JSON.stringify(data)}`, signal)
+  },
 }

@@ -13497,11 +13497,27 @@ function _usingCtx() {
 	};
 }
 // src_host/logic/dsh-session.ts
-async function observeMedicalSession(ctx, batch, signal) {
+async function create(ctx, { cwd, sessionId, title, configure }) {
+	const session = await ctx.sessionController.create({
+		cwd,
+		sessionId
+	});
+	if (configure) {
+		const agent = SessionKit.agent(ctx, session.sessionId);
+		if (!agent) throw new Error("未找到会话代理");
+		configure(agent);
+	}
+	if (title) await ctx.sessionController.rename({
+		sessionId: session.sessionId,
+		title
+	}).catch(() => {});
+	return session;
+}
+async function observe(ctx, { sessionId, requestId }, signal) {
 	try {
 		try {
 			var _usingCtx$1 = _usingCtx();
-			const observation = _usingCtx$1.u(await ctx.sessionQuery.observeSession(batch.sessionId, {
+			const observation = _usingCtx$1.u(await ctx.sessionQuery.observeSession(sessionId, {
 				signal,
 				projectionMode: "none"
 			}));
@@ -13511,10 +13527,10 @@ async function observeMedicalSession(ctx, batch, signal) {
 			let outcome;
 			for (const event of observation.events) switch (event.type) {
 				case "agent/inbox/spliced":
-					if (event.data.inserted.some((message) => matchesRequest(message.source, batch.requestId))) accepted = true;
+					if (event.data.inserted.some((message) => matchesRequest(message.source, requestId))) accepted = true;
 					break;
 				case "user/message":
-					if (matchesRequest(event.data.source, batch.requestId)) {
+					if (matchesRequest(event.data.source, requestId)) {
 						accepted = true;
 						started = true;
 					}
@@ -13544,47 +13560,57 @@ async function observeMedicalSession(ctx, batch, signal) {
 function matchesRequest(source, requestId) {
 	return source.kind === "user" && "rpcId" in source && source.rpcId === requestId;
 }
-async function createMedicalSession(ctx, cwd, batch) {
-	const session = await ctx.sessionController.create({
-		cwd,
-		sessionId: batch.sessionId
-	});
-	const agent = ctx.agents.get(session.sessionId);
-	if (!agent) throw new Error("未找到资料解析会话");
-	const selection = agent.model.current();
-	if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) agent.model.select({
-		...selection,
-		reasoningEffort: "low"
-	});
-	ctx.permissionPresets.set(agent.session, "danger-full-access");
-	await ctx.sessionController.rename({
-		sessionId: session.sessionId,
-		title: `资料解析json - ${batch.patient.name}（${batch.files.length}份）`
-	}).catch(() => {});
-	return session;
-}
-function submitMedicalPrompt(ctx, batch, signal) {
-	const data = {
-		files: batch.files,
-		currPatientKey: batch.patient.key,
-		currPatientName: batch.patient.name
-	};
+function prompt(ctx, { sessionId, requestId }, text, signal) {
 	return ctx.sessionController.prompt({
-		sessionId: batch.sessionId,
-		requestId: batch.requestId,
+		sessionId,
+		requestId,
 		mode: "queue",
 		content: [{
 			type: "text",
-			text: `/health-parse-files ${JSON.stringify(data)}`
+			text
 		}]
 	}, signal);
 }
-function archiveMedicalSession(ctx, batch) {
-	return ctx.workspaceRegistry.archiveSession(batch.sessionId).catch((error) => console.warn("[dsh-health] Failed to archive parse session", error));
+function agent(ctx, sessionId) {
+	return ctx.agents.get(sessionId);
 }
-function medicalAgent(ctx, batch) {
-	return ctx.agents.get(batch.sessionId);
+function archive(ctx, sessionId) {
+	return ctx.workspaceRegistry.archiveSession(sessionId).catch((error) => console.warn("[dsh-health] Failed to archive session", error));
 }
+var SessionKit = {
+	create,
+	observe,
+	prompt,
+	archive,
+	agent
+};
+var medReportSessionKit = {
+	...SessionKit,
+	create(ctx, cwd, { sessionId, patient, files }) {
+		return SessionKit.create(ctx, {
+			cwd,
+			sessionId,
+			title: `资料解析json - ${patient.name}（${files.length}份）`,
+			configure: (agent) => {
+				const selection = agent.model.current();
+				if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) agent.model.select({
+					...selection,
+					reasoningEffort: "low"
+				});
+				ctx.permissionPresets.set(agent.session, "danger-full-access");
+			}
+		});
+	},
+	initPromit(ctx, batch, signal) {
+		const { patient, files } = batch;
+		const data = {
+			files,
+			currPatientKey: patient.key,
+			currPatientName: patient.name
+		};
+		return SessionKit.prompt(ctx, batch, `/health-parse-files ${JSON.stringify(data)}`, signal);
+	}
+};
 // src_host/medical/worker.ts
 var worker;
 var retiring;
@@ -13726,7 +13752,7 @@ var MedicalWorker = class {
 		const outcome = await this.runSession(batch);
 		if (outcome) {
 			await this.updateBatch(batch, { state: outcome });
-			await archiveMedicalSession(this.ctx, batch);
+			await medReportSessionKit.archive(this.ctx, batch.sessionId);
 		}
 		return true;
 	}
@@ -13745,40 +13771,40 @@ var MedicalWorker = class {
 	}
 	async runSession(batch) {
 		const signal = this.lifetime.signal;
-		const agent = medicalAgent(this.ctx, batch);
+		const agent = medReportSessionKit.agent(this.ctx, batch.sessionId);
 		const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal]);
 		if (agent?.status === "running") {
 			if (batch.state === "starting" && !this.pauses) {
-				if ((await observeMedicalSession(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, { state: "running" });
+				if ((await medReportSessionKit.observe(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, { state: "running" });
 			}
 			if (this.pauses) agent.cancel({ kind: "user" });
 			await waitForIdle(agent.whenIdle(), waitSignal);
 			if (waitSignal.aborted) return;
 		}
-		if (agent && medicalAgent(this.ctx, batch) === agent) {
+		if (agent && medReportSessionKit.agent(this.ctx, batch.sessionId) === agent) {
 			if (await waitForIdle(this.ctx.subagents.waitForTreeWork(agent), waitSignal) || waitSignal.aborted) return;
 			await this.ctx.sessions.flush(agent.session);
 		}
-		const observed = await observeMedicalSession(this.ctx, batch, signal);
-		const current = medicalAgent(this.ctx, batch);
+		const observed = await medReportSessionKit.observe(this.ctx, batch, signal);
+		const current = medReportSessionKit.agent(this.ctx, batch.sessionId);
 		if (current !== agent || current?.status === "running") return;
 		if (observed.outcome) return observed.outcome;
 		if (!observed.accepted && batch.terminal) return batch.terminal;
 		if (observed.accepted || batch.state === "running" || this.pauses) return "interrupted";
 		try {
 			if (!this.validBinding()) return;
-			const { sessionId } = await createMedicalSession(this.ctx, this.repository.localProjectPath, batch);
+			const { sessionId } = await medReportSessionKit.create(this.ctx, this.repository.localProjectPath, batch);
 			if (sessionId !== batch.sessionId) {
 				await this.updateBatch(batch, { sessionId });
 				batch.sessionId = sessionId;
 			}
 			if (!this.validBinding()) return;
 			if (this.pauses) return "interrupted";
-			await submitMedicalPrompt(this.ctx, batch, signal);
+			await medReportSessionKit.initPromit(this.ctx, batch, signal);
 		} catch (error) {
 			if (signal.aborted) return;
-			const latest = await observeMedicalSession(this.ctx, batch, signal);
-			if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== "running") return "interrupted";
+			const latest = await medReportSessionKit.observe(this.ctx, batch, signal);
+			if (!latest.accepted && medReportSessionKit.agent(this.ctx, batch.sessionId)?.status !== "running") return "interrupted";
 			if (!latest.accepted) throw error;
 		}
 		await this.updateBatch(batch, { state: "running" });
