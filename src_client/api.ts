@@ -1,6 +1,6 @@
 import type {
   AuthorizationResult, MedicalPreviewResult, MedicalStatusResult, MedicalUploadBatchResult, PatientResult,
-  ReportDownload, ReportsResult, RepositoryResult, SelfReportRequest, SelfReportResult, SelfSessionResult, SyncResult, WorkspaceResult,
+  ReportDownload, ReportsResult, RepositoryResult, ReportRequest, ReportResult, SelfSessionResult, SyncResult, WorkspaceResult,
 } from '@host/types'
 
 async function post(path: string, body: Record<string, unknown>) {
@@ -154,8 +154,8 @@ async function postMedicalFiles<T>(action: 'preview-batch' | 'upload-batch', fil
   return readResult(await response.json())
 }
 
-export function reqSelfReport({ action, ...body }: SelfReportRequest) {
-  return postJson<SelfReportResult>(`medical?action=${action}`, body)
+export function reqChangeReport(body: ReportRequest) {
+  return postJson<ReportResult>('medical?action=change-report', body)
 }
 
 export function reqReports() {

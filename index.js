@@ -14785,42 +14785,7 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
-// src_host/templates/repo/scripts/tools.mts
-var JSONL = {
-	parse: JSON.parse,
-	stringify(records) {
-		if (!records.length) return "[]";
-		return "[\n" + records.map((record) => JSON.stringify(record) ?? "null").join(",\n") + "\n]";
-	}
-};
-function formatDateTime(date) {
-	return (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16).replace("T", " ");
-}
-function validTime(value) {
-	if (typeof value !== "string") return false;
-	const date = new Date(value.replace(" ", "T"));
-	return date.getTime() <= Date.now() && formatDateTime(date) === value;
-}
-// src_host/common/file-types.ts
-var documentAccept = {
-	"text/plain": [".txt"],
-	"text/markdown": [".md", ".markdown"],
-	"application/json": [".json"],
-	"application/xml": [".xml"],
-	"application/yaml": [".yaml", ".yml"],
-	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
-	"application/vnd.ms-excel": [".xls"],
-	"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
-	"text/csv": [".csv"],
-	"text/tab-separated-values": [".tsv"]
-};
-var documentExtensions = new Set(Object.values(documentAccept).flat());
-({ ...documentAccept });
-function supportsMedicalFile(file) {
-	const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && documentExtensions.has(extension);
-}
-// src_host/routes/medical/self-report.ts
+// src_host/routes/medical/self-session.ts
 async function startSelfSession(request) {
 	try {
 		const input = await parseActionRequest(request);
@@ -14842,65 +14807,35 @@ async function startSelfSession(request) {
 		return hostFailure("selfSessionFailed", error);
 	}
 }
-async function changeSelfReport(request) {
-	const input = await parseActionRequest(request);
-	if (!input || input.id !== void 0 && typeof input.id !== "string") return {
-		ok: false,
-		error: "selfReportInvalid"
-	};
-	try {
-		return await repoQueue.add(async () => {
-			const repository = await getBinding();
-			if (!repository) return {
-				ok: false,
-				error: "bindingChanged"
-			};
-			const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
-			if (!patient || patient.key !== input.patientKey) return {
-				ok: false,
-				error: "patientMissing"
-			};
-			await inspectPatientDirectory(repository, patient.key);
-			const directory = join(repository.localProjectPath, "users", patient.key);
-			const path = join(directory, "self.json");
-			const records = await readLocalState(path);
-			const reports = records === void 0 ? [] : records;
-			if (!Array.isArray(reports) || reports.some((item) => item?.type !== ReportType.self || !item.id)) throw new Error("Invalid self report archive");
-			const index = reports.findIndex((item) => item.id === input.id);
-			if ((input.action === "delete-self" || input.id !== void 0) && index < 0) return {
-				ok: false,
-				error: "selfReportMissing"
-			};
-			let report = null;
-			if (input.action === "delete-self") reports.splice(index, 1);
-			else {
-				const { startTime, endTime, content } = input;
-				if (typeof content !== "string" || !content.trim() || !validTime(startTime) || endTime !== void 0 && (!validTime(endTime) || startTime > endTime)) return {
-					ok: false,
-					error: "selfReportInvalid"
-				};
-				report = {
-					type: ReportType.self,
-					id: input.id ?? randomUUID(),
-					createdAt: reports[index]?.createdAt ?? formatDateTime(/* @__PURE__ */ new Date()),
-					startTime,
-					endTime,
-					content: content.trim()
-				};
-				if (index < 0) reports.push(report);
-				else reports[index] = report;
-			}
-			await mkdir(directory, { recursive: true });
-			await writeAtomic(path, JSONL.stringify(reports) + "\n");
-			await sync(repository);
-			return {
-				ok: true,
-				report
-			};
-		});
-	} catch (error) {
-		return hostFailure("selfReportWriteFailed", error);
+// src_host/common/file-types.ts
+var documentAccept = {
+	"text/plain": [".txt"],
+	"text/markdown": [".md", ".markdown"],
+	"application/json": [".json"],
+	"application/xml": [".xml"],
+	"application/yaml": [".yaml", ".yml"],
+	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+	"application/vnd.ms-excel": [".xls"],
+	"application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+	"text/csv": [".csv"],
+	"text/tab-separated-values": [".tsv"]
+};
+var documentExtensions = new Set(Object.values(documentAccept).flat());
+({ ...documentAccept });
+function supportsMedicalFile(file) {
+	const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && documentExtensions.has(extension);
+}
+// src_host/templates/repo/scripts/tools.mts
+var JSONL = {
+	parse: JSON.parse,
+	stringify(records) {
+		if (!records.length) return "[]";
+		return "[\n" + records.map((record) => JSON.stringify(record) ?? "null").join(",\n") + "\n]";
 	}
+};
+function formatDateTime(date) {
+	return (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16).replace("T", " ");
 }
 // src_host/routes/medical/reports.ts
 async function readReports(root, patientKey) {
@@ -14951,6 +14886,87 @@ async function getReports() {
 		};
 	} catch (error) {
 		return hostFailure("reportsReadFailed", error);
+	}
+}
+var invalid = {
+	ok: false,
+	error: "reportInvalid"
+};
+async function changeReport(request) {
+	const input = await parseActionRequest(request);
+	if (!input || input.type !== "self" && input.type !== "diet") return invalid;
+	if (![
+		"add",
+		"update",
+		"delete"
+	].includes(input.op)) return invalid;
+	if (input.op !== "add" && (typeof input.id !== "string" || !input.id)) return invalid;
+	if (input.op !== "delete") {
+		const [time, optional] = input.type === "self" ? ["startTime", "endTime"] : ["time", "site"];
+		const { data } = input;
+		if (!data || typeof data !== "object" || Array.isArray(data)) return invalid;
+		if (input.op === "add" && (!("content" in data) || !(time in data))) return invalid;
+		for (const [key, value] of Object.entries(data)) {
+			if (key === optional && value === null) continue;
+			if (![
+				time,
+				optional,
+				"content"
+			].includes(key) || typeof value !== "string") return invalid;
+		}
+		if (typeof data.content === "string") data.content = data.content.trim();
+	}
+	try {
+		return await repoQueue.add(async () => {
+			const repository = await getBinding();
+			if (!repository) return {
+				ok: false,
+				error: "bindingChanged"
+			};
+			const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+			if (!patient || patient.key !== input.patientKey) return {
+				ok: false,
+				error: "patientMissing"
+			};
+			await inspectPatientDirectory(repository, patient.key);
+			const directory = join(repository.localProjectPath, "users", patient.key);
+			const path = join(directory, input.type + ".json");
+			const records = await readLocalState(path);
+			const reports = records === void 0 ? [] : records;
+			if (!Array.isArray(reports) || reports.some((item) => item?.type !== input.type || !item.id)) throw new Error("Invalid report archive");
+			let report = null;
+			if (input.op === "add") {
+				const id = randomUUID();
+				report = input.type === "self" ? {
+					type: "self",
+					id,
+					createdAt: formatDateTime(/* @__PURE__ */ new Date()),
+					...input.data
+				} : {
+					type: "diet",
+					id,
+					...input.data
+				};
+				reports.push(report);
+			} else {
+				const index = reports.findIndex((item) => item.id === input.id);
+				if (index < 0) return {
+					ok: false,
+					error: "reportMissing"
+				};
+				if (input.op === "delete") reports.splice(index, 1);
+				else report = Object.assign(reports[index], input.data);
+			}
+			await mkdir(directory, { recursive: true });
+			await writeAtomic(path, JSONL.stringify(reports) + "\n");
+			await sync(repository);
+			return {
+				ok: true,
+				report
+			};
+		});
+	} catch (error) {
+		return hostFailure("reportWriteFailed", error);
 	}
 }
 // src_host/routes/medical/status.ts
@@ -27596,8 +27612,7 @@ async function handleMedical(request) {
 	const action = new URL(request.url).searchParams.get("action");
 	switch (action) {
 		case "start-self": return Response.json(await startSelfSession(request));
-		case "save-self":
-		case "delete-self": return Response.json(await changeSelfReport(request));
+		case "change-report": return Response.json(await changeReport(request));
 		case "reports": return Response.json(await getReports());
 		case "status": return Response.json(await getMedicalStatus());
 		case "upload": return uploadMedicalFile(request);

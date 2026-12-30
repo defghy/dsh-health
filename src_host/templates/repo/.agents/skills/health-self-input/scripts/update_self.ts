@@ -15,7 +15,7 @@ function createReport(input: Input): SelfReport | DietReport {
   const id = randomUUID()
   if (type === ReportType.self) {
     const { startTime, endTime } = input
-    if (!validTime(startTime) || (endTime !== undefined && (!validTime(endTime) || startTime > endTime))) {
+    if (!validTime(startTime) || (endTime != null && (!validTime(endTime) || startTime > endTime))) {
       throw new Error('自述时间无效')
     }
     return { type, id, createdAt: formatDateTime(new Date()), startTime, endTime, content }

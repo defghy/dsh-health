@@ -17441,9 +17441,9 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		var errorMessages = {
 			patientChanged: "当前患者已变更，请刷新后重试。",
 			selfSessionFailed: "无法启动自述会话，请重试。",
-			selfReportInvalid: "请填写症状并检查起止时间。",
-			selfReportWriteFailed: "自述写入失败，请检查患者资料目录后重试。",
-			selfReportMissing: "该自述已不存在，请刷新报告列表。",
+			reportInvalid: "请检查记录内容和时间。",
+			reportWriteFailed: "记录写入失败，请检查患者资料目录后重试。",
+			reportMissing: "该记录已不存在，请刷新报告列表。",
 			reportsReadFailed: "报告读取失败",
 			medicalPatientRequired: "请先在「{patients}」中选择当前患者。",
 			medicalFileInvalid: "请选择图片、PDF、电子表格或文本文档，并检查文件名。",
@@ -17715,6 +17715,14 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"文件夹": "Folder",
 			"图片,文档,电子表格": "Images, documents, spreadsheets",
 			"自述&记录 病史/症状/饮食": "Describe and record your medical history, symptoms, and diet",
+			"请检查记录内容和时间。": "Check the record content and time.",
+			"记录写入失败，请检查患者资料目录后重试。": "Could not save changes. Check the patient directory and try again.",
+			"该记录已不存在，请刷新报告列表。": "This record no longer exists. Refresh the report list.",
+			"饮食": "Diet",
+			"饮食记录": "Diet record",
+			"饮食内容": "Food and drinks",
+			"删除饮食记录": "Delete diet record",
+			"确定删除这条饮食记录吗？": "Delete this diet record?",
 			"患者自述": "Patient self-report",
 			"当前患者已变更，请刷新后重试。": "The current patient has changed. Refresh and try again.",
 			"无法启动自述会话，请重试。": "Could not start the self-report session. Try again.",
@@ -17732,9 +17740,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			"清除": "Clear",
 			"结束时间不能早于开始时间": "End time cannot be earlier than start time.",
 			"例如：腹痛、胃痛、头晕，饭后症状加重……": "For example, stomach pain or dizziness that gets worse after meals…",
-			"请填写症状并检查起止时间。": "Enter symptoms and check the start and end times.",
-			"自述写入失败，请检查患者资料目录后重试。": "Could not update self-reports. Check the patient directory and try again.",
-			"该自述已不存在，请刷新报告列表。": "This self-report no longer exists. Refresh the report list.",
 			"正在读取解析状态…": "Loading parsing status…",
 			"正在上传…": "Uploading…",
 			"已提交": "Submitted",
@@ -17825,7 +17830,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return () => events.removeEventListener(event, handle);
 			}, [event]);
 		}
-		// src_client/hooks/popup.tsx
+		// src_client/hooks/usePopup.tsx
 		var PopupContext = (0, react$1.createContext)(null);
 		var popupId = 0;
 		function PopupProvider({ children }) {
@@ -18043,8 +18048,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			if (!response.ok) throw new Error(`Health request failed (${response.status})`);
 			return readResult(await response.json());
 		}
-		function reqSelfReport({ action, ...body }) {
-			return postJson(`medical?action=${action}`, body);
+		function reqChangeReport(body) {
+			return postJson("medical?action=change-report", body);
 		}
 		function reqReports() {
 			return postJson("medical?action=reports");
@@ -19852,6 +19857,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				color: "#B03265",
 				times: []
 			},
+			[ReportType.diet]: {
+				label: "饮食",
+				color: "#507925",
+				times: ["time"]
+			},
 			[ReportType.lab]: {
 				label: "检验",
 				color: "#1664C0",
@@ -19910,7 +19920,11 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function getReportDept(report) {
 			return report.dept?.trim() || report.orderDept?.trim();
 		}
-		var reportTypes = Object.values(ReportType).filter((type) => type in reportMeta);
+		var reportTypes = Object.values(ReportType);
+		var defaultReportTypes = reportTypes.filter((type) => type !== ReportType.diet);
+		function isFileReport(report) {
+			return report.type !== ReportType.self && report.type !== ReportType.diet;
+		}
 		function recentRange(months, today = /* @__PURE__ */ new Date()) {
 			const end = startOfDay(today);
 			return [subMonths(end, months), end];
@@ -19921,7 +19935,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		function selfReportTime({ startTime, endTime }) {
 			const date = parseISO(startTime);
 			let text = lightFormat(date, "yy-MM-dd HH:mm");
-			if (endTime !== void 0) {
+			if (endTime != null) {
 				const end = parseISO(endTime);
 				text += " ~ " + lightFormat(end, isSameDay(date, end) ? "HH:mm" : "yy-MM-dd HH:mm");
 			}
@@ -20096,6 +20110,49 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(tag_default, { color }, t(label));
 		}
 		// src_client/views/reports/details/shared.tsx
+		function useDeleteReport({ report, close, refreshReports }) {
+			const { t } = useApp();
+			const { confirm } = useModal();
+			const [patientKey] = (0, react$1.useState)(getCurrentPatientKey);
+			const [deleting, setDeleting] = (0, react$1.useState)(false);
+			const [error, setError] = (0, react$1.useState)();
+			const diet = report.type === "diet";
+			async function remove() {
+				if (await confirm({
+					title: diet ? t("删除饮食记录") : t("删除自述"),
+					content: diet ? t("确定删除这条饮食记录吗？") : t("确定删除这条自述吗？"),
+					confirmText: t("删除"),
+					danger: true
+				}) !== "confirm") return;
+				setDeleting(true);
+				try {
+					const result = await reqChangeReport({
+						op: "delete",
+						type: report.type,
+						patientKey,
+						id: report.id
+					});
+					if (result.ok === false) return setError(result.error);
+					close();
+					refreshReports();
+				} catch {
+					setError("connectionError");
+				} finally {
+					setDeleting(false);
+				}
+			}
+			return {
+				deleting,
+				deleteButton: /* @__PURE__ */ react$1.default.createElement(button_default, {
+					size: "small",
+					color: "danger",
+					fill: "none",
+					loading: deleting,
+					onClick: remove
+				}, t("删除")),
+				deleteError: error && /* @__PURE__ */ react$1.default.createElement(RequestError, { message: error })
+			};
+		}
 		var hasText = (value) => typeof value === "string" && !!value.trim();
 		var hasAnyText = (data, keys) => keys.some((key) => hasText(data[key]));
 		function Sections({ data, keys }) {
@@ -20200,7 +20257,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				disabled: backDisabled,
 				onClick: onBack,
 				size: "small"
-			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), typeof title === "string" ? /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)) : title), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, report.type !== ReportType.self && /* @__PURE__ */ react$1.default.createElement(ReportSummary, { report }), content, report.type !== ReportType.self && /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
+			}, /* @__PURE__ */ react$1.default.createElement(LeftOutline, { "aria-hidden": "true" })), typeof title === "string" ? /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)) : title), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-body" }, isFileReport(report) && /* @__PURE__ */ react$1.default.createElement(ReportSummary, { report }), content, isFileReport(report) && /* @__PURE__ */ react$1.default.createElement(BasicInfo, { report })));
 		}
 		var css$5 = `
   .health-wrap > .health-panel {
@@ -20402,6 +20459,21 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				onBack: close
 			});
 		}
+		// src_client/views/reports/details/DetailDiet.tsx
+		function DetailDiet(props) {
+			const { t } = useApp();
+			const { report, close } = props;
+			const { deleting, deleteButton, deleteError } = useDeleteReport(props);
+			const title = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("h2", null, t("饮食记录")), deleteButton);
+			const content = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, deleteError, /* @__PURE__ */ react$1.default.createElement("div", { className: "report-summary" }, /* @__PURE__ */ react$1.default.createElement("span", null, report.time), report.site?.trim() && /* @__PURE__ */ react$1.default.createElement("span", null, report.site)), /* @__PURE__ */ react$1.default.createElement("strong", null, t("饮食内容")), /* @__PURE__ */ react$1.default.createElement("p", null, report.content));
+			return /* @__PURE__ */ react$1.default.createElement(DetailLayout, {
+				report,
+				title,
+				content,
+				onBack: close,
+				backDisabled: deleting
+			});
+		}
 		// src_host/common/file-types.ts
 		var documentAccept = {
 			"text/plain": [".txt"],
@@ -20467,24 +20539,37 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const { t } = useApp();
 			const [patientKey] = (0, react$1.useState)(getCurrentPatientKey);
 			const [startTime, setStart] = (0, react$1.useState)(() => report?.startTime ?? formatDateTime(startOfDay(/* @__PURE__ */ new Date())));
-			const [endTime, setEnd] = (0, react$1.useState)(() => report ? report.endTime : formatDateTime(/* @__PURE__ */ new Date()));
+			const [endTime, setEnd] = (0, react$1.useState)(() => report ? report.endTime ?? null : formatDateTime(/* @__PURE__ */ new Date()));
 			const [content, setContent] = (0, react$1.useState)(report?.content ?? "");
 			const [saving, setSaving] = (0, react$1.useState)(false);
 			const [error, setError] = (0, react$1.useState)();
-			const reversed = endTime !== void 0 && startTime > endTime;
+			const reversed = endTime != null && startTime > endTime;
 			async function save() {
 				setSaving(true);
 				try {
-					const result = await reqSelfReport({
-						action: "save-self",
-						patientKey,
-						id: report?.id,
+					const data = {
 						startTime,
 						endTime,
 						content: content.trim()
+					};
+					const result = await reqChangeReport(report ? {
+						op: "update",
+						type: "self",
+						patientKey,
+						id: report.id,
+						data: {
+							startTime: startTime !== report.startTime ? startTime : void 0,
+							endTime: endTime !== (report.endTime ?? null) ? endTime : void 0,
+							content: data.content !== report.content ? data.content : void 0
+						}
+					} : {
+						op: "add",
+						type: "self",
+						patientKey,
+						data
 					});
 					if (result.ok === false) return setError(result.error);
-					onSaved?.(result.report);
+					if (result.report?.type === "self") onSaved?.(result.report);
 					close();
 					Toast.show({
 						getContainer: appEl,
@@ -20500,7 +20585,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				return /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", null, label), /* @__PURE__ */ react$1.default.createElement(date_picker_default, {
 					title: label,
 					precision: "minute",
-					value: value === void 0 ? null : parseISO(value),
+					value: value == null ? null : parseISO(value),
 					min: new Date(1960, 0, 1),
 					max: /* @__PURE__ */ new Date(),
 					onConfirm: (date) => change(formatDateTime(date)),
@@ -20512,7 +20597,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					size: "small",
 					onClick: actions.open,
 					disabled: saving
-				}, value ?? t("请选择"), " ▾")), clear && value !== void 0 && /* @__PURE__ */ react$1.default.createElement(button_default, {
+				}, value ?? t("请选择"), " ▾")), clear && value != null && /* @__PURE__ */ react$1.default.createElement(button_default, {
 					size: "mini",
 					fill: "none",
 					disabled: saving,
@@ -20523,7 +20608,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(config_provider_default, { locale: t("reportLocale") === "en" ? enUS : zhCN }, /* @__PURE__ */ react$1.default.createElement(SelfReportPanel, null, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-self-report-form",
 				precedence: "default"
-			}, css$2), /* @__PURE__ */ react$1.default.createElement("h2", null, report ? t("编辑自述") : t("患者自述")), field(t("开始"), startTime, setStart), field(t("结束"), endTime, setEnd, () => setEnd(void 0)), reversed && /* @__PURE__ */ react$1.default.createElement("div", { role: "alert" }, t("结束时间不能早于开始时间")), /* @__PURE__ */ react$1.default.createElement("label", null, t("症状"), /* @__PURE__ */ react$1.default.createElement(text_area_default, {
+			}, css$2), /* @__PURE__ */ react$1.default.createElement("h2", null, report ? t("编辑自述") : t("患者自述")), field(t("开始"), startTime, setStart), field(t("结束"), endTime, setEnd, () => setEnd(null)), reversed && /* @__PURE__ */ react$1.default.createElement("div", { role: "alert" }, t("结束时间不能早于开始时间")), /* @__PURE__ */ react$1.default.createElement("label", null, t("症状"), /* @__PURE__ */ react$1.default.createElement(text_area_default, {
 				rows: 6,
 				value: content,
 				onChange: setContent,
@@ -20548,18 +20633,17 @@ import(${JSON.stringify(manifest.entry.module)});`;
   }
 `;
 		// src_client/views/reports/details/DetailSelf.tsx
-		function DetailSelf({ report: initial, modal, refreshReports, close }) {
+		function DetailSelf(props) {
 			const { t } = useApp();
-			const [patientKey] = (0, react$1.useState)(getCurrentPatientKey);
-			const [report, setReport] = (0, react$1.useState)(initial);
-			const [deleting, setDeleting] = (0, react$1.useState)(false);
-			const [error, setError] = (0, react$1.useState)();
+			const { popup } = useModal();
+			const [report, setReport] = (0, react$1.useState)(props.report);
+			const { deleting, deleteButton, deleteError } = useDeleteReport(props);
 			function back() {
-				close();
-				if (report !== initial) refreshReports();
+				props.close();
+				if (report !== props.report) props.refreshReports();
 			}
 			function edit() {
-				modal.popup({
+				popup({
 					mask: false,
 					content: SelfReportForm,
 					props: {
@@ -20568,42 +20652,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 					}
 				});
 			}
-			async function remove() {
-				if (await modal.confirm({
-					title: t("删除自述"),
-					content: t("确定删除这条自述吗？"),
-					confirmText: t("删除"),
-					danger: true
-				}) !== "confirm") return;
-				setDeleting(true);
-				try {
-					const result = await reqSelfReport({
-						action: "delete-self",
-						patientKey,
-						id: report.id
-					});
-					if (result.ok === false) return setError(result.error);
-					close();
-					refreshReports();
-				} catch {
-					setError("connectionError");
-				} finally {
-					setDeleting(false);
-				}
-			}
 			const title = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, /* @__PURE__ */ react$1.default.createElement("h2", null, t("患者自述")), /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "small",
 				color: "primary",
 				disabled: deleting,
 				onClick: edit
-			}, t("编辑")), /* @__PURE__ */ react$1.default.createElement(button_default, {
-				size: "small",
-				color: "danger",
-				fill: "none",
-				loading: deleting,
-				onClick: remove
-			}, t("删除")));
-			const content = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, error && /* @__PURE__ */ react$1.default.createElement(RequestError, { message: error }), /* @__PURE__ */ react$1.default.createElement("div", null, t("开始"), "　", report.startTime), report.endTime !== void 0 && /* @__PURE__ */ react$1.default.createElement("div", null, t("结束"), "　", report.endTime), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-muted" }, t("创建时间"), "　", report.createdAt), /* @__PURE__ */ react$1.default.createElement("strong", null, t("症状")), /* @__PURE__ */ react$1.default.createElement("p", null, report.content));
+			}, t("编辑")), deleteButton);
+			const content = /* @__PURE__ */ react$1.default.createElement(react$1.default.Fragment, null, deleteError, /* @__PURE__ */ react$1.default.createElement("div", null, t("开始"), "　", report.startTime), report.endTime != null && /* @__PURE__ */ react$1.default.createElement("div", null, t("结束"), "　", report.endTime), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-muted" }, t("创建时间"), "　", report.createdAt), /* @__PURE__ */ react$1.default.createElement("strong", null, t("症状")), /* @__PURE__ */ react$1.default.createElement("p", null, report.content));
 			return /* @__PURE__ */ react$1.default.createElement(DetailLayout, {
 				report,
 				title,
@@ -20618,23 +20673,24 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			[ReportType.exam]: DetailExam,
 			[ReportType.record]: DetailRecord,
 			[ReportType.prescription]: DetailPrescription,
-			[ReportType.self]: DetailSelf
+			[ReportType.self]: DetailSelf,
+			[ReportType.diet]: DetailDiet
 		};
 		function ReportListItem({ report, time, refreshReports }) {
 			const { t } = useApp();
-			const modal = useModal();
-			const isSelf = report.type === ReportType.self;
-			const title = isSelf ? report.content : reportMeta[report.type].getTitle?.(report) || report.name;
-			const dept = getReportDept(report);
-			const hospital = report.hospital?.trim();
+			const { popup } = useModal();
+			const file = isFileReport(report);
+			const title = !file ? report.content : reportMeta[report.type].getTitle?.(report) || report.name;
+			const dept = file && getReportDept(report);
+			const hospital = file && report.hospital?.trim();
+			const site = report.type === ReportType.diet && report.site?.trim();
 			function showDetail(trigger) {
-				modal.popup({
+				popup({
 					mask: false,
 					content: detailComponents[report.type],
 					props: {
 						report,
-						refreshReports,
-						modal
+						refreshReports
 					},
 					afterClose: () => trigger.focus({ preventScroll: true })
 				});
@@ -20642,13 +20698,13 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			return /* @__PURE__ */ react$1.default.createElement(card_default, { className: "health-card report-item" }, /* @__PURE__ */ react$1.default.createElement("style", {
 				href: "dsh-health-report-item",
 				precedence: "default"
-			}, css$1), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-tags" }, dept && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
+			}, css$1), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-title" }, /* @__PURE__ */ react$1.default.createElement(ReportTag, { type: report.type }), /* @__PURE__ */ react$1.default.createElement("h2", null, title)), /* @__PURE__ */ react$1.default.createElement("div", { className: "report-tags" }, site && /* @__PURE__ */ react$1.default.createElement(tag_default, null, site), dept && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
 				type: "dept",
 				name: dept
 			}), hospital && /* @__PURE__ */ react$1.default.createElement(ReportTag, {
 				type: "hospital",
 				name: hospital
-			})), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time ?? t(`时间未知`)), !isSelf && /* @__PURE__ */ react$1.default.createElement(button_default, {
+			})), /* @__PURE__ */ react$1.default.createElement("div", { className: "health-actions" }, /* @__PURE__ */ react$1.default.createElement("span", { className: "health-muted" }, time ?? t(`时间未知`)), file && /* @__PURE__ */ react$1.default.createElement(button_default, {
 				size: "mini",
 				disabled: true
 			}, t(`查看原件`)), /* @__PURE__ */ react$1.default.createElement(button_default, {
@@ -20670,7 +20726,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			const { t } = useApp();
 			const rows = (0, react$1.useMemo)(() => prepareReports(reports), [reports]);
 			const [range, setRange] = (0, react$1.useState)(() => recentRange(3));
-			const [types, setTypes] = (0, react$1.useState)(reportTypes);
+			const [types, setTypes] = (0, react$1.useState)(defaultReportTypes);
 			const earliest = rows.findLast((row) => row.time)?.time.day;
 			const latest = rows[0]?.time?.day;
 			const [start, today] = recentRange(36);
@@ -20697,7 +20753,6 @@ import(${JSON.stringify(manifest.entry.module)});`;
 			}), /* @__PURE__ */ react$1.default.createElement(selector_default, {
 				className: "report-types",
 				multiple: true,
-				columns: 5,
 				value: types,
 				onChange: setTypes,
 				options: reportTypes.map((value) => ({
@@ -20709,7 +20764,7 @@ import(${JSON.stringify(manifest.entry.module)});`;
 				title: t(`数据为空`),
 				description: null
 			}), visible.map(({ id, report, time }) => /* @__PURE__ */ react$1.default.createElement(ReportListItem, {
-				key: report.type === ReportType.self ? report.id : id,
+				key: isFileReport(report) ? id : report.type + report.id,
 				report,
 				time: time?.text,
 				refreshReports
@@ -20789,7 +20844,8 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		var css = `
   .health-wrap > .health-panel {
     .date-range-picker .adm-button { padding-inline: 8px; }
-    .report-types { max-width: 360px; --gap: 6px; --padding: 4px 2px; }
+    .report-types { --padding: 4px 8px; }
+    .report-types .adm-space { --gap: 6px; }
     .report-title { display: flex; align-items: center; gap: 8px; }
     .report-title, .report-title h2 { flex: 1; min-width: 0; }
     .report-tags:not(:empty) { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; }

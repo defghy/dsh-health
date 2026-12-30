@@ -2,7 +2,7 @@ import React from 'react'
 import { LeftOutline } from 'antd-mobile-icons'
 import { useApp } from '@client/global'
 import { ReportType, type FileReport, type HealthReport } from '@host/types'
-import { getReportDept, reportMeta, type ReportGetters } from '@client/views/reports/reportModel'
+import { getReportDept, isFileReport, reportMeta, type ReportGetters } from '@client/views/reports/reportModel'
 import { ReportTag } from '@client/views/reports/ReportTag'
 import { hasText, Fields } from './shared'
 
@@ -69,9 +69,9 @@ export function DetailLayout({ report, title, content, onBack, backDisabled }: L
       </div> : title}
     </div>
     <div className="report-body">
-      {report.type !== ReportType.self && <ReportSummary report={report} />}
+      {isFileReport(report) && <ReportSummary report={report} />}
       {content}
-      {report.type !== ReportType.self && <BasicInfo report={report} />}
+      {isFileReport(report) && <BasicInfo report={report} />}
     </div>
   </div>
 }

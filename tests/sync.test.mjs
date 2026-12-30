@@ -436,7 +436,7 @@ test('each self-report change schedules a sync to the patient archive', async ({
   await syncState(host, 'idle')
 
   async function change(input) {
-    const result = await host.post('medical', { patientKey: 'alice', ...input })
+    const result = await host.post('medical', { action: 'change-report', patientKey: 'alice', type: 'self', ...input })
     assert.equal(result.ok, true, JSON.stringify(result))
     await vi.advanceTimersByTimeAsync(20000)
     await syncState(host, 'idle')
@@ -445,7 +445,7 @@ test('each self-report change schedules a sync to the patient archive', async ({
     return result.report
   }
 
-  const { id } = await change({ action: 'save-self', startTime: '2025-12-01 08:30', content: '腹痛' })
-  await change({ action: 'save-self', startTime: '2025-12-01 08:30', id, content: '腹痛减轻' })
-  await change({ action: 'delete-self', id })
+  const { id } = await change({ op: 'add', data: { startTime: '2025-12-01 08:30', content: '腹痛' } })
+  await change({ op: 'update', id, data: { content: '腹痛减轻' } })
+  await change({ op: 'delete', id })
 })

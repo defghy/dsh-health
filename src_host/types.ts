@@ -1,7 +1,7 @@
-import type { Patient, HealthReport, SelfReport } from '@host/templates/repo/types/health'
+import type { Patient, HealthReport, SelfReport, DietReport } from '@host/templates/repo/types/health'
 
 export type { Patient }
-export type { DateTime, HealthReport, FileReport, SelfReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/repo/types/health'
+export type { DateTime, HealthReport, FileReport, SelfReport, DietReport, LabReport, ExaminationReport, MedicalRecord, PrescriptionReport, PrescriptionItem, LabResultItem } from '@host/templates/repo/types/health'
 export { ReportType } from '@host/templates/repo/types/health'
 
 export type HostFailure<T extends string> = { ok: false; error: T; stack?: string }
@@ -14,14 +14,20 @@ export type SelfSessionResult =
   | { ok: true; sessionId: string; title: string }
   | HostFailure<'bindingChanged' | 'patientChanged' | 'selfSessionFailed'>
 
-export type SelfReportInput = Pick<SelfReport, 'content' | 'startTime' | 'endTime'> & { id?: string }
-export type SelfReportRequest = { patientKey: string } & (
-  | ({ action: 'save-self' } & SelfReportInput)
-  | { action: 'delete-self'; id: string }
+type SelfData = Pick<SelfReport, 'content' | 'startTime' | 'endTime'>
+type DietData = Pick<DietReport, 'content' | 'time' | 'site'>
+
+// 省略字段保留原值，传 null 清除可选字段。
+export type ReportRequest = { patientKey: string } & (
+  | { op: 'add'; type: 'self'; data: SelfData }
+  | { op: 'add'; type: 'diet'; data: DietData }
+  | { op: 'update'; type: 'self'; id: string; data: Partial<SelfData> }
+  | { op: 'update'; type: 'diet'; id: string; data: Partial<DietData> }
+  | { op: 'delete'; type: 'self' | 'diet'; id: string }
 )
-export type SelfReportResult =
-  | { ok: true; report: SelfReport | null }
-  | HostFailure<'bindingChanged' | 'patientMissing' | 'selfReportInvalid' | 'selfReportWriteFailed' | 'selfReportMissing'>
+export type ReportResult =
+  | { ok: true; report: SelfReport | DietReport | null }
+  | HostFailure<'bindingChanged' | 'patientMissing' | 'reportInvalid' | 'reportWriteFailed' | 'reportMissing'>
 
 export type AuthorizationRequest =
   | { action: 'status' }
