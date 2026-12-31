@@ -1,9 +1,9 @@
 ---
 name: git-release
-description: 当用户要求更新或发布 Health、创建或更新 Health PR 与 CHANGELOG.md 文案时使用。经确认后提交 Health PR，发布时按 Health 版本提交 DSH Go 市场升级 PR。
+description: 当用户要求更新或发布 Health、创建或更新 Health PR 与 CHANGELOG.md 文案时使用。经确认后提交 Health PR。
 ---
 
-# 提交 Health PR 并同步 DSH Go 市场
+# 提交 Health PR
 
 GitHub 操作统一使用 `gh`。先撰写描述并等待用户确认，再按顺序发布。不擅自合并 PR。
 
@@ -27,7 +27,7 @@ GitHub 操作统一使用 `gh`。先撰写描述并等待用户确认，再按�
 
 ## 等待用户确认
 
-展示完整的 Health PR 标题和正文，询问「是否按以上内容更新 CHANGELOG.md、提交并推送当前项目的全部改动，然后创建或更新 PR？」用户要求更新或发布 Health 时，一并展示市场 PR 的标题和正文，两个 PR 一次确认。仅处理 Health PR 或文案时跳过市场同步。
+展示完整的 Health PR 标题和正文，询问「是否按以上内容更新 CHANGELOG.md、提交并推送当前项目的全部改动，然后创建或更新 PR？」
 
 停下来等待用户明确同意。即使用户最初要求“提 PR”，也要在展示文案后确认。
 
@@ -57,12 +57,4 @@ GitHub 操作统一使用 `gh`。先撰写描述并等待用户确认，再按�
 - 没有开放 PR 时，用 `gh pr create --base main --head "<当前分支>" --title "<标题>" --body-file <临时文件>` 创建。
 - 已有 PR 时，用 `gh pr view <编号> --json title,body,baseRefName,headRefName,headRefOid` 核对分支和最新正文，保留人工说明、截图、链接和勾选状态，用 `gh pr edit <编号> --title "<标题>" --body-file <临时文件>` 更新。
 
-完成后核对 PR 的 `headRefOid` 与本地 HEAD 一致，保留 PR 链接供最终汇报。
-
-### 4. 提交 DSH Go 市场升级 PR
-
-1. 读取 Health 项目根目录 `package.json` 的 `version`。
-2. 进入 `/home/hy911/project/tools/dsh-go-market`，将 `plugins/@yuhufe__dsh-health.json` 的 `version` 更新为该版本号，仅提交这个文件。
-3. 在市场仓库当前分支执行 `git fetch upstream main && git merge upstream/main`，然后用 `git push origin HEAD` 推送当前分支。用 `gh pr create -R ccch1mneyyy/dsh-go-market --base main --head "defghy:$(git branch --show-current)"` 提交已确认的市场 PR。
-
-返回 Health 和市场的 PR 链接。
+完成后核对 PR 的 `headRefOid` 与本地 HEAD 一致，返回 Health PR 链接。
