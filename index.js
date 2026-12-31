@@ -13574,6 +13574,15 @@ function prompt(ctx, { sessionId, requestId }, text, signal) {
 function agent(ctx, sessionId) {
 	return ctx.agents.get(sessionId);
 }
+async function whenIdle(ctx, sessionId) {
+	while (true) {
+		const current = agent(ctx, sessionId);
+		if (!current) return;
+		await current.whenIdle();
+		if (agent(ctx, sessionId) !== current) continue;
+		if (!await ctx.subagents.waitForTreeWork(current) && agent(ctx, sessionId) === current && current.status === "idle") return;
+	}
+}
 function archive(ctx, sessionId) {
 	return ctx.workspaceRegistry.archiveSession(sessionId).catch((error) => console.warn("[dsh-health] Failed to archive session", error));
 }
@@ -13581,6 +13590,7 @@ var SessionKit = {
 	create,
 	observe,
 	prompt,
+	whenIdle,
 	archive,
 	agent
 };
