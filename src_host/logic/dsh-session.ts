@@ -4,6 +4,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
 import type {} from '@deepseek-ai/dsh-session-query'
 import type {} from '@deepseek-ai/dsh-permission-presets'
+import type {} from '@deepseek-ai/dsh-subagent'
 import type { MedicalBatch } from '@host/medical/queue'
 
 type SessionId = Parameters<Context['agents']['get']>[0]
@@ -88,12 +89,26 @@ function agent(ctx: Context, sessionId: string) {
   return ctx.agents.get(sessionId as SessionId)
 }
 
+/** 等待主会话和子任务全部空闲。 */
+async function whenIdle(ctx: Context, sessionId: string) {
+  while (true) {
+    const current = agent(ctx, sessionId)
+    if (!current) return
+    // 维护任务期间状态仍是 idle，需等待原生 whenIdle。
+    await current.whenIdle()
+    if (agent(ctx, sessionId) !== current) continue
+    // 子任务回传结果可能唤醒主会话，也可能触发下一批子任务。
+    const joined = await ctx.subagents.waitForTreeWork(current)
+    if (!joined && agent(ctx, sessionId) === current && current.status === 'idle') return
+  }
+}
+
 function archive(ctx: Context, sessionId: string) {
   return ctx.workspaceRegistry.archiveSession(sessionId as SessionId)
     .catch(error => console.warn('[dsh-health] Failed to archive session', error))
 }
 
-export const SessionKit = { create, observe, prompt, archive, agent }
+export const SessionKit = { create, observe, prompt, whenIdle, archive, agent }
 
 function setLowReasoning(agent: NonNullable<ReturnType<typeof SessionKit.agent>>) {
   const selection = agent.model.current()
