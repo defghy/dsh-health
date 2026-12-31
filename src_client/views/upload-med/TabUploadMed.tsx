@@ -3,12 +3,12 @@ import { Toast as AntToast } from 'antd-mobile'
 import { Link } from 'react-router'
 import { medicalFileAccept, supportsMedicalFile } from '@host/common'
 import type { MedicalFileState, MedicalStatusResult, MedicalUploadBatchResult } from '@host/types'
-import { reqMedicalStatus, reqPreviewMedicalFiles, reqUploadMedicalFiles } from '@client/api'
+import { reqMedicalStatus, reqPreviewMedicalFiles, reqStartSelfSession, reqUploadMedicalFiles } from '@client/api'
 import { Progress, RequestError } from '@client/components/Controls'
 import { appEl, useApp } from '@client/global'
 import { useModal } from '@client/hooks/useModal'
 import { usePatients } from '@client/store/patients'
-import { SelfReportForm } from '@client/components/modal/SelfReportForm'
+import { useSessionPopup } from '@client/components/modal/SessionPopup'
 import { AiSessions } from './AiSessions'
 import { useMedFiles } from './useMedFiles'
 
@@ -16,10 +16,10 @@ type Status = Extract<MedicalStatusResult, { ok: true }>
 type UploadFeedback = MedicalUploadBatchResult | { ok: false; error: 'medicalFolderUnsupported' }
 
 const fileLabels = {
-  queued: '待梳理文件数',
-  parsing: '梳理中文件数',
-  succeeded: '已处理文件数',
-  failed: '处理失败文件数',
+  queued: '待处理',
+  parsing: '处理中',
+  succeeded: '成功',
+  failed: '失败',
 } satisfies Record<MedicalFileState, string>
 const fileStates = Object.keys(fileLabels) as MedicalFileState[]
 
@@ -33,6 +33,7 @@ export function TabUploadMed() {
   const [status, setStatus] = useState<Status>()
   const [statusError, setStatusError] = useState<string>()
   const [progress, setProgress] = useState<string>()
+  const [selfError, setSelfError] = useState<string>()
   const [feedback, setFeedback] = useState<UploadFeedback>()
   const view = useRef<object>(undefined)
   const upload = useRef(false)
@@ -148,13 +149,21 @@ export function TabUploadMed() {
 
   const { data: patients } = usePatients()
   const uploadDisabled = !status?.current || !!statusError || !!progress
-  const { confirm, alert, popup } = useModal()
+  const { confirm, alert } = useModal()
+  const popupSession = useSessionPopup()
 
-  function openSelf() {
-    popup({
-      mask: false,
-      content: SelfReportForm,
-    })
+  async function openSelf(trigger: HTMLElement) {
+    const instance = view.current
+    if (!instance || !status?.current) return
+    setSelfError(undefined)
+    try {
+      const result = await reqStartSelfSession(status.current.key)
+      if (view.current !== instance) return
+      if (result.ok === false) return setSelfError(result.error)
+      popupSession(result, trigger)
+    } catch {
+      if (view.current === instance) setSelfError('selfSessionFailed')
+    }
   }
 
   function confirmFolder(count: number, duplicates: number, name: string) {
@@ -192,15 +201,16 @@ export function TabUploadMed() {
             onClick={() => void uploadFiles(false)}>{t(`文件`)}</AntButton>
           <AntButton color="success" size="small" disabled={uploadDisabled}
             onClick={() => void uploadFiles(true)}>{t(`文件夹`)}</AntButton>
-          <span className="health-muted" style={{ flex: 1 }}>{t(`支持图片、PDF、电子表格和文本文档`)}</span>
+          <span className="health-muted" style={{ flex: 1 }}>{t(`图片,文档,电子表格`)}</span>
         </div>
         <div className="health-actions">
           <AntButton color="primary" size="small" disabled={uploadDisabled || patients?.current?.key !== status?.current?.key}
-            onClick={openSelf}>
+            loading="auto" aria-haspopup="dialog" onClick={event => openSelf(event.currentTarget)}>
             {t('自述')}
           </AntButton>
-          <span className="health-muted">{t(`自述 病史/症状`)}</span>
+          <span className="health-muted">{t(`自述&记录 病史/症状/饮食`)}</span>
         </div>
+        {selfError && <RequestError message={selfError} />}
         {progress && <Progress label={progress} />}
         {feedback?.ok === false ? <RequestError message={feedback.error} />
           : feedback && <p role="status">
@@ -209,17 +219,17 @@ export function TabUploadMed() {
         {statusError ? <RequestError message={statusError} retry={() => refresh.current()} />
           : !status && <Progress label={t(`正在读取解析状态…`)} />}
       </AntCard>
-      <AiSessions batches={status?.batches} />
       {status && (
         <AntCard className="health-card" bodyClassName="health-stack">
-          <h2>{t(`报告解析结果`)}</h2>
-          <AntList className="health-inset-list">
+          <h2>{t(`报告解析`)}</h2>
+          <div className="health-actions">
             {fileStates.map(state => (
-              <AntList.Item key={state} extra={<strong>{status.counts[state]}</strong>}>
-                {t(fileLabels[state])}
-              </AntList.Item>
+              <span key={state} style={{ whiteSpace: 'nowrap' }}>
+                {t(fileLabels[state])} <strong>{status.counts[state]}</strong>
+              </span>
             ))}
-          </AntList>
+          </div>
+          <AiSessions batches={status.batches} />
         </AntCard>
       )}
     </div>

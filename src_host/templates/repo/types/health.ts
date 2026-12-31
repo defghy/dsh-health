@@ -148,7 +148,7 @@ export interface SelfReport {
     id: string; // UUID
     type: typeof ReportType.self;
     startTime: DateTime;
-    endTime?: DateTime;
+    endTime?: DateTime | null;
     createdAt: DateTime; // 首次保存时间
     content: string;
 }
@@ -159,8 +159,8 @@ export interface DietReport {
     type: typeof ReportType.diet;
     time: DateTime;
     content: string;
-    site?: string; // 在哪吃的
+    site?: string | null; // 在哪吃的
 }
 
 export type FileReport = LabReport | ExaminationReport | MedicalRecord | PrescriptionReport;
-export type HealthReport = FileReport | SelfReport;
+export type HealthReport = FileReport | SelfReport | DietReport;

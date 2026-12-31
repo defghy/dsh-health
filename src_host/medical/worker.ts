@@ -13,7 +13,7 @@ import { sync } from '@host/utils/repository-sync'
 import { isMissing } from '@host/utils/paths'
 import { activeMedicalBatch, readMedicalState, saveMedicalQueue } from './queue'
 import type { MedicalBatch } from './queue'
-import { archiveMedicalSession, createMedicalSession, medicalAgent, observeMedicalSession, submitMedicalPrompt } from '@host/logic/dsh-session'
+import { medReportSessionKit as session } from '@host/logic/dsh-session'
 
 let worker: MedicalWorker | undefined
 let retiring: Promise<void> | undefined
@@ -166,7 +166,7 @@ class MedicalWorker {
     const outcome = await this.runSession(batch)
     if (outcome) {
       await this.updateBatch(batch, { state: outcome })
-      await archiveMedicalSession(this.ctx, batch)
+      await session.archive(this.ctx, batch.sessionId)
     }
     return true
   }
@@ -189,11 +189,11 @@ class MedicalWorker {
   /** 等待主会话及其子任务结束，再判断批次结果。 */
   private async runSession(batch: MedicalBatch): Promise<MedicalBatch['terminal']> {
     const signal = this.lifetime.signal
-    const agent = medicalAgent(this.ctx, batch)
+    const agent = session.agent(this.ctx, batch.sessionId)
     const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal])
     if (agent?.status === 'running') {
       if (batch.state === 'starting' && !this.pauses) {
-        const observed = await observeMedicalSession(this.ctx, batch, signal)
+        const observed = await session.observe(this.ctx, batch, signal)
         if (observed.accepted) await this.updateBatch(batch, { state: 'running' })
       }
       if (this.pauses) agent.cancel({ kind: 'user' })
@@ -201,13 +201,13 @@ class MedicalWorker {
       if (waitSignal.aborted) return
     }
 
-    if (agent && medicalAgent(this.ctx, batch) === agent) {
+    if (agent && session.agent(this.ctx, batch.sessionId) === agent) {
       // 子任务回传结果时可能唤醒主会话，下一次循环重新等待主会话空闲。
       if (await waitForIdle(this.ctx.subagents.waitForTreeWork(agent), waitSignal) || waitSignal.aborted) return
       await this.ctx.sessions.flush(agent.session)
     }
-    const observed = await observeMedicalSession(this.ctx, batch, signal)
-    const current = medicalAgent(this.ctx, batch)
+    const observed = await session.observe(this.ctx, batch, signal)
+    const current = session.agent(this.ctx, batch.sessionId)
     if (current !== agent || current?.status === 'running') return
     if (observed.outcome) return observed.outcome
     // 旧队列缓存的结果仅在无法从会话恢复请求时兜底。
@@ -216,19 +216,19 @@ class MedicalWorker {
 
     try {
       if (!this.validBinding()) return
-      const { sessionId } = await createMedicalSession(this.ctx, this.repository.localProjectPath, batch)
+      const { sessionId } = await session.create(this.ctx, this.repository.localProjectPath, batch)
       if (sessionId !== batch.sessionId) {
         await this.updateBatch(batch, { sessionId })
         batch.sessionId = sessionId
       }
       if (!this.validBinding()) return
       if (this.pauses) return 'interrupted'
-      await submitMedicalPrompt(this.ctx, batch, signal)
+      await session.initPromit(this.ctx, batch, signal)
     } catch (error) {
       if (signal.aborted) return
       // Admission can fail after the Session recorded the request. Recheck the log before settling.
-      const latest = await observeMedicalSession(this.ctx, batch, signal)
-      if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== 'running') return 'interrupted'
+      const latest = await session.observe(this.ctx, batch, signal)
+      if (!latest.accepted && session.agent(this.ctx, batch.sessionId)?.status !== 'running') return 'interrupted'
       if (!latest.accepted) throw error
     }
     await this.updateBatch(batch, { state: 'running' })

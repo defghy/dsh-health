@@ -64,7 +64,8 @@ function PatientReports({ bindingId, patientKey }: { bindingId: string; patientK
 const css = `
   .health-wrap > .health-panel {
     .date-range-picker .adm-button { padding-inline: 8px; }
-    .report-types { max-width: 360px; --gap: 6px; --padding: 4px 2px; }
+    .report-types { --padding: 4px 8px; }
+    .report-types .adm-space { --gap: 6px; }
     .report-title { display: flex; align-items: center; gap: 8px; }
     .report-title, .report-title h2 { flex: 1; min-width: 0; }
     .report-tags:not(:empty) { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; }

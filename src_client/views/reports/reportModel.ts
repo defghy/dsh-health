@@ -22,6 +22,7 @@ type ReportMeta = {
 
 export const reportMeta: ReportMeta = {
   [ReportType.self]: { label: '自述', color: '#B03265', times: [] },
+  [ReportType.diet]: { label: '饮食', color: '#507925', times: ['time'] },
   [ReportType.lab]: {
     label: '检验', color: '#1664C0', times: ['reportedAt', 'testedAt', 'date'],
     extraFields: ['sample', 'sampleNo', 'sampleState', 'collectedAt', 'receivedAt', 'testedAt', 'tester'],
@@ -49,7 +50,12 @@ export function getReportDept(report: Pick<FileReport, 'dept' | 'orderDept'>) {
   return report.dept?.trim() || report.orderDept?.trim()
 }
 
-export const reportTypes = Object.values(ReportType).filter((type): type is keyof ReportMeta => type in reportMeta)
+export const reportTypes = Object.values(ReportType)
+export const defaultReportTypes: ReportType[] = reportTypes.filter(type => type !== ReportType.diet)
+
+export function isFileReport(report: HealthReport): report is FileReport {
+  return report.type !== ReportType.self && report.type !== ReportType.diet
+}
 
 export function recentRange(months: number, today = new Date()): DateRange {
   const end = startOfDay(today)
@@ -63,7 +69,7 @@ export function shortDate(day: Date) {
 function selfReportTime({ startTime, endTime }: SelfReport) {
   const date = parseISO(startTime)
   let text = lightFormat(date, 'yy-MM-dd HH:mm')
-  if (endTime !== undefined) {
+  if (endTime != null) {
     const end = parseISO(endTime)
     text += ' ~ ' + lightFormat(end, isSameDay(date, end) ? 'HH:mm' : 'yy-MM-dd HH:mm')
   }

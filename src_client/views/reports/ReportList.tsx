@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react'
 import { useApp } from '@client/global'
 import { DateRangePicker, type DateRange } from '@client/components/DateRangePicker'
-import { ReportType, type HealthReport } from '@host/types'
-import { matchesRange, prepareReports, recentRange, reportMeta, reportTypes } from './reportModel'
+import type { HealthReport } from '@host/types'
+import { defaultReportTypes, isFileReport, matchesRange, prepareReports, recentRange, reportMeta, reportTypes } from './reportModel'
 import { ReportListItem } from './ReportListItem'
 
 type Props = { reports: HealthReport[]; refreshReports: () => void }
@@ -12,7 +12,7 @@ export function ReportList({ reports, refreshReports }: Props) {
   const { t } = useApp()
   const rows = useMemo(() => prepareReports(reports), [reports])
   const [range, setRange] = useState<DateRange | null>(() => recentRange(3))
-  const [types, setTypes] = useState(reportTypes)
+  const [types, setTypes] = useState(defaultReportTypes)
   const earliest = rows.findLast(row => row.time)?.time.day
   const latest = rows[0]?.time?.day
   const [start, today] = recentRange(36)
@@ -27,11 +27,11 @@ export function ReportList({ reports, refreshReports }: Props) {
         { title: t('近3年'), range: () => recentRange(36) },
         { title: t('不限'), range: () => null },
       ]} />
-    <AntSelector className="report-types" multiple columns={5} value={types} onChange={setTypes}
+    <AntSelector className="report-types" multiple value={types} onChange={setTypes}
       options={reportTypes.map(value => ({ value, label: t(reportMeta[value].label) }))} />
     {!visible.length && <AntErrorBlock status="empty" title={t(`数据为空`)} description={null} />}
     {visible.map(({ id, report, time }) =>
-      <ReportListItem key={report.type === ReportType.self ? report.id : id}
+      <ReportListItem key={isFileReport(report) ? id : report.type + report.id}
         report={report} time={time?.text} refreshReports={refreshReports} />)}
   </>
 }

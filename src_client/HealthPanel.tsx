@@ -5,6 +5,7 @@ import type { GitHubRepository } from '@host/types'
 import { activateKeyboardAction } from './components/Controls'
 import { useConnectPush } from './api-push'
 import { setAppEl, useApp } from './global'
+import { PopupProvider } from './hooks/usePopup'
 import { SyncFeedback } from './components/SyncFeedback'
 import { useGithub } from './store/github'
 import { loadPatients, usePatients } from './store/patients'
@@ -30,7 +31,9 @@ export function HealthPanel() {
   return (
     <MemoryRouter initialEntries={initialEntries}>
       <div className="health-wrap">
-        <HealthApp />
+        <PopupProvider>
+          <HealthApp />
+        </PopupProvider>
       </div>
     </MemoryRouter>
   )

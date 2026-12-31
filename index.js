@@ -13497,11 +13497,27 @@ function _usingCtx() {
 	};
 }
 // src_host/logic/dsh-session.ts
-async function observeMedicalSession(ctx, batch, signal) {
+async function create(ctx, { cwd, sessionId, title, configure }) {
+	const session = await ctx.sessionController.create({
+		cwd,
+		sessionId
+	});
+	if (configure) {
+		const agent = SessionKit.agent(ctx, session.sessionId);
+		if (!agent) throw new Error("未找到会话代理");
+		configure(agent);
+	}
+	if (title) await ctx.sessionController.rename({
+		sessionId: session.sessionId,
+		title
+	}).catch(() => {});
+	return session;
+}
+async function observe(ctx, { sessionId, requestId }, signal) {
 	try {
 		try {
 			var _usingCtx$1 = _usingCtx();
-			const observation = _usingCtx$1.u(await ctx.sessionQuery.observeSession(batch.sessionId, {
+			const observation = _usingCtx$1.u(await ctx.sessionQuery.observeSession(sessionId, {
 				signal,
 				projectionMode: "none"
 			}));
@@ -13511,10 +13527,10 @@ async function observeMedicalSession(ctx, batch, signal) {
 			let outcome;
 			for (const event of observation.events) switch (event.type) {
 				case "agent/inbox/spliced":
-					if (event.data.inserted.some((message) => matchesRequest(message.source, batch.requestId))) accepted = true;
+					if (event.data.inserted.some((message) => matchesRequest(message.source, requestId))) accepted = true;
 					break;
 				case "user/message":
-					if (matchesRequest(event.data.source, batch.requestId)) {
+					if (matchesRequest(event.data.source, requestId)) {
 						accepted = true;
 						started = true;
 					}
@@ -13544,47 +13560,80 @@ async function observeMedicalSession(ctx, batch, signal) {
 function matchesRequest(source, requestId) {
 	return source.kind === "user" && "rpcId" in source && source.rpcId === requestId;
 }
-async function createMedicalSession(ctx, cwd, batch) {
-	const session = await ctx.sessionController.create({
-		cwd,
-		sessionId: batch.sessionId
-	});
-	const agent = ctx.agents.get(session.sessionId);
-	if (!agent) throw new Error("未找到资料解析会话");
+function prompt(ctx, { sessionId, requestId }, text, signal) {
+	return ctx.sessionController.prompt({
+		sessionId,
+		requestId,
+		mode: "queue",
+		content: [{
+			type: "text",
+			text
+		}]
+	}, signal);
+}
+function agent(ctx, sessionId) {
+	return ctx.agents.get(sessionId);
+}
+function archive(ctx, sessionId) {
+	return ctx.workspaceRegistry.archiveSession(sessionId).catch((error) => console.warn("[dsh-health] Failed to archive session", error));
+}
+var SessionKit = {
+	create,
+	observe,
+	prompt,
+	archive,
+	agent
+};
+function setLowReasoning(agent) {
 	const selection = agent.model.current();
 	if (selection && /(^|\/)deepseek(?:[-/]|$)/i.test(selection.model)) agent.model.select({
 		...selection,
 		reasoningEffort: "low"
 	});
-	ctx.permissionPresets.set(agent.session, "danger-full-access");
-	await ctx.sessionController.rename({
-		sessionId: session.sessionId,
-		title: `资料解析json - ${batch.patient.name}（${batch.files.length}份）`
-	}).catch(() => {});
-	return session;
 }
-function submitMedicalPrompt(ctx, batch, signal) {
-	const data = {
-		files: batch.files,
-		currPatientKey: batch.patient.key,
-		currPatientName: batch.patient.name
+var selfSessionKit = { async start(ctx, cwd, patient, signal) {
+	const title = `自述 - ${patient.name}`;
+	const { sessionId } = await SessionKit.create(ctx, {
+		cwd,
+		sessionId: randomUUID(),
+		title,
+		configure: (agent) => {
+			setLowReasoning(agent);
+			ctx.permissionPresets.set(agent.session, "workspace-write");
+		}
+	});
+	await SessionKit.prompt(ctx, {
+		sessionId,
+		requestId: randomUUID()
+	}, `/health-self-input ${patient.name} ${patient.key}`, signal);
+	return {
+		sessionId,
+		title
 	};
-	return ctx.sessionController.prompt({
-		sessionId: batch.sessionId,
-		requestId: batch.requestId,
-		mode: "queue",
-		content: [{
-			type: "text",
-			text: `/health-parse-files ${JSON.stringify(data)}`
-		}]
-	}, signal);
-}
-function archiveMedicalSession(ctx, batch) {
-	return ctx.workspaceRegistry.archiveSession(batch.sessionId).catch((error) => console.warn("[dsh-health] Failed to archive parse session", error));
-}
-function medicalAgent(ctx, batch) {
-	return ctx.agents.get(batch.sessionId);
-}
+} };
+var medReportSessionKit = {
+	...SessionKit,
+	create(ctx, cwd, { sessionId, patient, files }) {
+		return SessionKit.create(ctx, {
+			cwd,
+			sessionId,
+			title: `资料解析json - ${patient.name}（${files.length}份）`,
+			configure: (agent) => {
+				setLowReasoning(agent);
+				ctx.permissionPresets.set(agent.session, "danger-full-access");
+			}
+		});
+	},
+	initPromit(ctx, batch, signal) {
+		const { patient, files } = batch;
+		const data = {
+			files,
+			currPatientKey: patient.key,
+			currPatientName: patient.name
+		};
+		return SessionKit.prompt(ctx, batch, `/health-parse-files ${JSON.stringify(data)}`, signal);
+	}
+};
 // src_host/medical/worker.ts
 var worker;
 var retiring;
@@ -13726,7 +13775,7 @@ var MedicalWorker = class {
 		const outcome = await this.runSession(batch);
 		if (outcome) {
 			await this.updateBatch(batch, { state: outcome });
-			await archiveMedicalSession(this.ctx, batch);
+			await medReportSessionKit.archive(this.ctx, batch.sessionId);
 		}
 		return true;
 	}
@@ -13745,40 +13794,40 @@ var MedicalWorker = class {
 	}
 	async runSession(batch) {
 		const signal = this.lifetime.signal;
-		const agent = medicalAgent(this.ctx, batch);
+		const agent = medReportSessionKit.agent(this.ctx, batch.sessionId);
 		const waitSignal = this.pauses ? signal : AbortSignal.any([signal, this.pauseSignal.signal]);
 		if (agent?.status === "running") {
 			if (batch.state === "starting" && !this.pauses) {
-				if ((await observeMedicalSession(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, { state: "running" });
+				if ((await medReportSessionKit.observe(this.ctx, batch, signal)).accepted) await this.updateBatch(batch, { state: "running" });
 			}
 			if (this.pauses) agent.cancel({ kind: "user" });
 			await waitForIdle(agent.whenIdle(), waitSignal);
 			if (waitSignal.aborted) return;
 		}
-		if (agent && medicalAgent(this.ctx, batch) === agent) {
+		if (agent && medReportSessionKit.agent(this.ctx, batch.sessionId) === agent) {
 			if (await waitForIdle(this.ctx.subagents.waitForTreeWork(agent), waitSignal) || waitSignal.aborted) return;
 			await this.ctx.sessions.flush(agent.session);
 		}
-		const observed = await observeMedicalSession(this.ctx, batch, signal);
-		const current = medicalAgent(this.ctx, batch);
+		const observed = await medReportSessionKit.observe(this.ctx, batch, signal);
+		const current = medReportSessionKit.agent(this.ctx, batch.sessionId);
 		if (current !== agent || current?.status === "running") return;
 		if (observed.outcome) return observed.outcome;
 		if (!observed.accepted && batch.terminal) return batch.terminal;
 		if (observed.accepted || batch.state === "running" || this.pauses) return "interrupted";
 		try {
 			if (!this.validBinding()) return;
-			const { sessionId } = await createMedicalSession(this.ctx, this.repository.localProjectPath, batch);
+			const { sessionId } = await medReportSessionKit.create(this.ctx, this.repository.localProjectPath, batch);
 			if (sessionId !== batch.sessionId) {
 				await this.updateBatch(batch, { sessionId });
 				batch.sessionId = sessionId;
 			}
 			if (!this.validBinding()) return;
 			if (this.pauses) return "interrupted";
-			await submitMedicalPrompt(this.ctx, batch, signal);
+			await medReportSessionKit.initPromit(this.ctx, batch, signal);
 		} catch (error) {
 			if (signal.aborted) return;
-			const latest = await observeMedicalSession(this.ctx, batch, signal);
-			if (!latest.accepted && medicalAgent(this.ctx, batch)?.status !== "running") return "interrupted";
+			const latest = await medReportSessionKit.observe(this.ctx, batch, signal);
+			if (!latest.accepted && medReportSessionKit.agent(this.ctx, batch.sessionId)?.status !== "running") return "interrupted";
 			if (!latest.accepted) throw error;
 		}
 		await this.updateBatch(batch, { state: "running" });
@@ -14736,21 +14785,27 @@ onInitCtx((ctx) => {
 		fetch: handleSync
 	}), "health: sync route");
 });
-// src_host/templates/repo/scripts/tools.mts
-var JSONL = {
-	parse: JSON.parse,
-	stringify(records) {
-		if (!records.length) return "[]";
-		return "[\n" + records.map((record) => JSON.stringify(record) ?? "null").join(",\n") + "\n]";
+// src_host/routes/medical/self-session.ts
+async function startSelfSession(request) {
+	try {
+		const input = await parseActionRequest(request);
+		const repository = await getBinding();
+		if (!repository) return {
+			ok: false,
+			error: "bindingChanged"
+		};
+		const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+		if (!patient || patient.key !== input?.patientKey) return {
+			ok: false,
+			error: "patientChanged"
+		};
+		return {
+			ok: true,
+			...await selfSessionKit.start(getCtx(), repository.localProjectPath, patient, request.signal)
+		};
+	} catch (error) {
+		return hostFailure("selfSessionFailed", error);
 	}
-};
-function formatDateTime(date) {
-	return (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16).replace("T", " ");
-}
-function validTime(value) {
-	if (typeof value !== "string") return false;
-	const date = new Date(value.replace(" ", "T"));
-	return date.getTime() <= Date.now() && formatDateTime(date) === value;
 }
 // src_host/common/file-types.ts
 var documentAccept = {
@@ -14771,66 +14826,16 @@ function supportsMedicalFile(file) {
 	const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
 	return file.type.startsWith("image/") || file.type === "application/pdf" || !file.name.startsWith("~$") && documentExtensions.has(extension);
 }
-// src_host/routes/medical/self-report.ts
-async function changeSelfReport(request) {
-	const input = await parseActionRequest(request);
-	if (!input || input.id !== void 0 && typeof input.id !== "string") return {
-		ok: false,
-		error: "selfReportInvalid"
-	};
-	try {
-		return await repoQueue.add(async () => {
-			const repository = await getBinding();
-			if (!repository) return {
-				ok: false,
-				error: "bindingChanged"
-			};
-			const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
-			if (!patient || patient.key !== input.patientKey) return {
-				ok: false,
-				error: "patientMissing"
-			};
-			await inspectPatientDirectory(repository, patient.key);
-			const directory = join(repository.localProjectPath, "users", patient.key);
-			const path = join(directory, "self.json");
-			const records = await readLocalState(path);
-			const reports = records === void 0 ? [] : records;
-			if (!Array.isArray(reports) || reports.some((item) => item?.type !== ReportType.self || !item.id)) throw new Error("Invalid self report archive");
-			const index = reports.findIndex((item) => item.id === input.id);
-			if ((input.action === "delete-self" || input.id !== void 0) && index < 0) return {
-				ok: false,
-				error: "selfReportMissing"
-			};
-			let report = null;
-			if (input.action === "delete-self") reports.splice(index, 1);
-			else {
-				const { startTime, endTime, content } = input;
-				if (typeof content !== "string" || !content.trim() || !validTime(startTime) || endTime !== void 0 && (!validTime(endTime) || startTime > endTime)) return {
-					ok: false,
-					error: "selfReportInvalid"
-				};
-				report = {
-					type: ReportType.self,
-					id: input.id ?? randomUUID(),
-					createdAt: reports[index]?.createdAt ?? formatDateTime(/* @__PURE__ */ new Date()),
-					startTime,
-					endTime,
-					content: content.trim()
-				};
-				if (index < 0) reports.push(report);
-				else reports[index] = report;
-			}
-			await mkdir(directory, { recursive: true });
-			await writeAtomic(path, JSONL.stringify(reports) + "\n");
-			await sync(repository);
-			return {
-				ok: true,
-				report
-			};
-		});
-	} catch (error) {
-		return hostFailure("selfReportWriteFailed", error);
+// src_host/templates/repo/scripts/tools.mts
+var JSONL = {
+	parse: JSON.parse,
+	stringify(records) {
+		if (!records.length) return "[]";
+		return "[\n" + records.map((record) => JSON.stringify(record) ?? "null").join(",\n") + "\n]";
 	}
+};
+function formatDateTime(date) {
+	return (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16).replace("T", " ");
 }
 // src_host/routes/medical/reports.ts
 async function readReports(root, patientKey) {
@@ -14881,6 +14886,87 @@ async function getReports() {
 		};
 	} catch (error) {
 		return hostFailure("reportsReadFailed", error);
+	}
+}
+var invalid = {
+	ok: false,
+	error: "reportInvalid"
+};
+async function changeReport(request) {
+	const input = await parseActionRequest(request);
+	if (!input || input.type !== "self" && input.type !== "diet") return invalid;
+	if (![
+		"add",
+		"update",
+		"delete"
+	].includes(input.op)) return invalid;
+	if (input.op !== "add" && (typeof input.id !== "string" || !input.id)) return invalid;
+	if (input.op !== "delete") {
+		const [time, optional] = input.type === "self" ? ["startTime", "endTime"] : ["time", "site"];
+		const { data } = input;
+		if (!data || typeof data !== "object" || Array.isArray(data)) return invalid;
+		if (input.op === "add" && (!("content" in data) || !(time in data))) return invalid;
+		for (const [key, value] of Object.entries(data)) {
+			if (key === optional && value === null) continue;
+			if (![
+				time,
+				optional,
+				"content"
+			].includes(key) || typeof value !== "string") return invalid;
+		}
+		if (typeof data.content === "string") data.content = data.content.trim();
+	}
+	try {
+		return await repoQueue.add(async () => {
+			const repository = await getBinding();
+			if (!repository) return {
+				ok: false,
+				error: "bindingChanged"
+			};
+			const patient = selectedPatient(repository, parsePatients(await readPatientFile(repository)));
+			if (!patient || patient.key !== input.patientKey) return {
+				ok: false,
+				error: "patientMissing"
+			};
+			await inspectPatientDirectory(repository, patient.key);
+			const directory = join(repository.localProjectPath, "users", patient.key);
+			const path = join(directory, input.type + ".json");
+			const records = await readLocalState(path);
+			const reports = records === void 0 ? [] : records;
+			if (!Array.isArray(reports) || reports.some((item) => item?.type !== input.type || !item.id)) throw new Error("Invalid report archive");
+			let report = null;
+			if (input.op === "add") {
+				const id = randomUUID();
+				report = input.type === "self" ? {
+					type: "self",
+					id,
+					createdAt: formatDateTime(/* @__PURE__ */ new Date()),
+					...input.data
+				} : {
+					type: "diet",
+					id,
+					...input.data
+				};
+				reports.push(report);
+			} else {
+				const index = reports.findIndex((item) => item.id === input.id);
+				if (index < 0) return {
+					ok: false,
+					error: "reportMissing"
+				};
+				if (input.op === "delete") reports.splice(index, 1);
+				else report = Object.assign(reports[index], input.data);
+			}
+			await mkdir(directory, { recursive: true });
+			await writeAtomic(path, JSONL.stringify(reports) + "\n");
+			await sync(repository);
+			return {
+				ok: true,
+				report
+			};
+		});
+	} catch (error) {
+		return hostFailure("reportWriteFailed", error);
 	}
 }
 // src_host/routes/medical/status.ts
@@ -27525,8 +27611,8 @@ async function uploadMedicalFile(request) {
 async function handleMedical(request) {
 	const action = new URL(request.url).searchParams.get("action");
 	switch (action) {
-		case "save-self":
-		case "delete-self": return Response.json(await changeSelfReport(request));
+		case "start-self": return Response.json(await startSelfSession(request));
+		case "change-report": return Response.json(await changeReport(request));
 		case "reports": return Response.json(await getReports());
 		case "status": return Response.json(await getMedicalStatus());
 		case "upload": return uploadMedicalFile(request);

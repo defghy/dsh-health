@@ -52,7 +52,8 @@ export function mockMedicalDsh() {
         dsh.session(sessionId).title = title
       },
       async prompt(prompt) {
-        assert.equal(dsh.session(prompt.sessionId).preset, 'danger-full-access')
+        const self = prompt.content[0].text.startsWith('/health-self-input ')
+        assert.equal(dsh.session(prompt.sessionId).preset, self ? 'workspace-write' : 'danger-full-access')
         dsh.prompts.push(prompt)
         dsh.accept(prompt.sessionId, prompt.requestId)
         await dsh.afterAcceptance?.(prompt)

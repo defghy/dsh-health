@@ -18,9 +18,12 @@ disable-model-invocation: true
   - $patient
   - $patientKey
 2. 读取 `types/health.ts`，根据用户输入生成同一患者的记录数组 `$reports`。脚本会生成每条记录的 `id` 和自述的 `createdAt`。
-   - 病史、症状按 `SelfReport` 填写 `type: "self"`、`content`、`startTime`，可选 `endTime`。
-   - 饮食按 `DietReport` 填写 `type: "diet"`、`content`、`time`，可选 `site`。排除未说明具体食物的条目（如商务套餐）及日用品、药品等非食物。
-   - 时间使用本地时间 `YYYY-MM-DD HH:mm`。必要信息不明确时先追问。没有可录入的记录时跳过脚本。
+  - $reports: 类型`HealthReport[]`，按时间划分单条
+    - 同一时间(范围)为单条数据，比如：`中午吃了：包子，油条，豆浆`
+    - 当用户提供了多个时间(范围)，此时按多条数据处理。比如：`中午吃了...；晚上吃了...；`
+  - 病史、症状按 `SelfReport`。
+  - 饮食按 `DietReport`，排除未说明具体食物的条目（如商务套餐）及日用品、药品等非食物。
+  - 时间使用本地时间 `YYYY-MM-DD HH:mm`。必要信息不明确时先追问。没有可录入的记录时跳过脚本。
 3. 从仓库根目录执行以下命令。将 `$reports` 序列化为 JSON，按当前 Shell 的规则安全引用各参数。
 
    ```sh
