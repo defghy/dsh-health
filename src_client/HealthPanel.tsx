@@ -30,7 +30,7 @@ export function HealthPanel() {
   useConnectPush()
   return (
     <MemoryRouter initialEntries={initialEntries}>
-      <div className="health-wrap">
+      <div className="health-wrap" data-dsh-adapt="off">
         <PopupProvider>
           <HealthApp />
         </PopupProvider>

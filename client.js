@@ -21231,7 +21231,10 @@ import(${JSON.stringify(manifest.entry.module)});`;
 		/** 健康管理面板入口，挂载页面路由和共享布局。 */
 		function HealthPanel() {
 			useConnectPush();
-			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", { className: "health-wrap" }, /* @__PURE__ */ react$1.default.createElement(PopupProvider, null, /* @__PURE__ */ react$1.default.createElement(HealthApp, null))));
+			return /* @__PURE__ */ react$1.default.createElement(MemoryRouter, { initialEntries }, /* @__PURE__ */ react$1.default.createElement("div", {
+				className: "health-wrap",
+				"data-dsh-adapt": "off"
+			}, /* @__PURE__ */ react$1.default.createElement(PopupProvider, null, /* @__PURE__ */ react$1.default.createElement(HealthApp, null))));
 		}
 		function HealthApp() {
 			const { t } = useApp();
