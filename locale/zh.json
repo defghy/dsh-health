@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "医疗报告",
-    "description": "收集医疗报告，用于就医指导，答疑"
+    "title": "医疗报告簿",
+    "description": "收集医疗报告（图片、PDF、XLSX电子表格），用于就医指导，答疑。借助AI解析为结构化json。医疗数据存储到个人 GitHub 私有仓库"
   }
 }
