@@ -84,6 +84,10 @@ class MedicalWorker {
 
   constructor(readonly repository: GitHubRepository, private readonly ctx: Context, private readonly predecessor?: Promise<void>) {}
 
+  private get disposed() {
+    return this.lifetime.signal.aborted
+  }
+
   dispose() {
     this.lifetime.abort()
     return this.work ?? this.predecessor
@@ -108,21 +112,20 @@ class MedicalWorker {
 
   wake() {
     this.requested = true
-    if (this.work || this.lifetime.signal.aborted) return
+    if (this.work || this.disposed) return
     this.work = this.drain().finally(() => {
       this.work = undefined
-      if (this.requested && !this.lifetime.signal.aborted) this.wake()
+      if (this.requested) this.wake()
     })
   }
 
   private async drain() {
     await this.predecessor
-    while (this.requested && !this.lifetime.signal.aborted) {
+    while (this.requested && !this.disposed) {
       this.requested = false
       try {
         if (await this.advance()) this.requested = true
       } catch {
-        if (this.lifetime.signal.aborted) return
         await delay(1000, undefined, { signal: this.lifetime.signal, ref: false }).catch(() => undefined)
         this.requested = true
       }
@@ -130,7 +133,7 @@ class MedicalWorker {
   }
 
   private validBinding() {
-    return !this.lifetime.signal.aborted && getGitHubSettings().binding?.id === this.repository.id
+    return !this.disposed && getGitHubSettings().binding?.id === this.repository.id
   }
 
   /** 恢复现有会话，或启动下一批待处理文件。 */
@@ -225,7 +228,7 @@ class MedicalWorker {
       if (this.pauses) return 'interrupted'
       await session.initPromit(this.ctx, batch, signal)
     } catch (error) {
-      if (signal.aborted) return
+      if (this.disposed) return
       // Admission can fail after the Session recorded the request. Recheck the log before settling.
       const latest = await session.observe(this.ctx, batch, signal)
       if (!latest.accepted && session.agent(this.ctx, batch.sessionId)?.status !== 'running') return 'interrupted'
